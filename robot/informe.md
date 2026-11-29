@@ -1,6 +1,6 @@
-# Informe del robot · 29/11/2026 13:41
+# Informe del robot · 29/11/2026 15:33
 
-**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; regeneración forzada
+**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
 
 - 🔎 «Pico Maoñu, Monte Moñacos y Foz de los Cubilones»: sin dificultad. Texto del cuadro: «orcada Traslasenda a Braña Nueva y bajamos por la foz de los Cubilones , un rincón sombrío y apenas pisado en el que hay que bajar por el propio cauce del arroyo. La vuelta, por la pista junto al río Infierno y sus pozas. 📏 19 km Distancia 📈 1.300 m Desnivel acumulado 🏔️ 1.429 m Maoñu ⚡ Muy Difícil Tramos sin sendero y maleza y bajada por el cauce de la foz 🔄 Circular Desde La Pesanca (405 m) 📅 2012 Publicada en noviembre ⚠️ Antes de ir Monte privado: el monte que va del Maoñu hasta pasar la cresta de Los Tornos, en la vertiente que cae hacia el río Infierno, es de uso privado y está prohibido»
 - 🔎 «PUENTE LA VIDRE - CUETO LAS VACAS - CUETO CARRASPION Y FOZ DEL RUBÓ  (PARTE 2)»: sin dificultad. Texto del cuadro: « la majada de Sobreviña , la Cueva Negra y la Foz del Rubó , con su senda tallada en la roca, el Pontigo y la senda del Gato de vuelta al puente La Vidre. La subida la contamos en la primera parte . 📏 17 km Circular completa (partes 1 y 2) 📈 1.350 m Desnivel 🏞️ 900 m Majada de Tamandón 🌉 180 m Pontigo Rubó 🔄 Circular Desde el puente La Vidre (Trescares) 📅 Julio 2014 11 de julio ⬅️ Volver a la parte 1 🌄 Esta segunda parte deja atrás las cumbres y se mete de lleno en el valle del Rubó , desde su cabecera hasta su desembocadura en el Cares. Es el tramo más salvaje del día: majadas olvidadas, cana»
@@ -28,7 +28,6 @@
 -    (42 peticiones a su web en 1.2 min)
 - 🐾 Gata con botas: 206 entradas en sus zonas, 206 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
-- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: The read operation timed out; overpass.kumi.systems: The read operation timed out): cumbres de Gata con botas con lo guardado de otras noches.
 - ⛰ Cumbres de Gata con botas: 17 de 19 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 203 en total, 3 sin foto
 - Colaborador «Gata con botas»: sin cambios.
@@ -36,10 +35,10 @@
 -    (quitados 492 puntos de publicidad: capas o nombres que no queremos)
 - ⛰ Caleyando con Cienfuegos: 88 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 4 rutas con corrección a mano
-- 📷 Fotos de Caleyando con Cienfuegos (de su blog): 0 nuevas, 8 sin foto
+- 📷 Fotos de Caleyando con Cienfuegos (de su blog): 10 nuevas, 44 sin foto
 - 📝 Títulos de entradas de Caleyando con Cienfuegos: 467 de 468 (1 no han respondido)
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 658 de 701 puntos con datos de su entrada, 1 no han respondido
-- Colaborador «Caleyando con Cienfuegos»: sin cambios.
+- 🤝 Colaborador «Caleyando con Cienfuegos»: 815 puntos, 51 tracks.
 - 📅 Salidas de la web de Civilu: 0 próximas · ya pasadas: 5
 -    FEMPA: 4 entradas en su canal; agenda con enlaces
 - 📅 Salidas de la web de FEMPA: 1 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 2ª Prueba Copa Asturias de Escalada One Move; 3ª Prueba Copa Asturias de Escalada El Roko
