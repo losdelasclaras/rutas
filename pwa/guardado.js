@@ -103,7 +103,7 @@ function borrar(lst,tit){if(DESH)DESH.fin();const MP=MPI.get(),ts=MPI.tracks().s
   // las fotos (de los puntos y de los puntos de un track grabado) se borran al pasar el plazo de Deshacer
   const fotos=[...qp.filter(p=>p.fo).map(p=>p.id),...qt.flatMap(t=>(t.w||[]).filter(w=>w.fo).map(w=>w.id))];
   const bar=document.createElement("div");bar.className="gdundo";bar.innerHTML=`<span>Borrado «${esc(tit)}»</span><button type="button">Deshacer</button>`;document.body.appendChild(bar);
-  let tm=null;const fin=()=>{clearTimeout(tm);bar.remove();for(const id of fotos)if(MPI.fotoDel)MPI.fotoDel(id);DESH=null};tm=setTimeout(fin,7000);
+  let tm=null;const fin=()=>{clearTimeout(tm);bar.remove();for(const id of fotos)if(MPI.fotoDel)MPI.fotoDel(id);DESH=null};tm=setTimeout(fin,4500);bar.querySelector("span").onclick=fin;   // 29 nov 2026: 4,5 s (antes 7, se hacía largo); tocar el texto lo quita ya
   bar.querySelector("button").onclick=()=>{clearTimeout(tm);bar.remove();DESH=null;
     if(qp.length){MPI.get().push(...qp);if(MPI.guarda)MPI.guarda()}if(qt.length)MPI.saveTracks([...MPI.tracks(),...qt]);render();toast("Recuperado")};
   DESH={fin}}
