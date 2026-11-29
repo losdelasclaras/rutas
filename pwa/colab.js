@@ -322,11 +322,12 @@ for(const c of CO)for(const p of c.p){const k=catCo(p),cum=k==="cumbre";
   const it={c:p[0],r:regAt(p[1],p[2]),a:cum?altCo(p[0],p[3]):null,lat:p[1],lon:p[2],co:c,ci:ALL.length,pp:p,k};
   if(!cum)it.cat=k;
   // ¿lo tenéis también en el grupo? mismo nombre, o muy cerca y con una palabra del nombre en común
+  // 29 nov 2026: o el mismo nombre quitando lo genérico hasta 1,5 km (Cerru l'Tombu = Cerro Tombu a 660 m; Bosque = Hayedo de Purupintu a 1 km)
   const lista=cum?PEAKS:SPOTS,sw=sig(it.c);
   const GR=cum?GRC:GRS;for(const gi of (cum?VGC:VGS)(it.lat,it.lon)){const g=GR[gi];const d=kmd(g,it);if(d>=3)continue;   // 23 nov 2026: solo los del grupo de alrededor (mismo orden y resultado)
     // (dos cimas a menos de 150 m son la misma aunque el nombre vaya en asturiano: Penubina = Peña Ubiña)
     if(distintas(g.c,it.c)&&!(d<.6&&mismoN(g.c,it.c)))continue;
-    if((nk(g.c)===nk(it.c)&&d<3)||(d<(cum?.35:.25)&&[...sig(g.c)].some(w=>sw.has(w)))||(cum&&d<.15)||(d<.6&&pareN(g.c,it.c))){it.both="grupo";it.par=g;g.both=g.both||c.n;(PAR[g.i]=PAR[g.i]||[]).push(it);if(!it.a&&g.a)it.a=g.a;break}}
+    if((nk(g.c)===nk(it.c)&&d<3)||(d<(cum?.35:.25)&&[...sig(g.c)].some(w=>sw.has(w)))||(cum&&d<.15)||(d<.6&&pareN(g.c,it.c))||(d<1.5&&mismoN(g.c,it.c)&&(cum||(catOf(g.c)===catOf(it.c)&&!/senda|ruta/.test(catOf(it.c)+" "+nk(it.c).split(" ")[0]))))){it.both="grupo";it.par=g;g.both=g.both||c.n;(PAR[g.i]=PAR[g.i]||[]).push(it);if(!it.a&&g.a)it.a=g.a;break}}
   ALL.push(it);lista.push(it)}
 for(const c of CO)(c.r||[]).forEach((r,i)=>{ALL.push({c:r[0],r:r[1],lat:r[8][0],lon:r[8][1],co:c,ci:ALL.length,rr:i,k:icoR(r),a:null})});
 // 12 nov 2026: en Explorar, UNA fila por cumbre o lugar aunque esté en varios blogs (la del grupo si la tenéis; si no, la del primer colaborador)
