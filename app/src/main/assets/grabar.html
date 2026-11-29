@@ -307,7 +307,10 @@ function alReves(){REV=!REV;lsS("rev:"+TN,REV?"1":null);prepara();TR[ACT].idx=0;
 function cercaDe(r,p){let best=-1,bd=1e12;const a=Math.max(0,r.idx-60),b=Math.min(r.t.length,r.idx+400);for(let i=a;i<b;i++){const d=dm(p,r.t[i]);if(d<bd){bd=d;best=i}}
   if(bd>300)for(let i=0;i<r.t.length;i++){const d=dm(p,r.t[i]);if(d<bd){bd=d;best=i}}return[best,bd]}
 function sigueA(la,lo){if(!TR[0])return;const p=[la,lo];
-  for(const r of TR)if(r){const[i,d]=cercaDe(r,p);r.idx=i;r.d=d}
+  // 29 nov 2026: hasta que no pasas por el track (a menos de 60 m) no cuenta nada como hecho. Antes, desde lejos, el punto del
+  // track más cercano a ti podía estar a mitad de ruta y salía «4 km hechos» sin haber empezado. Se recuerda 16 h (por si cierras la pantalla).
+  for(const r of TR)if(r){const[i,d]=cercaDe(r,p),k="emp:"+r.n+(r.rev?":r":"");r.d=d;if(d<=60)lsS(k,String(Date.now()));
+    r.emp=Date.now()-(+(lsG(k)||0))<16*3600e3;r.idx=r.emp?i:0}
   // por cuál vas: el principal si estás en él; si no, el secundario si estás en él; si no, el más cercano
   let on=0;if(TR[1]){if(TR[0].d>60&&TR[1].d<=60)on=1;else if(TR[0].d>60&&TR[1].d<TR[0].d)on=1}
   if(TR[1]&&on!==ACT&&Math.min(TR[0].d,TR[1].d)<=60)toast(on?`🟠 Vas por el secundario: «${TR[1].n}»`:`▶ De vuelta al principal: «${TR[0].n}»`);
