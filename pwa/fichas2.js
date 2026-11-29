@@ -126,12 +126,13 @@ function junta(o,ms){const by={},alias=new Set(),keys=[];let foto=o.rs&&o.rs.fin
   o.blogs=o.blogs||[];
   for(const{c,p}of ms){if(nk(p[0])!==nk(o.n))alias.add(p[0]);
     if(p[4]&&/^https?:/.test(p[4])&&!(p[9]||[]).length&&!o.blogs.some(b=>b.u===p[4])&&!((c.bo||{})[p[4]]||{}).oc)o.blogs.push({n:c.n,c:c.c,u:p[4],co:c,p});
-    if(!foto&&p[5]&&/^https?:|\.(jpe?g|png|webp)/i.test(p[5]))foto=p[5];if(o.cum&&COLX.coKey)keys.push(COLX.coKey(c,p[0]));
+    if(!foto&&p[5]&&/^https?:|\.(jpe?g|png|webp)/i.test(p[5]))foto=p[5];if(o.cum&&window.COLX&&COLX.coKey)keys.push(COLX.coKey(c,p[0]));
     const b=by[c.id]||(by[c.id]={n:c.n,c:c.c,cnt:0,y:0,rows:[],its:[],vis:new Set()});
     for(const i of (p[9]||[])){if(b.vis.has(i))continue;b.vis.add(i);const it=COLX.rutaItem(c,i);if(!it)continue;b.rows.push(COLX.rrow(it));b.its.push({c,i});b.cnt++;b.y=Math.max(b.y,it.y||0);
       if(!foto&&c.r&&c.r[i]&&c.r[i][9])foto=c.r[i][9]}}
   // 10 nov 2026: y las rutas de cualquier colaborador cuyo track pasa por la cumbre, aunque no tenga el punto en su mapa
-  if(o.cum&&COLX.pasan){const ks=[];if(o.gi!=null)ks.push("g"+o.gi);for(const{c,p}of ms){const j=c.p.indexOf(p);if(j>=0)ks.push(c.id+":"+j)}
+  if(o.cum&&window.COLX&&COLX.pasan){   // 29 nov: window.COLX (si se toca una ruta antes de que carguen los colaboradores, fallaba)
+const ks=[];if(o.gi!=null)ks.push("g"+o.gi);for(const{c,p}of ms){const j=c.p.indexOf(p);if(j>=0)ks.push(c.id+":"+j)}
     for(const k of ks)for(const{c,i}of COLX.pasan(k)){const b=by[c.id]||(by[c.id]={n:c.n,c:c.c,cnt:0,y:0,rows:[],its:[],vis:new Set()});if(b.vis.has(i))continue;b.vis.add(i);
       const it=COLX.rutaItem(c,i);if(!it)continue;b.rows.push(COLX.rrow(it));b.its.push({c,i});b.cnt++;b.y=Math.max(b.y,it.y||0);if(!foto&&c.r&&c.r[i]&&c.r[i][9])foto=c.r[i][9]}}
   // y las rutas del grupo (con track) que pasan por ella, aunque la cumbre no esté en su punto de My Maps
