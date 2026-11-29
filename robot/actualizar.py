@@ -579,6 +579,14 @@ def alturas_colab(new, old):
         except Exception as e:
             log(f'⚠ No he podido sacar la altura de los puntos del colaborador: {e}'); break
 
+def og_foto(url):
+    # 29 nov 2026: la foto principal (og:image) de una página del blog, para cuando la foto de Google My Maps ya no existe (404)
+    h = get(url)
+    m = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', h) or re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image', h) \
+        or re.search(r'<img[^>]+src=["\']([^"\']+(?:wp-content/uploads|bp\.blogspot\.com|googleusercontent\.com)[^"\']+)', h, re.I)
+    if not m: raise Exception('sin foto en la entrada')
+    return get(html.unescape(m.group(1)), True)
+
 def fotos_colab(cid, new):
     # las fotos de su My Maps se bajan, se reducen y se sirven desde la propia app (las de Google no se dejan ver desde fuera)
     import hashlib
@@ -593,17 +601,21 @@ def fotos_colab(cid, new):
         # el nombre sale del punto (nombre y sitio), no de la dirección de Google, que cambia cada vez que se lee el mapa
         fn = f'{cid}-{hashlib.md5(f"{pt[0]}|{pt[1]}|{pt[2]}".encode()).hexdigest()[:12]}.jpg'
         if not os.path.exists(d + fn):
-            if (mal >= 8 and not nuevas): continue
+            if (mal >= 40 and not nuevas): pt[5] = ''; continue
             try:
                 b = None
-                for v in (u, u.replace('/*/', '/%2A/'), u + ('&' if '?' in u else '?') + 'fife=s1024'):
+                for v in ((u, u.replace('/*/', '/%2A/'), u + ('&' if '?' in u else '?') + 'fife=s1024') if u.startswith('http') else ()):
                     try: b = get(v, True, tries=2); Image.open(io.BytesIO(b)).verify(); break
                     except Exception as e: err = e; b = None
-                if b is None: raise err
+                # 29 nov 2026: si la foto de su My Maps ya no existe (404), la de la entrada de su blog enlazada en el punto
+                if b is None and (pt[4] or '').startswith('http'):
+                    try: b = og_foto(pt[4]); Image.open(io.BytesIO(b)).verify(); err = None
+                    except Exception as e: err = e; b = None
+                if b is None: raise err or Exception('sin foto')
                 im = Image.open(io.BytesIO(b)).convert('RGB'); im.thumbnail((800, 800), Image.LANCZOS)
                 im.save(d + fn, 'JPEG', quality=72, optimize=True, progressive=True); nuevas += 1
             except Exception as e:
-                mal += 1; err = e; continue
+                mal += 1; err = e; pt[5] = ''; continue   # 29 nov: sin foto mejor que una foto rota en la app
         pt[5] = 'colab/' + fn; ok += 1
     if nuevas or mal: log(f'📷 Fotos del colaborador {cid}: {nuevas} nuevas, {ok} en total' + (f', {mal} no se han podido bajar ({err})' if mal else ''))
     usadas = {pt[5][6:] for pt in new.get('p', []) if pt[5].startswith('colab/')}
@@ -679,6 +691,23 @@ def fotos_rutas(co, new):
                 if i < len(rs):
                     while len(rs[i]) < 10: rs[i].append('')
                     if not rs[i][9]: rs[i][9] = p[5]
+    # 29 nov 2026: rutas con la foto aún en Google (Caleyando con Cienfuegos): se baja como las demás; si ya no existe, la de su entrada
+    for r in rs:
+        while len(r) < 10: r.append('')
+        if r[9] and not str(r[9]).startswith('colab/'):
+            fn = f'{co["id"]}r-{hashlib.md5((r[7] or r[0]).encode()).hexdigest()[:12]}.jpg'
+            if not os.path.exists(d + fn):
+                b = None
+                for v in (r[9], str(r[9]).replace('/*/', '/%2A/')):
+                    try: b = get(v, True, tries=2); Image.open(io.BytesIO(b)).verify(); break
+                    except Exception: b = None
+                if b is None and r[7]:
+                    try: b = og_foto(r[7]); Image.open(io.BytesIO(b)).verify()
+                    except Exception: b = None
+                if b is None: r[9] = ''; mal += 1; continue
+                im = Image.open(io.BytesIO(b)).convert('RGB'); im.thumbnail((800, 800), Image.LANCZOS)
+                im.save(d + fn, 'JPEG', quality=72, optimize=True, progressive=True); nuevas += 1
+            r[9] = 'colab/' + fn
     for r in rs:
         while len(r) < 10: r.append('')
         if not r[7] or r[9]: continue
