@@ -121,7 +121,7 @@ const kmT=m=>(m/1000).toLocaleString("es-ES",{minimumFractionDigits:m<10000?2:1,
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let S={activo:false},PTS=[],D=0,YO=null,SIGUE=true,PRIM=true;
 // mapa: el topográfico de la app; los trozos que se ven (y los de la zona del track) se guardan en el móvil y se ven sin cobertura
-const map=L.map("map",{zoomControl:false,attributionControl:true,rotate:true,bearing:0,rotateControl:false,touchRotate:false,shiftKeyRotate:false,pitchDrag:false}).setView([43.1,-5.8],9);
+const map=L.map("map",{zoomControl:false,attributionControl:true,rotate:true,bearing:0,rotateControl:false,touchRotate:true,touchGestures:true,shiftKeyRotate:false,pitchDrag:false}).setView([43.1,-5.8],9);
 map.attributionControl.setPrefix(false);
 const wmts=(svc,layer)=>`https://www.ign.es/wmts/${svc}?service=WMTS&request=GetTile&version=1.0.0&Format=image/jpeg&layer=${layer}&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}`;
 const CAPAS={topo:{n:"Topográfico",d:"OpenTopoMap, curvas de nivel, de toda Europa",l:()=>L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,maxNativeZoom:17,subdomains:"abc",attribution:"© OpenTopoMap (CC-BY-SA) · © OpenStreetMap"})},
@@ -150,17 +150,22 @@ function misMapas(){PANEL="mis";$("sh").classList.add("cmp");const o=zonasG(),zs
       :`<p style="background:#fff4e0;color:#5b3d06;border-radius:12px;padding:10px 12px;font-size:16px">Aún no tienes ningún mapa guardado.</p>`)+
     `<h3 style="margin:16px 0 6px;font-size:18px">⬇ Guardar ${zs.length?"otro":"un"} mapa</h3>`+
     (T.length?`<button class="b2 go" onclick="cierra();bajarZona()">De la zona del track que sigues${TR[0]&&TR[0].n?" («"+esc(String(TR[0].n).slice(0,40))+"»)":""}</button>`:"")+
-    `<button class="b2 ${T.length?"":"go"}" onclick="cierra();bajarVista()">De lo que se ve ahora en el mapa</button>
+    `<button class="b2 ${T.length?"":"go"}" onclick="cierra();bajarVista()">De lo que se ve ahora en el mapa</button><button class="b2" onclick="cierra();bajarTres(${T.length?"'track'":"'vista'"})">Los tres mapas (topográfico, IGN y satélite) ${T.length?"de la zona del track":"de lo que se ve"}</button>
     <p style="font-size:14px;color:#5d6b62;margin:2px 0 8px">Para otra zona: cierra esto, mueve el mapa hasta ella y vuelve aquí. Desde casa, también en el mapa de la app: Capas › «Mapa de una zona para grabar sin cobertura».</p>
-    <button class="b2" onclick="capas()">Elegir el mapa (topográfico, IGN, ortofoto)</button>${window.__deMC?`<button class="b2 go" onclick="window.__deMC=0;cierra();try{Nativo.volver()}catch(e){}">← Volver a Mis cosas</button>`:""}<button class="b2" onclick="window.__deMC=0;cierra()">${window.__deMC?"Ir a la pantalla de grabar":"Cerrar"}</button>`;
+    <button class="b2" onclick="capas()">‹ Elegir el mapa (topográfico, IGN, satélite)</button>${window.__deMC?`<button class="b2 go" onclick="window.__deMC=0;cierra();try{Nativo.volver()}catch(e){}">← Volver a Mis cosas</button>`:""}<button class="b2" onclick="window.__deMC=0;cierra()">${window.__deMC?"Ir a la pantalla de grabar":"Cerrar"}</button>`;
   $("sheet").hidden=false}
 function guardados(){let o={z:[],total:0};try{o=JSON.parse(Nativo.zonas())}catch(e){return""}
   const zs=o.z.slice().reverse();if(!zs.length&&o.total<1e6)return"";
   return`<h3 style="margin:16px 0 4px;font-size:18px">💾 Mapas guardados en el móvil</h3>`+zs.map(z=>`<div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--edge);padding:9px 0"><span style="flex:1"><b>${esc(z.n)}</b><small style="display:block;color:var(--muted)">${z.capa==="varios"?"Los tres mapas":(CAPAS[z.capa]||{n:z.capa}).n} · ${mbT(z.b)} · ${new Date(z.t).toLocaleDateString("es-ES",{day:"numeric",month:"short"})}</small></span><button onclick="borraZ('${z.id}')" style="border:0;background:#fde8e6;color:#b3261e;border-radius:10px;padding:9px 12px;font-weight:800;font-size:15px">🗑 Borrar</button></div>`).join("")+
     `<p style="font-size:14px;color:var(--muted);margin:8px 0 2px">En total ocupan ${mbT(o.total)} (incluye lo que se va guardando del mapa que ves).</p><button class="b2" style="color:#b3261e" onclick="if(confirm('¿Borrar todos los mapas guardados? Sin cobertura no se verá el mapa hasta volver a guardarlo.')){Nativo.borrarTodo();capas();toast('Mapas borrados')}">🗑 Borrar todos los mapas</button>`}
 function borraZ(id){if(!confirm("¿Borrar este mapa guardado?"))return;Nativo.borrarZona(id);PANEL==="mis"?misMapas():capas();toast("Mapa borrado")}
-function capas(){PANEL="capas";$("sh").classList.add("cmp");const ga=guardadoAqui(),nz=zonasG().z.length;$("sh").innerHTML=`<h2>🗺 Mapa</h2><button class="b2" onclick="misMapas()" style="margin:0 0 8px">💾 Tus mapas sin cobertura${nz?" ("+nz+")":""} ›</button>`+sel3(k=>`ponCapa('${k}')`,k=>ga.includes(k)?"💾 Guardado aquí":"")+
-  (T.length?`<button class="b2 go" onclick="cierra();bajarZona()">⬇ Guardar la zona del track, para sin cobertura</button><button class="b2" onclick="cierra();bajarTres('track')">⬇ Guardar los tres mapas de la zona del track</button>`:"")+`<button class="b2 ${T.length?"":"go"}" onclick="cierra();bajarVista()">⬇ Guardar lo que se ve, para sin cobertura</button><button class="b2" onclick="cierra();bajarTres('vista')">⬇ Guardar los tres mapas de lo que se ve</button><p style="font-size:14px;color:#5d6b62;margin:4px 0 8px">Se guarda el mapa elegido de la zona que tienes en pantalla, con más detalle. Para preparar desde casa otra zona: en el mapa de la app, Capas › «Mapa de una zona para grabar sin cobertura».</p>${guardados()}<button class="b2" onclick="cierra()">Cerrar</button><p style="font-size:12px;color:#8a958e;text-align:center;margin:6px 0 0">Versión ${(()=>{try{return Nativo.version()}catch(e){return"?"}})()}</p>`;$("sheet").hidden=false}
+// 29 nov 2026 (Rocío): el panel del mapa, escueto: elegir el mapa y, solo si aquí no está guardado, un botón para guardarlo.
+// Guardar más mapas, los tres a la vez o borrar: en «Tus mapas sin cobertura».
+function capas(){PANEL="capas";$("sh").classList.add("cmp");const ga=guardadoAqui(),nz=zonasG().z.length,ya=ga.includes(CAPA);
+  $("sh").innerHTML=`<h2>🗺 Mapa</h2>`+sel3(k=>`ponCapa('${k}')`,k=>ga.includes(k)?"💾 Guardado aquí":"")+
+  (ya?`<p style="margin:2px 0 8px;font-size:15px;color:#1f6b32;font-weight:700">💾 Este mapa de aquí está guardado: se ve sin cobertura.</p>`
+     :`<button class="b2 go" onclick="cierra();${T.length?"ofreceZona(1)":"bajarVista()"}">⬇ Guardar ${T.length?"la zona del track":"lo que se ve"} para sin cobertura</button>`)+
+  `<button class="b2" onclick="misMapas()">💾 Tus mapas sin cobertura${nz?" ("+nz+")":""} ›</button><button class="b2" onclick="cierra()">Cerrar</button><p style="font-size:12px;color:#8a958e;text-align:center;margin:6px 0 0">Versión ${(()=>{try{return Nativo.version()}catch(e){return"?"}})()}</p>`;$("sheet").hidden=false}
 const seg2B=L.polyline([],{color:"#fff",weight:7,opacity:.8}).addTo(map),seg2L=L.polyline([],{color:"#e8711a",weight:4,opacity:.95,dashArray:"8 6"}).addTo(map);
 const segB=L.polyline([],{color:"#fff",weight:9,opacity:.85}).addTo(map),segL=L.polyline([],{color:"#7b2cbf",weight:5,opacity:.95,dashArray:"10 7"}).addTo(map);
 const lineB=L.polyline([],{color:"#fff",weight:8,opacity:.9}).addTo(map),line=L.polyline([],{color:"#c3262e",weight:5}).addTo(map);
@@ -189,7 +194,14 @@ function rumbo(g){if(!isFinite(g))return;g=(g%360+360)%360;
   RUMBO=RUMBO==null?g:(RUMBO+((((g-RUMBO)%360)+540)%360-180)*.35+360)%360;
   if(ORI==="rumbo"){const nb=(360-RUMBO)%360,d=Math.abs((((nb-map.getBearing())%360)+540)%360-180);if(d>3&&Date.now()-ULTB>120){ULTB=Date.now();map.setBearing(nb)}}
   pintaRumbo()}
-function cambiaOri(){ORI=ORI==="norte"?"rumbo":"norte";try{localStorage.setItem("orienta",ORI)}catch(e){}
+/* 29 nov 2026 (Rocío): el mapa se gira con dos dedos. Si giras a mano con «hacia donde miras» puesto, se queda como lo dejas
+   (deja de girar solo); 🧭 lo vuelve a poner con el norte arriba. */
+let DEDOS=0;map.getContainer().addEventListener("touchstart",e=>{DEDOS=e.touches.length},{passive:true});
+map.getContainer().addEventListener("touchend",e=>{DEDOS=e.touches.length},{passive:true});
+map.on("rotate",()=>{if(DEDOS<2)return;if(ORI==="rumbo"){ORI="norte";try{localStorage.setItem("orienta",ORI)}catch(e){}toast("🧭 Mapa girado a mano · toca 🧭 para el norte arriba")}
+  const n=$("b-nor").querySelector("b");n.style.transform=`rotate(${map.getBearing()}deg)`});
+function cambiaOri(){if(ORI==="norte"&&Math.abs(((map.getBearing()%360)+360)%360)>1&&Math.abs(((map.getBearing()%360)+360)%360-360)>1){map.setBearing(0);$("b-nor").querySelector("b").style.transform="rotate(0deg)";toast("🧭 Norte arriba");return}
+  ORI=ORI==="norte"?"rumbo":"norte";try{localStorage.setItem("orienta",ORI)}catch(e){}
   if(ORI==="norte"){map.setBearing(0);toast("🧭 Norte arriba")}else{if(RUMBO!=null)map.setBearing((360-RUMBO)%360);toast(RUMBO!=null?"🧭 El mapa gira: arriba, hacia donde miras":"🧭 El mapa girará en cuanto el móvil sepa hacia dónde miras");SIGUE=true;if(YO)map.panTo([YO[0],YO[1]])}
   pintaRumbo()}
 map.on("rotate",pintaRumbo);
@@ -537,6 +549,11 @@ function hecho(n,donde,est){const e=esc(n);
   <button class="b2" onclick="cierra()">Cerrar</button>
   <p style="font-size:14px;color:#5d6b62">${donde?"Copia en "+esc(donde)+".":"No se pudo hacer la copia en Descargas, pero la grabación está guardada en la app."}</p>`;$("sheet").hidden=false;refresca()}
 function aviso(t){toast(t,6000)}
+// 29 nov 2026 (Rocío): botón «atrás» de Android: cierra lo que esté abierto (datos, panel del track…); si no hay nada, como 🏠.
+// Antes cerraba esta pantalla y se volvía al mapa de la app, donde no se ve el track que sigues (parecía que se había perdido).
+function atras(){const o2=$("of2");if(o2&&!o2.hidden&&o2.innerHTML){o2.hidden=true;return true}
+  if(!$("sheet").hidden){cierra();return true}if(SEGOPEN){abreSeg();return true}
+  try{Nativo.volver()}catch(e){return false}return true}
 function cierra(){$("sh").classList.remove("cmp");$("sheet").hidden=true;DATOS=false}
 // al abrir: el mapa donde lo dejaste (si hace menos de 12 h) o en lo último grabado / tu última posición, cerca
 (()=>{let v=null;try{v=JSON.parse(localStorage.getItem("vista")||"null")}catch(e){}

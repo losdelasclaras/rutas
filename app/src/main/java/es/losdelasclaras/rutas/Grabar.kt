@@ -333,6 +333,10 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
     override fun onNewIntent(i: Intent?) { super.onNewIntent(i); setIntent(i); desdeIcono = i?.getBooleanExtra("desdeIcono", false) == true; datosDe(i); web.evaluateJavascript("cargaSeguir();refresca();miraZona();window.abrePedido&&abrePedido()", null) }
     override fun onResume() { super.onResume(); aLaApp = false; mirar(); brujula(true); try { web.evaluateJavascript("window.movilListo&&movilListo()", null) } catch (e: Exception) {} }   // al volver de un ajuste, la lista «Preparar el móvil» se pone al día
     override fun onPause() { super.onPause(); soltar(); brujula(false) }
+    /** 29 nov 2026: «atrás» lo decide la pantalla (atras() en grabar.html): cierra lo abierto o hace lo mismo que 🏠. */
+    @Deprecated("") override fun onBackPressed() {
+        try { web.evaluateJavascript("window.atras?atras():false") { r -> if (r != "true") runOnUiThread { aLaApp = true; finish() } } }
+        catch (e: Exception) { aLaApp = true; finish() } }
     /** 19 nov 2026: si se sale de esta pantalla mientras se graba (botón de inicio, otra app, pantalla apagada…) se cierra el
      *  mapa de la app que hubiera quedado detrás (p. ej. tras ir con 🏠 o «Añadir un segundo track»). Así, al tocar el icono,
      *  Android no reabre ese mapa sino que la app arranca de cero y viene aquí. No se hace si se va a la app a propósito. */
