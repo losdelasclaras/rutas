@@ -681,6 +681,16 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
         private fun tamDir(d: File): Long = d.walkTopDown().filter { it.isFile }.sumOf { it.length() }
         /** Lista de zonas guardadas con lo que ocupan, y lo que ocupa todo (también lo que se ha ido viendo). */
         @JavascriptInterface fun pedido(): String { val p = Grab.prefs(this@GrabarActivity); val v = p.getString("pedido", "") ?: ""; p.edit().remove("pedido").apply(); return v }
+        /** 29 nov 2026: mapas que de verdad están en una zona GUARDADA en este punto (no lo que se ha ido viendo, que se borra solo y
+         *  hacía creer que había mapas descargados). Se mira la tesela de este punto, de zoom 8 a 17, en la lista de cada zona. */
+        @JavascriptInterface fun capasZona(la: Double, lo: Double): String {
+            val ks = HashSet<String>(); val a = zl(); for (i in 0 until a.length()) ks.addAll(claves(a.getJSONObject(i)))
+            if (ks.isEmpty()) return "[]"
+            val r = Math.toRadians(la)
+            val out = listOf("topo", "ign", "orto").filter { cp -> (8..17).any { zz -> val n = 1 shl zz; val x = ((lo + 180) / 360 * n).toInt()
+                val y = ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n).toInt(); val key = "$cp/$zz/$x/$y"
+                key in ks && (fichero(key)?.let { it.exists() && it.length() > 0 } ?: false) } }
+            return JSONArray(out).toString() }
         @JavascriptInterface fun zonas(): String {
             val a = zl(); val out = JSONArray()
             for (i in 0 until a.length()) { val o = a.getJSONObject(i); var b = 0L; for (k in claves(o)) b += fichero(k)?.length() ?: 0L

@@ -355,7 +355,9 @@ function bajarTres(que,nm){const b=que==="vista"?map.getBounds():que==="zr"&&ZR?
   try{Nativo.bajar(JSON.stringify(L0),(nm||(que==="track"?TN:"Zona vista el "+new Date().toLocaleDateString("es-ES",{day:"numeric",month:"short"})))+" · 3 mapas")}catch(e){}}
 const MB3=f=>TRES.reduce((a,k)=>a+MB(f,k),0);
 // en 🗺: qué mapas hay guardados donde estás mirando
-function guardadoAqui(){try{const c=map.getCenter();return JSON.parse(Nativo.capasCon(c.lat,c.lng,Math.round(map.getZoom())))}catch(e){return[]}}
+// 29 nov 2026: «Guardado aquí» solo si el punto está dentro de un mapa GUARDADO (Tus mapas sin cobertura). Antes contaba también lo que
+// el móvil va guardando solo de lo que ves (se borra solo y no cubre la zona): parecía que tenías mapas descargados sin tenerlos.
+function guardadoAqui(){try{const c=map.getCenter();return Nativo.capasZona?JSON.parse(Nativo.capasZona(c.lat,c.lng)):[]}catch(e){return[]}}
 function bajarZona(){if(T.length)try{Nativo.bajar(JSON.stringify(listaZona()),TN)}catch(e){}}
 const MB=(n,k)=>Math.max(1,Math.round(n*(k==="topo"?.018:k==="orto"?.035:.03)));
 // al empezar a seguir: ¿guardar el mapa de la zona del track? (si ya está guardado, no se pregunta)
