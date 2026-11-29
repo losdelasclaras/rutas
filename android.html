@@ -26,4 +26,30 @@ ol{text-align:left;padding-left:22px;margin:18px 0}li{margin:10px 0}
 </ol>
 <div class="box"><b>¿Ya tenías la app añadida desde el navegador?</b><br>Quítala de la pantalla de inicio (mantén pulsado el icono › Desinstalar) para no tenerla repetida. Quédate con esta, que es la que graba.</div>
 <div class="box"><b>¿iPhone o no quieres instalar nada?</b><br>Usa la app directamente desde el navegador: <a href="./">losdelasclaras.github.io/rutas</a></div>
-</main></body></html>
+</main>
+<!-- 29 nov 2026 (idea de Dani): al volver aquí después de instalar, se abre la app sola. La app, al abrirse, comprueba su versión
+     (?apk=N): si la instalación no se hubiera hecho, vuelve a salir el aviso azul de versión nueva. -->
+<style>#vuelta[hidden]{display:none!important}</style>
+<div id="vuelta" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9">
+ <div style="background:var(--card,#fff);color:inherit;border-radius:18px;padding:22px 18px;max-width:420px;width:100%;text-align:center">
+  <div style="font-size:44px">✅</div><h2 style="margin:6px 0">¿Ya la has instalado?</h2>
+  <p id="vtx" style="margin:0 0 14px">Abriendo la app en <b id="vs">3</b> s…</p>
+  <a class="big" id="vabre" style="margin:0 0 10px">📲 Abrir Andariega</a>
+  <button id="vno" style="border:0;background:none;font:inherit;font-size:17px;text-decoration:underline;padding:10px;cursor:pointer;color:inherit">Todavía no, sigo instalando</button>
+ </div></div>
+<script>
+(()=>{const APP="intent://losdelasclaras.github.io/rutas/#Intent;scheme=https;package=es.losdelasclaras.rutas;S.browser_fallback_url="+encodeURIComponent("https://losdelasclaras.github.io/rutas/")+";end";
+ const v=document.getElementById("vuelta"),dl=document.querySelector("a.big[download]");let T0=0,cuenta=null;
+ if(!dl||!/Android/i.test(navigator.userAgent))return;
+ document.getElementById("vabre").href=APP;
+ dl.addEventListener("click",()=>{T0=Date.now()});
+ const para=()=>{clearInterval(cuenta);cuenta=null};
+ document.getElementById("vno").onclick=()=>{para();v.hidden=true};
+ document.getElementById("vabre").addEventListener("click",()=>{para();setTimeout(()=>v.hidden=true,1500)});
+ document.addEventListener("visibilitychange",()=>{
+   if(document.hidden){para();return}
+   if(!T0||Date.now()-T0<8000||!v.hidden)return;   // solo al volver del instalador, un rato después de descargar
+   v.hidden=false;let n=3;document.getElementById("vs").textContent=n;document.getElementById("vtx").hidden=false;
+   cuenta=setInterval(()=>{n--;document.getElementById("vs").textContent=n;if(n<=0){para();document.getElementById("vtx").hidden=true;location.href=APP}},1000)});
+})();
+</script></body></html>
