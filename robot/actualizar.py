@@ -922,6 +922,7 @@ def fotos_puntos_blog(co, new):
     nuevas = mal = 0; sin = co.get('foto_sin_mapas')
     for p in new['p']:
         if p[5] or not p[4] or not re.search(r'blogspot\.|/20\d\d/', p[4]): continue
+        if '/search/label/' in p[4]: continue   # 29 nov 2026: un enlace a una etiqueta no es una entrada: su foto sería la de otra ruta
         fn = f'{co["id"]}p{"f" + str(co.get("foto_desde") or "") if sin else ""}-{hashlib.md5(p[4].encode()).hexdigest()[:12]}.jpg'
         if not os.path.exists(d + fn):
             if mal >= 8 and not nuevas: continue
