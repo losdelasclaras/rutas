@@ -1,6 +1,6 @@
-# Informe del robot · 30/11/2026 16:09
+# Informe del robot · 30/11/2026 17:10
 
-**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Camudando'l camín; regeneración forzada
+**Cambios:** foto recuperada; mapa: 2 puntos nuevos o cambiados; fotos del mapa: 2 nuevas, 0 cambiadas, 0 quitadas; correcciones a mano; regeneración forzada
 
 - 🔎 «Pico Maoñu, Monte Moñacos y Foz de los Cubilones»: sin dificultad. Texto del cuadro: «orcada Traslasenda a Braña Nueva y bajamos por la foz de los Cubilones , un rincón sombrío y apenas pisado en el que hay que bajar por el propio cauce del arroyo. La vuelta, por la pista junto al río Infierno y sus pozas. 📏 19 km Distancia 📈 1.300 m Desnivel acumulado 🏔️ 1.429 m Maoñu ⚡ Muy Difícil Tramos sin sendero y maleza y bajada por el cauce de la foz 🔄 Circular Desde La Pesanca (405 m) 📅 2012 Publicada en noviembre ⚠️ Antes de ir Monte privado: el monte que va del Maoñu hasta pasar la cresta de Los Tornos, en la vertiente que cae hacia el río Infierno, es de uso privado y está prohibido»
 - 🔎 «PUENTE LA VIDRE - CUETO LAS VACAS - CUETO CARRASPION Y FOZ DEL RUBÓ  (PARTE 2)»: sin dificultad. Texto del cuadro: « la majada de Sobreviña , la Cueva Negra y la Foz del Rubó , con su senda tallada en la roca, el Pontigo y la senda del Gato de vuelta al puente La Vidre. La subida la contamos en la primera parte . 📏 17 km Circular completa (partes 1 y 2) 📈 1.350 m Desnivel 🏞️ 900 m Majada de Tamandón 🌉 180 m Pontigo Rubó 🔄 Circular Desde el puente La Vidre (Trescares) 📅 Julio 2014 11 de julio ⬅️ Volver a la parte 1 🌄 Esta segunda parte deja atrás las cumbres y se mete de lleno en el valle del Rubó , desde su cabecera hasta su desembocadura en el Cares. Es el tramo más salvaje del día: majadas olvidadas, cana»
@@ -9,10 +9,13 @@
 - 📷 «De La Redondina a Tajadura (LA AGRESTE PEÑAMELLERA PARTE II)»: foto recuperada
 - 🔎 «Bosque de Purupintu desde Orle»: sin dificultad. Texto del cuadro: « circular desde Orlé (Caso) por el corazón de Redes : la foz del ríu Secu, las majadas de Melordaña y Valloseru , los collados de la Becerrera y, como premio, el solitario hayedo de Purupintu por la senda de Los Duernos. 📏 17 km Distancia 📈 +1.150 m Desnivel aprox. ⏱️ 7 h Duración estimada 🏔️ 1.740 m Hombro sobre el Collau Cardiel ⚠️ Media Por distancia, sin pasos técnicos 🔄 Circular Desde Orlé 📍 Orlé (Caso, Asturias) 🗺️ Parque Natural de Redes 📅 Noviembre de 2024 🌲 Los tres hitos del día Foz de Melordaña Por el lecho del arroyo Bloques pulidos que obligan a usar las manos. Majada de Melordaña»
 - Blog: sin entradas nuevas.
-- 🗺️ Mapa: 703 puntos (0 nuevos o movidos, 0 quitados).
-- Fotos de tu mapa: 286, sin cambios.
+- 🗺️ Mapa: 705 puntos (2 nuevos o movidos, 0 quitados).
+-    + Cañón del río Tera
+-    + Senda de los Monjes
+- 📷 Foto nueva en tu mapa: «Cañón del río Tera»
+- 📷 Foto nueva en tu mapa: «Senda de los Monjes»
 - Drive: sin tracks nuevos.
-- ✏️ Correcciones a mano: 105 en total · 2 nuevas o cambiadas
+- ✏️ Correcciones a mano: 111 en total · 6 nuevas o cambiadas
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -23,9 +26,9 @@
 - 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (10): Arenas (Cabrales) - La Trenosa (Cabrales) · Desafío Somiedo 2022 (MDS) · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · pola-gordon-fontanan-la-miezca-barrios · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · Salgueiro_Climb · sotres-pene-main · Vegarrionda (Cangues dOnís) - Peñesanta d'Asturiesl - H.orcada - Enmediu
 - ⛰ Camudando'l camín: 98 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Camudando'l camín: 75 rutas con corrección a mano
-- 🤝 Colaborador «Camudando'l camín»: 152 puntos, 75 tracks.
+- Colaborador «Camudando'l camín»: sin cambios.
 - ⚠ Gata con botas: no he podido leer la lista de todas sus rutas; sigo solo con sus zonas.
--    (42 peticiones a su web en 1.4 min)
+-    (42 peticiones a su web en 1.7 min)
 - 🐾 Gata con botas: 206 entradas en sus zonas, 206 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: The read operation timed out; overpass.kumi.systems: The read operation timed out): cumbres de Gata con botas con lo guardado de otras noches.
@@ -43,4 +46,11 @@
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
 -    FEMPA: 4 entradas en su canal; agenda con enlaces
 - 📅 Salidas de la web de FEMPA: 1 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 2ª Prueba Copa Asturias de Escalada One Move; 3ª Prueba Copa Asturias de Escalada El Roko
-- App regenerada: 384 rutas, 180 con track.
+- ✅ Ruta nueva en la app: «Cañón del río Tera y Senda de los Monjes desde San Martín de Castañeda» · sin track todavía · sin foto
+- 🧵 Track añadido a «Pico Cellón desde Puerto Pajares» (10.0 km, +660 m)
+- 🧵 Track añadido a «Peña Negra y Michu por las brañas de Saliencia y la foz de la Güergola» (14.5 km, +980 m)
+- 🧵 Track añadido a «Sobre el Tambarón desde Ricabo por Trobaniellu y la Foix» (18.2 km, +1350 m)
+- 🧵 Track añadido a «Peña Cerreo y Piedra Nidia desde Tuiza de Arriba» (10.3 km, +980 m)
+- 🧵 Track añadido a «La Felechosa y la Llastrona desde Sena de Luna» (11.0 km, +790 m)
+- 🧵 Track añadido a «BRAÑAS DE SALIENCIA - FOZ DE LOS ARROXOS» (18.6 km, +780 m)
+- App regenerada: 385 rutas, 186 con track.
