@@ -50,7 +50,7 @@ if(mio){const tt=mio.querySelector(".tt");if(tt)tt.textContent="Mis cosas";
   if(g&&g.classList.contains("laygrp"))for(const b of bs)g.appendChild(b)}
 
 // interruptor general de cada colaborador y también del blog (Los de las Claras), para que nadie sea más que otros
-const SW='[data-lay^="co_"],[data-lay="peaks"],[data-lay="spots"],[data-lay="tracks"]',SWV=SW.split(",").map(x=>x+":not([hidden])").join(",");
+const SW='[data-lay^="co_"],[data-lay="peaks"],[data-lay="spots"],[data-lay="tracks"],[data-lay="rsal"]',SWV=SW.split(",").map(x=>x+":not([hidden])").join(",");
 const esT=b=>/_t$/.test(b.dataset.lay)||b.dataset.lay==="tracks";
 function grupos(){return hdrs().map(h=>({h,g:h.nextElementSibling})).filter(x=>x.g&&x.g.classList.contains("laygrp")&&x.g.querySelector(SW))}
 function estado(){for(const{h,g}of grupos()){const bs=[...g.querySelectorAll(SWV)];const on=bs.filter(b=>!esT(b)&&b.getAttribute("aria-pressed")==="true").length;

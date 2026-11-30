@@ -78,7 +78,7 @@ document.documentElement.style.setProperty("--fs",FS);document.documentElement.s
 document.getElementById("fsbtn").textContent=["Aa","Aa+","Aa++"][FSV.indexOf(FS)];
 // capas: la primera vez, solo las cumbres del grupo (y mis marcas); después, lo que dejó la última vez
 // la primera vez (y una vez a todos, nov 2026): solo las cumbres del grupo; lo demás se enciende en Capas
-const LAY=Object.assign({peaks:true,spots:true,tracks:false,mh:true,mq:true,solo:false},store.get("ldc-capas",{}));
+const LAY=Object.assign({peaks:true,spots:true,tracks:false,rsal:false,mh:true,mq:true,solo:false},store.get("ldc-capas",{}));
 if(store.get("ldc-capas2","0")!=="1"){LAY.peaks=true;LAY.spots=false;LAY.tracks=false;LAY.solo=false;store.set("ldc-capas2","1")}
 // nov 2026 (4): una vez a todos y a los nuevos: cumbres y lugares encendidos, tracks apagados; después, lo que deje cada uno
 // (para volver a lo de antes: quitar esta línea y la de colab.js con «ldc-capas3»)
@@ -91,7 +91,7 @@ function sizeMarks(){
   mapEl.classList.toggle("lbl-spots",LAY.spots&&z>=14); // nov 2026: antes 13
   mapEl.classList.toggle("hide-peaks",!LAY.peaks);
   mapEl.classList.toggle("hide-spots",!LAY.spots);
-  setTimeout(syncAllTracks,0);setTimeout(refreshMarks,0);saveLay();
+  setTimeout(syncAllTracks,0);setTimeout(syncRsal,0);setTimeout(refreshMarks,0);saveLay();
 }
 /* capa con todos los tracks (botón «Tracks» de la leyenda) */
 let ALLTRK=null;
@@ -105,6 +105,14 @@ function syncAllTracks(){if(LAY.tracks&&!TRKP){loadTracks().then(syncAllTracks);
       ALLTRK.addLayer(L.polyline(ll,{color:"#6a2bd1",weight:3.5,opacity:.9,renderer:TRC}).bindTooltip(esc(routeTitle(r)),{sticky:true}).on("click",e=>{L.DomEvent.stopPropagation(e);openRoute(r.id)}))})}
   const on=LAY.tracks&&!LAY.solo&&!window.FOLONLY&&map.getZoom()>=8; // con «solo los míos» se ocultan los tracks del blog (el de la ruta abierta sí se ve)
   if(ALLTRK){if(on&&!map.hasLayer(ALLTRK)){ALLTRK.addTo(map);if(TRK)TRK.eachLayer(l=>l.bringToFront&&l.bringToFront())}else if(!on&&map.hasLayer(ALLTRK))ALLTRK.remove()}}
+/* 30 nov 2026 (Jonathan): capa «Rutas (salida)» del grupo: un icono 🥾 en la salida de cada ruta con track, como las de los
+   colaboradores. Apagada al principio; desde zoom 10; se crea la primera vez que se enciende (180 iconos). */
+let RSAL=null;
+function syncRsal(){const on=LAY.rsal&&!LAY.solo&&!window.FOLONLY&&map.getZoom()>=10;
+  if(on&&!RSAL){RSAL=L.layerGroup();R.forEach(r=>{const st=r.gx&&r.gx.st;if(!st||!r.u)return;
+    const m=L.marker(st,{icon:L.divIcon({className:"cpt",html:'<svg viewBox="-12 -12 24 24" style="--cc:#c3262e"><use href="#ic-senda" x="-12" y="-12" width="24" height="24"/></svg>',iconSize:[0,0]}),title:routeTitle(r),riseOnHover:true,zIndexOffset:-60});
+    m.on("click",e=>{L.DomEvent.stopPropagation(e);if(typeof nearMode!=="undefined"&&nearMode){nearAt(st[0],st[1]);return}openRoute(r.id)});RSAL.addLayer(m)})}
+  if(RSAL){if(on&&!map.hasLayer(RSAL))RSAL.addTo(map);else if(!on&&map.hasLayer(RSAL))RSAL.remove()}}
 map.on("zoomend",sizeMarks);
 map.on("moveend",()=>{const c=map.getCenter();const z=zoneAt(c.lat,c.lng);if(z!==ZK){ZK=z;store.set("ldc-zona",z);renderMapbar()}});
 map.on("click",e=>{if(!nearMode)return;const la=e.latlng.lat,lo=e.latlng.lng;nearAt(la,lo,nearestTown(la,lo))});
@@ -178,4 +186,4 @@ function refreshMarks(){store.set("ldc-mh",LAY.mh?"1":"0");store.set("ldc-mq",LA
   for(const i in MK){const el=MK[i].getElement();if(!el)continue;const k=mkKey(P[i]),m=k?MARKS[k]:"";
     el.classList.toggle("mk-h",LAY.mh&&m==="hecha");el.classList.toggle("mk-q",LAY.mq&&m==="quiero");const on=(m==="hecha"&&LAY.mh)||(m==="quiero"&&LAY.mq);el.classList.toggle("mio",on);const tt=MK[i].getTooltip();if(tt)tt.setOpacity(LAY.solo&&!on?0:1)}}
 map.on("layeradd",e=>{if(e.layer instanceof L.Marker){clearTimeout(RMT);RMT=setTimeout(refreshMarks,30)}});
-setTimeout(()=>{for(const k of ["peaks","spots","tracks","mh","mq","solo"]){const b=document.querySelector(`[data-lay="${k}"]`);if(b)b.setAttribute("aria-pressed",LAY[k])}refreshMarks()},0);
+setTimeout(()=>{for(const k of ["peaks","spots","tracks","rsal","mh","mq","solo"]){const b=document.querySelector(`[data-lay="${k}"]`);if(b)b.setAttribute("aria-pressed",LAY[k])}refreshMarks()},0);
