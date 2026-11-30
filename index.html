@@ -1619,7 +1619,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-3b80fcf4.json", "ln": "colab-ln-615c9ed0.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-38332776.json", "ln": "colab-ln-615c9ed0.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -1706,7 +1706,7 @@ function abrir(c,p,k){const[n,la,lo,d,u,f]=p,[F,resto]=ficha(d);const deR=k==="c
   <div class="actions">${u?`<a class="btn primary" href="${esc(u)}" target="_blank" rel="noopener">${/instagram\.com/i.test(u)?"Ver en Instagram":"Leer en "+esc(c.n)}</a>`:""}${deR?"":`<a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">Google Maps</a>`}</div><span data-ll="${la},${lo}" hidden></span>`;
   if(p[9]&&p[9].length&&window.COLX&&COLX.rutaItem)sheet.insertAdjacentHTML("beforeend",`<p class="note">${p[9].length===1?"Está en esta ruta:":"Está en "+p[9].length+" rutas. Elige cuál ver:"}</p><div class="rows">${p[9].map(i=>COLX.rrow(COLX.rutaItem(c,i))).join("")}</div>`);
   {const it=window.COLX&&COLX.byP(p);const rs=it&&it.par?(P[it.par.i].rs||[]).filter(ri=>R[ri].u):[];
-   if(rs.length)sheet.insertAdjacentHTML("beforeend",`<div class="sec"><h3>También del grupo</h3><div class="rows">${rs.map(ri=>rowHTML(R[ri],"",true)).join("")}</div></div>`)}
+   if(rs.length)sheet.insertAdjacentHTML("beforeend",`<div class="sec"><h3>También del grupo</h3><div class="rows">${rs.map(ri=>rowHTML(R[ri],"")).join("")}</div></div>`)}
   if(window.showTrack)showTrack(null);nodes.classed("sel",false);
   sheet.hidden=false;sheet.scrollTop=0;
   // como en las cumbres del grupo: al tocarla se dibuja el track de su ruta (o rutas) y se queda al cerrar la ficha
@@ -1772,11 +1772,11 @@ const grupoDe=m=>CUMM.filter(x=>x!==m&&(x.__sup||x)===(m.__sup||m));
 function tambien(m){if(sheet.hidden||!sheet.querySelector("h2"))return;
   // 27 nov 2026: también los LUGARES (Braña de Mumián de Cienfuegos con la capa del grupo apagada no enseñaba vuestra ruta)
   if(!m.__cum){const it=itDe(m),g=it&&(it.par||(it.dup&&it.dup.par));if(!g||g.i==null||/También en Los de las Claras/.test(sheet.innerHTML))return;
-    const rs=(P[g.i].rs||[]).filter(ri=>R[ri].u);if(rs.length)sheet.insertAdjacentHTML("beforeend",`<div class="sec"><h3>También en Los de las Claras</h3><div class="rows">${rs.map(ri=>rowHTML(R[ri],"",true)).join("")}</div></div>`);return}
+    const rs=(P[g.i].rs||[]).filter(ri=>R[ri].u);if(rs.length)sheet.insertAdjacentHTML("beforeend",`<div class="sec"><h3>También en Los de las Claras</h3><div class="rows">${rs.map(ri=>rowHTML(R[ri],"")).join("")}</div></div>`);return}
   const otros=grupoDe(m),rows=[];
   for(const x of otros){const it=window.COLX&&COLX.byP(x.__p);if(it)rows.push([x.__co.n,COLX.rrow(it)])}
   const g=grpDe(m)||otros.map(grpDe).find(Boolean);
-  if(g&&!/También del grupo|También en Los de las Claras/.test(sheet.innerHTML)){const rs=(P[g.i].rs||[]).filter(ri=>R[ri].u);if(rs.length)sheet.insertAdjacentHTML("beforeend",`<div class="sec"><h3>También en Los de las Claras</h3><div class="rows">${rs.map(ri=>rowHTML(R[ri],"",true)).join("")}</div></div>`)}
+  if(g&&!/También del grupo|También en Los de las Claras/.test(sheet.innerHTML)){const rs=(P[g.i].rs||[]).filter(ri=>R[ri].u);if(rs.length)sheet.insertAdjacentHTML("beforeend",`<div class="sec"><h3>También en Los de las Claras</h3><div class="rows">${rs.map(ri=>rowHTML(R[ri],"")).join("")}</div></div>`)}
   const by={};for(const[n,h]of rows)(by[n] ||= []).push(h);
   for(const[n,hs]of Object.entries(by))sheet.insertAdjacentHTML("beforeend",`<div class="sec"><h3>También en ${esc(n)}</h3><div class="rows">${hs.join("")}</div></div>`)}
 /* ---------- rutas de colaboradores que solo traen el track (p. ej. Rutinas Varias, de Wikiloc) ---------- */
@@ -2063,7 +2063,7 @@ function salidas(){try{
 function salLbl(){if(!SGL)return;const on=map.getZoom()>=14,b=map.getBounds().pad(.2),bc=map.getBounds().pad(.35);
   for(const m of SMK){const d=bc.contains(m.getLatLng());if(d&&!SGL.hasLayer(m))SGL.addLayer(m);else if(!d&&SGL.hasLayer(m))SGL.removeLayer(m)}   // solo los de la pantalla
   SGL.eachLayer(m=>{const ve=on&&b.contains(m.getLatLng());if(ve&&!m.getTooltip())m.bindTooltip(esc(m.__sg.t),{permanent:true,direction:"right",offset:[16,0],className:"lbl",interactive:false});else if(!ve&&m.getTooltip())m.unbindTooltip()})}
-function listaSal(g){const fil=g.l.map(x=>{if(x.g!=null){const r=R[x.g];return{y:r.y||0,h:rowHTML(r,"",true)}}const it=COLX.rutaItem(x.co,x.i);return it?{y:it.y||0,h:COLX.rrow(it)}:null}).filter(Boolean).sort((a,b)=>b.y-a.y);
+function listaSal(g){const fil=g.l.map(x=>{if(x.g!=null){const r=R[x.g];return{y:r.y||0,h:rowHTML(r,"")}}const it=COLX.rutaItem(x.co,x.i);return it?{y:it.y||0,h:COLX.rrow(it)}:null}).filter(Boolean).sort((a,b)=>b.y-a.y);
   sheet.classList.remove("full");sheet._cor=null;
   sheet.innerHTML=`<div class="grab"></div><div class="sheet-head"><h2>${g.l.length} rutas salen de aquí</h2><button class="x" aria-label="Cerrar" data-close>×</button></div>
    <p class="note">${g.t.includes(" · ")?"Cerca de "+esc(g.t.split(" · ")[1])+". ":""}Toca la que quieras ver.</p><div class="rows fpt-rutas">${fil.map(x=>x.h).join("")}</div>`;
@@ -7747,5 +7747,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="30/11 15:34 · 9bb163";window.LDC_BUILD="9bb163ec8c";window.LDC_FUNC="9f692ee2e0";(function(){const B="9bb163ec8c";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="30/11 16:19 · 9cebbc";window.LDC_BUILD="9cebbc27a3";window.LDC_FUNC="aa705cd1d6";(function(){const B="9cebbc27a3";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
 </body></html>
