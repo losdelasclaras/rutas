@@ -1,4 +1,4 @@
-# Informe del robot · 30/11/2026 14:31
+# Informe del robot · 30/11/2026 14:55
 
 **Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Camudando'l camín; regeneración forzada
 
@@ -26,7 +26,7 @@
 - 📷 Fotos de rutas de Camudando'l camín (de su blog): 0 nuevas, 72 en total, 1 sin foto
 - 🤝 Colaborador «Camudando'l camín»: 152 puntos, 73 tracks.
 - ⚠ Gata con botas: no he podido leer la lista de todas sus rutas; sigo solo con sus zonas.
--    (42 peticiones a su web en 1.2 min)
+-    (42 peticiones a su web en 1.3 min)
 - 🐾 Gata con botas: 206 entradas en sus zonas, 206 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: The read operation timed out; overpass.kumi.systems: The read operation timed out): cumbres de Gata con botas con lo guardado de otras noches.
