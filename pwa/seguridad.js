@@ -9,7 +9,7 @@
       un cuadro que obliga a decir «Entiendo el riesgo» (una vez por ruta y sesión), con botón para leer el blog.
    Para quitarlo: borrar 'seguridad' de _mods en pwa/build_pwa.py. */
 (function(){
-const VER="1",KEY="ldc-cond";
+const VER="2",KEY="ldc-cond";   // 30 nov 2026: texto más formal con las ideas de Javi (Caleyando con Cienfuegos) y de otro colaborador: vuelve a salir a todos
 const sh=document.getElementById("sheet");
 const es=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const nn=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -75,15 +75,15 @@ addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(SEL);if(
 /* ---------- 1) condiciones de uso ---------- */
 const CUERPO=`
 <h3>Qué es esta app</h3>
-<p>Una forma de encontrar las rutas que cuentan varios blogs de montaña hechos por aficionados (Los de las Claras y los blogs colaboradores). No es una guía profesional ni un servicio de guías.</p>
+<p>Una recopilación de las rutas publicadas en varios blogs de montaña escritos por aficionados (Los de las Claras y los blogs colaboradores). No es una guía de montaña ni un servicio profesional de guías: cada ruta es la crónica personal y subjetiva de una salida concreta, que se da a conocer sin pretender animar a nadie a realizarla.</p>
 <h3>La información es orientativa</h3>
-<p>Cada ruta cuenta cómo estaba el monte el día que se hizo. Desde entonces pueden haber cambiado los caminos, las señales, los pasos o los permisos (argayos, nieve, vegetación, cierres…). Los tracks y los datos (distancia, desnivel, dificultad, horarios) pueden tener errores. La dificultad es la valoración de quien hizo la ruta y no tiene por qué coincidir con la tuya.</p>
-<h3>Tú decides y tú eres responsable</h3>
-<p>Antes de salir, lee el reportaje completo del blog, infórmate del estado actual de la ruta y de la meteo, y valora con sinceridad tu forma física, tu experiencia y tu equipo. La montaña tiene riesgos que no desaparecen por llevar un track en el móvil. Cada persona es responsable de sus decisiones y de su seguridad, y de la de quienes van a su cargo.</p>
+<p>Cada ruta cuenta cómo estaba el monte el día que se hizo. Desde entonces pueden haber cambiado los caminos, las señales, los pasos o los permisos (argayos, nieve, vegetación, cierres…). El camino elegido pudo deberse a las condiciones de ese día. Los tracks y los datos (distancia, desnivel, dificultad, horarios) pueden tener errores. La dificultad y los tiempos indicados son una apreciación personal de su autor y pueden variar según la forma física, la meteorología, la época del año o el equipo de cada persona.</p>
+<h3>Responsabilidad de cada persona</h3>
+<p>La posible repetición de las rutas y sus consecuencias quedan bajo la responsabilidad exclusiva de quien decida realizarlas. Antes de salir, lee el reportaje completo del blog, infórmate del estado actual de la ruta y de la meteorología, y valora con sinceridad tu forma física, tu experiencia y tu equipo. La montaña tiene riesgos que no desaparecen por llevar un track en el móvil. Cada persona es responsable de sus decisiones y de su seguridad, y de la de quienes van a su cargo.</p>
 <h3>Sin garantías</h3>
 <p>La app y los blogs se ofrecen gratis y tal cual, sin garantía de que la información sea exacta, completa o actual, ni de que la app funcione siempre (cobertura, batería, GPS, errores). No dependas solo de ella: lleva mapa, sabe orientarte y ten un plan para volver.</p>
 <h3>Responsabilidad</h3>
-<p>Quienes hacen esta app y los blogs colaboradores no se hacen responsables de los accidentes, daños, pérdidas o problemas que puedan sufrirse al hacer las rutas o al usar la información de la app, en la medida en que lo permita la ley.</p>
+<p>Quienes hacen esta app y los blogs colaboradores no se hacen responsables de los accidentes, daños, pérdidas o problemas que puedan sufrirse al hacer las rutas o al usar la información de la app, en la medida en que lo permita la ley. Los errores que se detecten se corregirán en cuanto sea posible.</p>
 <h3>Salidas de grupos de montaña</h3>
 <p>Las salidas las organiza cada club, que es quien responde de ellas. La app solo las anuncia.</p>
 <h3>Emergencias</h3>
@@ -93,12 +93,12 @@ const CUERPO=`
 const visto=()=>{try{return localStorage.getItem(KEY)===VER}catch(_){return true}};
 function abre(obligado){
   dlg(`<h2>⛰️ Antes de empezar</h2>
-    <p>Esta app junta rutas de varios blogs de montaña <b>hechos por aficionados</b>. Úsala con cabeza:</p>
-    <ul><li><b>La información es orientativa</b>: el monte cambia y los tracks pueden tener errores.</li>
-    <li><b>Lee el blog</b> antes de ir: un track no te avisa de los pasos peligrosos.</li>
-    <li><b>Tú decides y tú eres responsable</b> de tu seguridad: forma física, experiencia, equipo y meteo.</li>
-    <li>Ni la app ni los blogs se hacen responsables de lo que pase en la montaña.</li>
-    <li class="sg112">En una emergencia, llama al 112 (o usa el botón SOS).</li></ul>
+    <p>Andariega reúne las rutas publicadas en varios blogs de montaña escritos por aficionados. <b>No es una guía de montaña</b>: cada ruta es la crónica personal y subjetiva de una salida, hecha un día y en unas condiciones concretas.</p>
+    <ul><li><b>La información es orientativa.</b> La dificultad y los tiempos son la apreciación de cada autor y pueden variar según la forma física, la meteorología, la época del año o el equipo. El camino elegido pudo deberse a las condiciones de ese día, el terreno cambia y los tracks pueden contener errores.</li>
+    <li><b>Antes de salir, lee la entrada completa del blog.</b> Un track no informa de los pasos peligrosos ni del estado actual del camino.</li>
+    <li><b>La posible repetición de las rutas y sus consecuencias son responsabilidad exclusiva de cada persona</b>, que debe valorar su preparación, su experiencia, su equipo y las condiciones del día.</li>
+    <li>Ni la app ni los blogs pretenden animar a nadie a realizar estas rutas, ni se hacen responsables de lo que ocurra en la montaña. Si encuentras un error, avísanos y lo corregiremos en cuanto podamos.</li>
+    <li class="sg112">En caso de emergencia, llama al 112 (o usa el botón SOS).</li></ul>
     <details><summary>📜 Leer las condiciones de uso completas</summary>${CUERPO}</details>
     <div class="sgb">${obligado?`<button class="sgok" data-sgacepto>Acepto</button>`:`<button class="sgno" data-sgno>Cerrar</button>`}</div>`);
   const a=bg.querySelector("[data-sgacepto]");if(a)a.onclick=()=>{try{localStorage.setItem(KEY,VER)}catch(_){}cierra()};
