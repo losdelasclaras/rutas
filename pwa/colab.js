@@ -426,22 +426,27 @@ document.head.insertAdjacentHTML("beforeend",`<style>.rsoc{display:none!importan
 .salj{position:relative}.salj svg{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 3px #1f2a24,0 2px 6px rgba(0,0,0,.35);background:#fff}
 .salj b{position:absolute;left:8px;top:-22px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#1f2a24;color:#fff;font:800 13px/22px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}</style>`);
 let SGL=null;const SALOC=[],SALG=[],SMK=[];
+// 30 nov 2026 (2): los grupos se calculan una vez por combinación de capas encendidas y se guardan (en el ordenador iba lento al acercar)
+const SCACHE={};
 function salidas(){try{
   if(SGL){SGL.remove();SGL=null}SMK.length=0;for(const m of SALOC){m.__oc=false;if(m._icon)m._icon.classList.remove("rsoc")}SALOC.length=0;SALG.length=0;
-  if(map.getZoom()<10){lbls();return}
-  const ms=[];for(const c of CO){const g=G[c.id+"_r"];if(g&&map.hasLayer(g))for(const m of MKG[c.id+"_r"]||[])ms.push({m,co:c,i:m.__ri})}
-  const rg=window.RSALG&&RSALG();if(rg&&map.hasLayer(rg))rg.eachLayer(m=>ms.push({m,g:m.__r}));
-  const cel={},K=(la,lo)=>Math.floor(la/.002)+"|"+Math.floor(lo/.0027),gr=[];
-  for(const x of ms){const ll=x.m.getLatLng();let dest=null;const a=Math.floor(ll.lat/.002),b=Math.floor(ll.lng/.0027);
-    for(let i=-1;i<=1&&!dest;i++)for(let j=-1;j<=1&&!dest;j++)for(const g of cel[(a+i)+"|"+(b+j)]||[])if(map.distance(g.c,ll)<150){dest=g;break}
-    if(dest)dest.l.push(x);else{const g={c:ll,l:[x]};gr.push(g);(cel[K(ll.lat,ll.lng)] ||= []).push(g)}}
-  SGL=L.layerGroup();
-  for(const g of gr){if(g.l.length<2)continue;SALG.push(g);
-    for(const x of g.l){x.m.__oc=true;SALOC.push(x.m);if(x.m._icon)x.m._icon.classList.add("rsoc");if(x.m.getTooltip())x.m.unbindTooltip()}
-    const n=g.l.length,pu=typeof nearestTown==="function"?nearestTown(g.c.lat,g.c.lng):null;g.t=n+" rutas"+(pu?" · "+pu:"");
-    const mk=L.marker(g.c,{icon:L.divIcon({className:"salj",html:`<svg viewBox="-12 -12 24 24"><use href="#ic-senda" x="-12" y="-12" width="24" height="24"/></svg><b>${n}</b>`,iconSize:[0,0]}),title:g.t,riseOnHover:true,zIndexOffset:-40});
-    mk.on("click",e=>{L.DomEvent.stopPropagation(e);if(typeof nearMode!=="undefined"&&nearMode){nearAt(g.c.lat,g.c.lng);return}listaSal(g)});mk.__sg=g;SMK.push(mk)}
-  SGL.addTo(map);salLbl();lbls()}catch(e){console.warn("salidas",e)}}
+  if(map.getZoom()<10)return
+  const rg=window.RSALG&&RSALG(),act=CO.filter(c=>{const g=G[c.id+"_r"];return g&&map.hasLayer(g)}).map(c=>c.id),conG=!!(rg&&map.hasLayer(rg)),key=act.join(",")+"|"+conG;
+  let C=SCACHE[key];
+  if(!C){const ms=[];for(const c of CO)if(act.includes(c.id))for(const m of MKG[c.id+"_r"]||[])ms.push({m,co:c,i:m.__ri});
+    if(conG)rg.eachLayer(m=>ms.push({m,g:m.__r}));
+    const cel={},K=(la,lo)=>Math.floor(la/.002)+"|"+Math.floor(lo/.0027),gr=[];
+    for(const x of ms){const ll=x.m.getLatLng();let dest=null;const a=Math.floor(ll.lat/.002),b=Math.floor(ll.lng/.0027);
+      for(let i=-1;i<=1&&!dest;i++)for(let j=-1;j<=1&&!dest;j++)for(const g of cel[(a+i)+"|"+(b+j)]||[])if(map.distance(g.c,ll)<150){dest=g;break}
+      if(dest)dest.l.push(x);else{const g={c:ll,l:[x]};gr.push(g);(cel[K(ll.lat,ll.lng)] ||= []).push(g)}}
+    C={gs:[],mks:[]};
+    for(const g of gr){if(g.l.length<2)continue;C.gs.push(g);
+      const n=g.l.length,pu=typeof nearestTown==="function"?nearestTown(g.c.lat,g.c.lng):null;g.t=n+" rutas"+(pu?" · "+pu:"");
+      const mk=L.marker(g.c,{icon:L.divIcon({className:"salj",html:`<svg viewBox="-12 -12 24 24"><use href="#ic-senda" x="-12" y="-12" width="24" height="24"/></svg><b>${n}</b>`,iconSize:[0,0]}),title:g.t,riseOnHover:true,zIndexOffset:-40});
+      mk.on("click",e=>{L.DomEvent.stopPropagation(e);if(typeof nearMode!=="undefined"&&nearMode){nearAt(g.c.lat,g.c.lng);return}listaSal(g)});mk.__sg=g;C.mks.push(mk)}
+    SCACHE[key]=C}
+  for(const g of C.gs){SALG.push(g);for(const x of g.l){x.m.__oc=true;SALOC.push(x.m);if(x.m._icon)x.m._icon.classList.add("rsoc");if(x.m.getTooltip())x.m.unbindTooltip()}}
+  SMK.push(...C.mks);SGL=L.layerGroup().addTo(map);salLbl()}catch(e){console.warn("salidas",e)}}
 function salLbl(){if(!SGL)return;const on=map.getZoom()>=14,b=map.getBounds().pad(.2),bc=map.getBounds().pad(.35);
   for(const m of SMK){const d=bc.contains(m.getLatLng());if(d&&!SGL.hasLayer(m))SGL.addLayer(m);else if(!d&&SGL.hasLayer(m))SGL.removeLayer(m)}   // solo los de la pantalla
   SGL.eachLayer(m=>{const ve=on&&b.contains(m.getLatLng());if(ve&&!m.getTooltip())m.bindTooltip(esc(m.__sg.t),{permanent:true,direction:"right",offset:[16,0],className:"lbl",interactive:false});else if(!ve&&m.getTooltip())m.unbindTooltip()})}
