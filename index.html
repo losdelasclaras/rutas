@@ -614,10 +614,34 @@ function showMe(lat,lon,acc){if(meDot)meDot.remove();if(meAcc){meAcc.remove();me
   meDot=L.marker([lat,lon],{pane:"yo",interactive:false,keyboard:false,icon:L.divIcon({className:"yodot",html:"<b></b><i></i>",iconSize:[0,0]})}).addTo(map)}
 /* track del GPX: solo se dibuja con la ruta abierta */
 let TRK=null,SHOWN=null;
+/* 30 nov 2026 (idea de Javi, como la app del IGN): track por colores según la pendiente, en el sentido del track.
+   Subida: verde casi llano (<3 %) · amarillo ligera (3-10) · naranja fuerte (10-20) · rojo extrema (>20). Bajada: verde leve (hasta 10) ·
+   azul claro acusada (10-20) · azul intenso muy acusada (>20). Cada ~100 m, altura suavizada. Sin alturas: el color de siempre.
+   Se puede apagar (ldc-pendcol=0) desde la leyenda del perfil. La pantalla de grabar del APK hace lo mismo. */
+window.PEND=(()=>{const COL=["#2e9e44","#f2c200","#f07c00","#d7191c","#5aa9e6","#1f3fb4"],NOM=["Casi llano o bajada leve","Subida ligera","Subida fuerte","Subida extrema","Bajada acusada","Bajada muy acusada"];
+  const on=()=>store.get("ldc-pendcol","1")!=="0";
+  function tramos(t){if(!t||t.length<3||t.filter(p=>p[2]!=null&&isFinite(p[2])).length<t.length*.8)return null;
+    const e=t.map(p=>p[2]);let last=e.find(x=>x!=null);for(let i=0;i<e.length;i++){if(e[i]==null)e[i]=last;else last=e[i]}
+    const d=[0];for(let i=1;i<t.length;i++)d.push(d[i-1]+map.distance([t[i-1][0],t[i-1][1]],[t[i][0],t[i][1]]));
+    const es=[];let a=0,b=0,sum=0;for(let i=0;i<t.length;i++){while(b<t.length&&d[b]-d[i]<=60){sum+=e[b];b++}while(d[i]-d[a]>60){sum-=e[a];a++}es.push(sum/(b-a))}
+    const cl=g=>g>=20?3:g>=10?2:g>=3?1:g<=-20?5:g<=-10?4:0,out=[];let i0=0;
+    while(i0<t.length-1){let i1=i0+1;while(i1<t.length-1&&d[i1]-d[i0]<100)i1++;const dd=d[i1]-d[i0],g=dd>0?(es[i1]-es[i0])/dd*100:0,c=cl(g);
+      const seg=t.slice(i0,i1+1).map(p=>[p[0],p[1]]),u=out[out.length-1];if(u&&u.c===c)u.ll.push(...seg.slice(1));else out.push({c,ll:seg});i0=i1}
+    return out}
+  // las líneas de color (o null si no se puede o está apagado)
+  function lineas(t,w){if(!on())return null;const tr=tramos(t);if(!tr)return null;return tr.map(x=>L.polyline(x.ll,{color:COL[x.c],weight:w||5,opacity:.97,interactive:false}))}
+  function leyenda(){return`<div class="pendley" style="margin:6px 0 4px;font-size:13.5px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Colores del track:</b>
+    <button class="mpb" data-pendt style="font-size:13px;padding:4px 10px">${on()?"🎨 Por pendiente · cambiar a uno solo":"Uno solo · cambiar a por pendiente"}</button></div>
+    ${on()?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:6px;font-weight:600">${NOM.map((n,i)=>`<span style="display:flex;align-items:center;gap:6px"><i style="flex:none;width:20px;height:6px;border-radius:3px;background:${COL[i]}"></i>${n}</span>`).join("")}</div>`:""}</div>`}
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pendt]");if(!b)return;store.set("ldc-pendcol",on()?"0":"1");
+    const L0=b.closest(".pendley");if(L0)L0.outerHTML=leyenda();if(SHOWN)showTrack(SHOWN);if(window.COLX&&COLX.repinta)COLX.repinta();
+    if(typeof toast==="function")toast(on()?"🎨 Track con colores de pendiente":"Track de un solo color")});
+  return{tramos,lineas,leyenda,on}})();
 window.showTrack=function(r){if(TRK){TRK.remove();TRK=null}SHOWN=r;if(r&&r.gx&&!r.gx.ln){loadTracks().then(ok=>{if(ok&&SHOWN===r)showTrack(r)});return}
   if(!r||!r.gx||!r.gx.ln||!r.gx.ln.length)return;
   const ll=r.gx.ln.map(p=>[p[0],p[1]]);
-  TRK=L.layerGroup([L.polyline(ll,{color:"#fff",weight:7,opacity:.9,interactive:false}),L.polyline(ll,{color:"#c3262e",weight:4,opacity:.95,interactive:false}),
+  const pc=PEND.lineas(r.gx.ln,4.5);
+  TRK=L.layerGroup([L.polyline(ll,{color:"#fff",weight:7,opacity:.9,interactive:false}),...(pc||[L.polyline(ll,{color:"#c3262e",weight:4,opacity:.95,interactive:false})]),
     L.circleMarker(ll[0],{radius:7,color:"#fff",weight:2,fillColor:"#2a7a3b",fillOpacity:1,interactive:false}).bindTooltip("Inicio",{direction:"top"})]).addTo(map);
   setTimeout(()=>{const el=mapEl.getBoundingClientRect(),wide=el.width>=860,sh=document.getElementById("sheet");
     const pb=!wide&&sh&&!sh.hidden?Math.min(el.height*0.62,sh.offsetHeight)+16:24;
@@ -1593,7 +1617,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-fb7a0531.json", "ln": "colab-ln-2fe7595f.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-3eeaae53.json", "ln": "colab-ln-0158fb13.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -1759,8 +1783,10 @@ function pintaTracks(c){const g=G[c.id+"_t"];if(!g||g.__ok)return;g.__ok=1;linea
   ls.forEach((ll,i)=>{if(!ll||ll.length<2)return;g.addLayer(L.polyline(ll,{color:"#fff",weight:5.5,opacity:.8,interactive:false,renderer:TRC}));
     g.addLayer(L.polyline(ll,{color:c.c,weight:3,opacity:.9,renderer:TRC}).bindTooltip(esc(c.r[i][0]),{sticky:true}).on("click",e=>{L.DomEvent.stopPropagation(e);abrirR(c,i)}))})})}
 let TRCO=null;
+let PCO=null;
 function pintaCo(c,ls,noms,extra,nofit){if(TRCO){TRCO.remove();TRCO=null}const L0=[];
-  ls.forEach((ll,j)=>{L0.push(L.polyline(ll,{color:"#fff",weight:8,opacity:.95,interactive:false}),L.polyline(ll,{color:c.c,weight:5,opacity:1}).bindTooltip(esc(noms[j]||""),{sticky:true}),
+  PCO=[c,ls,noms,extra];   // 30 nov: colores por pendiente (PEND, map_leaflet.js) cuando es una sola ruta con alturas
+  ls.forEach((ll,j)=>{const pc=ls.length===1&&window.PEND?PEND.lineas(ll,5):null;L0.push(L.polyline(ll,{color:"#fff",weight:8,opacity:.95,interactive:false}),...(pc||[]),L.polyline(ll,{color:c.c,weight:5,opacity:pc?0:1}).bindTooltip(esc(noms[j]||""),{sticky:true}),
     L.circleMarker(ll[0],{radius:7,color:"#fff",weight:2,fillColor:"#2a7a3b",fillOpacity:1,interactive:false}).bindTooltip("Salida",{direction:"top"}))});
   TRCO=L.layerGroup(L0).addTo(map);if(nofit)return;
   const b=L.latLngBounds(ls.flat().map(q=>[q[0],q[1]]));if(extra)b.extend(extra);
@@ -1977,7 +2003,7 @@ function nivelCo(s){s=String(s||"");const m=/MIDE\s*\d\s*-\s*\d\s*-\s*\d\s*-\s*(
 // 23 nov 2026: blogs sin la fecha en la dirección (WordPress de Al filo de lo improbable): el año viene aparte (c.fy = {enlace: año}), sin mes
 const fyCo=(c,u)=>{const y=u&&c&&c.fy&&c.fy[u];return y?[0,y,""]:null};
 // 23 nov 2026: correcciones a mano de una entrada de blog sin track (c.bo = {enlace: {n, f, di, oc, o}}; lo pone el robot)
-const boCo=(c,u)=>(u&&c&&c.bo&&c.bo[u])||null;COLX.bo=boCo;COLX.nivel=nivelCo;   // 27 nov: para el punto de color de la dificultad en las entradas sin track (fichas2.js)
+const boCo=(c,u)=>(u&&c&&c.bo&&c.bo[u])||null;COLX.bo=boCo;COLX.nivel=nivelCo;COLX.repinta=()=>{if(TRCO&&PCO&&PCO[1].length===1){const k=TRCO.__i;pintaCo(PCO[0],PCO[1],PCO[2],PCO[3],true);TRCO.__i=k}};   // 27 nov: para el punto de color de la dificultad en las entradas sin track (fichas2.js)
 const feBo=(c,u)=>{const b=boCo(c,u),m=b&&b.f&&/^(\d{4})-(\d{2})/.exec(b.f);return m?[0,m[1],m[2]]:null};COLX.feBo=feBo;
 const RUT=[];
 for(const it of ALL){if(it.rr!=null){const r=it.co.r[it.rr],dm=(/(\d[\d.]*)/.exec(r[4])||[])[1];const fe=/^(\d{4})(?:-(\d{2}))?/.exec(r[10]||"");RUT.push(Object.assign(Object.create(it),{cox:1,p:[],y:fe?+fe[1]:null,m:fe&&fe[2]?+fe[2]:null,gx:1,iv:/raqueta|nieve|invern/i.test(r[2]+" "+r[0])?1:0,nivd:nivelCo(r[5]),km:r[3]?r[3].replace(/\s*km/i," km"):"",de:dm?"+"+dm+" m":"",txt:norm(r[0]+" "+r[1]+" "+r[2])}));continue}
@@ -5544,7 +5570,7 @@ function conPuntos(g){let sv=profSVG(g);const w=g.w||[];if(!w.length)return sv;
   const c=w.map((q,i)=>{const cx=x(q[3]),cy=y(alt(q[3]));return`<g><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="9" fill="#e8711a" stroke="#fff" stroke-width="2"/><text x="${cx.toFixed(1)}" y="${(cy+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${i+1}</text></g>`}).join("");
   const k=sv.lastIndexOf("</svg>");return sv.slice(0,k)+c+sv.slice(k)}
 const puntosG=(g,id)=>g&&g.w&&g.w.length?`<div class="sec frwp" data-frw="${id}"><h3>Puntos del track (${g.w.length})</h3>${g.w.map((q,i)=>`<button class="frwr" data-frwi="${i}"><b>${i+1}</b><span>${esc(q[0])}<small>km ${String(q[3]).replace(".",",")}${q[4]!=null?" · "+Number(q[4]).toLocaleString("es-ES")+" m":""}</small></span></button>`).join("")}</div>`:"";
-const perfilHTML=(g,suyo)=>g&&g.pf&&g.pf.length?`<div class="sec"><h3>Perfil</h3>${conPuntos(g)}<p class="note" style="margin:4px 0 8px">${g.dib?`<span class="frdibn">✏️ Track dibujado, orientativo.</span> `:""}Según ${suyo?"su":"el"} track: ${fmtKm(g.km)} · +${Number(g.up).toLocaleString("es-ES")} m de subida${g.mx?" · punto más alto "+Number(g.mx).toLocaleString("es-ES")+" m":""}.</p></div>`:"";
+const perfilHTML=(g,suyo)=>g&&g.pf&&g.pf.length?`<div class="sec"><h3>Perfil</h3>${conPuntos(g)}${window.PEND?PEND.leyenda():""}<p class="note" style="margin:4px 0 8px">${g.dib?`<span class="frdibn">✏️ Track dibujado, orientativo.</span> `:""}Según ${suyo?"su":"el"} track: ${fmtKm(g.km)} · +${Number(g.up).toLocaleString("es-ES")} m de subida${g.mx?" · punto más alto "+Number(g.mx).toLocaleString("es-ES")+" m":""}.</p></div>`:"";
 // otras rutas por la zona: del grupo y de los colaboradores, a menos de 25 km de la salida
 function otras(lat,lon,sinR,sinCo){const dk=(a,b,c,e)=>Math.hypot((a-c)*111.2,(b-e)*111.2*Math.cos(a*Math.PI/180));
   const ng=(typeof nearestRoutes==="function"?sortNear(nearestRoutes(lat,lon,3,sinR==null?-1:sinR)):[]).filter(x=>x.d<25);
@@ -7685,5 +7711,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="30/11 12:18 · cd3016";window.LDC_BUILD="cd3016c7d4";window.LDC_FUNC="dcbc58f2ce";(function(){const B="cd3016c7d4";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="30/11 14:17 · eaf86a";window.LDC_BUILD="eaf86ada0b";window.LDC_FUNC="1a9cb27868";(function(){const B="eaf86ada0b";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
 </body></html>
