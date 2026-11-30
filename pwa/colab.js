@@ -88,7 +88,7 @@ function abrir(c,p,k){const[n,la,lo,d,u,f]=p,[F,resto]=ficha(d);const deR=k==="c
   <div class="actions">${u?`<a class="btn primary" href="${esc(u)}" target="_blank" rel="noopener">${/instagram\.com/i.test(u)?"Ver en Instagram":"Leer en "+esc(c.n)}</a>`:""}${deR?"":`<a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">Google Maps</a>`}</div><span data-ll="${la},${lo}" hidden></span>`;
   if(p[9]&&p[9].length&&window.COLX&&COLX.rutaItem)sheet.insertAdjacentHTML("beforeend",`<p class="note">${p[9].length===1?"Está en esta ruta:":"Está en "+p[9].length+" rutas. Elige cuál ver:"}</p><div class="rows">${p[9].map(i=>COLX.rrow(COLX.rutaItem(c,i))).join("")}</div>`);
   {const it=window.COLX&&COLX.byP(p);const rs=it&&it.par?(P[it.par.i].rs||[]).filter(ri=>R[ri].u):[];
-   if(rs.length)sheet.insertAdjacentHTML("beforeend",`<div class="sec"><h3>También del grupo</h3><div class="rows">${rs.map(ri=>rowHTML(R[ri],"",true)).join("")}</div></div>`)}
+   if(rs.length)sheet.insertAdjacentHTML("beforeend",`<div class="sec"><h3>También del grupo</h3><div class="rows">${rs.map(ri=>rowHTML(R[ri],"")).join("")}</div></div>`)}
   if(window.showTrack)showTrack(null);nodes.classed("sel",false);
   sheet.hidden=false;sheet.scrollTop=0;
   // como en las cumbres del grupo: al tocarla se dibuja el track de su ruta (o rutas) y se queda al cerrar la ficha
@@ -154,11 +154,11 @@ const grupoDe=m=>CUMM.filter(x=>x!==m&&(x.__sup||x)===(m.__sup||m));
 function tambien(m){if(sheet.hidden||!sheet.querySelector("h2"))return;
   // 27 nov 2026: también los LUGARES (Braña de Mumián de Cienfuegos con la capa del grupo apagada no enseñaba vuestra ruta)
   if(!m.__cum){const it=itDe(m),g=it&&(it.par||(it.dup&&it.dup.par));if(!g||g.i==null||/También en Los de las Claras/.test(sheet.innerHTML))return;
-    const rs=(P[g.i].rs||[]).filter(ri=>R[ri].u);if(rs.length)sheet.insertAdjacentHTML("beforeend",`<div class="sec"><h3>También en Los de las Claras</h3><div class="rows">${rs.map(ri=>rowHTML(R[ri],"",true)).join("")}</div></div>`);return}
+    const rs=(P[g.i].rs||[]).filter(ri=>R[ri].u);if(rs.length)sheet.insertAdjacentHTML("beforeend",`<div class="sec"><h3>También en Los de las Claras</h3><div class="rows">${rs.map(ri=>rowHTML(R[ri],"")).join("")}</div></div>`);return}
   const otros=grupoDe(m),rows=[];
   for(const x of otros){const it=window.COLX&&COLX.byP(x.__p);if(it)rows.push([x.__co.n,COLX.rrow(it)])}
   const g=grpDe(m)||otros.map(grpDe).find(Boolean);
-  if(g&&!/También del grupo|También en Los de las Claras/.test(sheet.innerHTML)){const rs=(P[g.i].rs||[]).filter(ri=>R[ri].u);if(rs.length)sheet.insertAdjacentHTML("beforeend",`<div class="sec"><h3>También en Los de las Claras</h3><div class="rows">${rs.map(ri=>rowHTML(R[ri],"",true)).join("")}</div></div>`)}
+  if(g&&!/También del grupo|También en Los de las Claras/.test(sheet.innerHTML)){const rs=(P[g.i].rs||[]).filter(ri=>R[ri].u);if(rs.length)sheet.insertAdjacentHTML("beforeend",`<div class="sec"><h3>También en Los de las Claras</h3><div class="rows">${rs.map(ri=>rowHTML(R[ri],"")).join("")}</div></div>`)}
   const by={};for(const[n,h]of rows)(by[n] ||= []).push(h);
   for(const[n,hs]of Object.entries(by))sheet.insertAdjacentHTML("beforeend",`<div class="sec"><h3>También en ${esc(n)}</h3><div class="rows">${hs.join("")}</div></div>`)}
 /* ---------- rutas de colaboradores que solo traen el track (p. ej. Rutinas Varias, de Wikiloc) ---------- */
@@ -445,7 +445,7 @@ function salidas(){try{
 function salLbl(){if(!SGL)return;const on=map.getZoom()>=14,b=map.getBounds().pad(.2),bc=map.getBounds().pad(.35);
   for(const m of SMK){const d=bc.contains(m.getLatLng());if(d&&!SGL.hasLayer(m))SGL.addLayer(m);else if(!d&&SGL.hasLayer(m))SGL.removeLayer(m)}   // solo los de la pantalla
   SGL.eachLayer(m=>{const ve=on&&b.contains(m.getLatLng());if(ve&&!m.getTooltip())m.bindTooltip(esc(m.__sg.t),{permanent:true,direction:"right",offset:[16,0],className:"lbl",interactive:false});else if(!ve&&m.getTooltip())m.unbindTooltip()})}
-function listaSal(g){const fil=g.l.map(x=>{if(x.g!=null){const r=R[x.g];return{y:r.y||0,h:rowHTML(r,"",true)}}const it=COLX.rutaItem(x.co,x.i);return it?{y:it.y||0,h:COLX.rrow(it)}:null}).filter(Boolean).sort((a,b)=>b.y-a.y);
+function listaSal(g){const fil=g.l.map(x=>{if(x.g!=null){const r=R[x.g];return{y:r.y||0,h:rowHTML(r,"")}}const it=COLX.rutaItem(x.co,x.i);return it?{y:it.y||0,h:COLX.rrow(it)}:null}).filter(Boolean).sort((a,b)=>b.y-a.y);
   sheet.classList.remove("full");sheet._cor=null;
   sheet.innerHTML=`<div class="grab"></div><div class="sheet-head"><h2>${g.l.length} rutas salen de aquí</h2><button class="x" aria-label="Cerrar" data-close>×</button></div>
    <p class="note">${g.t.includes(" · ")?"Cerca de "+esc(g.t.split(" · ")[1])+". ":""}Toca la que quieras ver.</p><div class="rows fpt-rutas">${fil.map(x=>x.h).join("")}</div>`;
