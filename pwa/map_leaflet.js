@@ -150,10 +150,34 @@ function showMe(lat,lon,acc){if(meDot)meDot.remove();if(meAcc){meAcc.remove();me
   meDot=L.marker([lat,lon],{pane:"yo",interactive:false,keyboard:false,icon:L.divIcon({className:"yodot",html:"<b></b><i></i>",iconSize:[0,0]})}).addTo(map)}
 /* track del GPX: solo se dibuja con la ruta abierta */
 let TRK=null,SHOWN=null;
+/* 30 nov 2026 (idea de Javi, como la app del IGN): track por colores según la pendiente, en el sentido del track.
+   Subida: verde casi llano (<3 %) · amarillo ligera (3-10) · naranja fuerte (10-20) · rojo extrema (>20). Bajada: verde leve (hasta 10) ·
+   azul claro acusada (10-20) · azul intenso muy acusada (>20). Cada ~100 m, altura suavizada. Sin alturas: el color de siempre.
+   Se puede apagar (ldc-pendcol=0) desde la leyenda del perfil. La pantalla de grabar del APK hace lo mismo. */
+window.PEND=(()=>{const COL=["#2e9e44","#f2c200","#f07c00","#d7191c","#5aa9e6","#1f3fb4"],NOM=["Casi llano o bajada leve","Subida ligera","Subida fuerte","Subida extrema","Bajada acusada","Bajada muy acusada"];
+  const on=()=>store.get("ldc-pendcol","1")!=="0";
+  function tramos(t){if(!t||t.length<3||t.filter(p=>p[2]!=null&&isFinite(p[2])).length<t.length*.8)return null;
+    const e=t.map(p=>p[2]);let last=e.find(x=>x!=null);for(let i=0;i<e.length;i++){if(e[i]==null)e[i]=last;else last=e[i]}
+    const d=[0];for(let i=1;i<t.length;i++)d.push(d[i-1]+map.distance([t[i-1][0],t[i-1][1]],[t[i][0],t[i][1]]));
+    const es=[];let a=0,b=0,sum=0;for(let i=0;i<t.length;i++){while(b<t.length&&d[b]-d[i]<=60){sum+=e[b];b++}while(d[i]-d[a]>60){sum-=e[a];a++}es.push(sum/(b-a))}
+    const cl=g=>g>=20?3:g>=10?2:g>=3?1:g<=-20?5:g<=-10?4:0,out=[];let i0=0;
+    while(i0<t.length-1){let i1=i0+1;while(i1<t.length-1&&d[i1]-d[i0]<100)i1++;const dd=d[i1]-d[i0],g=dd>0?(es[i1]-es[i0])/dd*100:0,c=cl(g);
+      const seg=t.slice(i0,i1+1).map(p=>[p[0],p[1]]),u=out[out.length-1];if(u&&u.c===c)u.ll.push(...seg.slice(1));else out.push({c,ll:seg});i0=i1}
+    return out}
+  // las líneas de color (o null si no se puede o está apagado)
+  function lineas(t,w){if(!on())return null;const tr=tramos(t);if(!tr)return null;return tr.map(x=>L.polyline(x.ll,{color:COL[x.c],weight:w||5,opacity:.97,interactive:false}))}
+  function leyenda(){return`<div class="pendley" style="margin:6px 0 4px;font-size:13.5px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Colores del track:</b>
+    <button class="mpb" data-pendt style="font-size:13px;padding:4px 10px">${on()?"🎨 Por pendiente · cambiar a uno solo":"Uno solo · cambiar a por pendiente"}</button></div>
+    ${on()?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:6px;font-weight:600">${NOM.map((n,i)=>`<span style="display:flex;align-items:center;gap:6px"><i style="flex:none;width:20px;height:6px;border-radius:3px;background:${COL[i]}"></i>${n}</span>`).join("")}</div>`:""}</div>`}
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pendt]");if(!b)return;store.set("ldc-pendcol",on()?"0":"1");
+    const L0=b.closest(".pendley");if(L0)L0.outerHTML=leyenda();if(SHOWN)showTrack(SHOWN);if(window.COLX&&COLX.repinta)COLX.repinta();
+    if(typeof toast==="function")toast(on()?"🎨 Track con colores de pendiente":"Track de un solo color")});
+  return{tramos,lineas,leyenda,on}})();
 window.showTrack=function(r){if(TRK){TRK.remove();TRK=null}SHOWN=r;if(r&&r.gx&&!r.gx.ln){loadTracks().then(ok=>{if(ok&&SHOWN===r)showTrack(r)});return}
   if(!r||!r.gx||!r.gx.ln||!r.gx.ln.length)return;
   const ll=r.gx.ln.map(p=>[p[0],p[1]]);
-  TRK=L.layerGroup([L.polyline(ll,{color:"#fff",weight:7,opacity:.9,interactive:false}),L.polyline(ll,{color:"#c3262e",weight:4,opacity:.95,interactive:false}),
+  const pc=PEND.lineas(r.gx.ln,4.5);
+  TRK=L.layerGroup([L.polyline(ll,{color:"#fff",weight:7,opacity:.9,interactive:false}),...(pc||[L.polyline(ll,{color:"#c3262e",weight:4,opacity:.95,interactive:false})]),
     L.circleMarker(ll[0],{radius:7,color:"#fff",weight:2,fillColor:"#2a7a3b",fillOpacity:1,interactive:false}).bindTooltip("Inicio",{direction:"top"})]).addTo(map);
   setTimeout(()=>{const el=mapEl.getBoundingClientRect(),wide=el.width>=860,sh=document.getElementById("sheet");
     const pb=!wide&&sh&&!sh.hidden?Math.min(el.height*0.62,sh.offsetHeight)+16:24;

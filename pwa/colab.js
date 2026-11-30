@@ -167,8 +167,10 @@ function pintaTracks(c){const g=G[c.id+"_t"];if(!g||g.__ok)return;g.__ok=1;linea
   ls.forEach((ll,i)=>{if(!ll||ll.length<2)return;g.addLayer(L.polyline(ll,{color:"#fff",weight:5.5,opacity:.8,interactive:false,renderer:TRC}));
     g.addLayer(L.polyline(ll,{color:c.c,weight:3,opacity:.9,renderer:TRC}).bindTooltip(esc(c.r[i][0]),{sticky:true}).on("click",e=>{L.DomEvent.stopPropagation(e);abrirR(c,i)}))})})}
 let TRCO=null;
+let PCO=null;
 function pintaCo(c,ls,noms,extra,nofit){if(TRCO){TRCO.remove();TRCO=null}const L0=[];
-  ls.forEach((ll,j)=>{L0.push(L.polyline(ll,{color:"#fff",weight:8,opacity:.95,interactive:false}),L.polyline(ll,{color:c.c,weight:5,opacity:1}).bindTooltip(esc(noms[j]||""),{sticky:true}),
+  PCO=[c,ls,noms,extra];   // 30 nov: colores por pendiente (PEND, map_leaflet.js) cuando es una sola ruta con alturas
+  ls.forEach((ll,j)=>{const pc=ls.length===1&&window.PEND?PEND.lineas(ll,5):null;L0.push(L.polyline(ll,{color:"#fff",weight:8,opacity:.95,interactive:false}),...(pc||[]),L.polyline(ll,{color:c.c,weight:5,opacity:pc?0:1}).bindTooltip(esc(noms[j]||""),{sticky:true}),
     L.circleMarker(ll[0],{radius:7,color:"#fff",weight:2,fillColor:"#2a7a3b",fillOpacity:1,interactive:false}).bindTooltip("Salida",{direction:"top"}))});
   TRCO=L.layerGroup(L0).addTo(map);if(nofit)return;
   const b=L.latLngBounds(ls.flat().map(q=>[q[0],q[1]]));if(extra)b.extend(extra);
@@ -385,7 +387,7 @@ function nivelCo(s){s=String(s||"");const m=/MIDE\s*\d\s*-\s*\d\s*-\s*\d\s*-\s*(
 // 23 nov 2026: blogs sin la fecha en la dirección (WordPress de Al filo de lo improbable): el año viene aparte (c.fy = {enlace: año}), sin mes
 const fyCo=(c,u)=>{const y=u&&c&&c.fy&&c.fy[u];return y?[0,y,""]:null};
 // 23 nov 2026: correcciones a mano de una entrada de blog sin track (c.bo = {enlace: {n, f, di, oc, o}}; lo pone el robot)
-const boCo=(c,u)=>(u&&c&&c.bo&&c.bo[u])||null;COLX.bo=boCo;COLX.nivel=nivelCo;   // 27 nov: para el punto de color de la dificultad en las entradas sin track (fichas2.js)
+const boCo=(c,u)=>(u&&c&&c.bo&&c.bo[u])||null;COLX.bo=boCo;COLX.nivel=nivelCo;COLX.repinta=()=>{if(TRCO&&PCO&&PCO[1].length===1){const k=TRCO.__i;pintaCo(PCO[0],PCO[1],PCO[2],PCO[3],true);TRCO.__i=k}};   // 27 nov: para el punto de color de la dificultad en las entradas sin track (fichas2.js)
 const feBo=(c,u)=>{const b=boCo(c,u),m=b&&b.f&&/^(\d{4})-(\d{2})/.exec(b.f);return m?[0,m[1],m[2]]:null};COLX.feBo=feBo;
 const RUT=[];
 for(const it of ALL){if(it.rr!=null){const r=it.co.r[it.rr],dm=(/(\d[\d.]*)/.exec(r[4])||[])[1];const fe=/^(\d{4})(?:-(\d{2}))?/.exec(r[10]||"");RUT.push(Object.assign(Object.create(it),{cox:1,p:[],y:fe?+fe[1]:null,m:fe&&fe[2]?+fe[2]:null,gx:1,iv:/raqueta|nieve|invern/i.test(r[2]+" "+r[0])?1:0,nivd:nivelCo(r[5]),km:r[3]?r[3].replace(/\s*km/i," km"):"",de:dm?"+"+dm+" m":"",txt:norm(r[0]+" "+r[1]+" "+r[2])}));continue}
