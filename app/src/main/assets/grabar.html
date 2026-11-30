@@ -225,7 +225,31 @@ function cruces(){for(const r of TR)if(r){r.sep=[];r.jun=[]}if(!TR[0]||!TR[1])re
     for(let i=0;i<r.t.length;i++){if(r.tc[i]-ult<15&&i<r.t.length-1)continue;ult=r.tc[i];let m=1e9;for(let j=0;j<o.t.length;j+=2){const d=dm(r.t[i],o.t[j]);if(d<m)m=d;if(m<30)break}
       const cerca=m<30;if(prev!==null&&prev!==cerca)(cerca?r.jun:r.sep).push(i);prev=cerca}}}
 function act(i){if(!TR[i])i=0;ACT=i;const r=TR[i];if(!r){T=[];return}T=r.t;TC=r.tc;UPC=r.upc;DNC=r.dnc;TN=r.n;IDX=r.idx;REV=r.rev;T0=r.t0}
-function pintaLineas(){const ll=r=>r?r.t.map(p=>[p[0],p[1]]):[];segL.setLatLngs(ll(TR[0]));segB.setLatLngs(ll(TR[0]));seg2L.setLatLngs(ll(TR[1]));seg2B.setLatLngs(ll(TR[1]))}
+/* 30 nov 2026 (idea de Javi, como la app del IGN): el track que sigues pintado por tramos según la pendiente, en el sentido de la marcha.
+   Subida: 🟢 casi llano (<3 %) · 🟡 ligera (3-10 %) · 🟠 fuerte (10-20 %) · 🔴 extrema (>20 %).
+   Bajada: 🟢 leve (hasta 10 %) · azul claro acusada (10-20 %) · azul intenso muy acusada (>20 %).
+   Pendiente cada ~100 m con la altura suavizada (para que los saltos del GPS no engañen). Sin alturas: la línea morada de siempre. */
+const PCOL=["#2e9e44","#f2c200","#f07c00","#d7191c","#5aa9e6","#1f3fb4"],PNOM=["Casi llano o bajada leve","Subida ligera","Subida fuerte","Subida extrema","Bajada acusada","Bajada muy acusada"];
+const pendOn=()=>lsG("pendcol")!=="0";
+function tramosPend(t){if(!t||t.length<3||t.filter(p=>p[2]!=null&&isFinite(p[2])).length<t.length*.8)return null;
+  const e=t.map(p=>p[2]);for(let i=0;i<e.length;i++)if(e[i]==null){let j=i;while(j<e.length&&e[j]==null)j++;const v=e[i-1]!=null?e[i-1]:e[j];for(let k=i;k<j;k++)e[k]=v;i=j}
+  const d=[0];for(let i=1;i<t.length;i++)d.push(d[i-1]+dm(t[i-1],t[i]));
+  // altura suavizada: media de los puntos a menos de 60 m
+  const es=[];let a=0,b=0,sum=0;for(let i=0;i<t.length;i++){while(b<t.length&&d[b]-d[i]<=60){sum+=e[b];b++}while(d[i]-d[a]>60){sum-=e[a];a++}es.push(sum/(b-a))}
+  const cl=g=>g>=20?3:g>=10?2:g>=3?1:g<=-20?5:g<=-10?4:0;
+  const out=[];let i0=0;
+  while(i0<t.length-1){let i1=i0+1;while(i1<t.length-1&&d[i1]-d[i0]<100)i1++;const dd=d[i1]-d[i0],g=dd>0?(es[i1]-es[i0])/dd*100:0,c=cl(g);
+    const seg=t.slice(i0,i1+1).map(p=>[p[0],p[1]]),u=out[out.length-1];if(u&&u.c===c)u.ll.push(...seg.slice(1));else out.push({c,ll:seg});i0=i1}
+  return out}
+let PENDL=null;
+function pintaPend(){if(PENDL){PENDL.remove();PENDL=null}const r=TR[0];segL.setStyle({opacity:.95});if(!r||!pendOn())return;
+  const tr=tramosPend(r.t);if(!tr)return;segL.setStyle({opacity:0});
+  PENDL=L.layerGroup(tr.map(x=>L.polyline(x.ll,{color:PCOL[x.c],weight:6,opacity:.97,interactive:false}))).addTo(map)}
+function filaPend(){const on=pendOn(),hay=TR[0]&&tramosPend(TR[0].t);if(!hay)return"";
+  return`<div class="avf"><b>Colores del track según la pendiente:</b><div style="grid-template-columns:1fr 1fr"><button class="avb${on?" on":""}" onclick="event.stopPropagation();ponPend(1)">🎨 Sí</button><button class="avb${on?"":" on"}" onclick="event.stopPropagation();ponPend(0)">Morado</button></div>
+   ${on?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:8px;font-size:14px;font-weight:700">${PNOM.map((n,i)=>`<span style="display:flex;align-items:center;gap:6px"><i style="flex:none;width:22px;height:7px;border-radius:4px;background:${PCOL[i]}"></i>${n}</span>`).join("")}</div>`:""}</div>`}
+function ponPend(v){lsS("pendcol",v?null:"0");pintaPend();pintaSeg();toast(v?"🎨 Track con colores de pendiente":"Track en morado")}
+function pintaLineas(){const ll=r=>r?r.t.map(p=>[p[0],p[1]]):[];segL.setLatLngs(ll(TR[0]));segB.setLatLngs(ll(TR[0]));seg2L.setLatLngs(ll(TR[1]));seg2B.setLatLngs(ll(TR[1]));pintaPend()}
 function cargaSeguir(){const p0=TR[0];
   TR[0]=mkR(rdJ(Nativo.seguir()),TR[0]);TR[1]=mkR(rdJ(Nativo.seguir2?Nativo.seguir2():""),TR[1]);
   if(!TR[0]&&TR[1]){TR[0]=TR[1];TR[1]=null}
@@ -483,7 +507,7 @@ function cocheNota(){if(!S||!S.cocheMs||S.cocheVisto||Date.now()-S.cocheMs>864e5
   <button class="b2 go" onclick="cierra()">Entendido</button>`;$("sheet").hidden=false}
 function filaAviso(){let m="vs";try{m=Nativo.modoAviso?Nativo.modoAviso():"vs"}catch(e){}
   const b=(k,t)=>`<button class="avb${m===k?" on":""}" onclick="event.stopPropagation();ponAviso('${k}')">${t}</button>`;
-  return`<div class="avf"><b>Si me salgo del track (más de 100 m):</b><div>${b("vs","🔊 Vibrar y sonar")}${b("v","📳 Solo vibrar")}${b("no","🔕 Nada")}</div></div>`}
+  return`<div class="avf"><b>Si me salgo del track (más de 100 m):</b><div>${b("vs","🔊 Vibrar y sonar")}${b("v","📳 Solo vibrar")}${b("no","🔕 Nada")}</div></div>`+filaPend()}
 function ponAviso(k){try{Nativo.ponModoAviso(k)}catch(e){}pintaSeg();toast(k==="vs"?"🔊 Si te sales del track, vibrará y sonará":k==="v"?"📳 Si te sales del track, solo vibrará":"🔕 Sin aviso al salirte del track");if(k!=="no")try{Nativo.avisoFuera(true)}catch(e){}}
 /* ---------- 9 nov 2026: preparar el móvil para grabar ----------
    Los móviles antiguos y algunas marcas (Xiaomi, Huawei, Oppo, Vivo, Samsung…) cortan el GPS con la pantalla apagada aunque
