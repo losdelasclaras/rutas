@@ -10,7 +10,17 @@ rep('<title>Los de las Claras · Rutas</title>\n<meta name="claude:viewport-fit-
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Andariega · Rutas de montaña</title>
-<meta name="description" content="Rutas de montaña del blog Los de las Claras: Cordillera Cantábrica y Pirineos.">
+<meta name="description" content="Andariega: más de 1.500 rutas de montaña de 6 blogs de Asturias, la Cordillera Cantábrica y los Pirineos. Mapas sin cobertura, graba y sigue tracks, cumbres, retos y salidas de clubes. Gratis.">
+<link rel="canonical" href="https://losdelasclaras.github.io/rutas/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Andariega">
+<meta property="og:title" content="Andariega · Rutas de montaña">
+<meta property="og:description" content="Andariega: más de 1.500 rutas de montaña de 6 blogs de Asturias, la Cordillera Cantábrica y los Pirineos. Mapas sin cobertura, graba y sigue tracks, cumbres, retos y salidas de clubes. Gratis.">
+<meta property="og:url" content="https://losdelasclaras.github.io/rutas/">
+<meta property="og:image" content="https://losdelasclaras.github.io/rutas/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#c3262e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
