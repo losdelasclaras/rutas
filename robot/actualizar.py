@@ -1231,6 +1231,19 @@ def colaboradores():
         if co.get('fotos_blog'): fotos_puntos_blog(co, new)
         try: titulos_blog(co, new)
         except Exception as e: log(f'⚠ Títulos del blog de {co["id"]}: {e}')
+        # 30 nov 2026 (BertoXuan): una ruta de un GPX de su Drive que ya está unida a una entrada del blog (sola o corregida a mano en la app)
+        # se llama SIEMPRE como la entrada, no como el archivo («Sotres pene main» → «Sotres (Cabrales) - Peñe Maín»). Un nombre puesto
+        # a mano en «Corregir esta ruta» sigue mandando (se aplica después, en la última pasada de correcciones).
+        try:
+            T2 = {}
+            try: T2 = json.load(open(APP + f'colab/titulos_{co["id"]}.json'))
+            except Exception: pass
+            bt = new.get('bt') or {}
+            for r in new.get('r') or []:
+                if len(r) > 11 and str(r[11]).startswith('drive:') and r[7]:
+                    tt = (T2.get(r[7]) or bt.get(r[7]) or '').strip()
+                    if tt: r[0] = tt
+        except Exception as e: log(f'⚠ Nombres de rutas de {co["id"]}: {e}')
         if co.get('datos_blog'):
             try: datos_blog(co, new)
             except Exception as e: log(f'⚠ Datos de las rutas del blog de {co["id"]}: {e}')
