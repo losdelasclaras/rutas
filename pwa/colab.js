@@ -116,7 +116,7 @@ for(const c of CO){for(const[k]of KC(c))if(LAY[`co_${c.id}_${k}`]===undefined||n
   if(c.r&&c.r.length){G[c.id+"_r"]=L.layerGroup();G[c.id+"_t"]=L.layerGroup();
     c.r.forEach((r,i)=>{const k=icoR(r);const m=L.marker(r[8],{icon:L.divIcon({className:"cpt",html:`<svg viewBox="-12 -12 24 24" style="--cc:${c.c}"><use href="#ic-${k}" x="-12" y="-12" width="24" height="24"/></svg>`,iconSize:[0,0]}),title:r[0]+" · "+c.n,riseOnHover:true,zIndexOffset:-60});
       m.on("click",e=>{L.DomEvent.stopPropagation(e);if(typeof nearMode!=="undefined"&&nearMode){nearAt(r[8][0],r[8][1]);return}abrirR(c,i)});
-      m.__n=r[0];m.__c=c.c;m.__g=c.id+"_r";m.__k=rKeyCo(c,r[0]);m.on("add",()=>setTimeout(()=>coMarks(m),0));LBL.push(m);(MKG[c.id+"_r"] ||= []).push(m)})}
+      m.__n=r[0];m.__c=c.c;m.__g=c.id+"_r";m.__ri=i;m.__k=rKeyCo(c,r[0]);m.on("add",()=>{if(m.__oc&&m._icon)m._icon.classList.add("rsoc");setTimeout(()=>coMarks(m),0)});LBL.push(m);(MKG[c.id+"_r"] ||= []).push(m)})}
   // 16 nov 2026: tracks de su carpeta de Drive (p. ej. Camudando'l camín) → en su capa «Tracks»
   if(c.dt&&c.dt.length){const gt=G[c.id+"_t"]||(G[c.id+"_t"]=L.layerGroup());if(!(c.r&&c.r.length))gt.__ok=1;
     for(const[n,ll]of c.dt){if(!ll||ll.length<2)continue;gt.addLayer(L.polyline(ll,{color:"#fff",weight:5.5,opacity:.8,interactive:false,renderer:TRC}));
@@ -264,13 +264,13 @@ const quiere=(c,k)=>{const key=`co_${c.id}_${k}`;LOFF[c.id+"_"+k]=!LAY[key]&&k!=
 {const orig=window.refreshMarks;if(orig)window.refreshMarks=function(){orig.apply(this,arguments);if(CO.some(c=>KC(c).some(([k])=>{const g=G[c.id+"_"+k];return g&&quiere(c,k)!==map.hasLayer(g)})))sync();for(const m of LBL)coMarks(m)}}
 // los nombres, como los del grupo: solo con el mapa cerca
 const enRetoC=m=>{try{if(!window.RETOSDE||!window.COLX)return false;const x=COLX.byP(m.__p);return !!(x&&RETOSDE(x,x.k==="cumbre"?"cumbres":"lugares").length)}catch(e){return false}};   // 24 nov 2026: 🏆
-function lbls(){const z=map.getZoom();for(const m of LBL){const on=z>=(m.__cum?13:14)||(m.__dest&&z>=10); // nov 2026: antes 12 para todo
+function lbls(){const z=map.getZoom();for(const m of LBL){if(m.__oc){if(m.getTooltip())m.unbindTooltip();continue}const on=z>=(m.__cum?13:14)||(m.__dest&&z>=10); // nov 2026: antes 12 para todo
   if(!m._map){if(m.getTooltip())m.unbindTooltip();continue}if(on&&!m.getTooltip())m.bindTooltip((enRetoC(m)?'<span class="lrt" title="En un reto">🏆</span>':"")+esc(m.__n),{permanent:true,direction:"right",offset:[10,0],className:"lbl co"+(m.__cum?" cum":"")+(m.__dest?" dst":""),interactive:false});const te=on&&m.getTooltip()&&m.getTooltip().getElement();if(te)te.style.setProperty("--cc",m.__c);else if(!on&&m.getTooltip())m.unbindTooltip()}}
 function sync(){for(const c of CO)for(const[k]of KC(c)){const key=`co_${c.id}_${k}`,on=quiere(c,k),g=G[c.id+"_"+k];
     if(on&&k==="t")pintaTracks(c);
     if(on&&!map.hasLayer(g))g.addTo(map);else if(!on&&map.hasLayer(g))g.remove();
     const b=document.querySelector(`[data-lay="${key}"]`);if(b)b.setAttribute("aria-pressed",!!LAY[key])}
-  cull();if(window.capasSum)capasSum()}
+  cull();if(window.capasSum)capasSum();salidas()}
 // como los puntos del grupo: solo se dibujan los que caen en pantalla (y un margen); el mapa va igual de fluido con más colaboradores
 function cull(){if(window.AGRUPAR&&AGRUPAR.activo&&AGRUPAR.activo()){lbls();AGRUPAR.luego();return}const b=map.getBounds().pad(.35);for(const gid in MKG){const g=G[gid];if(!map.hasLayer(g))continue;
   for(const m of MKG[gid]){const inb=b.contains(m.getLatLng())&&!tapado(m);if(inb&&!g.hasLayer(m))g.addLayer(m);else if(!inb&&g.hasLayer(m))g.removeLayer(m)}}lbls()}
@@ -419,6 +419,40 @@ function abrirEnlaceCo(){const h=location.hash||"";if(!h.startsWith("#co="))retu
   if(typeof ovCloseAll==="function")ovCloseAll();if(typeof showView==="function")showView("mapa");setTimeout(()=>verR(c,i),300)}
 addEventListener("hashchange",abrirEnlaceCo);setTimeout(abrirEnlaceCo,400);
 COLX.rut=()=>RUT;
+/* 30 nov 2026 (Jonathan): SALIDAS JUNTAS. Las rutas (del grupo con «Rutas (salida)» y de los colaboradores) que empiezan a menos
+   de 150 m se juntan en un solo icono con el número («3»); al acercar, «3 rutas · Pueblo»; al tocarlo, la lista abajo. Desde zoom 10
+   (por debajo ya agrupa agrupar.js). Los iconos sueltos de esas rutas se esconden (clase rsoc) y no llevan nombre. */
+document.head.insertAdjacentHTML("beforeend",`<style>.rsoc{display:none!important}
+.salj{position:relative}.salj svg{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 3px #1f2a24,0 2px 6px rgba(0,0,0,.35);background:#fff}
+.salj b{position:absolute;left:8px;top:-22px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#1f2a24;color:#fff;font:800 13px/22px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}</style>`);
+let SGL=null;const SALOC=[],SALG=[],SMK=[];
+function salidas(){try{
+  if(SGL){SGL.remove();SGL=null}SMK.length=0;for(const m of SALOC){m.__oc=false;if(m._icon)m._icon.classList.remove("rsoc")}SALOC.length=0;SALG.length=0;
+  if(map.getZoom()<10){lbls();return}
+  const ms=[];for(const c of CO){const g=G[c.id+"_r"];if(g&&map.hasLayer(g))for(const m of MKG[c.id+"_r"]||[])ms.push({m,co:c,i:m.__ri})}
+  const rg=window.RSALG&&RSALG();if(rg&&map.hasLayer(rg))rg.eachLayer(m=>ms.push({m,g:m.__r}));
+  const cel={},K=(la,lo)=>Math.floor(la/.002)+"|"+Math.floor(lo/.0027),gr=[];
+  for(const x of ms){const ll=x.m.getLatLng();let dest=null;const a=Math.floor(ll.lat/.002),b=Math.floor(ll.lng/.0027);
+    for(let i=-1;i<=1&&!dest;i++)for(let j=-1;j<=1&&!dest;j++)for(const g of cel[(a+i)+"|"+(b+j)]||[])if(map.distance(g.c,ll)<150){dest=g;break}
+    if(dest)dest.l.push(x);else{const g={c:ll,l:[x]};gr.push(g);(cel[K(ll.lat,ll.lng)] ||= []).push(g)}}
+  SGL=L.layerGroup();
+  for(const g of gr){if(g.l.length<2)continue;SALG.push(g);
+    for(const x of g.l){x.m.__oc=true;SALOC.push(x.m);if(x.m._icon)x.m._icon.classList.add("rsoc");if(x.m.getTooltip())x.m.unbindTooltip()}
+    const n=g.l.length,pu=typeof nearestTown==="function"?nearestTown(g.c.lat,g.c.lng):null;g.t=n+" rutas"+(pu?" · "+pu:"");
+    const mk=L.marker(g.c,{icon:L.divIcon({className:"salj",html:`<svg viewBox="-12 -12 24 24"><use href="#ic-senda" x="-12" y="-12" width="24" height="24"/></svg><b>${n}</b>`,iconSize:[0,0]}),title:g.t,riseOnHover:true,zIndexOffset:-40});
+    mk.on("click",e=>{L.DomEvent.stopPropagation(e);if(typeof nearMode!=="undefined"&&nearMode){nearAt(g.c.lat,g.c.lng);return}listaSal(g)});mk.__sg=g;SMK.push(mk)}
+  SGL.addTo(map);salLbl();lbls()}catch(e){console.warn("salidas",e)}}
+function salLbl(){if(!SGL)return;const on=map.getZoom()>=14,b=map.getBounds().pad(.2),bc=map.getBounds().pad(.35);
+  for(const m of SMK){const d=bc.contains(m.getLatLng());if(d&&!SGL.hasLayer(m))SGL.addLayer(m);else if(!d&&SGL.hasLayer(m))SGL.removeLayer(m)}   // solo los de la pantalla
+  SGL.eachLayer(m=>{const ve=on&&b.contains(m.getLatLng());if(ve&&!m.getTooltip())m.bindTooltip(esc(m.__sg.t),{permanent:true,direction:"right",offset:[16,0],className:"lbl",interactive:false});else if(!ve&&m.getTooltip())m.unbindTooltip()})}
+function listaSal(g){const fil=g.l.map(x=>{if(x.g!=null){const r=R[x.g];return{y:r.y||0,h:rowHTML(r,"",true)}}const it=COLX.rutaItem(x.co,x.i);return it?{y:it.y||0,h:COLX.rrow(it)}:null}).filter(Boolean).sort((a,b)=>b.y-a.y);
+  sheet.classList.remove("full");sheet._cor=null;
+  sheet.innerHTML=`<div class="grab"></div><div class="sheet-head"><h2>${g.l.length} rutas salen de aquí</h2><button class="x" aria-label="Cerrar" data-close>×</button></div>
+   <p class="note">${g.t.includes(" · ")?"Cerca de "+esc(g.t.split(" · ")[1])+". ":""}Toca la que quieras ver.</p><div class="rows fpt-rutas">${fil.map(x=>x.h).join("")}</div>`;
+  sheet.hidden=false;sheet.scrollTop=0}
+map.on("zoomend",()=>{const z=map.getZoom(),was=salidas.z;salidas.z=z;if(was==null||(was<10)!==(z<10))salidas();else salLbl()});
+map.on("moveend",salLbl);
+window.SALJ=salidas;
 COLX.rutaItem=(c,i)=>RUT.find(x=>x.rr===i&&x.co===c);
 // nov 2026 · cumbres compartidas: todos los que tienen la misma cumbre (grupo y colaboradores), para la ficha única
 COLX.coKey=(c,n)=>coKey(c,n,"cumbre");COLX.coKeyK=coKey;COLX.abrirRuta=ci=>{const it=ALL[ci];if(!it)return false;if(it.rr==null)return false;abrirR(it.co,it.rr);return true};COLX.alt=p=>altCo(p[0],p[3]);
