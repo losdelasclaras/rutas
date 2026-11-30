@@ -112,7 +112,13 @@ function syncRsal(){const on=LAY.rsal&&!LAY.solo&&!window.FOLONLY&&map.getZoom()
   if(on&&!RSAL){RSAL=L.layerGroup();R.forEach(r=>{const st=r.gx&&r.gx.st;if(!st||!r.u)return;
     const m=L.marker(st,{icon:L.divIcon({className:"cpt",html:'<svg viewBox="-12 -12 24 24" style="--cc:#c3262e"><use href="#ic-senda" x="-12" y="-12" width="24" height="24"/></svg>',iconSize:[0,0]}),title:routeTitle(r),riseOnHover:true,zIndexOffset:-60});
     m.on("click",e=>{L.DomEvent.stopPropagation(e);if(typeof nearMode!=="undefined"&&nearMode){nearAt(st[0],st[1]);return}openRoute(r.id)});RSAL.addLayer(m)})}
-  if(RSAL){if(on&&!map.hasLayer(RSAL))RSAL.addTo(map);else if(!on&&map.hasLayer(RSAL))RSAL.remove()}}
+  if(RSAL){if(on&&!map.hasLayer(RSAL))RSAL.addTo(map);else if(!on&&map.hasLayer(RSAL))RSAL.remove()}rsalLbl()}
+// el nombre de la ruta junto al icono desde zoom 14 (como las rutas de los colaboradores), solo para los que se ven
+function rsalLbl(){if(!RSAL)return;const z=map.getZoom(),on=map.hasLayer(RSAL)&&z>=14,b=map.getBounds().pad(.2);
+  RSAL.eachLayer(m=>{const ve=on&&b.contains(m.getLatLng());
+    if(ve&&!m.getTooltip()){m.bindTooltip(esc(m.options.title),{permanent:true,direction:"right",offset:[10,0],className:"lbl co",interactive:false});const te=m.getTooltip().getElement();if(te)te.style.setProperty("--cc","#c3262e")}
+    else if(!ve&&m.getTooltip())m.unbindTooltip()})}
+map.on("moveend",()=>{if(RSAL&&map.hasLayer(RSAL))rsalLbl()});
 map.on("zoomend",sizeMarks);
 map.on("moveend",()=>{const c=map.getCenter();const z=zoneAt(c.lat,c.lng);if(z!==ZK){ZK=z;store.set("ldc-zona",z);renderMapbar()}});
 map.on("click",e=>{if(!nearMode)return;const la=e.latlng.lat,lo=e.latlng.lng;nearAt(la,lo,nearestTown(la,lo))});
