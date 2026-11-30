@@ -1617,7 +1617,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-3eeaae53.json", "ln": "colab-ln-0158fb13.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-4d7d3fe7.json", "ln": "colab-ln-0158fb13.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -5927,7 +5927,7 @@ try{
       un cuadro que obliga a decir «Entiendo el riesgo» (una vez por ruta y sesión), con botón para leer el blog.
    Para quitarlo: borrar 'seguridad' de _mods en pwa/build_pwa.py. */
 (function(){
-const VER="1",KEY="ldc-cond";
+const VER="2",KEY="ldc-cond";   // 30 nov 2026: texto más formal con las ideas de Javi (Caleyando con Cienfuegos) y de otro colaborador: vuelve a salir a todos
 const sh=document.getElementById("sheet");
 const es=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const nn=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -5993,15 +5993,15 @@ addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(SEL);if(
 /* ---------- 1) condiciones de uso ---------- */
 const CUERPO=`
 <h3>Qué es esta app</h3>
-<p>Una forma de encontrar las rutas que cuentan varios blogs de montaña hechos por aficionados (Los de las Claras y los blogs colaboradores). No es una guía profesional ni un servicio de guías.</p>
+<p>Una recopilación de las rutas publicadas en varios blogs de montaña escritos por aficionados (Los de las Claras y los blogs colaboradores). No es una guía de montaña ni un servicio profesional de guías: cada ruta es la crónica personal y subjetiva de una salida concreta, que se da a conocer sin pretender animar a nadie a realizarla.</p>
 <h3>La información es orientativa</h3>
-<p>Cada ruta cuenta cómo estaba el monte el día que se hizo. Desde entonces pueden haber cambiado los caminos, las señales, los pasos o los permisos (argayos, nieve, vegetación, cierres…). Los tracks y los datos (distancia, desnivel, dificultad, horarios) pueden tener errores. La dificultad es la valoración de quien hizo la ruta y no tiene por qué coincidir con la tuya.</p>
-<h3>Tú decides y tú eres responsable</h3>
-<p>Antes de salir, lee el reportaje completo del blog, infórmate del estado actual de la ruta y de la meteo, y valora con sinceridad tu forma física, tu experiencia y tu equipo. La montaña tiene riesgos que no desaparecen por llevar un track en el móvil. Cada persona es responsable de sus decisiones y de su seguridad, y de la de quienes van a su cargo.</p>
+<p>Cada ruta cuenta cómo estaba el monte el día que se hizo. Desde entonces pueden haber cambiado los caminos, las señales, los pasos o los permisos (argayos, nieve, vegetación, cierres…). El camino elegido pudo deberse a las condiciones de ese día. Los tracks y los datos (distancia, desnivel, dificultad, horarios) pueden tener errores. La dificultad y los tiempos indicados son una apreciación personal de su autor y pueden variar según la forma física, la meteorología, la época del año o el equipo de cada persona.</p>
+<h3>Responsabilidad de cada persona</h3>
+<p>La posible repetición de las rutas y sus consecuencias quedan bajo la responsabilidad exclusiva de quien decida realizarlas. Antes de salir, lee el reportaje completo del blog, infórmate del estado actual de la ruta y de la meteorología, y valora con sinceridad tu forma física, tu experiencia y tu equipo. La montaña tiene riesgos que no desaparecen por llevar un track en el móvil. Cada persona es responsable de sus decisiones y de su seguridad, y de la de quienes van a su cargo.</p>
 <h3>Sin garantías</h3>
 <p>La app y los blogs se ofrecen gratis y tal cual, sin garantía de que la información sea exacta, completa o actual, ni de que la app funcione siempre (cobertura, batería, GPS, errores). No dependas solo de ella: lleva mapa, sabe orientarte y ten un plan para volver.</p>
 <h3>Responsabilidad</h3>
-<p>Quienes hacen esta app y los blogs colaboradores no se hacen responsables de los accidentes, daños, pérdidas o problemas que puedan sufrirse al hacer las rutas o al usar la información de la app, en la medida en que lo permita la ley.</p>
+<p>Quienes hacen esta app y los blogs colaboradores no se hacen responsables de los accidentes, daños, pérdidas o problemas que puedan sufrirse al hacer las rutas o al usar la información de la app, en la medida en que lo permita la ley. Los errores que se detecten se corregirán en cuanto sea posible.</p>
 <h3>Salidas de grupos de montaña</h3>
 <p>Las salidas las organiza cada club, que es quien responde de ellas. La app solo las anuncia.</p>
 <h3>Emergencias</h3>
@@ -6011,12 +6011,12 @@ const CUERPO=`
 const visto=()=>{try{return localStorage.getItem(KEY)===VER}catch(_){return true}};
 function abre(obligado){
   dlg(`<h2>⛰️ Antes de empezar</h2>
-    <p>Esta app junta rutas de varios blogs de montaña <b>hechos por aficionados</b>. Úsala con cabeza:</p>
-    <ul><li><b>La información es orientativa</b>: el monte cambia y los tracks pueden tener errores.</li>
-    <li><b>Lee el blog</b> antes de ir: un track no te avisa de los pasos peligrosos.</li>
-    <li><b>Tú decides y tú eres responsable</b> de tu seguridad: forma física, experiencia, equipo y meteo.</li>
-    <li>Ni la app ni los blogs se hacen responsables de lo que pase en la montaña.</li>
-    <li class="sg112">En una emergencia, llama al 112 (o usa el botón SOS).</li></ul>
+    <p>Andariega reúne las rutas publicadas en varios blogs de montaña escritos por aficionados. <b>No es una guía de montaña</b>: cada ruta es la crónica personal y subjetiva de una salida, hecha un día y en unas condiciones concretas.</p>
+    <ul><li><b>La información es orientativa.</b> La dificultad y los tiempos son la apreciación de cada autor y pueden variar según la forma física, la meteorología, la época del año o el equipo. El camino elegido pudo deberse a las condiciones de ese día, el terreno cambia y los tracks pueden contener errores.</li>
+    <li><b>Antes de salir, lee la entrada completa del blog.</b> Un track no informa de los pasos peligrosos ni del estado actual del camino.</li>
+    <li><b>La posible repetición de las rutas y sus consecuencias son responsabilidad exclusiva de cada persona</b>, que debe valorar su preparación, su experiencia, su equipo y las condiciones del día.</li>
+    <li>Ni la app ni los blogs pretenden animar a nadie a realizar estas rutas, ni se hacen responsables de lo que ocurra en la montaña. Si encuentras un error, avísanos y lo corregiremos en cuanto podamos.</li>
+    <li class="sg112">En caso de emergencia, llama al 112 (o usa el botón SOS).</li></ul>
     <details><summary>📜 Leer las condiciones de uso completas</summary>${CUERPO}</details>
     <div class="sgb">${obligado?`<button class="sgok" data-sgacepto>Acepto</button>`:`<button class="sgno" data-sgno>Cerrar</button>`}</div>`);
   const a=bg.querySelector("[data-sgacepto]");if(a)a.onclick=()=>{try{localStorage.setItem(KEY,VER)}catch(_){}cierra()};
@@ -7711,5 +7711,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="30/11 14:17 · eaf86a";window.LDC_BUILD="eaf86ada0b";window.LDC_FUNC="1a9cb27868";(function(){const B="eaf86ada0b";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="30/11 14:40 · 16aa86";window.LDC_BUILD="16aa868c30";window.LDC_FUNC="ecf374cd1f";(function(){const B="16aa868c30";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
 </body></html>
