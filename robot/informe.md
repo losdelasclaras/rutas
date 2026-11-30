@@ -1,4 +1,4 @@
-# Informe del robot · 30/11/2026 12:09
+# Informe del robot · 30/11/2026 14:06
 
 **Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos; salidas de webs de clubes; regeneración forzada
 
@@ -12,7 +12,7 @@
 - 🗺️ Mapa: 703 puntos (0 nuevos o movidos, 0 quitados).
 - Fotos de tu mapa: 286, sin cambios.
 - Drive: sin tracks nuevos.
-- Correcciones a mano: 98 (sin cambios).
+- ✏️ Correcciones a mano: 103 en total · 5 nuevas o cambiadas
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -22,29 +22,30 @@
 -    (quitados 78 puntos de publicidad: capas o nombres que no queremos)
 - 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (10): Arenas (Cabrales) - La Trenosa (Cabrales) · Desafío Somiedo 2022 (MDS) · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · pola-gordon-fontanan-la-miezca-barrios · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · Salgueiro_Climb · sotres-pene-main · Vegarrionda (Cangues dOnís) - Peñesanta d'Asturiesl - H.orcada - Enmediu
 - ⛰ Camudando'l camín: 96 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
-- ✏️ Camudando'l camín: 68 rutas con corrección a mano
-- 📝 Blog de Camudando'l camín: 1 rutas emparejadas con su entrada (73 de 73 con enlace al blog; índice con 810 entradas).
-- 📷 Fotos de rutas de Camudando'l camín (de su blog): 3 nuevas, 72 en total, 1 sin foto
-- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (72 de 73 con fecha).
+- ✏️ Camudando'l camín: 73 rutas con corrección a mano
+- 📷 Fotos de rutas de Camudando'l camín (de su blog): 0 nuevas, 72 en total, 1 sin foto
 - 🤝 Colaborador «Camudando'l camín»: 152 puntos, 73 tracks.
 - ⚠ Gata con botas: no he podido leer la lista de todas sus rutas; sigo solo con sus zonas.
 -    (42 peticiones a su web en 1.1 min)
 - 🐾 Gata con botas: 206 entradas en sus zonas, 206 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
-- ⚠ OpenStreetMap no ha respondido (overpass-api.de: <urlopen error [Errno 101] Network is unreachable>; overpass.private.coffee: The read operation timed out; overpass.kumi.systems: The read operation timed out): cumbres de Gata con botas con lo guardado de otras noches.
+- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 504: Gateway Timeout <?xml version="1.0" encoding="UTF-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"     "http://www.w3.org/T; overpass.private.coffee: The read operation timed out; overpass.kumi.systems: The read operation timed out): cumbres de Gata con botas con lo guardado de otras noches.
 - ⛰ Cumbres de Gata con botas: 17 de 19 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 203 en total, 3 sin foto
 - Colaborador «Gata con botas»: sin cambios.
 - Colaborador «Al filo de lo improbable»: sin cambios.
 -    (quitados 492 puntos de publicidad: capas o nombres que no queremos)
-- ⛰ Caleyando con Cienfuegos: 174 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
+- ⛰ Caleyando con Cienfuegos: 208 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 4 rutas con corrección a mano
-- 📷 Fotos de Caleyando con Cienfuegos (de su blog): 5 nuevas, 2 sin foto
-- 📝 Títulos de entradas de Caleyando con Cienfuegos: 429 de 430 (1 no han respondido)
+- 📷 Fotos del colaborador c6: 1 nuevas, 663 en total
+- 📷 Fotos de rutas de Caleyando con Cienfuegos (de su blog): 21 nuevas, 125 en total
+- 📷 Fotos de Caleyando con Cienfuegos (de su blog): 0 nuevas, 2 sin foto
+- 📝 Títulos de entradas de Caleyando con Cienfuegos: 412 de 413 (1 no han respondido)
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 658 de 701 puntos con datos de su entrada, 1 no han respondido
-- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (101 de 101 con fecha).
-- 🤝 Colaborador «Caleyando con Cienfuegos»: 815 puntos, 101 tracks.
+- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (125 de 125 con fecha).
+- 🤝 Colaborador «Caleyando con Cienfuegos»: 815 puntos, 125 tracks.
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
--    FEMPA: 0 entradas en su canal; agenda sin enlaces (se usan las fechas del texto)
-- 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores)
+-    FEMPA: 4 entradas en su canal; agenda con enlaces
+- 📅 Salidas de la web de FEMPA: 1 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 2ª Prueba Copa Asturias de Escalada One Move; 3ª Prueba Copa Asturias de Escalada El Roko
+-    · 2026-12-13 10:00 «Belén de Cumbres» · 10.5 km
 - App regenerada: 384 rutas, 180 con track.
