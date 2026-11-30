@@ -224,7 +224,7 @@ function cruces(){for(const r of TR)if(r){r.sep=[];r.jun=[]}if(!TR[0]||!TR[1])re
   for(const[r,o]of[[TR[0],TR[1]],[TR[1],TR[0]]]){let prev=null,ult=-1e9;
     for(let i=0;i<r.t.length;i++){if(r.tc[i]-ult<15&&i<r.t.length-1)continue;ult=r.tc[i];let m=1e9;for(let j=0;j<o.t.length;j+=2){const d=dm(r.t[i],o.t[j]);if(d<m)m=d;if(m<30)break}
       const cerca=m<30;if(prev!==null&&prev!==cerca)(cerca?r.jun:r.sep).push(i);prev=cerca}}}
-function act(i){if(!TR[i])i=0;ACT=i;const r=TR[i];if(!r){T=[];return}T=r.t;TC=r.tc;UPC=r.upc;DNC=r.dnc;TN=r.n;IDX=r.idx;REV=r.rev;T0=r.t0}
+function act(i){if(!TR[i])i=0;ACT=i;const r=TR[i];if(!r){T=[];return}T=r.t;TC=r.tc;UPC=r.upc;DNC=r.dnc;TN=r.n;IDX=r.idx;REV=r.rev;T0=r.t0;if(PENDA!==-1&&PENDA!==ACT)try{pintaPend()}catch(e){}}
 /* 30 nov 2026 (idea de Javi, como la app del IGN): el track que sigues pintado por tramos según la pendiente, en el sentido de la marcha.
    Subida: 🟢 casi llano (<3 %) · 🟡 ligera (3-10 %) · 🟠 fuerte (10-20 %) · 🔴 extrema (>20 %).
    Bajada: 🟢 leve (hasta 10 %) · azul claro acusada (10-20 %) · azul intenso muy acusada (>20 %).
@@ -241,11 +241,14 @@ function tramosPend(t){if(!t||t.length<3||t.filter(p=>p[2]!=null&&isFinite(p[2])
   while(i0<t.length-1){let i1=i0+1;while(i1<t.length-1&&d[i1]-d[i0]<100)i1++;const dd=d[i1]-d[i0],g=dd>0?(es[i1]-es[i0])/dd*100:0,c=cl(g);
     const seg=t.slice(i0,i1+1).map(p=>[p[0],p[1]]),u=out[out.length-1];if(u&&u.c===c)u.ll.push(...seg.slice(1));else out.push({c,ll:seg});i0=i1}
   return out}
-let PENDL=null;
-function pintaPend(){if(PENDL){PENDL.remove();PENDL=null}const r=TR[0];segL.setStyle({opacity:.95});if(!r||!pendOn())return;
-  const tr=tramosPend(r.t);if(!tr)return;segL.setStyle({opacity:0});
+let PENDL=null;var PENDA=-1;
+// 30 nov 2026: los colores van en el track POR EL QUE VAS (el principal o la variante); el otro, en gris discontinuo
+function pintaPend(){if(PENDL){PENDL.remove();PENDL=null}PENDA=ACT;
+  segL.setStyle({opacity:.95,color:"#7b2cbf"});seg2L.setStyle({opacity:.95,color:"#e8711a"});
+  const r=TR[ACT];if(!r||!pendOn())return;const tr=tramosPend(r.t);if(!tr)return;
+  if(ACT===1){seg2L.setStyle({opacity:0});segL.setStyle({color:"#8a8f8c"})}else{segL.setStyle({opacity:0});if(TR[1])seg2L.setStyle({color:"#8a8f8c"})}
   PENDL=L.layerGroup(tr.map(x=>L.polyline(x.ll,{color:PCOL[x.c],weight:6,opacity:.97,interactive:false}))).addTo(map)}
-function filaPend(){const on=pendOn(),hay=TR[0]&&tramosPend(TR[0].t);if(!hay)return"";
+function filaPend(){const on=pendOn(),hay=TR[ACT]&&tramosPend(TR[ACT].t);if(!hay)return"";
   return`<div class="avf"><b>Colores del track según la pendiente:</b><div style="grid-template-columns:1fr 1fr"><button class="avb${on?" on":""}" onclick="event.stopPropagation();ponPend(1)">🎨 Sí</button><button class="avb${on?"":" on"}" onclick="event.stopPropagation();ponPend(0)">Morado</button></div>
    ${on?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:8px;font-size:14px;font-weight:700">${PNOM.map((n,i)=>`<span style="display:flex;align-items:center;gap:6px"><i style="flex:none;width:22px;height:7px;border-radius:4px;background:${PCOL[i]}"></i>${n}</span>`).join("")}</div>`:""}</div>`}
 function ponPend(v){lsS("pendcol",v?null:"0");pintaPend();pintaSeg();toast(v?"🎨 Track con colores de pendiente":"Track en morado")}
