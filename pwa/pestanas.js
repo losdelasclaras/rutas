@@ -40,7 +40,7 @@ for(const k in MS)if(MS[k]){MS[k].dataset.msec=k;inner.appendChild(MS[k])}
 // 1 dic 2026: tres pestañas claras: 📁 Guardado (tracks, puntos, mapas) · ★ Mis listas (lo marcado ✓/★) · 📊 Mis números (el año y el resumen)
 const MN={gd:["📁","Guardado"],ml:["★","Mis listas"],res:["📊","Mis números"]};
 if(document.documentElement.classList.contains("apk")){delete MN.off;if(MS.off)MS.off.hidden=true;delete MS.off}   // en el APK, los mapas sin cobertura van en la pantalla de grabar
-const cuenta=k=>k==="ml"?(window.LISTAS?LISTAS.pend()+" ★":""):k==="res"?(typeof PEAKS!=="undefined"?PEAKS.filter(p=>MARKS["c:"+norm(p.c)+(p.co?"@"+p.co.id:"")]==="hecha").length+" ⛰️":""):k==="gd"?(window.GUARDADO?GUARDADO.n():""):k==="mp"?MISPUNTOS.get().length:k==="mt"?MISPUNTOS.tracks().length:(window.OFFLINE?OFFLINE.list().length:0);
+const cuenta=k=>k==="ml"?(window.LISTAS?LISTAS.pend()+" ★":""):k==="res"?(typeof PEAKS!=="undefined"?(l=>window.UNICAS?UNICAS(l,p=>p).length:l.length)(PEAKS.filter(p=>MARKS["c:"+norm(p.c)+(p.co?"@"+p.co.id:"")]==="hecha"))+" ⛰️":""):k==="gd"?(window.GUARDADO?GUARDADO.n():""):k==="mp"?MISPUNTOS.get().length:k==="mt"?MISPUNTOS.tracks().length:(window.OFFLINE?OFFLINE.list().length:0);
 let curM=store.get("ldc-mios","ml");if(curM==="mp"||curM==="mt")curM="gd";if(!MN[curM])curM="ml";
 const barM=document.getElementById("st-mios");
 function pintaM(){barM.innerHTML=Object.keys(MN).map(k=>`<button role="tab" data-ms="${k}" aria-selected="${k===curM}"><span class="i">${MN[k][0]}</span><span>${MN[k][1]}</span><small>${cuenta(k)}</small></button>`).join("");

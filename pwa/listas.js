@@ -31,7 +31,14 @@ function items(){const out={cumbre:[],lugar:[],ruta:[]};
   for(const p of (typeof SPOTS!=="undefined"?SPOTS:[])){const k="l:"+norm(p.c)+ckey(p);if(MARKS[k])(isR(p)?out.ruta:out.lugar).push({p,k,m:MARKS[k],t:isR(p)?"cruta":"lugar"})}
   if(window.COLX&&COLX.rutasCo)for(const p of COLX.rutasCo()){const k=COLX.rKey(p);if(MARKS[k])out.ruta.push({p,k,m:MARKS[k],t:"ruta"})}
   for(const r of R){if(!r.u)continue;const k=rKey(r);if(MARKS[k])out.ruta.push({r,k,m:MARKS[k],t:"ruta",lat:r.lat,lon:r.lon})}
+  // 1 dic 2026: la misma cumbre o lugar marcado en dos blogs sale una vez (y al cambiar la marca, cambian las dos)
+  if(window.UNICAS){GRP=new Map();for(const t of ["cumbre","lugar"])out[t]=UNICAS(out[t],x=>x.p,t==="lugar").map(g=>{if(g.also.length){const ks=[g.x.k,...g.also.map(y=>y.k)];for(const k of ks)GRP.set(k,ks)}return g.x})}
   return out}
+let GRP=new Map(),SNAP=Object.assign({},MARKS);
+if(typeof saveMarks==="function"){const o=saveMarks;window.saveMarks=saveMarks=function(){try{const ch=Object.keys(Object.assign({},SNAP,MARKS)).filter(k=>(SNAP[k]||"")!==(MARKS[k]||""));
+  for(const k of ch){const g=GRP.get(k);if(!g)continue;for(const o2 of g)if(o2!==k){if(MARKS[k])MARKS[o2]=MARKS[k];else delete MARKS[o2]}}}catch(e){}
+  SNAP=Object.assign({},MARKS);return o.apply(this,arguments)}}
+{const o=window.refreshMarks;if(o)window.refreshMarks=function(){SNAP=Object.assign({},MARKS);return o.apply(this,arguments)}}
 const pend=()=>{const o=items();return o.cumbre.concat(o.lugar,o.ruta).filter(x=>x.m==="quiero").length};
 function fila(x,i){const p=x.p,r=x.r,s=x.m,lat=p?p.lat:r.lat,lon=p?p.lon:r.lon,d=POS?km(POS,{lat,lon}):null;
   const dd=d!=null?`<b class="dkm">${d<10?d.toFixed(1).replace(".",","):d.toFixed(0)} km</b> · `:"";
