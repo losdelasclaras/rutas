@@ -23,6 +23,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .sgdl details{margin:6px 0 12px;border:1.5px solid var(--edge,#ddd);border-radius:12px;padding:8px 12px}
 .sgdl details summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
 .sgdl details h3{font-size:16px;margin:12px 0 4px}.sgdl details p{margin:4px 0;font-size:15px}
+.sgdl .sgchk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px;border:1px solid var(--edge,#ccc);border-radius:12px;font-weight:700;font-size:15.5px;cursor:pointer}.sgdl .sgchk input{width:24px;height:24px;flex:none;margin:0}.sgdl .sgchk small{display:block;font-weight:500;font-size:13px;color:var(--muted,#666);margin-top:3px}.sgdl .sgchk:not(.is-off) small{display:none}.sgdl .sgchk.is-off{opacity:.75}.sgdl .sgok:disabled{opacity:.45;cursor:not-allowed}
 .sgdl .sgb{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .sgdl .sgb button,.sgdl .sgb a{display:flex;align-items:center;justify-content:center;min-height:54px;font-size:17px;font-weight:800;border-radius:12px;border:0;cursor:pointer;text-decoration:none;text-align:center;padding:0 12px}
 .sgdl .sgok{background:#1e8e3e;color:#fff}.sgdl .sgrisk{background:#c3262e;color:#fff}.sgdl .sgblog{background:#1f6fd1;color:#fff}.sgdl .sgno{background:var(--paper,#f1f1f1);color:var(--ink)}
@@ -99,9 +100,14 @@ function abre(obligado){
     <li><b>La posible repetición de las rutas y sus consecuencias son responsabilidad exclusiva de cada persona</b>, que debe valorar su preparación, su experiencia, su equipo y las condiciones del día.</li>
     <li>Ni la app ni los blogs pretenden animar a nadie a realizar estas rutas, ni se hacen responsables de lo que ocurra en la montaña. Si encuentras un error, avísanos y lo corregiremos en cuanto podamos.</li>
     <li class="sg112">En caso de emergencia, llama al 112 (o usa el botón SOS).</li></ul>
-    <details><summary>📜 Leer las condiciones de uso completas</summary>${CUERPO}</details>
-    <div class="sgb">${obligado?`<button class="sgok" data-sgacepto>Acepto</button>`:`<button class="sgno" data-sgno>Cerrar</button>`}</div>`);
-  const a=bg.querySelector("[data-sgacepto]");if(a)a.onclick=()=>{try{localStorage.setItem(KEY,VER)}catch(_){}cierra()};
+    <details class="sgcond"><summary>📜 Leer las condiciones de uso completas</summary>${CUERPO}</details>
+    ${obligado?`<label class="sgchk is-off"><input type="checkbox" data-sgchk disabled> <span>He leído las condiciones de uso y las acepto<small>Ábrelas arriba («📜 Leer las condiciones…») para poder marcar la casilla.</small></span></label>`:""}
+    <div class="sgb">${obligado?`<button class="sgok" data-sgacepto disabled>Acepto</button>`:`<button class="sgno" data-sgno>Cerrar</button>`}</div>`);
+  // 1 dic 2026 (Rocío y Javi): no se puede aceptar sin abrir las condiciones completas y marcar la casilla
+  const a=bg.querySelector("[data-sgacepto]"),ck=bg.querySelector("[data-sgchk]"),dt=bg.querySelector("details.sgcond");
+  if(dt&&ck)dt.addEventListener("toggle",()=>{if(dt.open){ck.disabled=false;ck.closest("label").classList.remove("is-off")}});
+  if(ck&&a)ck.onchange=()=>{a.disabled=!ck.checked};
+  if(a)a.onclick=()=>{if(ck&&!ck.checked)return;try{localStorage.setItem(KEY,VER)}catch(_){}cierra()};
 }
 window.CONDICIONES={abre:()=>abre(false)};
 // la primera vez: cuando no esté la bienvenida delante
