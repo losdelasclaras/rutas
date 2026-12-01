@@ -1629,7 +1629,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-1ee8a948.json", "ln": "colab-ln-e4d21dd2.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-f01c7d42.json", "ln": "colab-ln-e4d21dd2.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -3312,16 +3312,18 @@ async function pie(x){x.fillStyle="#f7fcf6";x.fillRect(0,1180,W,H-1180);x.fillSt
 function caja(x,cx,y,w,h,num,lab){x.fillStyle="rgba(255,255,255,.12)";rr(x,cx,y,w,h,28);x.fill();x.fillStyle="#fff";x.textAlign="center";
   ajusta(x,num,w-40,96,{f:FD,w:800});x.fillText(num,cx+w/2,y+h*.58);x.fillStyle="#cfe8d4";x.font=`600 34px ${FB}`;x.fillText(lab,cx+w/2,y+h*.84)}
 function cabecera(x,a,b){x.textAlign="left";x.fillStyle="#9fd6ab";x.font=`700 38px ${FB}`;x.fillText(a.toUpperCase().split("").join(String.fromCharCode(8202)),70,118);
-  if(b){x.fillStyle="#fff";x.font=`800 150px ${FD}`;x.fillText(b,62,262)}}
+  if(b){x.fillStyle="#fff";ajusta(x,b,W-140,150,{f:FD,w:800});x.fillText(b,62,262)}}
 async function hazAnio(d){const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");fondo(x);
-  cabecera(x,"Mi año en el monte",String(d.y));
+  const per=typeof d.y==="number"?["Mi año en el monte",String(d.y)]:d.y==="Total"?["Todo lo andado con la app","Desde "+d.desde]:["Mi mes en el monte",String(d.y).charAt(0).toUpperCase()+String(d.y).slice(1)];
+  cabecera(x,per[0],per[1]);
   const bw=455,bh=235,g=30,x0=70;
   caja(x,x0,320,bw,bh,nf(d.n),d.n===1?"salida":"salidas");caja(x,x0+bw+g,320,bw,bh,nf(d.km),"kilómetros");
   caja(x,x0,320+bh+g,bw,bh,d.up!=null?nf(d.up):"—","m de desnivel +");caja(x,x0+bw+g,320+bh+g,bw,bh,nf(d.cs),d.cs===1?"cumbre":"cumbres");
   let y=320+2*bh+g+95;x.textAlign="left";
   if(d.alta){x.fillStyle="#9fd6ab";x.font=`700 34px ${FB}`;x.fillText("⛰️  MI CUMBRE MÁS ALTA",70,y);y+=72;x.fillStyle="#fff";
     const t=d.alta.c+(d.alta.a?" · "+nf(d.alta.a)+" m":"");ajusta(x,t,W-140,64,{f:FD,w:800});x.fillText(t,70,y);y+=70}
-  if(d.ev>=.5){x.fillStyle="#cfe8d4";x.font=`600 36px ${FB}`;x.fillText(`🏔️ Como subir ${String(Math.round(d.ev*10)/10).replace(".",",")} veces el Everest`,70,y)}
+  if(d.ev>=.5){x.fillStyle="#cfe8d4";x.font=`600 36px ${FB}`;x.fillText(`🏔️ Como subir ${String(Math.round(d.ev*10)/10).replace(".",",")} veces el Everest`,70,y);y+=62}
+  for(const r of (d.rec||[]).slice(0,3)){if(y>1100)break;x.fillStyle="#cfe8d4";x.font=`600 32px ${FB}`;const t=`${r[0]} ${r[1]}: ${r[2]} · ${r[3]}`;ajusta(x,t,W-140,32,{f:FB,w:600});x.fillText(t,70,y);y+=50}
   await pie(x);return c}
 function proyecta(p,bx,by,bw,bh){let a=90,b=-90,c=180,d=-180;for(const q of p){if(q[0]<a)a=q[0];if(q[0]>b)b=q[0];if(q[1]<c)c=q[1];if(q[1]>d)d=q[1]}
   const k=Math.cos((a+b)/2*Math.PI/180),sw=Math.max((d-c)*k,1e-6),sh=Math.max(b-a,1e-6),s=Math.min(bw/sw,bh/sh),ox=bx+(bw-sw*s)/2,oy=by+(bh-sh*s)/2;
@@ -3355,20 +3357,22 @@ async function hazSalida(t,cs){const c=document.createElement("canvas");c.width=
 const ov=document.createElement("div");ov.className="tjov";ov.hidden=true;document.body.appendChild(ov);
 document.head.insertAdjacentHTML("beforeend",`<style>.tjov{position:fixed;inset:0;z-index:6500;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px}.tjov[hidden]{display:none}
 .tjov>div{background:var(--card,#fff);border-radius:18px;padding:14px;max-width:440px;width:100%;max-height:94vh;display:flex;flex-direction:column;gap:10px}.tjov img{width:100%;height:auto;border-radius:12px;min-height:0;object-fit:contain;flex:1 1 auto;max-height:68vh}
-.tjov .bt{display:flex;gap:8px}.tjov .bt button{flex:1;padding:13px;border-radius:12px;border:1px solid var(--edge);font:inherit;font-weight:700;font-size:16.5px;background:var(--card,#fff);color:var(--ink);cursor:pointer}.tjov .bt .pri{background:#c3262e;color:#fff;border-color:transparent}.tjov p{margin:0;font-size:14px;color:var(--muted)}</style>`);
+.tjov .bt{display:flex;gap:8px}.tjov .bt button{flex:1;padding:13px;border-radius:12px;border:1px solid var(--edge);font:inherit;font-weight:700;font-size:16.5px;background:var(--card,#fff);color:var(--ink);cursor:pointer}.tjov .bt .pri{background:#c3262e;color:#fff;border-color:transparent}.tjov .tjx{padding:10px;border:0;background:none;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}.tjov p{margin:0;font-size:14px;color:var(--muted)}</style>`);
 let CUR=null;
-async function enseña(canvas,nombre,texto){const blob=await new Promise(r=>canvas.toBlob(r,"image/png"));if(!blob){toast("No se ha podido crear la imagen");return}
+async function enseña(canvas,nombre,texto){const blob=await new Promise(r=>canvas.toBlob(r,"image/jpeg",.92));if(!blob){toast("No se ha podido crear la imagen");return}
   if(CUR&&CUR.u)URL.revokeObjectURL(CUR.u);CUR={blob,nombre,texto,u:URL.createObjectURL(blob)};
   ov.innerHTML=`<div role="dialog" aria-label="Imagen para compartir"><img src="${CUR.u}" alt="Imagen para compartir"><p>Compártela en WhatsApp, Instagram, Facebook… Así más gente conoce la app.</p>
-  <div class="bt"><button class="pri" data-tjsh>📤 Compartir</button><button data-tjx>Cerrar</button></div></div>`;ov.hidden=false}
+  <div class="bt"><button class="pri" data-tjsh>📤 Compartir</button><button data-tjdl>⬇️ Guardar JPG</button></div><button data-tjx class="tjx">Cerrar</button></div>`;ov.hidden=false}
 ov.addEventListener("click",async e=>{if(e.target===ov||e.target.closest("[data-tjx]")){ov.hidden=true;return}
-  if(!e.target.closest("[data-tjsh]")||!CUR)return;const f=new File([CUR.blob],CUR.nombre,{type:"image/png"});
+  if(e.target.closest("[data-tjdl]")&&CUR){baja();return}
+  if(!e.target.closest("[data-tjsh]")||!CUR)return;const f=new File([CUR.blob],CUR.nombre,{type:"image/jpeg"});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:CUR.texto+"\n"+URL_FULL});return}}catch(er){if(er&&er.name==="AbortError")return}
-  const a=document.createElement("a");a.href=CUR.u;a.download=CUR.nombre;document.body.appendChild(a);a.click();a.remove();toast("Imagen descargada: súbela donde quieras")});
+  baja()});
+function baja(){const a=document.createElement("a");a.href=CUR.u;a.download=CUR.nombre;document.body.appendChild(a);a.click();a.remove();toast("Imagen guardada (JPG): súbela donde quieras")}
 window.TARJETA={
-  async anio(d){try{toast("Preparando la imagen…");await enseña(await hazAnio(d),`andariega-${d.y}.png`,`🏔️ Mi ${d.y} en el monte con Andariega`)}catch(e){toast("No se ha podido crear la imagen")}},
+  async anio(d){try{toast("Preparando la imagen…");const nm=String(d.y).toLowerCase().replace(/\s+/g,"-");await enseña(await hazAnio(d),`andariega-${nm}.jpg`,d.y==="Total"?"🏔️ Todo lo andado con Andariega":`🏔️ Mi ${d.y} en el monte con Andariega`)}catch(e){toast("No se ha podido crear la imagen")}},
   async salida(t,cs){try{if(!cs&&window.CIMAS)cs=CIMAS.de(t);toast("Preparando la imagen…");const nm=String(t.n||"salida").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w]+/g,"-").toLowerCase().slice(0,40);
-    await enseña(await hazSalida(t,cs),`andariega-${nm}.png`,`🏔️ ${t.n||"Mi salida"}, grabada con Andariega`)}catch(e){toast("No se ha podido crear la imagen")}}};
+    await enseña(await hazSalida(t,cs),`andariega-${nm}.jpg`,`🏔️ ${t.n||"Mi salida"}, grabada con Andariega`)}catch(e){toast("No se ha podido crear la imagen")}}};
 // en el detalle de un track grabado (Mis cosas › Guardado)
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mtimg]");if(!b)return;const t=MISPUNTOS.tracks().find(x=>String(x.id)===b.dataset.mtimg);if(t)TARJETA.salida(t)});
 })();
@@ -3423,7 +3427,7 @@ const CK="ldc-cont";let CT=store.get(CK,null),CSY=null;   // {e:{id:{y,km,up,mx,
 const esG=t=>t&&t.src==="grab"&&(t.fh||t.f);
 function techo(t,c){if(t.mx!=null)return Math.round(t.mx);const p=ptsDe(t);if(p&&p.length){const z=p.map(q=>q[2]).filter(v=>v!=null&&isFinite(v));if(z.length>p.length*.8)return Math.round(Math.max(...z))}
   const PK=new Map(PEAKS.map(q=>[key(q),q]));const a=(c||[]).map(k=>(PK.get(k)||{}).a).filter(Boolean);return a.length?Math.max(...a):null}
-function entrada(t,c){const old=CT.e[t.id]||{};return{y:+(t.fh||t.f).slice(0,4),km:+t.km||0,up:t.up!=null?Math.round(t.up):old.up!=null?old.up:null,mx:(m=>m!=null?m:old.mx!=null?old.mx:null)(techo(t,c||old.c)),c:c||old.c||[],v:Date.now()}}
+function entrada(t,c){const old=CT.e[t.id]||{},fd=new Date(t.fh||t.f),tm=t.tm&&t.tm.b>t.tm.a?Math.round((t.tm.b-t.tm.a)/1000):null;return{y:+(t.fh||t.f).slice(0,4),m:isNaN(fd)?null:fd.getMonth(),n:t.n||old.n||"",d:tm!=null?tm:old.d!=null?old.d:null,km:+t.km||0,up:t.up!=null?Math.round(t.up):old.up!=null?old.up:null,mx:(m=>m!=null?m:old.mx!=null?old.mx:null)(techo(t,c||old.c)),c:c||old.c||[],v:Date.now()}}
 function guardaC(){store.set(CK,CT);if(CSY)CSY()}
 // sembrar una vez con las grabaciones que ya hay (las cumbres: las que pisa y ya tenía marcadas ✓)
 // (1 dic: las grabaciones de antes de estrenarlo suman todas las cumbres que pisan; no hubo ocasión de preguntar)
@@ -3433,7 +3437,7 @@ function migra(){if(!CT||CT.s>=2)return;for(const t of MISPUNTOS.tracks()){const
 function repasa(nuevas){if(!CT)return;let c=0;const preg=[];
   for(const t of MISPUNTOS.tracks()){if(!esG(t))continue;const e=CT.e[t.id];
     if(!e){CT.e[t.id]=entrada(t,[]);c++;if(nuevas&&Date.now()-new Date(t.fh||t.f)<2*864e5)preg.push(t);continue}
-    const m=techo(t,e.c);if((t.up!=null&&Math.round(t.up)!==e.up)||(m!=null&&m!==e.mx)||(+t.km||0)!==e.km){CT.e[t.id]=entrada(t);c++}}
+    const m=techo(t,e.c);if((t.up!=null&&Math.round(t.up)!==e.up)||(m!=null&&m!==e.mx)||(+t.km||0)!==e.km||e.m==null||(t.n&&t.n!==e.n)){CT.e[t.id]=entrada(t);c++}}
   if(c){guardaC();if(!box.hidden)render()}
   if(preg.length)setTimeout(()=>pregunta(preg[preg.length-1]),900)}
 function pregunta(t){const cs=pisa(t,PEAKS,RC);if(!cs.length)return;
@@ -3458,25 +3462,49 @@ window.CONTADOR={conecta(ref,fs,unsub){const junta=v=>{if(!CT)CT={e:{}};let c=0;
   unsub.push(fs.onSnapshot(ref("contador"),s=>{if(s.metadata.hasPendingWrites||!s.exists())return;try{junta(JSON.parse(s.data().j||"{}"))}catch(e){}}));
   let tm=0;CSY=()=>{clearTimeout(tm);tm=setTimeout(sube,1000)};unsub.push(()=>{CSY=null})}};
 const nf=n=>Math.round(n).toLocaleString("es-ES");
-function anio(){if(!CT)return"";const E=Object.values(CT.e),ys=[...new Set([new Date().getFullYear(),...E.map(e=>e.y)])].filter(y=>y>1990).sort((a,b)=>b-a);if(!ys.includes(AN))AN=ys[0];
-  const T=E.filter(e=>e.y===AN);let km=0,up=0,hayUp=false,mx=null;const CS=new Set();
+// 1 dic 2026 (ideas de los colaboradores): Total · por años · por meses, con gráfico de barras (km) y récords.
+let MESX=null;   // mes elegido (0-11) dentro del año; null = todo el año
+const MESES_=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const hmT=sg=>`${Math.floor(sg/3600)} h ${String(Math.round(sg%3600/60)).padStart(2,"0")} min`;
+function barras(items,sel,attr){const mx=Math.max(1,...items.map(i=>i.v));
+  return`<div class="barras" role="group" aria-label="Kilómetros">${items.map(i=>`<button type="button" ${attr}="${i.k}" aria-pressed="${sel===i.k}" title="${esc(i.t)}: ${nf(i.v)} km"><span class="bv">${i.v?nf(i.v):""}</span><i style="height:${Math.round(i.v/mx*100)}%"></i><small>${i.l}</small></button>`).join("")}</div>`}
+function anio(){if(!CT)return"";const E=Object.values(CT.e),ys=[...new Set([new Date().getFullYear(),...E.map(e=>e.y)])].filter(y=>y>1990).sort((a,b)=>b-a);
+  if(AN!=="T"&&!ys.includes(AN))AN=ys[0];if(AN==="T")MESX=null;
+  const T=E.filter(e=>AN==="T"||(e.y===AN&&(MESX==null||e.m===MESX)));let km=0,up=0,hayUp=false,mx=null;const CS=new Set();
   for(const e of T){km+=e.km||0;if(e.up!=null){up+=e.up;hayUp=true}if(e.mx!=null&&(mx==null||e.mx>mx))mx=e.mx;for(const k of e.c||[])CS.add(k)}
-  const PK=new Map();for(const p of PEAKS)PK.set(key(p),p);const cs=[...CS].map(k=>PK.get(k)).filter(Boolean).sort((a,b)=>(b.a||0)-(a.a||0));
-  const alta=cs.find(p=>p.a),ev=up/8848;if(alta&&(mx==null||alta.a>mx))mx=alta.a;   // el techo nunca por debajo de la cumbre más alta pisada
-  LASTA={y:AN,n:T.length,km,up:hayUp?up:null,cs:cs.length,alta,ev};
-  const sel=ys.length>1?`<div class="chips2 anios">${ys.map(a=>`<button type="button" data-resan="${a}" aria-pressed="${a===AN}">${a}</button>`).join("")}</div>`:"";
-  return`<div class="anio"><div class="anh"><b>📅 Tus números de ${AN}</b></div>${sel}
-  ${!T.length?`<p class="note">Aún no has grabado ninguna salida en ${AN}.</p>`:`
+  const PK=new Map();for(const p of PEAKS)PK.set(key(p),p);const cs=UNICAS([...CS].map(k=>PK.get(k)).filter(Boolean),p=>p).map(g=>g.x).sort((a,b)=>(b.a||0)-(a.a||0));
+  const alta=cs.find(p=>p.a),ev=up/8848;if(alta&&(mx==null||alta.a>mx))mx=alta.a;
+  const tit=AN==="T"?"total":MESX!=null?`${MESL[MESX]} de ${AN}`:String(AN);
+  LASTA={y:AN==="T"?"Total":MESX!=null?`${MESL[MESX]} ${AN}`:AN,desde:Math.min(...ys),tit,n:T.length,km,up:hayUp?up:null,cs:cs.length,alta,ev};
+  const sel=`<div class="chips2 anios"><button type="button" data-resan="T" aria-pressed="${AN==="T"}">Total</button>${ys.map(a=>`<button type="button" data-resan="${a}" aria-pressed="${a===AN}">${a}</button>`).join("")}</div>`;
+  // gráfico: en Total, km por año; en un año, km por mes (toca un mes para ver solo ese)
+  let graf="";
+  if(AN==="T"){const ya=[...ys].sort((a,b)=>a-b);if(ya.length>1||E.length)graf=barras(ya.map(y=>({k:y,l:String(y),t:String(y),v:E.filter(e=>e.y===y).reduce((s,e)=>s+(e.km||0),0)})),null,"data-resan")}
+  else{const EY=E.filter(e=>e.y===AN);if(EY.length)graf=barras(MESES_.map((l,i)=>({k:i,l,t:MESL[i],v:EY.filter(e=>e.m===i).reduce((s,e)=>s+(e.km||0),0)})),MESX,"data-resmes")+`<p class="note" style="font-size:12.5px;margin:2px 0 0">${MESX!=null?`Viendo solo ${MESL[MESX]}. <button type="button" class="lnk" data-resmes="-1">Ver todo ${AN}</button>`:"Km por mes. Toca un mes para ver solo ese."}</p>`}
+  // récords del periodo
+  const rec=[];const top=(f,ok)=>T.filter(e=>e.n&&ok(e)).sort((a,b)=>f(b)-f(a))[0];
+  if(T.length>1){const l=top(e=>e.km||0,e=>e.km>0),d=top(e=>e.d||0,e=>e.d>0),u=top(e=>e.up||0,e=>e.up>0);
+    if(l)rec.push(["📏","La más larga",l.n,String(Math.round(l.km*10)/10).replace(".",",")+" km"]);if(d)rec.push(["⏱️","La de más horas",d.n,hmT(d.d)]);if(u)rec.push(["📈","La de más desnivel",u.n,"+"+nf(u.up)+" m"])}
+  LASTA.rec=rec;
+  return`<div class="anio"><div class="anh"><b>📅 Tus números · ${esc(tit)}</b></div>${sel}${graf}
+  ${!T.length?`<p class="note">Aún no has grabado ninguna salida ${AN==="T"?"":MESX!=null?"en "+MESL[MESX]+" de "+AN:"en "+AN}.</p>`:`
   <div class="cards"><div><b>${T.length}</b><small>salida${T.length===1?"":"s"}</small></div><div><b>${nf(km)}</b><small>km</small></div><div><b>${hayUp?nf(up):"—"}</b><small>m de desnivel +</small></div></div>
   <div class="cards c2"><div><b>${cs.length}</b><small>cumbre${cs.length===1?"":"s"}</small></div><div><b>${mx!=null?nf(mx):"—"}</b><small>m, tu punto más alto</small></div></div>
-  ${alta?`<p class="note">⛰️ Tu cumbre más alta del año: <b>${esc(alta.c)}</b> (${nf(alta.a)} m)</p>`:""}
+  ${alta?`<p class="note">⛰️ Tu cumbre más alta: <b>${esc(alta.c)}</b> (${nf(alta.a)} m)</p>`:""}
   ${ev>=.5?`<p class="note">🏔️ Has subido el equivalente a <b>${String(Math.round(ev*10)/10).replace(".",",")} Everest</b> desde el nivel del mar</p>`:""}
-  ${cs.length?`<details class="cimas"><summary>⛰️ Ver ${cs.length===1?"la cumbre":"las "+cs.length+" cumbres"} de ${AN}</summary><div class="chips2">${cs.map(p=>`<span>⛰️ ${esc(p.c)}${p.a?` · ${nf(p.a)} m`:""}</span>`).join("")}</div></details>`:""}`}
-  ${T.length&&window.TARJETA?`<button type="button" class="mpb pri resshare" data-resshare>📤 Compartir mi año</button>`:""}
+  ${rec.length?`<div class="recs">${rec.map(r=>`<div><span>${r[0]}</span><div><small>${r[1]}</small><b>${esc(r[2])}</b></div><em>${r[3]}</em></div>`).join("")}</div>`:""}
+  ${cs.length?`<details class="cimas"><summary>⛰️ Ver ${cs.length===1?"la cumbre":"las "+cs.length+" cumbres"}</summary><div class="chips2">${cs.map(p=>`<span>⛰️ ${esc(p.c)}${p.a?` · ${nf(p.a)} m`:""}</span>`).join("")}</div></details>`:""}`}
+  ${T.length&&window.TARJETA?`<button type="button" class="mpb pri resshare" data-resshare>📤 Compartir como imagen</button>`:""}
   <p class="note" style="font-size:12.5px">Cuenta lo que grabas con la app, como un cuentakilómetros: aunque borres el track, lo andado se queda. Las cumbres son las que confirmas al guardar la grabación.</p></div>`}
-box.addEventListener("click",e=>{if(e.target.closest("[data-resshare]")){if(LASTA&&window.TARJETA)TARJETA.anio(LASTA);return}const b=e.target.closest("[data-resan]");if(!b)return;AN=+b.dataset.resan;render()});
+box.addEventListener("click",e=>{if(e.target.closest("[data-resshare]")){if(LASTA&&window.TARJETA)TARJETA.anio(LASTA);return}const m=e.target.closest("[data-resmes]");if(m){const v=+m.dataset.resmes;MESX=v<0||MESX===v?null:v;render();return}const b=e.target.closest("[data-resan]");if(!b)return;AN=b.dataset.resan==="T"?"T":+b.dataset.resan;MESX=null;render()});
 document.head.insertAdjacentHTML("beforeend",`<style>#resbox .anio{border:1px solid var(--edge);border-radius:14px;padding:12px;margin:6px 0 4px;background:var(--card)}#resbox .anh b{font-size:17px}
-#resbox .cards.c2{grid-template-columns:repeat(2,1fr)}#resbox details.cimas{margin-top:8px}#resbox details.cimas summary{font-weight:700;cursor:pointer;padding:8px 0;font-size:15px}
+#resbox .cards.c2{grid-template-columns:repeat(2,1fr)}#resbox details.cimas{margin-top:8px}
+#resbox .barras{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;align-items:end;height:150px;margin:12px 0 4px}#resbox .barras button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+#resbox .barras i{display:block;width:100%;max-width:34px;min-height:3px;background:var(--moss,#2a7a3b);border-radius:6px 6px 2px 2px;opacity:.75}#resbox .barras button[aria-pressed=true] i{opacity:1;background:#c3262e}
+#resbox .barras small{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:3px}#resbox .barras .bv{font-size:10.5px;font-weight:700;color:var(--ink);white-space:nowrap}
+#resbox .lnk{all:unset;cursor:pointer;color:var(--moss,#2a7a3b);font-weight:700;text-decoration:underline}
+#resbox .recs{display:grid;gap:6px;margin:10px 0}#resbox .recs>div{display:flex;align-items:center;gap:10px;border:1px solid var(--edge);border-radius:12px;padding:8px 10px}#resbox .recs>div>span{font-size:22px}#resbox .recs>div>div{flex:1;min-width:0}
+#resbox .recs small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}#resbox .recs b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#resbox .recs em{font-style:normal;font-weight:800;white-space:nowrap}#resbox details.cimas summary{font-weight:700;cursor:pointer;padding:8px 0;font-size:15px}
 .cimpreg{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}.cimpreg>div{background:var(--card,#fff);color:var(--ink);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}.cimpreg h3{margin:0 0 6px;font-size:19px}.cimpreg p{margin:0 0 10px;color:var(--muted)}.cimpreg label{display:flex;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--edge);font-size:16px}.cimpreg input{width:22px;height:22px}.cimpreg .bt{display:flex;gap:8px;margin-top:12px}.cimpreg .bt button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--edge);font:inherit;font-weight:700;font-size:16px;background:var(--card,#fff);color:var(--ink);cursor:pointer}.cimpreg .cish{width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px dashed var(--edge);background:none;font:inherit;font-weight:700;font-size:15.5px;color:var(--ink);cursor:pointer}#resbox .resshare{width:100%;margin:10px 0 2px;padding:12px;font-size:16px}.cimpreg .bt .pri{background:var(--moss,#2a7a3b);color:#fff;border-color:transparent}
 #resbox .anios button{border:1px solid var(--edge);border-radius:999px;padding:5px 12px;font:inherit;font-weight:700;font-size:13.5px;background:var(--card);color:var(--ink);cursor:pointer}#resbox .anios button[aria-pressed=true]{background:var(--moss,#2a7a3b);color:#fff;border-color:transparent}</style>`);
 /* 1 dic 2026 · la misma cumbre o lugar en dos blogs (a menos de 150 m; los lugares, además, con nombre o tipo parecido) cuenta una vez.
@@ -7684,10 +7712,12 @@ return [
   "«✈ Listo sin cobertura» quiere decir que el track está guardado en el móvil. Si entras con Google, lo tienes también en el ordenador y en otro móvil.",["Ir a Guardado","guardado"]],
 ["📊","Mis números: tu año en el monte",[
   "Ve a Mis cosas › 📊 Mis números.",
-  "Arriba está tu año: salidas, km, metros de subida, cumbres y tu punto más alto. Con los botones de arriba cambias de año.",
+  "Arriba están tus números: salidas, km, metros de subida, cumbres y tu punto más alto. Con los botones eliges «Total» o un año.",
+  "El gráfico enseña los km por mes (o por año, en Total). Toca un mes para ver solo ese mes.",
+  "Si tienes varias salidas, verás también la más larga, la de más horas y la de más desnivel.",
   "Cuenta lo que grabas con la app, como un cuentakilómetros: aunque luego borres el track, lo andado se queda.",
   "Las cumbres del año son las que confirmas al guardar cada grabación.",
-  "«📤 Compartir mi año» crea una imagen con tus números para WhatsApp, Instagram o Facebook. Cada salida grabada tiene también la suya: al guardarla («Marcar y compartir la salida») o en Mis cosas › Guardado › el track › «🖼 Imagen para redes».",
+  "«📤 Compartir como imagen» crea una imagen (JPG) con los números que estés viendo para WhatsApp, Instagram o Facebook. Cada salida grabada tiene también la suya: al guardarla («Marcar y compartir la salida») o en Mis cosas › Guardado › el track › «🖼 Imagen para redes».",
   "Debajo tienes lo de siempre: las cumbres subidas (por alturas) y los lugares visitados, según lo que tengas marcado ✓."],
   "Lo que marcas ✓ a mano cuenta en el resumen de siempre, pero no en el año: así no se infla marcando de golpe rutas de hace años. Si entras con Google, tus números van contigo al ordenador y a otro móvil.",["Ver mis números","numeros"]],
 ["🛠","Problemas al grabar",[
@@ -7956,5 +7986,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="01/12 18:53 · 7461ab";window.LDC_BUILD="7461abb09e";window.LDC_FUNC="89232f78e4";(function(){const B="7461abb09e";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="01/12 19:10 · 1162a2";window.LDC_BUILD="1162a2369a";window.LDC_FUNC="17caa1faeb";(function(){const B="1162a2369a";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
 </body></html>
