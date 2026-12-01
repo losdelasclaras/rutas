@@ -31,43 +31,72 @@ function render(){if(box.hidden)return;
   ${window.TECHOS&&TECHOS.ok()?(n=>`<h3>Techos de Asturias</h3>${fila("Concejos con su techo subido",n.h,n.t)}`)(TECHOS.cuenta()):techos.length?`<h3>Techos de concejo</h3>${fila("Techos subidos",th.length,techos.length)}${th.length?`<div class="chips2">${th.map(p=>`<span>⛰️ ${esc(p.techo)}</span>`).join("")}</div>`:""}`:""}
   <h3>Lugares</h3>${fila("Lugares visitados",lv,L.length)}${lq?`<p class="note">★ ${lq} en «quiero ir»</p>`:""}
   <h3>Lo tuyo</h3><div class="cards"><div><b>${MISPUNTOS.get().length}</b><small>puntos</small></div><div><b>${MT.length}</b><small>tracks${kmT?` · ${Math.round(kmT).toLocaleString("es-ES")} km`:""}</small></div><div><b>${window.OFFLINE?OFFLINE.list().length:0}</b><small>mapas</small></div></div>`}
-/* 1 dic 2026 · «Mis números del año»: todo sale de los tracks marcados ✓ Hecho (las grabaciones ya lo están), que tienen fecha real.
-   Las cumbres y lugares del año son los que pisan esos tracks (cumbre a menos de 120 m, lugar a menos de 200 m).
-   Las marcas ✓ no sirven para el año: quien instala la app marca de golpe todo lo que ya hizo. */
+/* 1 dic 2026 · «Mis números del año» = un cuentakilómetros de lo GRABADO con la app (la única fecha fiable).
+   Cada grabación nueva suma una entrada (km, desnivel, techo y las cumbres que el usuario confirma); si luego borra el track,
+   la entrada se queda: lo andado, andado está. Va con la cuenta (doc «contador»).
+   Al guardar una grabación: «Has pasado por… ¿las marco como subidas?» (cimas a menos de 100 m del recorrido). */
 let AN=new Date().getFullYear();
-const M_=window.MISPUNTOS,ptsDe=t=>{try{return(M_&&M_.ptsOf?M_.ptsOf(t):t.pts&&t.pts.length?t.pts:(((rutaDe(t)||{}).gx)||{}).ln)||null}catch(e){return t.pts||null}};
-const rutaDe=t=>t.src==="blog"&&typeof R!=="undefined"?R.find(r=>r.u===t.u):null;
-const fechaT=t=>t.fh||t.f||"";
-const TC=new Map();   // cumbres/lugares que pisa cada track (caché por track)
-function pisa(t,cs,rad,tipo){const p=ptsDe(t);if(!p||p.length<2)return[];const ck=tipo+"|"+t.id+"|"+p.length;if(TC.has(ck))return TC.get(ck);
+const M_=window.MISPUNTOS,ptsDe=t=>{try{return(M_&&M_.ptsOf?M_.ptsOf(t):t.pts)||null}catch(e){return t.pts||null}};
+const TC=new Map();   // cumbres que pisa cada track (caché por track)
+function pisa(t,cs,rad){const p=ptsDe(t);if(!p||p.length<2)return[];const ck=t.id+"|"+p.length+"|"+rad;if(TC.has(ck))return TC.get(ck);
   let a=90,b=-90,c=180,d=-180;for(const q of p){if(q[0]<a)a=q[0];if(q[0]>b)b=q[0];if(q[1]<c)c=q[1];if(q[1]>d)d=q[1]}
   const r2=rad*rad,out=[];for(const s of cs){if(s.lat==null||s.lat<a-.003||s.lat>b+.003||s.lon<c-.004||s.lon>d+.004)continue;const kx=Math.cos(s.lat*Math.PI/180);
     for(const q of p){const dy=(q[0]-s.lat)*111320,dx=(q[1]-s.lon)*111320*kx;if(dx*dx+dy*dy<r2){out.push(s);break}}}
-  TC.set(ck,out);return out}
-function numeros(){const tr=MISPUNTOS.tracks().filter(t=>t.est==="hecho"&&fechaT(t));
-  const ys=new Set([new Date().getFullYear()]);for(const t of tr)ys.add(+fechaT(t).slice(0,4));
-  return{tr,ys:[...ys].filter(y=>y>1990).sort((a,b)=>b-a)}}
+  // la misma cima en dos blogs (a menos de 150 m) cuenta una vez; gana el nombre del grupo
+  const o=[];for(const s of out.sort((x,y)=>(!!x.co-!!y.co)||((y.a||0)-(x.a||0))))if(!o.some(q=>{const dy=(q.lat-s.lat)*111320,dx=(q.lon-s.lon)*111320*Math.cos(s.lat*Math.PI/180);return dx*dx+dy*dy<22500}))o.push(s);
+  TC.set(ck,o);return o}
+const CK="ldc-cont";let CT=store.get(CK,null),CSY=null;   // {e:{id:{y,km,up,mx,c:[claves],v}}}
+const esG=t=>t&&t.src==="grab"&&(t.fh||t.f);
+function entrada(t,c){const old=CT.e[t.id]||{};return{y:+(t.fh||t.f).slice(0,4),km:+t.km||0,up:t.up!=null?Math.round(t.up):old.up!=null?old.up:null,mx:t.mx!=null?Math.round(t.mx):old.mx!=null?old.mx:null,c:c||old.c||[],v:Date.now()}}
+function guardaC(){store.set(CK,CT);if(CSY)CSY()}
+// sembrar una vez con las grabaciones que ya hay (las cumbres: las que pisa y ya tenía marcadas ✓)
+function siembra(){CT={e:{}};for(const t of MISPUNTOS.tracks())if(esG(t))CT.e[t.id]=entrada(t,pisa(t,PEAKS,100).map(key).filter(k=>MARKS[k]==="hecha"));guardaC()}
+// mantener al día: grabaciones nuevas (llegadas de otro aparato: sin preguntar) y desnivel/techo que se afinan después
+function repasa(nuevas){if(!CT)return;let c=0;const preg=[];
+  for(const t of MISPUNTOS.tracks()){if(!esG(t))continue;const e=CT.e[t.id];
+    if(!e){CT.e[t.id]=entrada(t,[]);c++;if(nuevas&&Date.now()-new Date(t.fh||t.f)<2*864e5)preg.push(t);continue}
+    if((t.up!=null&&Math.round(t.up)!==e.up)||(t.mx!=null&&Math.round(t.mx)!==e.mx)||(+t.km||0)!==e.km){CT.e[t.id]=entrada(t);c++}}
+  if(c){guardaC();if(!box.hidden)render()}
+  if(preg.length)setTimeout(()=>pregunta(preg[preg.length-1]),900)}
+function pregunta(t){const cs=pisa(t,PEAKS,100);if(!cs.length)return;
+  const d=document.createElement("div");d.className="cimpreg";
+  d.innerHTML=`<div role="dialog" aria-label="Cumbres de tu grabación"><h3>🏔️ Has pasado por ${cs.length===1?"una cumbre":cs.length+" cumbres"}</h3><p>¿La${cs.length===1?"":"s"} marco como subida${cs.length===1?"":"s"}? Quita la que no pisaste.</p>
+  ${cs.map((p,i)=>`<label><input type="checkbox" data-ci="${i}" checked> <span><b>${esc(p.c)}</b>${p.a?` · ${nf(p.a)} m`:""}${MARKS[key(p)]==="hecha"?` <small>(ya la tenías ✓)</small>`:""}</span></label>`).join("")}
+  <div class="bt"><button class="pri" data-cok>✓ Marcar</button><button data-cno>Ahora no</button></div></div>`;
+  document.body.appendChild(d);
+  d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-cno]")){d.remove();return}
+    if(!e.target.closest("[data-cok]"))return;const ok=[...d.querySelectorAll("[data-ci]")].filter(x=>x.checked).map(x=>cs[+x.dataset.ci]);
+    let m=0;for(const p of ok){const k=key(p);if(MARKS[k]!=="hecha"){MARKS[k]="hecha";m++}}if(m){saveMarks();try{renderCols()}catch(e){}if(typeof refreshMarks==="function")refreshMarks()}
+    if(CT&&CT.e[t.id]){CT.e[t.id].c=ok.map(key);CT.e[t.id].v=Date.now();guardaC()}
+    d.remove();toast(ok.length?`${ok.length===1?"Cumbre marcada":ok.length+" cumbres marcadas"} ✓`:"Sin marcar");if(!box.hidden)render()})}
+if(!CT)setTimeout(()=>{if(!CT)siembra()},1500);
+{const st=M_.saveTracks;M_.saveTracks=function(){const r=st.apply(this,arguments);try{if(!CT)siembra();else repasa(true)}catch(e){}return r}
+ const se=M_.set;if(se)M_.set=function(){const r=se.apply(this,arguments);try{if(CT)repasa(false)}catch(e){}return r}}
+// con cuenta: se juntan los contadores de todos los aparatos (por grabación, gana la entrada más reciente)
+window.CONTADOR={conecta(ref,fs,unsub){const junta=v=>{if(!CT)CT={e:{}};let c=0;for(const id in (v&&v.e)||{}){const a=CT.e[id],b=v.e[id];const n=!a||(b.v||0)>(a.v||0)?Object.assign({},b):a,u=[...new Set([...(a&&a.c)||[],...b.c||[]])];if(n!==a||u.length!==(a.c||[]).length){n.c=u;CT.e[id]=n;c++}}if(c){store.set(CK,CT);if(!box.hidden)render()}return c};
+  const sube=()=>fs.setDoc(ref("contador"),{j:JSON.stringify(CT),t:Date.now()}).catch(()=>{});
+  fs.getDoc(ref("contador")).then(d=>{const v=d&&d.exists()?JSON.parse(d.data().j||"{}"):{e:{}};junta(v);if(!CT)siembra();if(JSON.stringify(v)!==JSON.stringify(CT))sube()}).catch(()=>{});
+  unsub.push(fs.onSnapshot(ref("contador"),s=>{if(s.metadata.hasPendingWrites||!s.exists())return;try{junta(JSON.parse(s.data().j||"{}"))}catch(e){}}));
+  let tm=0;CSY=()=>{clearTimeout(tm);tm=setTimeout(sube,1000)};unsub.push(()=>{CSY=null})}};
 const nf=n=>Math.round(n).toLocaleString("es-ES");
-function anio(){let N;try{N=numeros()}catch(e){return""}if(!N.ys.includes(AN))AN=N.ys[0];
-  const y=String(AN),T=N.tr.filter(t=>fechaT(t).startsWith(y)),CS=new Set(),LS=new Set();
-  for(const t of T){for(const p of pisa(t,PEAKS,120,"c"))CS.add(p);for(const p of pisa(t,SPOTS,200,"l"))LS.add(p)}
-  const uno=(arr,rad)=>{const o=[];for(const p of arr.sort((a,b)=>(!!a.co-!!b.co)||((b.a||0)-(a.a||0))))if(!o.some(q=>{const dy=(q.lat-p.lat)*111320,dx=(q.lon-p.lon)*111320*Math.cos(p.lat*Math.PI/180);return dx*dx+dy*dy<rad*rad}))o.push(p);return o};   // la misma cima en dos blogs cuenta una vez (gana el nombre del grupo)
-  const cs=uno([...CS],150).sort((a,b)=>(b.a||0)-(a.a||0)),ls=uno([...LS],150);
-  let km=0,up=0,hayUp=false,mx=null;for(const t of T){const r=rutaDe(t),g=r&&r.gx;km+=+t.km||(g&&g.km)||0;const u=t.up!=null?t.up:g?g.up:null;if(u!=null){up+=+u;hayUp=true}
-    let m=t.mx!=null?t.mx:g&&g.mx!=null?g.mx:null;if(m==null){const p=ptsDe(t);if(p&&p.length&&p.every(q=>q[2]!=null))m=Math.max(...p.map(q=>q[2]))}if(m!=null&&(mx==null||m>mx.m))mx={m,n:t.n}}
-  const alta=cs.find(p=>p.a);const ev=up/8848;
-  const sel=N.ys.length>1?`<div class="chips2 anios">${N.ys.map(a=>`<button type="button" data-resan="${a}" aria-pressed="${a===AN}">${a}</button>`).join("")}</div>`:"";
-  const nada=!T.length&&!cs.length&&!ls.length;
-  return`<div class="anio"><div class="anh"><b>📅 Tus números de ${y}</b></div>${sel}
-  ${nada?`<p class="note">Aún no hay tracks hechos en ${y}.</p>`:`
-  <div class="cards"><div><b>${T.length}</b><small>salida${T.length===1?"":"s"}</small></div><div><b>${nf(km)}</b><small>km</small></div><div><b>${hayUp?nf(up):"—"}</b><small>m de desnivel +</small></div>
-  <div><b>${cs.length}</b><small>cumbre${cs.length===1?"":"s"}</small></div><div><b>${ls.length}</b><small>lugar${ls.length===1?"":"es"}</small></div><div><b>${mx?nf(mx.m):"—"}</b><small>m, techo de tus tracks</small></div></div>
+function anio(){if(!CT)return"";const E=Object.values(CT.e),ys=[...new Set([new Date().getFullYear(),...E.map(e=>e.y)])].filter(y=>y>1990).sort((a,b)=>b-a);if(!ys.includes(AN))AN=ys[0];
+  const T=E.filter(e=>e.y===AN);let km=0,up=0,hayUp=false,mx=null;const CS=new Set();
+  for(const e of T){km+=e.km||0;if(e.up!=null){up+=e.up;hayUp=true}if(e.mx!=null&&(mx==null||e.mx>mx))mx=e.mx;for(const k of e.c||[])CS.add(k)}
+  const PK=new Map();for(const p of PEAKS)PK.set(key(p),p);const cs=[...CS].map(k=>PK.get(k)).filter(Boolean).sort((a,b)=>(b.a||0)-(a.a||0));
+  const alta=cs.find(p=>p.a),ev=up/8848;
+  const sel=ys.length>1?`<div class="chips2 anios">${ys.map(a=>`<button type="button" data-resan="${a}" aria-pressed="${a===AN}">${a}</button>`).join("")}</div>`:"";
+  return`<div class="anio"><div class="anh"><b>📅 Tus números de ${AN}</b></div>${sel}
+  ${!T.length?`<p class="note">Aún no has grabado ninguna salida en ${AN}.</p>`:`
+  <div class="cards"><div><b>${T.length}</b><small>salida${T.length===1?"":"s"}</small></div><div><b>${nf(km)}</b><small>km</small></div><div><b>${hayUp?nf(up):"—"}</b><small>m de desnivel +</small></div></div>
+  <div class="cards c2"><div><b>${cs.length}</b><small>cumbre${cs.length===1?"":"s"}</small></div><div><b>${mx!=null?nf(mx):"—"}</b><small>m, tu punto más alto</small></div></div>
   ${alta?`<p class="note">⛰️ Tu cumbre más alta del año: <b>${esc(alta.c)}</b> (${nf(alta.a)} m)</p>`:""}
   ${ev>=.5?`<p class="note">🏔️ Has subido el equivalente a <b>${String(Math.round(ev*10)/10).replace(".",",")} Everest</b> desde el nivel del mar</p>`:""}
   ${cs.length?`<div class="chips2">${cs.slice(0,40).map(p=>`<span>⛰️ ${esc(p.c)}</span>`).join("")}${cs.length>40?`<span>y ${cs.length-40} más</span>`:""}</div>`:""}`}
-  <p class="note" style="font-size:12.5px">Salen de tus tracks marcados <b>✓ Hecho</b> (las grabaciones ya lo están), con su fecha. Las cumbres y lugares son los que pisa el track; lo que marques ✓ sin track cuenta en «Desde siempre».</p></div>`}
+  <p class="note" style="font-size:12.5px">Cuenta lo que grabas con la app, como un cuentakilómetros: aunque borres el track, lo andado se queda. Las cumbres son las que confirmas al guardar la grabación.</p></div>`}
 box.addEventListener("click",e=>{const b=e.target.closest("[data-resan]");if(!b)return;AN=+b.dataset.resan;render()});
 document.head.insertAdjacentHTML("beforeend",`<style>#resbox .anio{border:1px solid var(--edge);border-radius:14px;padding:12px;margin:6px 0 4px;background:var(--card)}#resbox .anh b{font-size:17px}
+#resbox .cards.c2{grid-template-columns:repeat(2,1fr)}
+.cimpreg{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}.cimpreg>div{background:var(--card,#fff);color:var(--ink);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}.cimpreg h3{margin:0 0 6px;font-size:19px}.cimpreg p{margin:0 0 10px;color:var(--muted)}.cimpreg label{display:flex;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--edge);font-size:16px}.cimpreg input{width:22px;height:22px}.cimpreg .bt{display:flex;gap:8px;margin-top:12px}.cimpreg .bt button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--edge);font:inherit;font-weight:700;font-size:16px;background:var(--card,#fff);color:var(--ink);cursor:pointer}.cimpreg .bt .pri{background:var(--moss,#2a7a3b);color:#fff;border-color:transparent}
 #resbox .anios button{border:1px solid var(--edge);border-radius:999px;padding:5px 12px;font:inherit;font-weight:700;font-size:13.5px;background:var(--card);color:var(--ink);cursor:pointer}#resbox .anios button[aria-pressed=true]{background:var(--moss,#2a7a3b);color:#fff;border-color:transparent}</style>`);
 window.RESUMEN={box,render};
 })();
