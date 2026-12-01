@@ -1,6 +1,6 @@
-# Informe del robot · 01/12/2026 09:55
+# Informe del robot · 01/12/2026 10:12
 
-**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; regeneración forzada
+**Cambios:** foto recuperada; mapa: 4 puntos nuevos o cambiados; fotos del mapa: 4 nuevas, 0 cambiadas, 0 quitadas; regeneración forzada
 
 - 🔎 «Pico Maoñu, Monte Moñacos y Foz de los Cubilones»: sin dificultad. Texto del cuadro: «orcada Traslasenda a Braña Nueva y bajamos por la foz de los Cubilones , un rincón sombrío y apenas pisado en el que hay que bajar por el propio cauce del arroyo. La vuelta, por la pista junto al río Infierno y sus pozas. 📏 19 km Distancia 📈 1.300 m Desnivel acumulado 🏔️ 1.429 m Maoñu ⚡ Muy Difícil Tramos sin sendero y maleza y bajada por el cauce de la foz 🔄 Circular Desde La Pesanca (405 m) 📅 2012 Publicada en noviembre ⚠️ Antes de ir Monte privado: el monte que va del Maoñu hasta pasar la cresta de Los Tornos, en la vertiente que cae hacia el río Infierno, es de uso privado y está prohibido»
 - 🔎 «PUENTE LA VIDRE - CUETO LAS VACAS - CUETO CARRASPION Y FOZ DEL RUBÓ  (PARTE 2)»: sin dificultad. Texto del cuadro: « la majada de Sobreviña , la Cueva Negra y la Foz del Rubó , con su senda tallada en la roca, el Pontigo y la senda del Gato de vuelta al puente La Vidre. La subida la contamos en la primera parte . 📏 17 km Circular completa (partes 1 y 2) 📈 1.350 m Desnivel 🏞️ 900 m Majada de Tamandón 🌉 180 m Pontigo Rubó 🔄 Circular Desde el puente La Vidre (Trescares) 📅 Julio 2014 11 de julio ⬅️ Volver a la parte 1 🌄 Esta segunda parte deja atrás las cumbres y se mete de lleno en el valle del Rubó , desde su cabecera hasta su desembocadura en el Cares. Es el tramo más salvaje del día: majadas olvidadas, cana»
@@ -9,8 +9,15 @@
 - 📷 «De La Redondina a Tajadura (LA AGRESTE PEÑAMELLERA PARTE II)»: foto recuperada
 - 🔎 «Bosque de Purupintu desde Orle»: sin dificultad. Texto del cuadro: « circular desde Orlé (Caso) por el corazón de Redes : la foz del ríu Secu, las majadas de Melordaña y Valloseru , los collados de la Becerrera y, como premio, el solitario hayedo de Purupintu por la senda de Los Duernos. 📏 17 km Distancia 📈 +1.150 m Desnivel aprox. ⏱️ 7 h Duración estimada 🏔️ 1.740 m Hombro sobre el Collau Cardiel ⚠️ Media Por distancia, sin pasos técnicos 🔄 Circular Desde Orlé 📍 Orlé (Caso, Asturias) 🗺️ Parque Natural de Redes 📅 Noviembre de 2024 🌲 Los tres hitos del día Foz de Melordaña Por el lecho del arroyo Bloques pulidos que obligan a usar las manos. Majada de Melordaña»
 - Blog: sin entradas nuevas.
-- 🗺️ Mapa: 708 puntos (0 nuevos o movidos, 0 quitados).
-- Fotos de tu mapa: 289, sin cambios.
+- 🗺️ Mapa: 712 puntos (4 nuevos o movidos, 0 quitados).
+-    + La Mira (2.343 m.)
+-    + Refugio los Pelaos (ruinas)
+-    + Puerto del Peón (2028 m)
+-    + Las Molederas (2242 m.)
+- 📷 Foto nueva en tu mapa: «La Mira (2.343 m.)»
+- 📷 Foto nueva en tu mapa: «Refugio los Pelaos (ruinas)»
+- 📷 Foto nueva en tu mapa: «Puerto del Peón (2028 m)»
+- 📷 Foto nueva en tu mapa: «Las Molederas (2242 m.)»
 - Drive: sin tracks nuevos.
 - Correcciones a mano: 126 (sin cambios).
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
@@ -25,7 +32,7 @@
 - ✏️ Camudando'l camín: 78 rutas con corrección a mano
 - Colaborador «Camudando'l camín»: sin cambios.
 - ⚠ Gata con botas: no he podido leer la lista de todas sus rutas; sigo solo con sus zonas.
--    (42 peticiones a su web en 1.3 min)
+-    (42 peticiones a su web en 1.1 min)
 - 🐾 Gata con botas: 206 entradas en sus zonas, 206 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: The read operation timed out; overpass.kumi.systems: The read operation timed out): cumbres de Gata con botas con lo guardado de otras noches.
@@ -43,4 +50,5 @@
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
 -    FEMPA: 4 entradas en su canal; agenda con enlaces
 - 📅 Salidas de la web de FEMPA: 1 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 2ª Prueba Copa Asturias de Escalada One Move; 3ª Prueba Copa Asturias de Escalada El Roko
-- App regenerada: 387 rutas, 198 con track.
+- ✅ Ruta nueva en la app: «La Mira (Gredos) por la vertiente norte y la Garganta de los Conventos» · sin track todavía · sin foto
+- App regenerada: 388 rutas, 198 con track.
