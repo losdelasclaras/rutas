@@ -23,16 +23,18 @@ async function pie(x){x.fillStyle="#f7fcf6";x.fillRect(0,1180,W,H-1180);x.fillSt
 function caja(x,cx,y,w,h,num,lab){x.fillStyle="rgba(255,255,255,.12)";rr(x,cx,y,w,h,28);x.fill();x.fillStyle="#fff";x.textAlign="center";
   ajusta(x,num,w-40,96,{f:FD,w:800});x.fillText(num,cx+w/2,y+h*.58);x.fillStyle="#cfe8d4";x.font=`600 34px ${FB}`;x.fillText(lab,cx+w/2,y+h*.84)}
 function cabecera(x,a,b){x.textAlign="left";x.fillStyle="#9fd6ab";x.font=`700 38px ${FB}`;x.fillText(a.toUpperCase().split("").join(String.fromCharCode(8202)),70,118);
-  if(b){x.fillStyle="#fff";x.font=`800 150px ${FD}`;x.fillText(b,62,262)}}
+  if(b){x.fillStyle="#fff";ajusta(x,b,W-140,150,{f:FD,w:800});x.fillText(b,62,262)}}
 async function hazAnio(d){const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");fondo(x);
-  cabecera(x,"Mi año en el monte",String(d.y));
+  const per=typeof d.y==="number"?["Mi año en el monte",String(d.y)]:d.y==="Total"?["Todo lo andado con la app","Desde "+d.desde]:["Mi mes en el monte",String(d.y).charAt(0).toUpperCase()+String(d.y).slice(1)];
+  cabecera(x,per[0],per[1]);
   const bw=455,bh=235,g=30,x0=70;
   caja(x,x0,320,bw,bh,nf(d.n),d.n===1?"salida":"salidas");caja(x,x0+bw+g,320,bw,bh,nf(d.km),"kilómetros");
   caja(x,x0,320+bh+g,bw,bh,d.up!=null?nf(d.up):"—","m de desnivel +");caja(x,x0+bw+g,320+bh+g,bw,bh,nf(d.cs),d.cs===1?"cumbre":"cumbres");
   let y=320+2*bh+g+95;x.textAlign="left";
   if(d.alta){x.fillStyle="#9fd6ab";x.font=`700 34px ${FB}`;x.fillText("⛰️  MI CUMBRE MÁS ALTA",70,y);y+=72;x.fillStyle="#fff";
     const t=d.alta.c+(d.alta.a?" · "+nf(d.alta.a)+" m":"");ajusta(x,t,W-140,64,{f:FD,w:800});x.fillText(t,70,y);y+=70}
-  if(d.ev>=.5){x.fillStyle="#cfe8d4";x.font=`600 36px ${FB}`;x.fillText(`🏔️ Como subir ${String(Math.round(d.ev*10)/10).replace(".",",")} veces el Everest`,70,y)}
+  if(d.ev>=.5){x.fillStyle="#cfe8d4";x.font=`600 36px ${FB}`;x.fillText(`🏔️ Como subir ${String(Math.round(d.ev*10)/10).replace(".",",")} veces el Everest`,70,y);y+=62}
+  for(const r of (d.rec||[]).slice(0,3)){if(y>1100)break;x.fillStyle="#cfe8d4";x.font=`600 32px ${FB}`;const t=`${r[0]} ${r[1]}: ${r[2]} · ${r[3]}`;ajusta(x,t,W-140,32,{f:FB,w:600});x.fillText(t,70,y);y+=50}
   await pie(x);return c}
 function proyecta(p,bx,by,bw,bh){let a=90,b=-90,c=180,d=-180;for(const q of p){if(q[0]<a)a=q[0];if(q[0]>b)b=q[0];if(q[1]<c)c=q[1];if(q[1]>d)d=q[1]}
   const k=Math.cos((a+b)/2*Math.PI/180),sw=Math.max((d-c)*k,1e-6),sh=Math.max(b-a,1e-6),s=Math.min(bw/sw,bh/sh),ox=bx+(bw-sw*s)/2,oy=by+(bh-sh*s)/2;
@@ -66,20 +68,22 @@ async function hazSalida(t,cs){const c=document.createElement("canvas");c.width=
 const ov=document.createElement("div");ov.className="tjov";ov.hidden=true;document.body.appendChild(ov);
 document.head.insertAdjacentHTML("beforeend",`<style>.tjov{position:fixed;inset:0;z-index:6500;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px}.tjov[hidden]{display:none}
 .tjov>div{background:var(--card,#fff);border-radius:18px;padding:14px;max-width:440px;width:100%;max-height:94vh;display:flex;flex-direction:column;gap:10px}.tjov img{width:100%;height:auto;border-radius:12px;min-height:0;object-fit:contain;flex:1 1 auto;max-height:68vh}
-.tjov .bt{display:flex;gap:8px}.tjov .bt button{flex:1;padding:13px;border-radius:12px;border:1px solid var(--edge);font:inherit;font-weight:700;font-size:16.5px;background:var(--card,#fff);color:var(--ink);cursor:pointer}.tjov .bt .pri{background:#c3262e;color:#fff;border-color:transparent}.tjov p{margin:0;font-size:14px;color:var(--muted)}</style>`);
+.tjov .bt{display:flex;gap:8px}.tjov .bt button{flex:1;padding:13px;border-radius:12px;border:1px solid var(--edge);font:inherit;font-weight:700;font-size:16.5px;background:var(--card,#fff);color:var(--ink);cursor:pointer}.tjov .bt .pri{background:#c3262e;color:#fff;border-color:transparent}.tjov .tjx{padding:10px;border:0;background:none;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}.tjov p{margin:0;font-size:14px;color:var(--muted)}</style>`);
 let CUR=null;
-async function enseña(canvas,nombre,texto){const blob=await new Promise(r=>canvas.toBlob(r,"image/png"));if(!blob){toast("No se ha podido crear la imagen");return}
+async function enseña(canvas,nombre,texto){const blob=await new Promise(r=>canvas.toBlob(r,"image/jpeg",.92));if(!blob){toast("No se ha podido crear la imagen");return}
   if(CUR&&CUR.u)URL.revokeObjectURL(CUR.u);CUR={blob,nombre,texto,u:URL.createObjectURL(blob)};
   ov.innerHTML=`<div role="dialog" aria-label="Imagen para compartir"><img src="${CUR.u}" alt="Imagen para compartir"><p>Compártela en WhatsApp, Instagram, Facebook… Así más gente conoce la app.</p>
-  <div class="bt"><button class="pri" data-tjsh>📤 Compartir</button><button data-tjx>Cerrar</button></div></div>`;ov.hidden=false}
+  <div class="bt"><button class="pri" data-tjsh>📤 Compartir</button><button data-tjdl>⬇️ Guardar JPG</button></div><button data-tjx class="tjx">Cerrar</button></div>`;ov.hidden=false}
 ov.addEventListener("click",async e=>{if(e.target===ov||e.target.closest("[data-tjx]")){ov.hidden=true;return}
-  if(!e.target.closest("[data-tjsh]")||!CUR)return;const f=new File([CUR.blob],CUR.nombre,{type:"image/png"});
+  if(e.target.closest("[data-tjdl]")&&CUR){baja();return}
+  if(!e.target.closest("[data-tjsh]")||!CUR)return;const f=new File([CUR.blob],CUR.nombre,{type:"image/jpeg"});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:CUR.texto+"\n"+URL_FULL});return}}catch(er){if(er&&er.name==="AbortError")return}
-  const a=document.createElement("a");a.href=CUR.u;a.download=CUR.nombre;document.body.appendChild(a);a.click();a.remove();toast("Imagen descargada: súbela donde quieras")});
+  baja()});
+function baja(){const a=document.createElement("a");a.href=CUR.u;a.download=CUR.nombre;document.body.appendChild(a);a.click();a.remove();toast("Imagen guardada (JPG): súbela donde quieras")}
 window.TARJETA={
-  async anio(d){try{toast("Preparando la imagen…");await enseña(await hazAnio(d),`andariega-${d.y}.png`,`🏔️ Mi ${d.y} en el monte con Andariega`)}catch(e){toast("No se ha podido crear la imagen")}},
+  async anio(d){try{toast("Preparando la imagen…");const nm=String(d.y).toLowerCase().replace(/\s+/g,"-");await enseña(await hazAnio(d),`andariega-${nm}.jpg`,d.y==="Total"?"🏔️ Todo lo andado con Andariega":`🏔️ Mi ${d.y} en el monte con Andariega`)}catch(e){toast("No se ha podido crear la imagen")}},
   async salida(t,cs){try{if(!cs&&window.CIMAS)cs=CIMAS.de(t);toast("Preparando la imagen…");const nm=String(t.n||"salida").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w]+/g,"-").toLowerCase().slice(0,40);
-    await enseña(await hazSalida(t,cs),`andariega-${nm}.png`,`🏔️ ${t.n||"Mi salida"}, grabada con Andariega`)}catch(e){toast("No se ha podido crear la imagen")}}};
+    await enseña(await hazSalida(t,cs),`andariega-${nm}.jpg`,`🏔️ ${t.n||"Mi salida"}, grabada con Andariega`)}catch(e){toast("No se ha podido crear la imagen")}}};
 // en el detalle de un track grabado (Mis cosas › Guardado)
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mtimg]");if(!b)return;const t=MISPUNTOS.tracks().find(x=>String(x.id)===b.dataset.mtimg);if(t)TARJETA.salida(t)});
 })();

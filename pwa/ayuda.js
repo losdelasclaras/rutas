@@ -193,10 +193,12 @@ return [
   "«✈ Listo sin cobertura» quiere decir que el track está guardado en el móvil. Si entras con Google, lo tienes también en el ordenador y en otro móvil.",["Ir a Guardado","guardado"]],
 ["📊","Mis números: tu año en el monte",[
   "Ve a Mis cosas › 📊 Mis números.",
-  "Arriba está tu año: salidas, km, metros de subida, cumbres y tu punto más alto. Con los botones de arriba cambias de año.",
+  "Arriba están tus números: salidas, km, metros de subida, cumbres y tu punto más alto. Con los botones eliges «Total» o un año.",
+  "El gráfico enseña los km por mes (o por año, en Total). Toca un mes para ver solo ese mes.",
+  "Si tienes varias salidas, verás también la más larga, la de más horas y la de más desnivel.",
   "Cuenta lo que grabas con la app, como un cuentakilómetros: aunque luego borres el track, lo andado se queda.",
   "Las cumbres del año son las que confirmas al guardar cada grabación.",
-  "«📤 Compartir mi año» crea una imagen con tus números para WhatsApp, Instagram o Facebook. Cada salida grabada tiene también la suya: al guardarla («Marcar y compartir la salida») o en Mis cosas › Guardado › el track › «🖼 Imagen para redes».",
+  "«📤 Compartir como imagen» crea una imagen (JPG) con los números que estés viendo para WhatsApp, Instagram o Facebook. Cada salida grabada tiene también la suya: al guardarla («Marcar y compartir la salida») o en Mis cosas › Guardado › el track › «🖼 Imagen para redes».",
   "Debajo tienes lo de siempre: las cumbres subidas (por alturas) y los lugares visitados, según lo que tengas marcado ✓."],
   "Lo que marcas ✓ a mano cuenta en el resumen de siempre, pero no en el año: así no se infla marcando de golpe rutas de hace años. Si entras con Google, tus números van contigo al ordenador y a otro móvil.",["Ver mis números","numeros"]],
 ["🛠","Problemas al grabar",[

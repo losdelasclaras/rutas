@@ -46,7 +46,7 @@ const CK="ldc-cont";let CT=store.get(CK,null),CSY=null;   // {e:{id:{y,km,up,mx,
 const esG=t=>t&&t.src==="grab"&&(t.fh||t.f);
 function techo(t,c){if(t.mx!=null)return Math.round(t.mx);const p=ptsDe(t);if(p&&p.length){const z=p.map(q=>q[2]).filter(v=>v!=null&&isFinite(v));if(z.length>p.length*.8)return Math.round(Math.max(...z))}
   const PK=new Map(PEAKS.map(q=>[key(q),q]));const a=(c||[]).map(k=>(PK.get(k)||{}).a).filter(Boolean);return a.length?Math.max(...a):null}
-function entrada(t,c){const old=CT.e[t.id]||{};return{y:+(t.fh||t.f).slice(0,4),km:+t.km||0,up:t.up!=null?Math.round(t.up):old.up!=null?old.up:null,mx:(m=>m!=null?m:old.mx!=null?old.mx:null)(techo(t,c||old.c)),c:c||old.c||[],v:Date.now()}}
+function entrada(t,c){const old=CT.e[t.id]||{},fd=new Date(t.fh||t.f),tm=t.tm&&t.tm.b>t.tm.a?Math.round((t.tm.b-t.tm.a)/1000):null;return{y:+(t.fh||t.f).slice(0,4),m:isNaN(fd)?null:fd.getMonth(),n:t.n||old.n||"",d:tm!=null?tm:old.d!=null?old.d:null,km:+t.km||0,up:t.up!=null?Math.round(t.up):old.up!=null?old.up:null,mx:(m=>m!=null?m:old.mx!=null?old.mx:null)(techo(t,c||old.c)),c:c||old.c||[],v:Date.now()}}
 function guardaC(){store.set(CK,CT);if(CSY)CSY()}
 // sembrar una vez con las grabaciones que ya hay (las cumbres: las que pisa y ya tenía marcadas ✓)
 // (1 dic: las grabaciones de antes de estrenarlo suman todas las cumbres que pisan; no hubo ocasión de preguntar)
@@ -56,7 +56,7 @@ function migra(){if(!CT||CT.s>=2)return;for(const t of MISPUNTOS.tracks()){const
 function repasa(nuevas){if(!CT)return;let c=0;const preg=[];
   for(const t of MISPUNTOS.tracks()){if(!esG(t))continue;const e=CT.e[t.id];
     if(!e){CT.e[t.id]=entrada(t,[]);c++;if(nuevas&&Date.now()-new Date(t.fh||t.f)<2*864e5)preg.push(t);continue}
-    const m=techo(t,e.c);if((t.up!=null&&Math.round(t.up)!==e.up)||(m!=null&&m!==e.mx)||(+t.km||0)!==e.km){CT.e[t.id]=entrada(t);c++}}
+    const m=techo(t,e.c);if((t.up!=null&&Math.round(t.up)!==e.up)||(m!=null&&m!==e.mx)||(+t.km||0)!==e.km||e.m==null||(t.n&&t.n!==e.n)){CT.e[t.id]=entrada(t);c++}}
   if(c){guardaC();if(!box.hidden)render()}
   if(preg.length)setTimeout(()=>pregunta(preg[preg.length-1]),900)}
 function pregunta(t){const cs=pisa(t,PEAKS,RC);if(!cs.length)return;
@@ -81,25 +81,49 @@ window.CONTADOR={conecta(ref,fs,unsub){const junta=v=>{if(!CT)CT={e:{}};let c=0;
   unsub.push(fs.onSnapshot(ref("contador"),s=>{if(s.metadata.hasPendingWrites||!s.exists())return;try{junta(JSON.parse(s.data().j||"{}"))}catch(e){}}));
   let tm=0;CSY=()=>{clearTimeout(tm);tm=setTimeout(sube,1000)};unsub.push(()=>{CSY=null})}};
 const nf=n=>Math.round(n).toLocaleString("es-ES");
-function anio(){if(!CT)return"";const E=Object.values(CT.e),ys=[...new Set([new Date().getFullYear(),...E.map(e=>e.y)])].filter(y=>y>1990).sort((a,b)=>b-a);if(!ys.includes(AN))AN=ys[0];
-  const T=E.filter(e=>e.y===AN);let km=0,up=0,hayUp=false,mx=null;const CS=new Set();
+// 1 dic 2026 (ideas de los colaboradores): Total · por años · por meses, con gráfico de barras (km) y récords.
+let MESX=null;   // mes elegido (0-11) dentro del año; null = todo el año
+const MESES_=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const hmT=sg=>`${Math.floor(sg/3600)} h ${String(Math.round(sg%3600/60)).padStart(2,"0")} min`;
+function barras(items,sel,attr){const mx=Math.max(1,...items.map(i=>i.v));
+  return`<div class="barras" role="group" aria-label="Kilómetros">${items.map(i=>`<button type="button" ${attr}="${i.k}" aria-pressed="${sel===i.k}" title="${esc(i.t)}: ${nf(i.v)} km"><span class="bv">${i.v?nf(i.v):""}</span><i style="height:${Math.round(i.v/mx*100)}%"></i><small>${i.l}</small></button>`).join("")}</div>`}
+function anio(){if(!CT)return"";const E=Object.values(CT.e),ys=[...new Set([new Date().getFullYear(),...E.map(e=>e.y)])].filter(y=>y>1990).sort((a,b)=>b-a);
+  if(AN!=="T"&&!ys.includes(AN))AN=ys[0];if(AN==="T")MESX=null;
+  const T=E.filter(e=>AN==="T"||(e.y===AN&&(MESX==null||e.m===MESX)));let km=0,up=0,hayUp=false,mx=null;const CS=new Set();
   for(const e of T){km+=e.km||0;if(e.up!=null){up+=e.up;hayUp=true}if(e.mx!=null&&(mx==null||e.mx>mx))mx=e.mx;for(const k of e.c||[])CS.add(k)}
-  const PK=new Map();for(const p of PEAKS)PK.set(key(p),p);const cs=[...CS].map(k=>PK.get(k)).filter(Boolean).sort((a,b)=>(b.a||0)-(a.a||0));
-  const alta=cs.find(p=>p.a),ev=up/8848;if(alta&&(mx==null||alta.a>mx))mx=alta.a;   // el techo nunca por debajo de la cumbre más alta pisada
-  LASTA={y:AN,n:T.length,km,up:hayUp?up:null,cs:cs.length,alta,ev};
-  const sel=ys.length>1?`<div class="chips2 anios">${ys.map(a=>`<button type="button" data-resan="${a}" aria-pressed="${a===AN}">${a}</button>`).join("")}</div>`:"";
-  return`<div class="anio"><div class="anh"><b>📅 Tus números de ${AN}</b></div>${sel}
-  ${!T.length?`<p class="note">Aún no has grabado ninguna salida en ${AN}.</p>`:`
+  const PK=new Map();for(const p of PEAKS)PK.set(key(p),p);const cs=UNICAS([...CS].map(k=>PK.get(k)).filter(Boolean),p=>p).map(g=>g.x).sort((a,b)=>(b.a||0)-(a.a||0));
+  const alta=cs.find(p=>p.a),ev=up/8848;if(alta&&(mx==null||alta.a>mx))mx=alta.a;
+  const tit=AN==="T"?"total":MESX!=null?`${MESL[MESX]} de ${AN}`:String(AN);
+  LASTA={y:AN==="T"?"Total":MESX!=null?`${MESL[MESX]} ${AN}`:AN,desde:Math.min(...ys),tit,n:T.length,km,up:hayUp?up:null,cs:cs.length,alta,ev};
+  const sel=`<div class="chips2 anios"><button type="button" data-resan="T" aria-pressed="${AN==="T"}">Total</button>${ys.map(a=>`<button type="button" data-resan="${a}" aria-pressed="${a===AN}">${a}</button>`).join("")}</div>`;
+  // gráfico: en Total, km por año; en un año, km por mes (toca un mes para ver solo ese)
+  let graf="";
+  if(AN==="T"){const ya=[...ys].sort((a,b)=>a-b);if(ya.length>1||E.length)graf=barras(ya.map(y=>({k:y,l:String(y),t:String(y),v:E.filter(e=>e.y===y).reduce((s,e)=>s+(e.km||0),0)})),null,"data-resan")}
+  else{const EY=E.filter(e=>e.y===AN);if(EY.length)graf=barras(MESES_.map((l,i)=>({k:i,l,t:MESL[i],v:EY.filter(e=>e.m===i).reduce((s,e)=>s+(e.km||0),0)})),MESX,"data-resmes")+`<p class="note" style="font-size:12.5px;margin:2px 0 0">${MESX!=null?`Viendo solo ${MESL[MESX]}. <button type="button" class="lnk" data-resmes="-1">Ver todo ${AN}</button>`:"Km por mes. Toca un mes para ver solo ese."}</p>`}
+  // récords del periodo
+  const rec=[];const top=(f,ok)=>T.filter(e=>e.n&&ok(e)).sort((a,b)=>f(b)-f(a))[0];
+  if(T.length>1){const l=top(e=>e.km||0,e=>e.km>0),d=top(e=>e.d||0,e=>e.d>0),u=top(e=>e.up||0,e=>e.up>0);
+    if(l)rec.push(["📏","La más larga",l.n,String(Math.round(l.km*10)/10).replace(".",",")+" km"]);if(d)rec.push(["⏱️","La de más horas",d.n,hmT(d.d)]);if(u)rec.push(["📈","La de más desnivel",u.n,"+"+nf(u.up)+" m"])}
+  LASTA.rec=rec;
+  return`<div class="anio"><div class="anh"><b>📅 Tus números · ${esc(tit)}</b></div>${sel}${graf}
+  ${!T.length?`<p class="note">Aún no has grabado ninguna salida ${AN==="T"?"":MESX!=null?"en "+MESL[MESX]+" de "+AN:"en "+AN}.</p>`:`
   <div class="cards"><div><b>${T.length}</b><small>salida${T.length===1?"":"s"}</small></div><div><b>${nf(km)}</b><small>km</small></div><div><b>${hayUp?nf(up):"—"}</b><small>m de desnivel +</small></div></div>
   <div class="cards c2"><div><b>${cs.length}</b><small>cumbre${cs.length===1?"":"s"}</small></div><div><b>${mx!=null?nf(mx):"—"}</b><small>m, tu punto más alto</small></div></div>
-  ${alta?`<p class="note">⛰️ Tu cumbre más alta del año: <b>${esc(alta.c)}</b> (${nf(alta.a)} m)</p>`:""}
+  ${alta?`<p class="note">⛰️ Tu cumbre más alta: <b>${esc(alta.c)}</b> (${nf(alta.a)} m)</p>`:""}
   ${ev>=.5?`<p class="note">🏔️ Has subido el equivalente a <b>${String(Math.round(ev*10)/10).replace(".",",")} Everest</b> desde el nivel del mar</p>`:""}
-  ${cs.length?`<details class="cimas"><summary>⛰️ Ver ${cs.length===1?"la cumbre":"las "+cs.length+" cumbres"} de ${AN}</summary><div class="chips2">${cs.map(p=>`<span>⛰️ ${esc(p.c)}${p.a?` · ${nf(p.a)} m`:""}</span>`).join("")}</div></details>`:""}`}
-  ${T.length&&window.TARJETA?`<button type="button" class="mpb pri resshare" data-resshare>📤 Compartir mi año</button>`:""}
+  ${rec.length?`<div class="recs">${rec.map(r=>`<div><span>${r[0]}</span><div><small>${r[1]}</small><b>${esc(r[2])}</b></div><em>${r[3]}</em></div>`).join("")}</div>`:""}
+  ${cs.length?`<details class="cimas"><summary>⛰️ Ver ${cs.length===1?"la cumbre":"las "+cs.length+" cumbres"}</summary><div class="chips2">${cs.map(p=>`<span>⛰️ ${esc(p.c)}${p.a?` · ${nf(p.a)} m`:""}</span>`).join("")}</div></details>`:""}`}
+  ${T.length&&window.TARJETA?`<button type="button" class="mpb pri resshare" data-resshare>📤 Compartir como imagen</button>`:""}
   <p class="note" style="font-size:12.5px">Cuenta lo que grabas con la app, como un cuentakilómetros: aunque borres el track, lo andado se queda. Las cumbres son las que confirmas al guardar la grabación.</p></div>`}
-box.addEventListener("click",e=>{if(e.target.closest("[data-resshare]")){if(LASTA&&window.TARJETA)TARJETA.anio(LASTA);return}const b=e.target.closest("[data-resan]");if(!b)return;AN=+b.dataset.resan;render()});
+box.addEventListener("click",e=>{if(e.target.closest("[data-resshare]")){if(LASTA&&window.TARJETA)TARJETA.anio(LASTA);return}const m=e.target.closest("[data-resmes]");if(m){const v=+m.dataset.resmes;MESX=v<0||MESX===v?null:v;render();return}const b=e.target.closest("[data-resan]");if(!b)return;AN=b.dataset.resan==="T"?"T":+b.dataset.resan;MESX=null;render()});
 document.head.insertAdjacentHTML("beforeend",`<style>#resbox .anio{border:1px solid var(--edge);border-radius:14px;padding:12px;margin:6px 0 4px;background:var(--card)}#resbox .anh b{font-size:17px}
-#resbox .cards.c2{grid-template-columns:repeat(2,1fr)}#resbox details.cimas{margin-top:8px}#resbox details.cimas summary{font-weight:700;cursor:pointer;padding:8px 0;font-size:15px}
+#resbox .cards.c2{grid-template-columns:repeat(2,1fr)}#resbox details.cimas{margin-top:8px}
+#resbox .barras{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;align-items:end;height:150px;margin:12px 0 4px}#resbox .barras button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+#resbox .barras i{display:block;width:100%;max-width:34px;min-height:3px;background:var(--moss,#2a7a3b);border-radius:6px 6px 2px 2px;opacity:.75}#resbox .barras button[aria-pressed=true] i{opacity:1;background:#c3262e}
+#resbox .barras small{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:3px}#resbox .barras .bv{font-size:10.5px;font-weight:700;color:var(--ink);white-space:nowrap}
+#resbox .lnk{all:unset;cursor:pointer;color:var(--moss,#2a7a3b);font-weight:700;text-decoration:underline}
+#resbox .recs{display:grid;gap:6px;margin:10px 0}#resbox .recs>div{display:flex;align-items:center;gap:10px;border:1px solid var(--edge);border-radius:12px;padding:8px 10px}#resbox .recs>div>span{font-size:22px}#resbox .recs>div>div{flex:1;min-width:0}
+#resbox .recs small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}#resbox .recs b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#resbox .recs em{font-style:normal;font-weight:800;white-space:nowrap}#resbox details.cimas summary{font-weight:700;cursor:pointer;padding:8px 0;font-size:15px}
 .cimpreg{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}.cimpreg>div{background:var(--card,#fff);color:var(--ink);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}.cimpreg h3{margin:0 0 6px;font-size:19px}.cimpreg p{margin:0 0 10px;color:var(--muted)}.cimpreg label{display:flex;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--edge);font-size:16px}.cimpreg input{width:22px;height:22px}.cimpreg .bt{display:flex;gap:8px;margin-top:12px}.cimpreg .bt button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--edge);font:inherit;font-weight:700;font-size:16px;background:var(--card,#fff);color:var(--ink);cursor:pointer}.cimpreg .cish{width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px dashed var(--edge);background:none;font:inherit;font-weight:700;font-size:15.5px;color:var(--ink);cursor:pointer}#resbox .resshare{width:100%;margin:10px 0 2px;padding:12px;font-size:16px}.cimpreg .bt .pri{background:var(--moss,#2a7a3b);color:#fff;border-color:transparent}
 #resbox .anios button{border:1px solid var(--edge);border-radius:999px;padding:5px 12px;font:inherit;font-weight:700;font-size:13.5px;background:var(--card);color:var(--ink);cursor:pointer}#resbox .anios button[aria-pressed=true]{background:var(--moss,#2a7a3b);color:#fff;border-color:transparent}</style>`);
 /* 1 dic 2026 · la misma cumbre o lugar en dos blogs (a menos de 150 m; los lugares, además, con nombre o tipo parecido) cuenta una vez.
