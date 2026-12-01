@@ -196,7 +196,8 @@ return [
   "Arriba está tu año: salidas, km, metros de subida, cumbres y tu punto más alto. Con los botones de arriba cambias de año.",
   "Cuenta lo que grabas con la app, como un cuentakilómetros: aunque luego borres el track, lo andado se queda.",
   "Las cumbres del año son las que confirmas al guardar cada grabación.",
-  "Debajo tienes el resumen de siempre: cumbres subidas por zonas y alturas, techos de concejo y lugares."],
+  "«📤 Compartir mi año» crea una imagen con tus números para WhatsApp, Instagram o Facebook. Cada salida grabada tiene también la suya: al guardarla («Marcar y compartir la salida») o en Mis cosas › Guardado › el track › «🖼 Imagen para redes».",
+  "Debajo tienes lo de siempre: las cumbres subidas (por alturas) y los lugares visitados, según lo que tengas marcado ✓."],
   "Lo que marcas ✓ a mano cuenta en el resumen de siempre, pero no en el año: así no se infla marcando de golpe rutas de hace años. Si entras con Google, tus números van contigo al ordenador y a otro móvil.",["Ver mis números","numeros"]],
 ["🛠","Problemas al grabar",[
   "Tramos en línea recta o pocos km: el móvil cortó el GPS con la pantalla apagada. Repasa ⚙️ Preparar el móvil.",
