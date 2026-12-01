@@ -1257,6 +1257,21 @@ def colaboradores():
         except Exception as e: log(f'⚠ Correcciones de {co["id"]}: {e}')
         try: correcciones_entradas(co, new, 2)
         except Exception as e: log(f'⚠ Correcciones de entradas de {co["id"]}: {e}')
+        # 1 dic 2026 (Jonathan): la app es del norte, hasta el Sistema Central incluido. Fuera lo de más al sur de cualquier colaborador
+        # (p. ej. el Cabo de Gata y Murcia de Caleyando con Cienfuegos). Límite: latitud 40,0 (Gredos y la Serra da Estrela quedan dentro).
+        try:
+            LIM = co.get('lat_min', 40.0)
+            def _sur(la): return isinstance(la, (int, float)) and la < LIM
+            np0, nr0 = len(new.get('p') or []), len(new.get('r') or [])
+            if new.get('p'): new['p'] = [p for p in new['p'] if not (len(p) > 2 and _sur(p[1]))]
+            def _la(r):
+                st = r[8] if len(r) > 8 else None
+                while isinstance(st, (list, tuple)) and st and isinstance(st[0], (list, tuple)): st = st[0]
+                return st[0] if isinstance(st, (list, tuple)) and st else None
+            if new.get('r'): new['r'] = [r for r in new['r'] if not _sur(_la(r))]
+            q = np0 - len(new.get('p') or []) + nr0 - len(new.get('r') or [])
+            if q: log(f'🧭 {co["id"]}: quitados {q} puntos/rutas al sur del Sistema Central.')
+        except Exception as e: log(f'⚠ Límite sur de {co["id"]}: {e}')
         nom = co.get('nombre') or new.get('t') or co['id']
         if new != old:
             json.dump(new, open(fo, 'w'), ensure_ascii=False, separators=(',', ':'))

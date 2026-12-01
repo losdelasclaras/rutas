@@ -84,19 +84,20 @@
    "r",
    "t"
   ],
-  "fuente": "Su web en WordPress (CM Maps Routes Manager): el robot lee cada noche las entradas nuevas de sus zonas y baja su GPX (3 nov 2026)",
+  "fuente": "Su web en WordPress (CM Maps Routes Manager): el robot lee cada noche las entradas nuevas de sus zonas y baja su GPX (3 nov 2026) · 1 dic 2026: también el norte de Portugal y todo lo que esté por encima del Sistema Central (lat ≥ 40).",
   "wp_rutas": {
    "web": "https://gataconbotas.com",
    "tope": 60,
    "todo": {
     "cat": "rutas",
     "lat": [
-     40.2,
+     40.0,
      44.5
     ],
     "solo": [
      "rutas/resto-de-espana",
-     "rutas/galicia"
+     "rutas/galicia",
+     "portugal"
     ]
    },
    "zonas": {
@@ -195,7 +196,8 @@
      41,
      44.5
     ]
-   }
+   },
+   "repasar": "2026-12-01"
   }
  },
  {

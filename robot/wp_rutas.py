@@ -158,6 +158,9 @@ def leer(co, old, get, log):
     zonas = cf['zonas']   # categoría (ruta en su web) -> [zona en la app, lat_min, lat_max]
     previas = {r[7]: r for r in old.get('r', [])}
     saltar = set(old.get('x', []))   # entradas fuera de la parte que queremos (no se vuelven a pedir)
+    # 1 dic 2026: «repasar» = fecha; si cambia, se vuelven a mirar las entradas que se saltaron (p. ej. al añadir el norte de Portugal)
+    rx = cf.get('repasar'); mk = ('#repaso:' + rx) if rx else None
+    if mk and mk not in saltar: saltar = set(); log(f'🐾 {nom}: vuelvo a mirar las entradas que antes quedaban fuera ({rx}).')
     vistas, fallo = {}, []
     for cat, z in zonas.items():
         try: us, ok = _entradas(get, web, cat)
@@ -166,6 +169,7 @@ def leer(co, old, get, log):
         for u in us: vistas.setdefault(u.rstrip('/') + '/', cat)
         time.sleep(0.5)
     todo = cf.get('todo')   # 18 nov 2026: además, todas sus rutas de España por encima del Sistema Central (aunque su provincia no esté en 'zonas')
+    # 1 dic 2026: y del norte de Portugal ('portugal' en 'solo'); el límite sur es el mismo (Sistema Central / Serra da Estrela)
     if todo:
         try: us, ok = _entradas(get, web, todo['cat'], tope=80)
         except _Corte: us, ok = [], False
@@ -223,4 +227,4 @@ def leer(co, old, get, log):
         log(f'⚠ {nom}: solo {len(rutas)} rutas (había {len(old["r"])}): no lo toco.'); return None
     rutas.sort(key=lambda r: r[10] or '', reverse=True)
     cimas = [c for c in (_cimas(r[0], [q + [None] * (3 - len(q)) for q in r[8]], i) for i, r in enumerate(rutas)) if c]
-    return rutas, IK._cumbres(cimas), sorted(saltar & set(vistas))
+    return rutas, IK._cumbres(cimas), sorted(saltar & set(vistas)) + ([mk] if mk else [])
