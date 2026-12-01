@@ -192,7 +192,6 @@ async function onUser(u){
   if(first){const tot=Object.keys(m).length+pts.length+trs.length;toast(tot?`Conectado: ${cuenta()} guardados en tu cuenta`:"Conectado con tu cuenta")}
   else if(nm>0||np>0||nt>0)toast("Recibidos los cambios de tu cuenta");
   // a partir de aquí, lo que cambie en otro aparato llega solo
-  if(window.FECHAS)try{FECHAS.conecta(ref,fs,unsub)}catch(e){}   // 1 dic 2026: fechas de las marcas ✓ (Mis números del año)
   unsub.push(fs.onSnapshot(ref("marcas"),s=>{if(s.metadata.hasPendingWrites||!s.exists()||pend().marcas)return;const v=J(s.data().j);if(v&&JSON.stringify(v)!==JSON.stringify(MARKS)){applyMarks(v);done()}}));
   unsub.push(fs.onSnapshot(ref("puntos"),s=>{if(s.metadata.hasPendingWrites||!s.exists()||pend().puntos)return;const v=J(s.data().j);if(v&&JSON.stringify(v)!==JSON.stringify(MPI.get())){MPI.set(v,null);done()}}));
   unsub.push(fs.onSnapshot(ref("mapas"),s=>{if(s.metadata.hasPendingWrites||!s.exists()||!window.OFFLINE||pend().mapas)return;const v=J(s.data().j);if(v&&JSON.stringify(v)!==JSON.stringify(OFFLINE.wanted())){OFFLINE.setWanted(v);done()}}));
