@@ -1,6 +1,6 @@
-# Informe del robot · 01/12/2026 20:56
+# Informe del robot · 01/12/2026 22:36
 
-**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; salidas de webs de clubes; regeneración forzada
+**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; salidas de webs de clubes
 
 - 🔎 «Pico Maoñu, Monte Moñacos y Foz de los Cubilones»: sin dificultad. Texto del cuadro: «orcada Traslasenda a Braña Nueva y bajamos por la foz de los Cubilones , un rincón sombrío y apenas pisado en el que hay que bajar por el propio cauce del arroyo. La vuelta, por la pista junto al río Infierno y sus pozas. 📏 19 km Distancia 📈 1.300 m Desnivel acumulado 🏔️ 1.429 m Maoñu ⚡ Muy Difícil Tramos sin sendero y maleza y bajada por el cauce de la foz 🔄 Circular Desde La Pesanca (405 m) 📅 2012 Publicada en noviembre ⚠️ Antes de ir Monte privado: el monte que va del Maoñu hasta pasar la cresta de Los Tornos, en la vertiente que cae hacia el río Infierno, es de uso privado y está prohibido»
 - 🔎 «PUENTE LA VIDRE - CUETO LAS VACAS - CUETO CARRASPION Y FOZ DEL RUBÓ  (PARTE 2)»: sin dificultad. Texto del cuadro: « la majada de Sobreviña , la Cueva Negra y la Foz del Rubó , con su senda tallada en la roca, el Pontigo y la senda del Gato de vuelta al puente La Vidre. La subida la contamos en la primera parte . 📏 17 km Circular completa (partes 1 y 2) 📈 1.350 m Desnivel 🏞️ 900 m Majada de Tamandón 🌉 180 m Pontigo Rubó 🔄 Circular Desde el puente La Vidre (Trescares) 📅 Julio 2014 11 de julio ⬅️ Volver a la parte 1 🌄 Esta segunda parte deja atrás las cumbres y se mete de lleno en el valle del Rubó , desde su cabecera hasta su desembocadura en el Cares. Es el tramo más salvaje del día: majadas olvidadas, cana»
@@ -40,10 +40,11 @@
 - 📷 Fotos de rutas de Caleyando con Cienfuegos (de su blog): 0 nuevas, 206 en total, 1 sin foto
 - 📷 Fotos de Caleyando con Cienfuegos (de su blog): 0 nuevas, 2 sin foto
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 658 de 701 puntos con datos de su entrada, 1 no han respondido
-- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (207 de 207 con fecha).
+- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (207 de 207 con fecha); su blog no responde (1 fallos).
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - Colaborador «Caleyando con Cienfuegos»: sin cambios.
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
--    FEMPA: 0 entradas en su canal; agenda sin enlaces (se usan las fechas del texto)
-- 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores)
+-    FEMPA: 4 entradas en su canal; agenda con enlaces
+- 📅 Salidas de la web de FEMPA: 1 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 2ª Prueba Copa Asturias de Escalada One Move; 3ª Prueba Copa Asturias de Escalada El Roko
+-    · 2026-12-13 10:00 «Belén de Cumbres» · 10.5 km
 - App regenerada: 388 rutas, 199 con track.
