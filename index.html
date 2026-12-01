@@ -3309,7 +3309,7 @@ function render(){if(box.hidden)return;
   const alta=hechas.slice().sort((a,b)=>(b.a||0)-(a.a||0))[0];
   const L=SPOTS,lv=L.filter(p=>MARKS[lkey(p)]==="hecha").length,lq=L.filter(p=>MARKS[lkey(p)]==="quiero").length;
   const MT=MISPUNTOS.tracks(),kmT=MT.reduce((s,t)=>s+(+t.km||0),0);
-  box.innerHTML=`<h2>🏆 Resumen</h2>${anio()}
+  box.innerHTML=`<h2>📊 Mis números</h2>${anio()}
   <h3>Desde siempre</h3>
   <p class="note" style="margin-top:0">Cuenta las cumbres y lugares del grupo y de los colaboradores. Ve marcándolos en Explorar › Cumbres y Lugares (o en el mapa).</p>
   <div class="big"><b>${hechas.length}</b><span>cumbres subidas de ${C.length}</span></div><div class="bar"><i style="width:${(hechas.length/C.length*100).toFixed(1)}%"></i></div>
@@ -3441,13 +3441,9 @@ function render(){if(box.hidden)return;const o=items(),all=o.cumbre.concat(o.lug
   const body=sec("⛰️ Cumbres",o.cumbre,"c")+sec("🏞️ Lugares",o.lugar,"l")+sec("🥾 Rutas",o.ruta,"r");
   const nq=all.filter(x=>x.m==="quiero").length,nh=all.filter(x=>x.m==="hecha").length;
   box.innerHTML=`<h2>★ Mis listas</h2>
-  <div class="mlbig"><b>${hc}</b><span>${hc===1?"cumbre subida":"cumbres subidas"} de ${nC}</span></div><div class="mlbar"><i style="width:${nC?(hc/nC*100).toFixed(1):0}%"></i></div>
-  <details class="mlres"${box._res?" open":""}><summary>🏆 Ver el resumen completo</summary><div id="mlresin"></div></details>
   <div class="chips" style="margin:12px 0 4px"><button class="chip" data-lmode="quiero" aria-pressed="${MODE==="quiero"}">★ Pendientes · ${nq}</button><button class="chip" data-lmode="hecha" aria-pressed="${MODE==="hecha"}">✓ Hechas · ${nh}</button></div>
   <div class="mlacts"><button class="btn ghost" data-lnear>${POS?"🎯 Ordenado por cercanía":"🎯 Ordenar por cercanía"}</button>${(MODE==="quiero"?nq:nh)?`<button class="btn primary" data-lmap>🗺 ${MODE==="quiero"?"Ver pendientes en el mapa":"Ver lo hecho en el mapa"}</button>`:""}</div>
-  ${body||`<p class="empty">${MODE==="quiero"?"Aún no tienes nada en «quiero ir». Márcalo con ★ en el mapa, en Cumbres, en Lugares o en la ficha de una ruta.":"Aún no has marcado nada como hecho. Usa ✓ en el mapa, en Cumbres, en Lugares o en la ficha de una ruta."}</p>`}`;
-  if(window.RESUMEN&&box._res){const rb=RESUMEN.box;document.getElementById("mlresin").appendChild(rb);rb.hidden=false;RESUMEN.render()}}
-box.addEventListener("toggle",e=>{if(!e.target.matches("details.mlres"))return;box._res=e.target.open;if(box._res&&window.RESUMEN){const rb=RESUMEN.box;document.getElementById("mlresin").appendChild(rb);rb.hidden=false;RESUMEN.render()}},true);
+  ${body||`<p class="empty">${MODE==="quiero"?"Aún no tienes nada en «quiero ir». Márcalo con ★ en el mapa, en Cumbres, en Lugares o en la ficha de una ruta.":"Aún no has marcado nada como hecho. Usa ✓ en el mapa, en Cumbres, en Lugares o en la ficha de una ruta."}</p>`}`;}
 box.addEventListener("click",e=>{
   const m=e.target.closest("[data-lmode]");if(m){MODE=m.dataset.lmode;render();return}
   if(e.target.closest("[data-lnear]")){if(POS){POS=null;render();return}if(!navigator.geolocation){toast("Este móvil no da la ubicación");return}toast("Buscando dónde estás…");
@@ -4235,17 +4231,18 @@ nav.innerHTML=tab("mapa","Mapa")+tab("grupo","Explorar")+tab("salidas","Salidas"
 const sec=document.createElement("section");sec.className="view pad";sec.id="v-mios";sec.hidden=true;
 // nov 2026: sin título grande; una línea con el estado de la cuenta; dos pestañas: ✓★ Marcadas y 📁 Guardado (puntos y tracks juntos)
 sec.innerHTML=`<div class="inner"><div class="mcta" id="mcta"></div>
-<div class="subtabs" id="st-mios" role="tablist" style="grid-template-columns:repeat(2,1fr)"></div></div>`;
+<div class="subtabs" id="st-mios" role="tablist" style="grid-template-columns:repeat(3,1fr)"></div></div>`;
 main.appendChild(sec);const inner=sec.firstElementChild;
-const MS={ml:document.getElementById("mlbox"),gd:document.getElementById("gdbox"),mp:document.getElementById("mpbox"),mt:document.getElementById("mtbox"),off:document.getElementById("offbox")};
+const MS={ml:document.getElementById("mlbox"),gd:document.getElementById("gdbox"),res:document.getElementById("resbox"),mp:document.getElementById("mpbox"),mt:document.getElementById("mtbox"),off:document.getElementById("offbox")};
 for(const k in MS)if(MS[k]){MS[k].dataset.msec=k;inner.appendChild(MS[k])}
-const MN={ml:["✓★","Marcadas"],gd:["📁","Guardado"]};
+// 1 dic 2026: tres pestañas claras: 📁 Guardado (tracks, puntos, mapas) · ★ Mis listas (lo marcado ✓/★) · 📊 Mis números (el año y el resumen)
+const MN={gd:["📁","Guardado"],ml:["★","Mis listas"],res:["📊","Mis números"]};
 if(document.documentElement.classList.contains("apk")){delete MN.off;if(MS.off)MS.off.hidden=true;delete MS.off}   // en el APK, los mapas sin cobertura van en la pantalla de grabar
 const cuenta=k=>k==="ml"?(window.LISTAS?LISTAS.pend()+" ★":""):k==="res"?(typeof PEAKS!=="undefined"?PEAKS.filter(p=>MARKS["c:"+norm(p.c)+(p.co?"@"+p.co.id:"")]==="hecha").length+" ⛰️":""):k==="gd"?(window.GUARDADO?GUARDADO.n():""):k==="mp"?MISPUNTOS.get().length:k==="mt"?MISPUNTOS.tracks().length:(window.OFFLINE?OFFLINE.list().length:0);
 let curM=store.get("ldc-mios","ml");if(curM==="mp"||curM==="mt")curM="gd";if(!MN[curM])curM="ml";
 const barM=document.getElementById("st-mios");
 function pintaM(){barM.innerHTML=Object.keys(MN).map(k=>`<button role="tab" data-ms="${k}" aria-selected="${k===curM}"><span class="i">${MN[k][0]}</span><span>${MN[k][1]}</span><small>${cuenta(k)}</small></button>`).join("");
-  for(const k in MS)if(MS[k])MS[k].hidden=k!==curM;if(curM==="ml"&&window.LISTAS)LISTAS.render()}
+  for(const k in MS)if(MS[k])MS[k].hidden=k!==curM;if(curM==="ml"&&window.LISTAS)LISTAS.render();if(curM==="res"&&window.RESUMEN)RESUMEN.render()}
 window.LISTAS_CNT=()=>barM.querySelectorAll("[data-ms]").forEach(b=>{const s=b.querySelector("small");if(s)s.textContent=cuenta(b.dataset.ms)});
 barM.addEventListener("click",e=>{const b=e.target.closest("[data-ms]");if(!b)return;curM=b.dataset.ms;store.set("ldc-mios",curM);pintaM();if(sec.scrollTop>barM.offsetTop)sec.scrollTop=barM.offsetTop});
 const mo=new MutationObserver(()=>barM.querySelectorAll("[data-ms]").forEach(b=>{const s=b.querySelector("small");if(s)s.textContent=cuenta(b.dataset.ms)}));
@@ -4278,7 +4275,7 @@ window.showView=showView=function(v){
   const top=GN[v]?"grupo":v;
   nav.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===top));
   VIEWS.forEach(n=>{const el=document.getElementById("v-"+n);if(el)el.hidden=n!==v});
-  if(v==="mios"&&window.LISTAS){LISTAS.render();if(window.LISTAS_CNT)LISTAS_CNT()}
+  if(v==="mios"&&curM==="res"&&window.RESUMEN)RESUMEN.render();if(v==="mios"&&window.LISTAS){LISTAS.render();if(window.LISTAS_CNT)LISTAS_CNT()}
   store.set("ldc-tab",v)};
 window.LUGTAB=k=>{showView("mios");if(k==="mp"||k==="mt")k="gd";if(MN[k]){curM=k;store.set("ldc-mios",k);pintaM()}};
 const vis=VIEWS.find(n=>{const el=document.getElementById("v-"+n);return el&&!el.hidden})||"mapa";
@@ -7435,6 +7432,7 @@ const IR={
   cumbres(){tab("grupo");sub('#v-rutas [data-gs="cumbres"], [data-gs="cumbres"]')},
   guardado(){tab("mios");sub('[data-ms="gd"]')},
   marcadas(){tab("mios");sub('[data-ms="ml"]')},
+  numeros(){tab("mios");sub('[data-ms="res"]')},
   mapa(){tab("mapa")},
   salidas(){tab("salidas")},
   retos(){tab("retos")},
@@ -7480,6 +7478,7 @@ return [
   "Toca «Capas», abajo a la izquierda. Se abre «Qué ver en el mapa». Cada línea tiene un interruptor: verde = se ve, gris = no se ve.",
   "Mapa: elige el mapa de fondo (topográfico, IGN u ortofoto, que es la foto aérea).",
   "Cada blog (Los de las Claras y los demás) tiene su apartado, con un interruptor que lo enciende o lo apaga entero. Ábrelo para elegir Cumbres, Lugares, Rutas o Tracks.",
+  "«Rutas (salida)» pone un punto donde empieza cada ruta. Las que salen del mismo sitio van juntas: toca el punto y ves la lista.",
   "Mis cosas: tus puntos, y señalar en el mapa lo que ya hiciste (✓) o quieres hacer (★)."],
   "Cada blog tiene su color, en un aro alrededor del icono. Una bola con número son varios puntos juntos: tócala para acercarte. Lo que cambias se queda guardado. Capas se cierra con ✕ o tocando el mapa.",["Abrir Capas","capas"]],
 ["〰️","Guarda o baja el track de una ruta",[
@@ -7496,8 +7495,9 @@ return [
 ["✓","Marca una cumbre como hecha o pendiente",[
   "Abre la cumbre en el mapa o en Explorar › Cumbres.",
   "«✓ Subida» si ya la hiciste. «★ Quiero subir» si la tienes pendiente.",
-  "En lugares: «✓ He estado» / «★ Quiero ir». En rutas: «✓ Hecha» / «★ Quiero hacerla»."],
-  "Todo lo marcado está en Mis cosas › Marcadas.",["Ir a Marcadas","marcadas"]],
+  "En lugares: «✓ He estado» / «★ Quiero ir». En rutas: «✓ Hecha» / «★ Quiero hacerla».",
+  "Si grabas con la app de Android, al guardar la grabación te pregunta si marcas las cumbres por las que has pasado."],
+  "Todo lo marcado está en Mis cosas › ★ Mis listas, con «★ Pendientes» y «✓ Hechas».",["Ir a Mis listas","marcadas"]],
 ["✏️","Dibuja un track en el ordenador",[
   "Solo en el ordenador: toca «✏️ Dibujar» en el mapa (o en Mis cosas › Guardado).",
   "Haz clic donde empieza y luego en cada punto del camino. «🥾 Por caminos» sigue las sendas; «📏 Línea recta» es para campo a través.",
@@ -7513,7 +7513,7 @@ return [
   "🏠 (arriba): vuelves a la app. La grabación sigue.",
   "Botones redondos de la derecha: ⚙️ preparar el móvil para grabar (con un punto rojo, falta algo) · 🔋 quitar el límite de batería (solo sale si hace falta) · 📍 guardar un punto aquí (solo grabando) · 🗺 elegir el mapa y guardarlo para sin cobertura · 🧭 norte arriba, o que el mapa gire hacia donde miras · ◎ volver a centrar el mapa en ti.",
   "Abajo: ● empieza a grabar. Grabando: ❚❚ pausa (▶ para seguir) y ■ terminar."],
-  "La línea roja es lo que grabas. La morada, el track que sigues. La naranja, el segundo track.",ANDR],
+  "La línea roja es lo que grabas. El track que sigues va en morado (o con los colores de la pendiente, si los tienes puestos). Si sigues dos, el otro va en gris.",ANDR],
 ["⚙️","Prepara el móvil antes de grabar (la primera vez)",[
   "Muchos móviles cortan el GPS con la pantalla apagada para ahorrar batería. Para que no pase, en la pantalla de grabar toca ⚙️.",
   "Sale una lista con lo que hace falta. Lo que está bien lleva ✅. Lo que falta tiene su botón: Ubicación precisa, GPS encendido, Notificaciones (el aviso «Grabando» mantiene vivo el GPS) y Batería sin límite.",
@@ -7526,7 +7526,8 @@ return [
   "Ya puedes apagar la pantalla y guardar el móvil: sigue grabando aunque no haya cobertura.",
   "Para un descanso largo, ❚❚ pausa. Para seguir, ▶.",
   "Al acabar, toca ■, ponle nombre y toca «✓ Terminar y guardar».",
-  "Queda en Mis cosas › Guardado, con sus puntos dentro. Desde ahí puedes mandar el GPX por WhatsApp o subirlo a Wikiloc."],
+  "Queda en Mis cosas › Guardado, con sus puntos dentro. Desde ahí puedes mandar el GPX por WhatsApp o subirlo a Wikiloc.",
+  "Si has pasado por cumbres de los blogs, la app te pregunta si las marcas como subidas. Quita la que no pisaste y toca «✓ Marcar». Los km, la subida y las cumbres se suman a Mis cosas › 📊 Mis números."],
   "Si la app se cierra o se apaga el móvil, lo grabado no se pierde. Si terminas sin cobertura, pasa solo a Mis cosas cuando vuelvas a tener datos. También se guarda una copia GPX en Descargas. En iPhone y en la versión web no se puede grabar.",ANDR],
 ["📍","Guarda puntos dentro de tu recorrido",[
   "Mientras grabas, toca 📍.",
@@ -7550,10 +7551,17 @@ return [
 ["🔀","Sigue dos tracks a la vez (una variante)",[
   "Útil si dudas entre dos caminos o hay una variante. Mientras sigues un track, toca ▾ › «➕ Añadir un segundo track».",
   "Vas a la app: elige la otra ruta o track y toca «▶ Seguir».",
-  "Vuelves a la pantalla de grabar con el segundo en naranja. El primero sigue en morado.",
-  "La app sabe por cuál vas, te avisa unos 150 m antes de donde se separan y solo te avisa de que te has salido si te sales de los dos.",
-  "En ▾ puedes cambiar cuál es el principal (⇅) o quitar el segundo (✕)."],
+  "Vuelves a la pantalla de grabar con los dos: el que sigues, en color; el otro, en gris.",
+  "Tú eliges cuál sigues: toca la línea del otro y luego «Seguir este». Si vas por el otro, arriba te sale «🟠 Vas por…», con el mismo botón.",
+  "Solo te avisa de que te has salido si te sales de los dos.",
+  "En ▾ puedes cambiar cuál es el principal (⇅ Principal) o quitar el segundo (✕)."],
   "Si ya sigues uno y tocas «▶ Seguir» en otro, la app te pregunta si lo añades como segundo o si sigues solo el nuevo.",["Ir a Explorar","explorar"]],
+["🎨","Los colores de la pendiente",[
+  "El track puede ir pintado por tramos según lo que sube o baja, en el sentido de la marcha (como en la app del IGN).",
+  "Verde: casi llano o bajada leve · Amarillo: subida ligera · Naranja: subida fuerte · Rojo: subida extrema. Las bajadas fuertes, en azul claro (acusada) y azul oscuro (muy acusada).",
+  "En la ficha de una ruta, debajo del perfil, en «Colores del track» eliges por pendiente o de un solo color. La leyenda sale ahí mismo.",
+  "Al seguir un track en la app de Android: ▾ › «Colores del track según la pendiente» › 🎨 Sí (o No, para verlo en morado)."],
+  "La pendiente sale del perfil del track y es orientativa: en tramos muy cortos o con poco detalle puede no ser exacta.",["Ir a Explorar","explorar"]],
 ["🗺","Mapas sin cobertura: cómo guardarlos",[
   "Lo que tienes en Mis cosas (tracks, puntos, marcas) ya se ve sin datos. Lo que hay que guardar es el mapa de fondo, y solo se puede en la app de Android. Hay tres formas:",
   "Al seguir un track: la app pregunta «¿Guardar el mapa de la zona?». Guarda todo el detalle a lo largo del track, unos 400 m a cada lado.",
@@ -7566,6 +7574,13 @@ return [
   "Toca uno y puedes: ▶ seguirlo · 📊 ver sus datos y el perfil · ✏️ cambiar el nombre o la nota.",
   "También: ✓ marcarlo como hecho o ★ pendiente · 📤 compartirlo (archivo GPX o enlace de la app) · ⬇ guardar el mapa de su zona para sin cobertura · quitarlo de tus tracks."],
   "«✈ Listo sin cobertura» quiere decir que el track está guardado en el móvil. Si entras con Google, lo tienes también en el ordenador y en otro móvil.",["Ir a Guardado","guardado"]],
+["📊","Mis números: tu año en el monte",[
+  "Ve a Mis cosas › 📊 Mis números.",
+  "Arriba está tu año: salidas, km, metros de subida, cumbres y tu punto más alto. Con los botones de arriba cambias de año.",
+  "Cuenta lo que grabas con la app, como un cuentakilómetros: aunque luego borres el track, lo andado se queda.",
+  "Las cumbres del año son las que confirmas al guardar cada grabación.",
+  "Debajo tienes el resumen de siempre: cumbres subidas por zonas y alturas, techos de concejo y lugares."],
+  "Lo que marcas ✓ a mano cuenta en el resumen de siempre, pero no en el año: así no se infla marcando de golpe rutas de hace años. Si entras con Google, tus números van contigo al ordenador y a otro móvil.",["Ver mis números","numeros"]],
 ["🛠","Problemas al grabar",[
   "Tramos en línea recta o pocos km: el móvil cortó el GPS con la pantalla apagada. Repasa ⚙️ Preparar el móvil.",
   "Se puso en pausa sola: fue «🚗 Pausar si voy en coche». Si ibas en bici, apágalo tocando el recuadro de arriba.",
@@ -7581,10 +7596,11 @@ return [
   "En «✍️ Cómo apuntarse» tienes la forma de apuntarte con el club (enlace, teléfono o WhatsApp)."],
   "La salida la organiza el club, no la app.",["Ir a Salidas","salidas"]],
 ["🏆","Cómo funcionan los Retos",[
-  "Ve a la pestaña Retos y abre uno (por ahora, Techos de Asturias).",
+  "Ve a la pestaña Retos. En «Todos» están todos los retos; abre uno.",
   "Marca las cumbres que has subido y, si quieres, sube una foto.",
-  "Ganas medallas según avanzas y ves quién más las ha hecho. «🗺 Ver el reto en el mapa» te enseña las hechas y las que te faltan."],
-  "Iremos añadiendo retos nuevos.",["Ir a Retos","retos"]],
+  "Ganas medallas según avanzas y ves quién más las ha hecho. «🗺 Ver el reto en el mapa» te enseña las hechas y las que te faltan.",
+  "En «Mis retos» tienes los que sigues y los conseguidos, con su foto."],
+  "Los retos conseguidos se quedan en «Mis retos» aunque el reto termine. Iremos añadiendo retos nuevos.",["Ir a Retos","retos"]],
 
 "Cuenta, seguridad y contacto",
 ["👤","¿Necesito registrarme?",[
@@ -7831,5 +7847,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="01/12 09:54 · e76b1d";window.LDC_BUILD="e76b1d712e";window.LDC_FUNC="dc36fcae49";(function(){const B="e76b1d712e";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="01/12 10:06 · 35488a";window.LDC_BUILD="35488a8c3c";window.LDC_FUNC="30b95e95e7";(function(){const B="35488a8c3c";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
 </body></html>
