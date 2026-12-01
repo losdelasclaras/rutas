@@ -12,24 +12,19 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 </style>`);
 const ck=p=>p.co?"@"+p.co.id:"",key=p=>"c:"+norm(p.c)+ck(p),lkey=p=>"l:"+norm(p.c)+ck(p);
 const fila=(t,a,b)=>`<div class="rw"><div class="t"><span>${t}</span><small>${a} de ${b}</small></div><div class="bar"><i style="width:${b?(a/b*100).toFixed(1):0}%"></i></div></div>`;
+// 1 dic 2026 (Jonathan): Mis números = solo lo HECHO. Nada de «quiero», nada de zonas, techos ni tracks guardados.
 function render(){if(box.hidden)return;
-  const C=PEAKS,un=l=>UNICAS(l,p=>p).map(g=>g.x),hechas=un(C.filter(p=>MARKS[key(p)]==="hecha")),quiero=un(C.filter(p=>MARKS[key(p)]==="quiero"));const hS=new Set(hechas);
-  const zona=p=>{const z=zoneOf(p.r);return z==="dol"?"alp":z};
-  const Z=[["cant","Norte"],["pir","Pirineos"]].map(([z,n])=>{const all=C.filter(p=>zona(p)===z);return[n,all.filter(p=>hS.has(p)).length,all.length]}).filter(x=>x[2]);
-  const B=[["Más de 2.000 m",p=>p.a>=2000],["De 1.500 a 2.000 m",p=>p.a>=1500&&p.a<2000],["Menos de 1.500 m",p=>!(p.a>=1500)]].map(([n,f])=>{const all=C.filter(f);return[n,all.filter(p=>hS.has(p)).length,all.length]});
-  const techos=C.filter(p=>p.techo),th=techos.filter(p=>MARKS[key(p)]==="hecha");
+  const C=PEAKS,hechas=UNICAS(C.filter(p=>MARKS[key(p)]==="hecha"),p=>p).map(g=>g.x);
+  const B=[["Más de 2.000 m",p=>p.a>=2000],["De 1.500 a 2.000 m",p=>p.a>=1500&&p.a<2000],["Menos de 1.500 m",p=>!(p.a>=1500)]].map(([n,f])=>[n,hechas.filter(f).length]);
   const alta=hechas.slice().sort((a,b)=>(b.a||0)-(a.a||0))[0];
-  const L=SPOTS,lv=UNICAS(L.filter(p=>MARKS[lkey(p)]==="hecha"),p=>p,1).length,lq=UNICAS(L.filter(p=>MARKS[lkey(p)]==="quiero"),p=>p,1).length;
-  const MT=MISPUNTOS.tracks(),kmT=MT.reduce((s,t)=>s+(+t.km||0),0);
+  const lv=UNICAS(SPOTS.filter(p=>MARKS[lkey(p)]==="hecha"),p=>p,1).length;
   box.innerHTML=`<h2>📊 Mis números</h2>${anio()}
   <h3>Desde siempre</h3>
-  <p class="note" style="margin-top:0">Cuenta las cumbres y lugares del grupo y de los colaboradores. Ve marcándolos en Explorar › Cumbres y Lugares (o en el mapa).</p>
-  <div class="big"><b>${hechas.length}</b><span>${hechas.length===1?"cumbre subida":"cumbres subidas"} de ${C.length}</span></div><div class="bar"><i style="width:${(hechas.length/C.length*100).toFixed(1)}%"></i></div>
-  <p class="note">${quiero.length?`★ ${quiero.length} en tu lista de «quiero subir»`:"Aún no tienes cumbres en «quiero subir»"}${alta?` · La más alta: <b>${esc(alta.c)}</b> (${(alta.a||0).toLocaleString("es-ES")} m)`:""}</p>
-  <h3>Por zonas</h3>${Z.map(z=>fila(...z)).join("")}
-  <h3>Por altura</h3>${B.map(b=>fila(...b)).join("")}
-  <h3>Lugares</h3>${fila("Lugares visitados",lv,L.length)}${lq?`<p class="note">★ ${lq} en «quiero ir»</p>`:""}
-  <h3>Lo tuyo</h3><div class="cards"><div><b>${MISPUNTOS.get().length}</b><small>puntos</small></div><div><b>${MT.length}</b><small>tracks${kmT?` · ${Math.round(kmT).toLocaleString("es-ES")} km`:""}</small></div><div><b>${window.OFFLINE?OFFLINE.list().length:0}</b><small>mapas</small></div></div>`}
+  <p class="note" style="margin-top:0">Lo que tienes marcado ✓ en las cumbres y lugares de los blogs (en el mapa o en Explorar).</p>
+  <div class="big"><b>${hechas.length}</b><span>${hechas.length===1?"cumbre subida":"cumbres subidas"}</span></div>
+  ${alta?`<p class="note">⛰️ La más alta: <b>${esc(alta.c)}</b> (${(alta.a||0).toLocaleString("es-ES")} m)</p>`:""}
+  ${hechas.length?`<div class="cards">${B.map(([n,v])=>`<div><b>${v}</b><small>${n}</small></div>`).join("")}</div>`:""}
+  <div class="big" style="margin-top:16px"><b>${lv}</b><span>${lv===1?"lugar visitado":"lugares visitados"}</span></div>`}
 /* 1 dic 2026 · «Mis números del año» = un cuentakilómetros de lo GRABADO con la app (la única fecha fiable).
    Cada grabación nueva suma una entrada (km, desnivel, techo y las cumbres que el usuario confirma); si luego borra el track,
    la entrada se queda: lo andado, andado está. Va con la cuenta (doc «contador»).
@@ -47,7 +42,9 @@ function pisa(t,cs,rad){const p=ptsDe(t);if(!p||p.length<2)return[];const ck=t.i
   TC.set(ck,o);return o}
 const CK="ldc-cont";let CT=store.get(CK,null),CSY=null;   // {e:{id:{y,km,up,mx,c:[claves],v}}}
 const esG=t=>t&&t.src==="grab"&&(t.fh||t.f);
-function entrada(t,c){const old=CT.e[t.id]||{};return{y:+(t.fh||t.f).slice(0,4),km:+t.km||0,up:t.up!=null?Math.round(t.up):old.up!=null?old.up:null,mx:t.mx!=null?Math.round(t.mx):old.mx!=null?old.mx:null,c:c||old.c||[],v:Date.now()}}
+function techo(t,c){if(t.mx!=null)return Math.round(t.mx);const p=ptsDe(t);if(p&&p.length){const z=p.map(q=>q[2]).filter(v=>v!=null&&isFinite(v));if(z.length>p.length*.8)return Math.round(Math.max(...z))}
+  const PK=new Map(PEAKS.map(q=>[key(q),q]));const a=(c||[]).map(k=>(PK.get(k)||{}).a).filter(Boolean);return a.length?Math.max(...a):null}
+function entrada(t,c){const old=CT.e[t.id]||{};return{y:+(t.fh||t.f).slice(0,4),km:+t.km||0,up:t.up!=null?Math.round(t.up):old.up!=null?old.up:null,mx:(m=>m!=null?m:old.mx!=null?old.mx:null)(techo(t,c||old.c)),c:c||old.c||[],v:Date.now()}}
 function guardaC(){store.set(CK,CT);if(CSY)CSY()}
 // sembrar una vez con las grabaciones que ya hay (las cumbres: las que pisa y ya tenía marcadas ✓)
 // (1 dic: las grabaciones de antes de estrenarlo suman todas las cumbres que pisan; no hubo ocasión de preguntar)
@@ -57,7 +54,7 @@ function migra(){if(!CT||CT.s>=2)return;for(const t of MISPUNTOS.tracks()){const
 function repasa(nuevas){if(!CT)return;let c=0;const preg=[];
   for(const t of MISPUNTOS.tracks()){if(!esG(t))continue;const e=CT.e[t.id];
     if(!e){CT.e[t.id]=entrada(t,[]);c++;if(nuevas&&Date.now()-new Date(t.fh||t.f)<2*864e5)preg.push(t);continue}
-    if((t.up!=null&&Math.round(t.up)!==e.up)||(t.mx!=null&&Math.round(t.mx)!==e.mx)||(+t.km||0)!==e.km){CT.e[t.id]=entrada(t);c++}}
+    const m=techo(t,e.c);if((t.up!=null&&Math.round(t.up)!==e.up)||(m!=null&&m!==e.mx)||(+t.km||0)!==e.km){CT.e[t.id]=entrada(t);c++}}
   if(c){guardaC();if(!box.hidden)render()}
   if(preg.length)setTimeout(()=>pregunta(preg[preg.length-1]),900)}
 function pregunta(t){const cs=pisa(t,PEAKS,RC);if(!cs.length)return;
@@ -71,7 +68,7 @@ function pregunta(t){const cs=pisa(t,PEAKS,RC);if(!cs.length)return;
     let m=0;for(const p of ok){const k=key(p);if(MARKS[k]!=="hecha"){MARKS[k]="hecha";m++}}if(m){saveMarks();try{renderCols()}catch(e){}if(typeof refreshMarks==="function")refreshMarks()}
     if(CT&&CT.e[t.id]){CT.e[t.id].c=ok.map(key);CT.e[t.id].v=Date.now();guardaC()}
     d.remove();toast(ok.length?`${ok.length===1?"Cumbre marcada":ok.length+" cumbres marcadas"} ✓`:"Sin marcar");if(!box.hidden)render()})}
-setTimeout(()=>{if(!CT)siembra();else migra()},1500);
+setTimeout(()=>{try{if(!CT)siembra();else{migra();repasa(false)}}catch(e){}},1500);
 {const st=M_.saveTracks;M_.saveTracks=function(){const r=st.apply(this,arguments);try{if(!CT)siembra();else repasa(true)}catch(e){}return r}
  const se=M_.set;if(se)M_.set=function(){const r=se.apply(this,arguments);try{if(CT)repasa(false)}catch(e){}return r}}
 // con cuenta: se juntan los contadores de todos los aparatos (por grabación, gana la entrada más reciente)
@@ -93,11 +90,11 @@ function anio(){if(!CT)return"";const E=Object.values(CT.e),ys=[...new Set([new 
   <div class="cards c2"><div><b>${cs.length}</b><small>cumbre${cs.length===1?"":"s"}</small></div><div><b>${mx!=null?nf(mx):"—"}</b><small>m, tu punto más alto</small></div></div>
   ${alta?`<p class="note">⛰️ Tu cumbre más alta del año: <b>${esc(alta.c)}</b> (${nf(alta.a)} m)</p>`:""}
   ${ev>=.5?`<p class="note">🏔️ Has subido el equivalente a <b>${String(Math.round(ev*10)/10).replace(".",",")} Everest</b> desde el nivel del mar</p>`:""}
-  ${cs.length?`<div class="chips2">${cs.slice(0,40).map(p=>`<span>⛰️ ${esc(p.c)}</span>`).join("")}${cs.length>40?`<span>y ${cs.length-40} más</span>`:""}</div>`:""}`}
+  ${cs.length?`<details class="cimas"><summary>⛰️ Ver ${cs.length===1?"la cumbre":"las "+cs.length+" cumbres"} de ${AN}</summary><div class="chips2">${cs.map(p=>`<span>⛰️ ${esc(p.c)}${p.a?` · ${nf(p.a)} m`:""}</span>`).join("")}</div></details>`:""}`}
   <p class="note" style="font-size:12.5px">Cuenta lo que grabas con la app, como un cuentakilómetros: aunque borres el track, lo andado se queda. Las cumbres son las que confirmas al guardar la grabación.</p></div>`}
 box.addEventListener("click",e=>{const b=e.target.closest("[data-resan]");if(!b)return;AN=+b.dataset.resan;render()});
 document.head.insertAdjacentHTML("beforeend",`<style>#resbox .anio{border:1px solid var(--edge);border-radius:14px;padding:12px;margin:6px 0 4px;background:var(--card)}#resbox .anh b{font-size:17px}
-#resbox .cards.c2{grid-template-columns:repeat(2,1fr)}
+#resbox .cards.c2{grid-template-columns:repeat(2,1fr)}#resbox details.cimas{margin-top:8px}#resbox details.cimas summary{font-weight:700;cursor:pointer;padding:8px 0;font-size:15px}
 .cimpreg{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}.cimpreg>div{background:var(--card,#fff);color:var(--ink);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}.cimpreg h3{margin:0 0 6px;font-size:19px}.cimpreg p{margin:0 0 10px;color:var(--muted)}.cimpreg label{display:flex;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--edge);font-size:16px}.cimpreg input{width:22px;height:22px}.cimpreg .bt{display:flex;gap:8px;margin-top:12px}.cimpreg .bt button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--edge);font:inherit;font-weight:700;font-size:16px;background:var(--card,#fff);color:var(--ink);cursor:pointer}.cimpreg .bt .pri{background:var(--moss,#2a7a3b);color:#fff;border-color:transparent}
 #resbox .anios button{border:1px solid var(--edge);border-radius:999px;padding:5px 12px;font:inherit;font-weight:700;font-size:13.5px;background:var(--card);color:var(--ink);cursor:pointer}#resbox .anios button[aria-pressed=true]{background:var(--moss,#2a7a3b);color:#fff;border-color:transparent}</style>`);
 /* 1 dic 2026 · la misma cumbre o lugar en dos blogs (a menos de 150 m; los lugares, además, con nombre o tipo parecido) cuenta una vez.
