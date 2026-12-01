@@ -193,8 +193,8 @@ return [
   "«✈ Listo sin cobertura» quiere decir que el track está guardado en el móvil. Si entras con Google, lo tienes también en el ordenador y en otro móvil.",["Ir a Guardado","guardado"]],
 ["📊","Mis números: tu año en el monte",[
   "Ve a Mis cosas › 📊 Mis números.",
-  "Arriba están tus números: salidas, km, metros de subida, cumbres y tu punto más alto. Con los botones eliges «Total» o un año.",
-  "El gráfico enseña los km por mes (o por año, en Total). Toca un mes para ver solo ese mes.",
+  "Arriba están tus números: salidas, km, metros de subida, cumbres y tu punto más alto. Con los botones eliges «Total», un año o, dentro del año, un mes.",
+  "El gráfico enseña los km por mes (o por año, en Total). También puedes tocar una barra para ver ese mes.",
   "Si tienes varias salidas, verás también la más larga, la de más horas y la de más desnivel.",
   "Cuenta lo que grabas con la app, como un cuentakilómetros: aunque luego borres el track, lo andado se queda.",
   "Las cumbres del año son las que confirmas al guardar cada grabación.",
