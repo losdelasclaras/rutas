@@ -1,6 +1,6 @@
-# Informe del robot · 01/12/2026 10:26
+# Informe del robot · 01/12/2026 18:13
 
-**Cambios:** foto recuperada; mapa: 1 puntos nuevos o cambiados; fotos del mapa: 3 nuevas, 0 cambiadas, 0 quitadas; regeneración forzada
+**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; fotos del mapa: 4 nuevas, 0 cambiadas, 0 quitadas; correcciones a mano; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos; regeneración forzada
 
 - 🔎 «Pico Maoñu, Monte Moñacos y Foz de los Cubilones»: sin dificultad. Texto del cuadro: «orcada Traslasenda a Braña Nueva y bajamos por la foz de los Cubilones , un rincón sombrío y apenas pisado en el que hay que bajar por el propio cauce del arroyo. La vuelta, por la pista junto al río Infierno y sus pozas. 📏 19 km Distancia 📈 1.300 m Desnivel acumulado 🏔️ 1.429 m Maoñu ⚡ Muy Difícil Tramos sin sendero y maleza y bajada por el cauce de la foz 🔄 Circular Desde La Pesanca (405 m) 📅 2012 Publicada en noviembre ⚠️ Antes de ir Monte privado: el monte que va del Maoñu hasta pasar la cresta de Los Tornos, en la vertiente que cae hacia el río Infierno, es de uso privado y está prohibido»
 - 🔎 «PUENTE LA VIDRE - CUETO LAS VACAS - CUETO CARRASPION Y FOZ DEL RUBÓ  (PARTE 2)»: sin dificultad. Texto del cuadro: « la majada de Sobreviña , la Cueva Negra y la Foz del Rubó , con su senda tallada en la roca, el Pontigo y la senda del Gato de vuelta al puente La Vidre. La subida la contamos en la primera parte . 📏 17 km Circular completa (partes 1 y 2) 📈 1.350 m Desnivel 🏞️ 900 m Majada de Tamandón 🌉 180 m Pontigo Rubó 🔄 Circular Desde el puente La Vidre (Trescares) 📅 Julio 2014 11 de julio ⬅️ Volver a la parte 1 🌄 Esta segunda parte deja atrás las cumbres y se mete de lleno en el valle del Rubó , desde su cabecera hasta su desembocadura en el Cares. Es el tramo más salvaje del día: majadas olvidadas, cana»
@@ -9,13 +9,13 @@
 - 📷 «De La Redondina a Tajadura (LA AGRESTE PEÑAMELLERA PARTE II)»: foto recuperada
 - 🔎 «Bosque de Purupintu desde Orle»: sin dificultad. Texto del cuadro: « circular desde Orlé (Caso) por el corazón de Redes : la foz del ríu Secu, las majadas de Melordaña y Valloseru , los collados de la Becerrera y, como premio, el solitario hayedo de Purupintu por la senda de Los Duernos. 📏 17 km Distancia 📈 +1.150 m Desnivel aprox. ⏱️ 7 h Duración estimada 🏔️ 1.740 m Hombro sobre el Collau Cardiel ⚠️ Media Por distancia, sin pasos técnicos 🔄 Circular Desde Orlé 📍 Orlé (Caso, Asturias) 🗺️ Parque Natural de Redes 📅 Noviembre de 2024 🌲 Los tres hitos del día Foz de Melordaña Por el lecho del arroyo Bloques pulidos que obligan a usar las manos. Majada de Melordaña»
 - Blog: sin entradas nuevas.
-- 🗺️ Mapa: 713 puntos (1 nuevos o movidos, 0 quitados).
--    + Pico Atambos (1701 m.) Sierra Canalina
-- 📷 Foto nueva en tu mapa: «Braña y Foz de Melordaña»
-- 📷 Foto nueva en tu mapa: «Pico el Visu La Grande (1708 m.)»
-- 📷 Foto nueva en tu mapa: «Pico Atambos (1701 m.) Sierra Canalina»
+- 🗺️ Mapa: 713 puntos (0 nuevos o movidos, 0 quitados).
+- 📷 Foto nueva en tu mapa: «Pico Fueyo (1.145 m.)»
+- 📷 Foto nueva en tu mapa: «Majada Llampaces»
+- 📷 Foto nueva en tu mapa: «Mayau Prieya»
+- 📷 Foto nueva en tu mapa: «Picu Cabeza l'Arcu (1598 m)»
 - Drive: sin tracks nuevos.
-- Correcciones a mano: 126 (sin cambios).
+- ✏️ Correcciones a mano: 129 en total · 3 nuevas o cambiadas
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -25,8 +25,8 @@
 -    (quitados 78 puntos de publicidad: capas o nombres que no queremos)
 - 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (10): Arenas (Cabrales) - La Trenosa (Cabrales) · Desafío Somiedo 2022 (MDS) · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · pola-gordon-fontanan-la-miezca-barrios · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · Salgueiro_Climb · sotres-pene-main · Vegarrionda (Cangues dOnís) - Peñesanta d'Asturiesl - H.orcada - Enmediu
 - ⛰ Camudando'l camín: 105 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
-- ✏️ Camudando'l camín: 78 rutas con corrección a mano
-- Colaborador «Camudando'l camín»: sin cambios.
+- ✏️ Camudando'l camín: 80 rutas con corrección a mano
+- 🤝 Colaborador «Camudando'l camín»: 152 puntos, 80 tracks.
 - ⚠ Gata con botas: no he podido leer la lista de todas sus rutas; sigo solo con sus zonas.
 -    (42 peticiones a su web en 1.2 min)
 - 🐾 Gata con botas: 206 entradas en sus zonas, 206 rutas en la app (0 nuevas).
@@ -37,13 +37,15 @@
 - Colaborador «Gata con botas»: sin cambios.
 - Colaborador «Al filo de lo improbable»: sin cambios.
 -    (quitados 492 puntos de publicidad: capas o nombres que no queremos)
-- ⛰ Caleyando con Cienfuegos: 208 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
+- ⛰ Caleyando con Cienfuegos: 288 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 4 rutas con corrección a mano
+- 📷 Fotos de rutas de Caleyando con Cienfuegos (de su blog): 46 nuevas, 177 en total, 1 sin foto
 - 📷 Fotos de Caleyando con Cienfuegos (de su blog): 0 nuevas, 2 sin foto
-- 📝 Títulos de entradas de Caleyando con Cienfuegos: 412 de 413 (1 no han respondido)
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 658 de 701 puntos con datos de su entrada, 1 no han respondido
-- Colaborador «Caleyando con Cienfuegos»: sin cambios.
+- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (178 de 178 con fecha).
+- 🤝 Colaborador «Caleyando con Cienfuegos»: 815 puntos, 178 tracks.
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
 -    FEMPA: 4 entradas en su canal; agenda con enlaces
 - 📅 Salidas de la web de FEMPA: 1 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 2ª Prueba Copa Asturias de Escalada One Move; 3ª Prueba Copa Asturias de Escalada El Roko
-- App regenerada: 388 rutas, 198 con track.
+- 🧵 Track añadido a «La Mira (Gredos) por la vertiente norte y la Garganta de los Conventos» (17.6 km, +890 m)
+- App regenerada: 388 rutas, 199 con track.
