@@ -1,4 +1,4 @@
-# Informe del robot · 01/12/2026 18:41
+# Informe del robot · 01/12/2026 19:00
 
 **Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos; regeneración forzada
 
@@ -25,7 +25,7 @@
 - ✏️ Camudando'l camín: 80 rutas con corrección a mano
 - Colaborador «Camudando'l camín»: sin cambios.
 - ⚠ Gata con botas: no he podido leer la lista de todas sus rutas; sigo solo con sus zonas.
--    (42 peticiones a su web en 1.2 min)
+-    (42 peticiones a su web en 1.1 min)
 - 🐾 Gata con botas: 206 entradas en sus zonas, 206 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: The read operation timed out; overpass.kumi.systems: The read operation timed out): cumbres de Gata con botas con lo guardado de otras noches.
@@ -36,9 +36,10 @@
 -    (quitados 492 puntos de publicidad: capas o nombres que no queremos)
 - ⛰ Caleyando con Cienfuegos: 315 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 4 rutas con corrección a mano
-- 📷 Fotos de rutas de Caleyando con Cienfuegos (de su blog): 10 nuevas, 187 en total
+- 📷 Fotos de rutas de Caleyando con Cienfuegos (de su blog): 0 nuevas, 186 en total, 1 sin foto
+- 📷 Fotos de Caleyando con Cienfuegos (de su blog): 0 nuevas, 2 sin foto
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 658 de 701 puntos con datos de su entrada, 1 no han respondido
-- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (187 de 187 con fecha).
+- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (187 de 187 con fecha); su blog no responde (1 fallos).
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 815 puntos, 187 tracks.
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
 -    FEMPA: 4 entradas en su canal; agenda con enlaces
