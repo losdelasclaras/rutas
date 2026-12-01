@@ -7,8 +7,8 @@ def rep(x,y,cnt=1):
     assert t.count(x)==cnt,(t.count(x),x[:80]); t=t.replace(x,y)
 # cabecera: página completa con manifest y leaflet
 rep('<title>Los de las Claras · Rutas</title>\n<meta name="claude:viewport-fit-sides" content="cover">','''<!doctype html>
-<html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="es" style="touch-action:pan-x pan-y"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Andariega · Rutas de montaña</title>
 <meta name="description" content="Andariega: más de 1.500 rutas de montaña de 6 blogs de Asturias, la Cordillera Cantábrica y los Pirineos. Mapas sin cobertura, graba y sigue tracks, cumbres, retos y salidas de clubes. Gratis.">
 <link rel="canonical" href="https://losdelasclaras.github.io/rutas/">
