@@ -49,6 +49,7 @@ const IR={
   cumbres(){tab("grupo");sub('#v-rutas [data-gs="cumbres"], [data-gs="cumbres"]')},
   guardado(){tab("mios");sub('[data-ms="gd"]')},
   marcadas(){tab("mios");sub('[data-ms="ml"]')},
+  numeros(){tab("mios");sub('[data-ms="res"]')},
   mapa(){tab("mapa")},
   salidas(){tab("salidas")},
   retos(){tab("retos")},
@@ -94,6 +95,7 @@ return [
   "Toca «Capas», abajo a la izquierda. Se abre «Qué ver en el mapa». Cada línea tiene un interruptor: verde = se ve, gris = no se ve.",
   "Mapa: elige el mapa de fondo (topográfico, IGN u ortofoto, que es la foto aérea).",
   "Cada blog (Los de las Claras y los demás) tiene su apartado, con un interruptor que lo enciende o lo apaga entero. Ábrelo para elegir Cumbres, Lugares, Rutas o Tracks.",
+  "«Rutas (salida)» pone un punto donde empieza cada ruta. Las que salen del mismo sitio van juntas: toca el punto y ves la lista.",
   "Mis cosas: tus puntos, y señalar en el mapa lo que ya hiciste (✓) o quieres hacer (★)."],
   "Cada blog tiene su color, en un aro alrededor del icono. Una bola con número son varios puntos juntos: tócala para acercarte. Lo que cambias se queda guardado. Capas se cierra con ✕ o tocando el mapa.",["Abrir Capas","capas"]],
 ["〰️","Guarda o baja el track de una ruta",[
@@ -110,8 +112,9 @@ return [
 ["✓","Marca una cumbre como hecha o pendiente",[
   "Abre la cumbre en el mapa o en Explorar › Cumbres.",
   "«✓ Subida» si ya la hiciste. «★ Quiero subir» si la tienes pendiente.",
-  "En lugares: «✓ He estado» / «★ Quiero ir». En rutas: «✓ Hecha» / «★ Quiero hacerla»."],
-  "Todo lo marcado está en Mis cosas › Marcadas.",["Ir a Marcadas","marcadas"]],
+  "En lugares: «✓ He estado» / «★ Quiero ir». En rutas: «✓ Hecha» / «★ Quiero hacerla».",
+  "Si grabas con la app de Android, al guardar la grabación te pregunta si marcas las cumbres por las que has pasado."],
+  "Todo lo marcado está en Mis cosas › ★ Mis listas, con «★ Pendientes» y «✓ Hechas».",["Ir a Mis listas","marcadas"]],
 ["✏️","Dibuja un track en el ordenador",[
   "Solo en el ordenador: toca «✏️ Dibujar» en el mapa (o en Mis cosas › Guardado).",
   "Haz clic donde empieza y luego en cada punto del camino. «🥾 Por caminos» sigue las sendas; «📏 Línea recta» es para campo a través.",
@@ -127,7 +130,7 @@ return [
   "🏠 (arriba): vuelves a la app. La grabación sigue.",
   "Botones redondos de la derecha: ⚙️ preparar el móvil para grabar (con un punto rojo, falta algo) · 🔋 quitar el límite de batería (solo sale si hace falta) · 📍 guardar un punto aquí (solo grabando) · 🗺 elegir el mapa y guardarlo para sin cobertura · 🧭 norte arriba, o que el mapa gire hacia donde miras · ◎ volver a centrar el mapa en ti.",
   "Abajo: ● empieza a grabar. Grabando: ❚❚ pausa (▶ para seguir) y ■ terminar."],
-  "La línea roja es lo que grabas. La morada, el track que sigues. La naranja, el segundo track.",ANDR],
+  "La línea roja es lo que grabas. El track que sigues va en morado (o con los colores de la pendiente, si los tienes puestos). Si sigues dos, el otro va en gris.",ANDR],
 ["⚙️","Prepara el móvil antes de grabar (la primera vez)",[
   "Muchos móviles cortan el GPS con la pantalla apagada para ahorrar batería. Para que no pase, en la pantalla de grabar toca ⚙️.",
   "Sale una lista con lo que hace falta. Lo que está bien lleva ✅. Lo que falta tiene su botón: Ubicación precisa, GPS encendido, Notificaciones (el aviso «Grabando» mantiene vivo el GPS) y Batería sin límite.",
@@ -140,7 +143,8 @@ return [
   "Ya puedes apagar la pantalla y guardar el móvil: sigue grabando aunque no haya cobertura.",
   "Para un descanso largo, ❚❚ pausa. Para seguir, ▶.",
   "Al acabar, toca ■, ponle nombre y toca «✓ Terminar y guardar».",
-  "Queda en Mis cosas › Guardado, con sus puntos dentro. Desde ahí puedes mandar el GPX por WhatsApp o subirlo a Wikiloc."],
+  "Queda en Mis cosas › Guardado, con sus puntos dentro. Desde ahí puedes mandar el GPX por WhatsApp o subirlo a Wikiloc.",
+  "Si has pasado por cumbres de los blogs, la app te pregunta si las marcas como subidas. Quita la que no pisaste y toca «✓ Marcar». Los km, la subida y las cumbres se suman a Mis cosas › 📊 Mis números."],
   "Si la app se cierra o se apaga el móvil, lo grabado no se pierde. Si terminas sin cobertura, pasa solo a Mis cosas cuando vuelvas a tener datos. También se guarda una copia GPX en Descargas. En iPhone y en la versión web no se puede grabar.",ANDR],
 ["📍","Guarda puntos dentro de tu recorrido",[
   "Mientras grabas, toca 📍.",
@@ -164,10 +168,17 @@ return [
 ["🔀","Sigue dos tracks a la vez (una variante)",[
   "Útil si dudas entre dos caminos o hay una variante. Mientras sigues un track, toca ▾ › «➕ Añadir un segundo track».",
   "Vas a la app: elige la otra ruta o track y toca «▶ Seguir».",
-  "Vuelves a la pantalla de grabar con el segundo en naranja. El primero sigue en morado.",
-  "La app sabe por cuál vas, te avisa unos 150 m antes de donde se separan y solo te avisa de que te has salido si te sales de los dos.",
-  "En ▾ puedes cambiar cuál es el principal (⇅) o quitar el segundo (✕)."],
+  "Vuelves a la pantalla de grabar con los dos: el que sigues, en color; el otro, en gris.",
+  "Tú eliges cuál sigues: toca la línea del otro y luego «Seguir este». Si vas por el otro, arriba te sale «🟠 Vas por…», con el mismo botón.",
+  "Solo te avisa de que te has salido si te sales de los dos.",
+  "En ▾ puedes cambiar cuál es el principal (⇅ Principal) o quitar el segundo (✕)."],
   "Si ya sigues uno y tocas «▶ Seguir» en otro, la app te pregunta si lo añades como segundo o si sigues solo el nuevo.",["Ir a Explorar","explorar"]],
+["🎨","Los colores de la pendiente",[
+  "El track puede ir pintado por tramos según lo que sube o baja, en el sentido de la marcha (como en la app del IGN).",
+  "Verde: casi llano o bajada leve · Amarillo: subida ligera · Naranja: subida fuerte · Rojo: subida extrema. Las bajadas fuertes, en azul claro (acusada) y azul oscuro (muy acusada).",
+  "En la ficha de una ruta, debajo del perfil, en «Colores del track» eliges por pendiente o de un solo color. La leyenda sale ahí mismo.",
+  "Al seguir un track en la app de Android: ▾ › «Colores del track según la pendiente» › 🎨 Sí (o No, para verlo en morado)."],
+  "La pendiente sale del perfil del track y es orientativa: en tramos muy cortos o con poco detalle puede no ser exacta.",["Ir a Explorar","explorar"]],
 ["🗺","Mapas sin cobertura: cómo guardarlos",[
   "Lo que tienes en Mis cosas (tracks, puntos, marcas) ya se ve sin datos. Lo que hay que guardar es el mapa de fondo, y solo se puede en la app de Android. Hay tres formas:",
   "Al seguir un track: la app pregunta «¿Guardar el mapa de la zona?». Guarda todo el detalle a lo largo del track, unos 400 m a cada lado.",
@@ -180,6 +191,13 @@ return [
   "Toca uno y puedes: ▶ seguirlo · 📊 ver sus datos y el perfil · ✏️ cambiar el nombre o la nota.",
   "También: ✓ marcarlo como hecho o ★ pendiente · 📤 compartirlo (archivo GPX o enlace de la app) · ⬇ guardar el mapa de su zona para sin cobertura · quitarlo de tus tracks."],
   "«✈ Listo sin cobertura» quiere decir que el track está guardado en el móvil. Si entras con Google, lo tienes también en el ordenador y en otro móvil.",["Ir a Guardado","guardado"]],
+["📊","Mis números: tu año en el monte",[
+  "Ve a Mis cosas › 📊 Mis números.",
+  "Arriba está tu año: salidas, km, metros de subida, cumbres y tu punto más alto. Con los botones de arriba cambias de año.",
+  "Cuenta lo que grabas con la app, como un cuentakilómetros: aunque luego borres el track, lo andado se queda.",
+  "Las cumbres del año son las que confirmas al guardar cada grabación.",
+  "Debajo tienes el resumen de siempre: cumbres subidas por zonas y alturas, techos de concejo y lugares."],
+  "Lo que marcas ✓ a mano cuenta en el resumen de siempre, pero no en el año: así no se infla marcando de golpe rutas de hace años. Si entras con Google, tus números van contigo al ordenador y a otro móvil.",["Ver mis números","numeros"]],
 ["🛠","Problemas al grabar",[
   "Tramos en línea recta o pocos km: el móvil cortó el GPS con la pantalla apagada. Repasa ⚙️ Preparar el móvil.",
   "Se puso en pausa sola: fue «🚗 Pausar si voy en coche». Si ibas en bici, apágalo tocando el recuadro de arriba.",
@@ -195,10 +213,11 @@ return [
   "En «✍️ Cómo apuntarse» tienes la forma de apuntarte con el club (enlace, teléfono o WhatsApp)."],
   "La salida la organiza el club, no la app.",["Ir a Salidas","salidas"]],
 ["🏆","Cómo funcionan los Retos",[
-  "Ve a la pestaña Retos y abre uno (por ahora, Techos de Asturias).",
+  "Ve a la pestaña Retos. En «Todos» están todos los retos; abre uno.",
   "Marca las cumbres que has subido y, si quieres, sube una foto.",
-  "Ganas medallas según avanzas y ves quién más las ha hecho. «🗺 Ver el reto en el mapa» te enseña las hechas y las que te faltan."],
-  "Iremos añadiendo retos nuevos.",["Ir a Retos","retos"]],
+  "Ganas medallas según avanzas y ves quién más las ha hecho. «🗺 Ver el reto en el mapa» te enseña las hechas y las que te faltan.",
+  "En «Mis retos» tienes los que sigues y los conseguidos, con su foto."],
+  "Los retos conseguidos se quedan en «Mis retos» aunque el reto termine. Iremos añadiendo retos nuevos.",["Ir a Retos","retos"]],
 
 "Cuenta, seguridad y contacto",
 ["👤","¿Necesito registrarme?",[
