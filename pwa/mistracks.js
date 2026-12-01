@@ -114,7 +114,7 @@ function open(id,fit,vista){const t=T().find(x=>String(x.id)===String(id));if(!t
     h=cab+volver+`<div class="tdat">`+datosHTML(t,d)+perfil(t)+puntosHTML(t)+
       (!r&&t.pts&&t.pts.some(x=>x[2]==null)&&!conAlt(t.pts)?`<p class="note">${navigator.onLine?"Calculando las alturas…":"Este track no trae alturas; se calcularán cuando haya conexión."}</p>`:"")+`</div>`}
   else if(vista==="mas"){
-    h=cab+volver+`<div class="tmas"><button class="mpb pri" data-mtshare="${ie}">📤 Compartir (GPX o enlace de la app)</button>
+    h=cab+volver+`<div class="tmas"><button class="mpb pri" data-mtshare="${ie}">📤 Compartir (GPX o enlace de la app)</button>${t.src==="grab"&&window.TARJETA?`<button class="mpb" data-mtimg="${ie}">🖼 Imagen para redes</button>`:""}
       ${p?`<a class="mpb" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p[0][0]},${p[0][1]}">🚗 Cómo llegar al inicio</a>`:""}
       ${r?`<button class="mpb" data-mtroute="${ie}">📘 Ver la ruta del blog</button>`:""}
       ${off?`<button class="mpb" data-offt="${ie}">✓ Mapa sin cobertura</button>`:""}

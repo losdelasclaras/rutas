@@ -1,0 +1,85 @@
+/* 1 dic 2026 · Imagen para redes (idea de Rocío y Javi: que compartir los números dé a conocer la app).
+   TARJETA.anio(d)   → «Mi año en el monte» con salidas, km, desnivel, cumbres y la más alta.
+   TARJETA.salida(t, cumbres) → una salida grabada: el recorrido dibujado, sus datos y las cumbres pisadas.
+   Se dibuja en un canvas 1080×1350 (formato vertical de Instagram), se enseña antes y se comparte con el menú del móvil
+   (WhatsApp, Instagram, Facebook…). Sin menú de compartir (ordenador): se descarga la imagen. */
+(function(){
+const W=1080,H=1350,URL_APP="losdelasclaras.github.io/rutas",URL_FULL="https://losdelasclaras.github.io/rutas/";
+const FD='"Barlow Condensed","Arial Narrow",system-ui,sans-serif',FB='"Barlow",system-ui,sans-serif';
+const nf=n=>Math.round(n).toLocaleString("es-ES");
+const MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+let ICON=null;const icono=()=>ICON||(ICON=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src="icons/icon-192.png"}));
+function rr(x,c,y,w,h,r){x.beginPath();x.moveTo(c+r,y);x.arcTo(c+w,y,c+w,y+h,r);x.arcTo(c+w,y+h,c,y+h,r);x.arcTo(c,y+h,c,y,r);x.arcTo(c,y,c+w,y,r);x.closePath()}
+function ajusta(x,t,max,px,font){let s=px;do{x.font=`${font.w||700} ${s}px ${font.f}`;if(x.measureText(t).width<=max)break;s-=2}while(s>24);return s}
+function lineas(x,t,max){const ws=String(t).split(/\s+/),o=[];let l="";for(const w of ws){const p=l?l+" "+w:w;if(x.measureText(p).width>max&&l){o.push(l);l=w}else l=p}if(l)o.push(l);return o}
+function fondo(x){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#10301b");g.addColorStop(.6,"#1d5a31");g.addColorStop(1,"#2a7a3b");x.fillStyle=g;x.fillRect(0,0,W,H);
+  // sierra de fondo
+  x.fillStyle="rgba(255,255,255,.06)";x.beginPath();x.moveTo(0,1180);[[90,1060],[200,1120],[330,980],[450,1080],[560,1010],[690,1110],[820,960],[950,1070],[1080,1000]].forEach(p=>x.lineTo(p[0],p[1]));x.lineTo(W,1180);x.closePath();x.fill();
+  x.fillStyle="rgba(255,255,255,.1)";x.beginPath();x.moveTo(0,1180);[[140,1110],[260,1150],[400,1070],[520,1140],[640,1090],[780,1150],[900,1100],[1080,1140]].forEach(p=>x.lineTo(p[0],p[1]));x.lineTo(W,1180);x.closePath();x.fill()}
+async function pie(x){x.fillStyle="#f7fcf6";x.fillRect(0,1180,W,H-1180);x.fillStyle="#c3262e";x.fillRect(0,1180,W,8);
+  const i=await icono();if(i){x.save();rr(x,60,1212,110,110,24);x.clip();x.drawImage(i,60,1212,110,110);x.restore()}
+  x.fillStyle="#14361f";x.textAlign="left";x.textBaseline="alphabetic";x.font=`800 60px ${FD}`;x.fillText("Andariega",196,1268);
+  x.fillStyle="#3d5a45";x.font=`500 31px ${FB}`;x.fillText("Rutas de montaña · "+URL_APP,198,1312)}
+function caja(x,cx,y,w,h,num,lab){x.fillStyle="rgba(255,255,255,.12)";rr(x,cx,y,w,h,28);x.fill();x.fillStyle="#fff";x.textAlign="center";
+  ajusta(x,num,w-40,96,{f:FD,w:800});x.fillText(num,cx+w/2,y+h*.58);x.fillStyle="#cfe8d4";x.font=`600 34px ${FB}`;x.fillText(lab,cx+w/2,y+h*.84)}
+function cabecera(x,a,b){x.textAlign="left";x.fillStyle="#9fd6ab";x.font=`700 38px ${FB}`;x.fillText(a.toUpperCase().split("").join(String.fromCharCode(8202)),70,118);
+  if(b){x.fillStyle="#fff";x.font=`800 150px ${FD}`;x.fillText(b,62,262)}}
+async function hazAnio(d){const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");fondo(x);
+  cabecera(x,"Mi año en el monte",String(d.y));
+  const bw=455,bh=235,g=30,x0=70;
+  caja(x,x0,320,bw,bh,nf(d.n),d.n===1?"salida":"salidas");caja(x,x0+bw+g,320,bw,bh,nf(d.km),"kilómetros");
+  caja(x,x0,320+bh+g,bw,bh,d.up!=null?nf(d.up):"—","m de desnivel +");caja(x,x0+bw+g,320+bh+g,bw,bh,nf(d.cs),d.cs===1?"cumbre":"cumbres");
+  let y=320+2*bh+g+95;x.textAlign="left";
+  if(d.alta){x.fillStyle="#9fd6ab";x.font=`700 34px ${FB}`;x.fillText("⛰️  MI CUMBRE MÁS ALTA",70,y);y+=72;x.fillStyle="#fff";
+    const t=d.alta.c+(d.alta.a?" · "+nf(d.alta.a)+" m":"");ajusta(x,t,W-140,64,{f:FD,w:800});x.fillText(t,70,y);y+=70}
+  if(d.ev>=.5){x.fillStyle="#cfe8d4";x.font=`600 36px ${FB}`;x.fillText(`🏔️ Como subir ${String(Math.round(d.ev*10)/10).replace(".",",")} veces el Everest`,70,y)}
+  await pie(x);return c}
+function proyecta(p,bx,by,bw,bh){let a=90,b=-90,c=180,d=-180;for(const q of p){if(q[0]<a)a=q[0];if(q[0]>b)b=q[0];if(q[1]<c)c=q[1];if(q[1]>d)d=q[1]}
+  const k=Math.cos((a+b)/2*Math.PI/180),sw=Math.max((d-c)*k,1e-6),sh=Math.max(b-a,1e-6),s=Math.min(bw/sw,bh/sh),ox=bx+(bw-sw*s)/2,oy=by+(bh-sh*s)/2;
+  return q=>[ox+(q[1]-c)*k*s,oy+(b-q[0])*s]}
+async function hazSalida(t,cs){const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");fondo(x);
+  const f=new Date(t.fh||t.f),fe=isNaN(f)?"":`${f.getDate()} de ${MES[f.getMonth()]} de ${f.getFullYear()}`;
+  cabecera(x,"Mi salida"+(fe?" · "+fe:""),"");
+  x.fillStyle="#fff";x.textAlign="left";const tn=t.n||"Mi ruta";let ft=84,ls;do{x.font=`800 ${ft}px ${FD}`;ls=lineas(x,tn,W-140);if(ls.length<=2)break;ft-=4}while(ft>44);
+  if(ls.length>2)ls=[ls[0],ls.slice(1).join(" ")];ls.forEach((l,i)=>x.fillText(l,70,200+i*ft*1.02));
+  // recorrido
+  const P=window.CIMAS?CIMAS.pts(t):t.pts,by=ls.length>1?200+ft*1.02+60:270,bh=ls.length>1?460:480;
+  x.fillStyle="rgba(0,0,0,.18)";rr(x,60,by,W-120,bh,30);x.fill();
+  if(P&&P.length>1){const pr=proyecta(P,110,by+50,W-220,bh-100);
+    x.lineJoin=x.lineCap="round";x.strokeStyle="rgba(0,0,0,.35)";x.lineWidth=16;x.beginPath();P.forEach((q,i)=>{const [u,v]=pr(q);i?x.lineTo(u,v):x.moveTo(u,v)});x.stroke();
+    x.strokeStyle="#ffd34d";x.lineWidth=9;x.stroke();
+    const dot=(q,col)=>{const [u,v]=pr(q);x.fillStyle=col;x.beginPath();x.arc(u,v,15,0,7);x.fill();x.strokeStyle="#fff";x.lineWidth=5;x.stroke()};
+    x.font=`700 30px ${FB}`;for(const s of (cs||[]).slice(0,4)){const [u,v]=pr([s.lat,s.lon]);x.fillStyle="#fff";x.beginPath();x.moveTo(u,v-26);x.lineTo(u-17,v+4);x.lineTo(u+17,v+4);x.closePath();x.fill();
+      const tx=s.c,tw=x.measureText(tx).width+24,lx=Math.min(Math.max(u-tw/2,70),W-70-tw);x.fillStyle="rgba(16,48,27,.85)";rr(x,lx,v-78,tw,44,12);x.fill();x.fillStyle="#fff";x.textAlign="left";x.fillText(tx,lx+12,v-45)}
+    dot(P[P.length-1],"#c3262e");dot(P[0],"#2e9e44")}
+  // datos
+  const tm=t.tm&&t.tm.b>t.tm.a?t.tm.b-t.tm.a:null,hm=tm?`${Math.floor(tm/36e5)} h ${String(Math.round(tm%36e5/6e4)).padStart(2,"0")}`:null;
+  const mx=t.mx!=null?Math.round(t.mx):(cs&&cs.length?Math.max(...cs.map(s=>s.a||0)):null);
+  const D=[[String(t.km!=null?String(Math.round(t.km*10)/10).replace(".",","):"—"),"km"],[t.up!=null?nf(t.up):"—","m de desnivel +"]];
+  if(hm)D.push([hm,"de ruta"]);else if(mx)D.push([nf(mx),"m de altura máx."]);
+  const y0=by+bh+30,n=D.length,g=24,w=(W-140-g*(n-1))/n;D.forEach((q,i)=>caja(x,70+i*(w+g),y0,w,190,q[0],q[1]));
+  let y=y0+190+70;
+  if(cs&&cs.length){x.textAlign="left";x.fillStyle="#9fd6ab";x.font=`700 32px ${FB}`;x.fillText(cs.length===1?"⛰️  CUMBRE":`⛰️  ${cs.length} CUMBRES`,70,y);y+=56;
+    x.fillStyle="#fff";const tx=cs.map(s=>s.c).join(" · ");ajusta(x,tx,W-140,48,{f:FD,w:700});const l2=lineas(x,tx,W-140);x.fillText(l2[0]+(l2.length>1?"…":""),70,y)}
+  await pie(x);return c}
+// vista previa y compartir
+const ov=document.createElement("div");ov.className="tjov";ov.hidden=true;document.body.appendChild(ov);
+document.head.insertAdjacentHTML("beforeend",`<style>.tjov{position:fixed;inset:0;z-index:6500;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px}.tjov[hidden]{display:none}
+.tjov>div{background:var(--card,#fff);border-radius:18px;padding:14px;max-width:440px;width:100%;max-height:94vh;display:flex;flex-direction:column;gap:10px}.tjov img{width:100%;height:auto;border-radius:12px;min-height:0;object-fit:contain;flex:1 1 auto;max-height:68vh}
+.tjov .bt{display:flex;gap:8px}.tjov .bt button{flex:1;padding:13px;border-radius:12px;border:1px solid var(--edge);font:inherit;font-weight:700;font-size:16.5px;background:var(--card,#fff);color:var(--ink);cursor:pointer}.tjov .bt .pri{background:#c3262e;color:#fff;border-color:transparent}.tjov p{margin:0;font-size:14px;color:var(--muted)}</style>`);
+let CUR=null;
+async function enseña(canvas,nombre,texto){const blob=await new Promise(r=>canvas.toBlob(r,"image/png"));if(!blob){toast("No se ha podido crear la imagen");return}
+  if(CUR&&CUR.u)URL.revokeObjectURL(CUR.u);CUR={blob,nombre,texto,u:URL.createObjectURL(blob)};
+  ov.innerHTML=`<div role="dialog" aria-label="Imagen para compartir"><img src="${CUR.u}" alt="Imagen para compartir"><p>Compártela en WhatsApp, Instagram, Facebook… Así más gente conoce la app.</p>
+  <div class="bt"><button class="pri" data-tjsh>📤 Compartir</button><button data-tjx>Cerrar</button></div></div>`;ov.hidden=false}
+ov.addEventListener("click",async e=>{if(e.target===ov||e.target.closest("[data-tjx]")){ov.hidden=true;return}
+  if(!e.target.closest("[data-tjsh]")||!CUR)return;const f=new File([CUR.blob],CUR.nombre,{type:"image/png"});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:CUR.texto+"\n"+URL_FULL});return}}catch(er){if(er&&er.name==="AbortError")return}
+  const a=document.createElement("a");a.href=CUR.u;a.download=CUR.nombre;document.body.appendChild(a);a.click();a.remove();toast("Imagen descargada: súbela donde quieras")});
+window.TARJETA={
+  async anio(d){try{toast("Preparando la imagen…");await enseña(await hazAnio(d),`andariega-${d.y}.png`,`🏔️ Mi ${d.y} en el monte con Andariega`)}catch(e){toast("No se ha podido crear la imagen")}},
+  async salida(t,cs){try{if(!cs&&window.CIMAS)cs=CIMAS.de(t);toast("Preparando la imagen…");const nm=String(t.n||"salida").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w]+/g,"-").toLowerCase().slice(0,40);
+    await enseña(await hazSalida(t,cs),`andariega-${nm}.png`,`🏔️ ${t.n||"Mi salida"}, grabada con Andariega`)}catch(e){toast("No se ha podido crear la imagen")}}};
+// en el detalle de un track grabado (Mis cosas › Guardado)
+document.addEventListener("click",e=>{const b=e.target.closest("[data-mtimg]");if(!b)return;const t=MISPUNTOS.tracks().find(x=>String(x.id)===b.dataset.mtimg);if(t)TARJETA.salida(t)});
+})();

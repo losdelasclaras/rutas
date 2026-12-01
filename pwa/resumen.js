@@ -40,6 +40,8 @@ function pisa(t,cs,rad){const p=ptsDe(t);if(!p||p.length<2)return[];const ck=t.i
   // la misma cima en dos blogs (a menos de 150 m) cuenta una vez; gana el nombre del grupo
   const o=[];for(const s of out.sort((x,y)=>(!!x.co-!!y.co)||((y.a||0)-(x.a||0))))if(!o.some(q=>{const dy=(q.lat-s.lat)*111320,dx=(q.lon-s.lon)*111320*Math.cos(s.lat*Math.PI/180);return dx*dx+dy*dy<22500}))o.push(s);
   TC.set(ck,o);return o}
+window.CIMAS={pts:t=>ptsDe(t),de:t=>pisa(t,PEAKS,RC)};   // para la imagen de la salida (tarjeta.js)
+let LASTA=null;
 const CK="ldc-cont";let CT=store.get(CK,null),CSY=null;   // {e:{id:{y,km,up,mx,c:[claves],v}}}
 const esG=t=>t&&t.src==="grab"&&(t.fh||t.f);
 function techo(t,c){if(t.mx!=null)return Math.round(t.mx);const p=ptsDe(t);if(p&&p.length){const z=p.map(q=>q[2]).filter(v=>v!=null&&isFinite(v));if(z.length>p.length*.8)return Math.round(Math.max(...z))}
@@ -61,13 +63,14 @@ function pregunta(t){const cs=pisa(t,PEAKS,RC);if(!cs.length)return;
   const d=document.createElement("div");d.className="cimpreg";
   d.innerHTML=`<div role="dialog" aria-label="Cumbres de tu grabación"><h3>🏔️ Has pasado por ${cs.length===1?"una cumbre":cs.length+" cumbres"}</h3><p>¿La${cs.length===1?"":"s"} marco como subida${cs.length===1?"":"s"}? Quita la que no pisaste.</p>
   ${cs.map((p,i)=>`<label><input type="checkbox" data-ci="${i}" checked> <span><b>${esc(p.c)}</b>${p.a?` · ${nf(p.a)} m`:""}${MARKS[key(p)]==="hecha"?` <small>(ya la tenías ✓)</small>`:""}</span></label>`).join("")}
-  <div class="bt"><button class="pri" data-cok>✓ Marcar</button><button data-cno>Ahora no</button></div></div>`;
+  <div class="bt"><button class="pri" data-cok>✓ Marcar</button><button data-cno>Ahora no</button></div>
+  ${window.TARJETA?`<button class="cish" data-cok data-csh>📤 Marcar y compartir la salida</button>`:""}</div>`;
   document.body.appendChild(d);
   d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-cno]")){d.remove();return}
     if(!e.target.closest("[data-cok]"))return;const ok=[...d.querySelectorAll("[data-ci]")].filter(x=>x.checked).map(x=>cs[+x.dataset.ci]);
     let m=0;for(const p of ok){const k=key(p);if(MARKS[k]!=="hecha"){MARKS[k]="hecha";m++}}if(m){saveMarks();try{renderCols()}catch(e){}if(typeof refreshMarks==="function")refreshMarks()}
     if(CT&&CT.e[t.id]){CT.e[t.id].c=ok.map(key);CT.e[t.id].v=Date.now();guardaC()}
-    d.remove();toast(ok.length?`${ok.length===1?"Cumbre marcada":ok.length+" cumbres marcadas"} ✓`:"Sin marcar");if(!box.hidden)render()})}
+    d.remove();if(e.target.closest("[data-csh]")&&window.TARJETA){TARJETA.salida(t,ok);if(!box.hidden)render();return}toast(ok.length?`${ok.length===1?"Cumbre marcada":ok.length+" cumbres marcadas"} ✓`:"Sin marcar");if(!box.hidden)render()})}
 setTimeout(()=>{try{if(!CT)siembra();else{migra();repasa(false)}}catch(e){}},1500);
 {const st=M_.saveTracks;M_.saveTracks=function(){const r=st.apply(this,arguments);try{if(!CT)siembra();else repasa(true)}catch(e){}return r}
  const se=M_.set;if(se)M_.set=function(){const r=se.apply(this,arguments);try{if(CT)repasa(false)}catch(e){}return r}}
@@ -82,7 +85,8 @@ function anio(){if(!CT)return"";const E=Object.values(CT.e),ys=[...new Set([new 
   const T=E.filter(e=>e.y===AN);let km=0,up=0,hayUp=false,mx=null;const CS=new Set();
   for(const e of T){km+=e.km||0;if(e.up!=null){up+=e.up;hayUp=true}if(e.mx!=null&&(mx==null||e.mx>mx))mx=e.mx;for(const k of e.c||[])CS.add(k)}
   const PK=new Map();for(const p of PEAKS)PK.set(key(p),p);const cs=[...CS].map(k=>PK.get(k)).filter(Boolean).sort((a,b)=>(b.a||0)-(a.a||0));
-  const alta=cs.find(p=>p.a),ev=up/8848;
+  const alta=cs.find(p=>p.a),ev=up/8848;if(alta&&(mx==null||alta.a>mx))mx=alta.a;   // el techo nunca por debajo de la cumbre más alta pisada
+  LASTA={y:AN,n:T.length,km,up:hayUp?up:null,cs:cs.length,alta,ev};
   const sel=ys.length>1?`<div class="chips2 anios">${ys.map(a=>`<button type="button" data-resan="${a}" aria-pressed="${a===AN}">${a}</button>`).join("")}</div>`:"";
   return`<div class="anio"><div class="anh"><b>📅 Tus números de ${AN}</b></div>${sel}
   ${!T.length?`<p class="note">Aún no has grabado ninguna salida en ${AN}.</p>`:`
@@ -91,11 +95,12 @@ function anio(){if(!CT)return"";const E=Object.values(CT.e),ys=[...new Set([new 
   ${alta?`<p class="note">⛰️ Tu cumbre más alta del año: <b>${esc(alta.c)}</b> (${nf(alta.a)} m)</p>`:""}
   ${ev>=.5?`<p class="note">🏔️ Has subido el equivalente a <b>${String(Math.round(ev*10)/10).replace(".",",")} Everest</b> desde el nivel del mar</p>`:""}
   ${cs.length?`<details class="cimas"><summary>⛰️ Ver ${cs.length===1?"la cumbre":"las "+cs.length+" cumbres"} de ${AN}</summary><div class="chips2">${cs.map(p=>`<span>⛰️ ${esc(p.c)}${p.a?` · ${nf(p.a)} m`:""}</span>`).join("")}</div></details>`:""}`}
+  ${T.length&&window.TARJETA?`<button type="button" class="mpb pri resshare" data-resshare>📤 Compartir mi año</button>`:""}
   <p class="note" style="font-size:12.5px">Cuenta lo que grabas con la app, como un cuentakilómetros: aunque borres el track, lo andado se queda. Las cumbres son las que confirmas al guardar la grabación.</p></div>`}
-box.addEventListener("click",e=>{const b=e.target.closest("[data-resan]");if(!b)return;AN=+b.dataset.resan;render()});
+box.addEventListener("click",e=>{if(e.target.closest("[data-resshare]")){if(LASTA&&window.TARJETA)TARJETA.anio(LASTA);return}const b=e.target.closest("[data-resan]");if(!b)return;AN=+b.dataset.resan;render()});
 document.head.insertAdjacentHTML("beforeend",`<style>#resbox .anio{border:1px solid var(--edge);border-radius:14px;padding:12px;margin:6px 0 4px;background:var(--card)}#resbox .anh b{font-size:17px}
 #resbox .cards.c2{grid-template-columns:repeat(2,1fr)}#resbox details.cimas{margin-top:8px}#resbox details.cimas summary{font-weight:700;cursor:pointer;padding:8px 0;font-size:15px}
-.cimpreg{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}.cimpreg>div{background:var(--card,#fff);color:var(--ink);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}.cimpreg h3{margin:0 0 6px;font-size:19px}.cimpreg p{margin:0 0 10px;color:var(--muted)}.cimpreg label{display:flex;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--edge);font-size:16px}.cimpreg input{width:22px;height:22px}.cimpreg .bt{display:flex;gap:8px;margin-top:12px}.cimpreg .bt button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--edge);font:inherit;font-weight:700;font-size:16px;background:var(--card,#fff);color:var(--ink);cursor:pointer}.cimpreg .bt .pri{background:var(--moss,#2a7a3b);color:#fff;border-color:transparent}
+.cimpreg{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}.cimpreg>div{background:var(--card,#fff);color:var(--ink);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}.cimpreg h3{margin:0 0 6px;font-size:19px}.cimpreg p{margin:0 0 10px;color:var(--muted)}.cimpreg label{display:flex;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--edge);font-size:16px}.cimpreg input{width:22px;height:22px}.cimpreg .bt{display:flex;gap:8px;margin-top:12px}.cimpreg .bt button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--edge);font:inherit;font-weight:700;font-size:16px;background:var(--card,#fff);color:var(--ink);cursor:pointer}.cimpreg .cish{width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px dashed var(--edge);background:none;font:inherit;font-weight:700;font-size:15.5px;color:var(--ink);cursor:pointer}#resbox .resshare{width:100%;margin:10px 0 2px;padding:12px;font-size:16px}.cimpreg .bt .pri{background:var(--moss,#2a7a3b);color:#fff;border-color:transparent}
 #resbox .anios button{border:1px solid var(--edge);border-radius:999px;padding:5px 12px;font:inherit;font-weight:700;font-size:13.5px;background:var(--card);color:var(--ink);cursor:pointer}#resbox .anios button[aria-pressed=true]{background:var(--moss,#2a7a3b);color:#fff;border-color:transparent}</style>`);
 /* 1 dic 2026 · la misma cumbre o lugar en dos blogs (a menos de 150 m; los lugares, además, con nombre o tipo parecido) cuenta una vez.
    UNICAS(lista, x=>punto, esLugar) → [{x, also:[duplicados]}], en el orden de la lista; se queda con el del grupo (sin co) si lo hay. */
