@@ -21,7 +21,7 @@ function render(){if(box.hidden)return;
   const alta=hechas.slice().sort((a,b)=>(b.a||0)-(a.a||0))[0];
   const L=SPOTS,lv=L.filter(p=>MARKS[lkey(p)]==="hecha").length,lq=L.filter(p=>MARKS[lkey(p)]==="quiero").length;
   const MT=MISPUNTOS.tracks(),kmT=MT.reduce((s,t)=>s+(+t.km||0),0);
-  box.innerHTML=`<h2>🏆 Resumen</h2>${anio()}
+  box.innerHTML=`<h2>📊 Mis números</h2>${anio()}
   <h3>Desde siempre</h3>
   <p class="note" style="margin-top:0">Cuenta las cumbres y lugares del grupo y de los colaboradores. Ve marcándolos en Explorar › Cumbres y Lugares (o en el mapa).</p>
   <div class="big"><b>${hechas.length}</b><span>cumbres subidas de ${C.length}</span></div><div class="bar"><i style="width:${(hechas.length/C.length*100).toFixed(1)}%"></i></div>

@@ -33,17 +33,18 @@ nav.innerHTML=tab("mapa","Mapa")+tab("grupo","Explorar")+tab("salidas","Salidas"
 const sec=document.createElement("section");sec.className="view pad";sec.id="v-mios";sec.hidden=true;
 // nov 2026: sin título grande; una línea con el estado de la cuenta; dos pestañas: ✓★ Marcadas y 📁 Guardado (puntos y tracks juntos)
 sec.innerHTML=`<div class="inner"><div class="mcta" id="mcta"></div>
-<div class="subtabs" id="st-mios" role="tablist" style="grid-template-columns:repeat(2,1fr)"></div></div>`;
+<div class="subtabs" id="st-mios" role="tablist" style="grid-template-columns:repeat(3,1fr)"></div></div>`;
 main.appendChild(sec);const inner=sec.firstElementChild;
-const MS={ml:document.getElementById("mlbox"),gd:document.getElementById("gdbox"),mp:document.getElementById("mpbox"),mt:document.getElementById("mtbox"),off:document.getElementById("offbox")};
+const MS={ml:document.getElementById("mlbox"),gd:document.getElementById("gdbox"),res:document.getElementById("resbox"),mp:document.getElementById("mpbox"),mt:document.getElementById("mtbox"),off:document.getElementById("offbox")};
 for(const k in MS)if(MS[k]){MS[k].dataset.msec=k;inner.appendChild(MS[k])}
-const MN={ml:["✓★","Marcadas"],gd:["📁","Guardado"]};
+// 1 dic 2026: tres pestañas claras: 📁 Guardado (tracks, puntos, mapas) · ★ Mis listas (lo marcado ✓/★) · 📊 Mis números (el año y el resumen)
+const MN={gd:["📁","Guardado"],ml:["★","Mis listas"],res:["📊","Mis números"]};
 if(document.documentElement.classList.contains("apk")){delete MN.off;if(MS.off)MS.off.hidden=true;delete MS.off}   // en el APK, los mapas sin cobertura van en la pantalla de grabar
 const cuenta=k=>k==="ml"?(window.LISTAS?LISTAS.pend()+" ★":""):k==="res"?(typeof PEAKS!=="undefined"?PEAKS.filter(p=>MARKS["c:"+norm(p.c)+(p.co?"@"+p.co.id:"")]==="hecha").length+" ⛰️":""):k==="gd"?(window.GUARDADO?GUARDADO.n():""):k==="mp"?MISPUNTOS.get().length:k==="mt"?MISPUNTOS.tracks().length:(window.OFFLINE?OFFLINE.list().length:0);
 let curM=store.get("ldc-mios","ml");if(curM==="mp"||curM==="mt")curM="gd";if(!MN[curM])curM="ml";
 const barM=document.getElementById("st-mios");
 function pintaM(){barM.innerHTML=Object.keys(MN).map(k=>`<button role="tab" data-ms="${k}" aria-selected="${k===curM}"><span class="i">${MN[k][0]}</span><span>${MN[k][1]}</span><small>${cuenta(k)}</small></button>`).join("");
-  for(const k in MS)if(MS[k])MS[k].hidden=k!==curM;if(curM==="ml"&&window.LISTAS)LISTAS.render()}
+  for(const k in MS)if(MS[k])MS[k].hidden=k!==curM;if(curM==="ml"&&window.LISTAS)LISTAS.render();if(curM==="res"&&window.RESUMEN)RESUMEN.render()}
 window.LISTAS_CNT=()=>barM.querySelectorAll("[data-ms]").forEach(b=>{const s=b.querySelector("small");if(s)s.textContent=cuenta(b.dataset.ms)});
 barM.addEventListener("click",e=>{const b=e.target.closest("[data-ms]");if(!b)return;curM=b.dataset.ms;store.set("ldc-mios",curM);pintaM();if(sec.scrollTop>barM.offsetTop)sec.scrollTop=barM.offsetTop});
 const mo=new MutationObserver(()=>barM.querySelectorAll("[data-ms]").forEach(b=>{const s=b.querySelector("small");if(s)s.textContent=cuenta(b.dataset.ms)}));
@@ -76,7 +77,7 @@ window.showView=showView=function(v){
   const top=GN[v]?"grupo":v;
   nav.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===top));
   VIEWS.forEach(n=>{const el=document.getElementById("v-"+n);if(el)el.hidden=n!==v});
-  if(v==="mios"&&window.LISTAS){LISTAS.render();if(window.LISTAS_CNT)LISTAS_CNT()}
+  if(v==="mios"&&curM==="res"&&window.RESUMEN)RESUMEN.render();if(v==="mios"&&window.LISTAS){LISTAS.render();if(window.LISTAS_CNT)LISTAS_CNT()}
   store.set("ldc-tab",v)};
 window.LUGTAB=k=>{showView("mios");if(k==="mp"||k==="mt")k="gd";if(MN[k]){curM=k;store.set("ldc-mios",k);pintaM()}};
 const vis=VIEWS.find(n=>{const el=document.getElementById("v-"+n);return el&&!el.hidden})||"mapa";
