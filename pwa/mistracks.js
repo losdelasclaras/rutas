@@ -123,7 +123,7 @@ function open(id,fit,vista){const t=T().find(x=>String(x.id)===String(id));if(!t
       <button class="mpb dan" data-mtdel="${ie}">${trs} Quitar de mis tracks</button></div>`}
   else h=cab+`<div class="meta">${d.km?`<span class="tag">${kmTxt(d.km)}</span>`:""}${d.up!=null?`<span class="tag">+${d.up.toLocaleString("es-ES")} m</span>`:""}</div>
     <div class="tbot"><button class="btn primary" data-mtfol="${ie}">▶ Seguir</button><button class="btn ghost" data-mtver="${ie}">👁 Solo ver</button><button class="btn ghost" data-mtdat="${ie}">📊 Datos</button><button class="btn ghost" data-mtmas="${ie}">··· Más opciones</button></div>${(()=>{try{return sessionStorage.getItem("ldc-apk")==="1"}catch(e){return false}})()?`<button class="btn ghost" style="width:100%;margin-top:8px" data-mtmapa="${ie}">⬇ Guardar el mapa de este track, para sin cobertura</button>`:""}
-    <div class="estbox"><button class="mpb${t.est==="hecho"?" on":""}" data-mtest="hecho" data-id="${ie}">✓ ${t.est==="hecho"?"Hecho":"Lo he hecho"}</button><button class="mpb${t.est==="pend"?" on":""}" data-mtest="pend" data-id="${ie}">★ Pendiente</button>${t.est==="hecho"?`<label class="note" style="display:flex;align-items:center;gap:6px">el <input type="date" data-mtfh="${ie}" value="${(t.fh||"").slice(0,10)}" max="${new Date().toISOString().slice(0,10)}"></label>`:""}</div>`;
+    <div class="estbox"><button class="mpb${t.est==="hecho"?" on":""}" data-mtest="hecho" data-id="${ie}">✓ ${t.est==="hecho"?"Hecho":"Lo he hecho"}</button><button class="mpb${t.est==="pend"?" on":""}" data-mtest="pend" data-id="${ie}">★ Pendiente</button>${t.est==="hecho"?`<label class="note" style="display:flex;align-items:center;gap:6px">el <input type="date" data-mtfh="${ie}" value="${(t.fh||"").slice(0,10)}" max="${new Date().toISOString().slice(0,10)}"></label>`:""}</div>${t.src==="grab"&&window.TARJETA?`<button class="mpb tjimg" data-mtimg="${ie}">🖼 Imagen de la salida para redes</button>`:""}`;
   MPI.show(h);
   sheet._mt=t.id;sheet._wp=null;sheet._mv=vista||"";fotos(sheet);
   if(fit)setTimeout(()=>encuadra(t),60);
@@ -132,6 +132,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .tbot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.tbot .btn{min-height:52px;font-size:17px;justify-content:center}
 .tgr{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;background:var(--ink);color:var(--card);border-radius:16px;padding:12px 6px;margin:10px 0}
 .tgr b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.tgr small{font-size:12.5px;opacity:.85;font-weight:600}
+.tjimg{width:100%;min-height:50px;justify-content:center;font-size:16px;margin-top:8px}
 .tmas{display:grid;gap:8px;margin:10px 0}.tmas .mpb{min-height:52px;font-size:16px;justify-content:center;text-align:center;width:100%}
 .tvol{margin:4px 0 0}</style>`);
 /* 📊 Datos del track: distancia, desniveles, alturas y, si es grabado, horas, tiempo en movimiento y velocidad */
