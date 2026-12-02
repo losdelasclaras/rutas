@@ -89,7 +89,12 @@
    "web": "https://gataconbotas.com",
    "tope": 60,
    "todo": {
-    "cat": "rutas",
+    "cat": [
+     "rutas/resto-de-espana",
+     "rutas/galicia",
+     "rutas/portugal",
+     "portugal"
+    ],
     "lat": [
      40.0,
      44.5
@@ -197,7 +202,7 @@
      44.5
     ]
    },
-   "repasar": "2026-12-01"
+   "repasar": "2026-12-02"
   }
  },
  {

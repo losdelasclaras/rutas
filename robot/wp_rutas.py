@@ -171,10 +171,17 @@ def leer(co, old, get, log):
     todo = cf.get('todo')   # 18 nov 2026: además, todas sus rutas de España por encima del Sistema Central (aunque su provincia no esté en 'zonas')
     # 1 dic 2026: y del norte de Portugal ('portugal' en 'solo'); el límite sur es el mismo (Sistema Central / Serra da Estrela)
     if todo:
-        try: us, ok = _entradas(get, web, todo['cat'], tope=80)
-        except _Corte: us, ok = [], False
-        if ok:
-            for u in us: vistas.setdefault(u.rstrip('/') + '/', '*')
+        # 2 dic 2026: «rutas» a secas nunca se ha podido leer (no es una categoría con feed); se leen varias categorías madre
+        cats = todo['cat'] if isinstance(todo['cat'], list) else [todo['cat']]
+        leidas = []
+        for tc in cats:
+            try: us, ok = _entradas(get, web, tc, tope=80)
+            except _Corte: us, ok = [], False
+            if ok:
+                leidas.append(f'{tc} ({len(us)})')
+                for u in us: vistas.setdefault(u.rstrip('/') + '/', '*')
+            time.sleep(0.5)
+        if leidas: log(f'🐾 {nom}: listas leídas: {", ".join(leidas)}.')
         else: log(f'⚠ {nom}: no he podido leer la lista de todas sus rutas; sigo solo con sus zonas.')
     if fallo and len(fallo) == len(zonas):
         log(f'⚠ No he podido leer la web de {nom} ({web}): se queda como estaba.'); return None
