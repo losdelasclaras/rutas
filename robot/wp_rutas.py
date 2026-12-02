@@ -73,7 +73,7 @@ def _track(b):
             pts.append([float(m.group(2)), float(m.group(1)), float(m.group(3)) if m.group(3) else None])
     return pts
 
-_PROV = {'leon': 'León', 'avila': 'Ávila', 'alava': 'Álava', 'a-coruna': 'A Coruña', 'caceres': 'Cáceres', 'guipuzcoa': 'Guipúzcoa',
+_PROV = {'resto-de-espana': 'Otras zonas de España', 'norte': 'Norte de Portugal', 'centro': 'Centro de Portugal', 'portugal': 'Portugal', 'leon': 'León', 'avila': 'Ávila', 'alava': 'Álava', 'a-coruna': 'A Coruña', 'caceres': 'Cáceres', 'guipuzcoa': 'Guipúzcoa',
          'la-rioja': 'La Rioja', 'lleida': 'Lleida', 'girona': 'Girona', 'cataluna': 'Cataluña', 'castellon': 'Castellón'}
 def _provincia(url):
     """Nombre de la zona a partir de la categoría de su web (…/rutas/resto-de-espana/zamora/ → Zamora)."""
@@ -156,7 +156,8 @@ def leer(co, old, get, log):
     cf = co['wp_rutas']; web = cf['web'].rstrip('/'); nom = co.get('nombre') or co['id']
     get = _getter(get, log, nom)
     zonas = cf['zonas']   # categoría (ruta en su web) -> [zona en la app, lat_min, lat_max]
-    previas = {r[7]: r for r in old.get('r', [])}
+    # 2 dic 2026: las que quedaron con una zona demasiado general («Resto de Espana») se vuelven a leer para coger su provincia
+    previas = {r[7]: (r if r[1] != 'Norte' else r[:1] + ['Norte de Portugal'] + r[2:]) for r in old.get('r', []) if r[1] != 'Resto de Espana'}
     saltar = set(old.get('x', []))   # entradas fuera de la parte que queremos (no se vuelven a pedir)
     # 1 dic 2026: «repasar» = fecha; si cambia, se vuelven a mirar las entradas que se saltaron (p. ej. al añadir el norte de Portugal)
     rx = cf.get('repasar'); mk = ('#repaso:' + rx) if rx else None
@@ -209,7 +210,8 @@ def leer(co, old, get, log):
                 zn, la0, la1 = zonas[zc]
                 if not (la0 <= pts[0][0] <= la1): zn = None
             if not zn and todo:   # fuera de sus zonas: vale si es de España y está por encima del Sistema Central; zona = su provincia
-                pc = next((x for x in f['cats'] if any(('/' + p.strip('/') + '/') in x for p in todo['solo'])), None)
+                pcs = [x for x in f['cats'] if any(('/' + p.strip('/') + '/') in x for p in todo['solo'])]
+                pc = max(pcs, key=lambda x: len(x.rstrip('/').split('/'))) if pcs else None   # la categoría más concreta (la provincia, no «resto de España»)
                 if pc and todo['lat'][0] <= pts[0][0] <= todo['lat'][1]: zn = _provincia(pc)
             if not zn: fuera += 1; saltar.add(u); continue
             km = f['km'] or (str(round(sum(_km(a, b) for a, b in zip(pts, pts[1:])), 1)).replace('.', ',') + ' km')
