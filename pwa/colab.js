@@ -305,7 +305,13 @@ const RJP=REJ(P),RJR=REJ(RREG);
 const cerca=(l,m,la,lo,R)=>{let b=null,bd=1e9,bi=1e9;const ry=Math.ceil(R*4),rx=Math.ceil(R*4/.73),y0=Math.floor(la*4),x0=Math.floor(lo*4);
   for(let y=y0-ry;y<=y0+ry;y++)for(let x=x0-rx;x<=x0+rx;x++){const a=m.get(y*4096+x);if(!a)continue;
     for(const i of a){const q=l[i],d=(q.lat-la)**2+((q.lon-lo)*.73)**2;if(d<bd||(d===bd&&i<bi)){bd=d;b=q;bi=i}}}return[b,bd]};
-const regAt=(la,lo)=>{let[b,bd]=cerca(P,RJP,la,lo,.2);
+// 2 dic 2026: la zona (concejo/comarca) de cada punto se calcula la primera vez que se pide (listas, búsqueda), no al arrancar
+const zonaPerezosa=it=>Object.defineProperty(it,"r",{configurable:true,enumerable:true,
+  get(){const v=regAt(this.lat,this.lon);Object.defineProperty(this,"r",{value:v,writable:true,enumerable:true,configurable:true});return v},
+  set(v){Object.defineProperty(this,"r",{value:v,writable:true,enumerable:true,configurable:true})}});
+const RGC=new Map();   // 2 dic 2026: zona ya calculada para ese sitio (a ~100 m)
+const regAt=(la,lo)=>{const ck=la.toFixed(3)+","+lo.toFixed(3);if(RGC.has(ck))return RGC.get(ck);const v=regAt0(la,lo);RGC.set(ck,v);return v};
+const regAt0=(la,lo)=>{let[b,bd]=cerca(P,RJP,la,lo,.2);
   let[c,cd]=cerca(RREG,RJR,la,lo,.5);
   if(b&&bd<.04&&bd<=cd)return String(b.r).split(" / ")[0];if(c&&cd<.25)return String(c.r).split(" / ")[0];if(b&&bd<.04)return String(b.r).split(" / ")[0];return ""};
 const kmd=(a,b)=>Math.hypot(a.lat-b.lat,(a.lon-b.lon)*.73)*111;
@@ -321,7 +327,7 @@ const pareN=(a,b)=>{const A=nucs(a),B=nucs(b);for(const x of A)for(const y of B)
 const sig=n=>new Set(nk(n).split(" ").filter(w=>w.length>=4&&!/^(pico|pena|picu|ruta|senda|desde|circular|braña|brana|playa|mirador|cascada|bosque|cueva)$/.test(w)));
 const GRC=PEAKS.filter(x=>!x.co).concat(GXC),GRS=SPOTS.filter(x=>!x.co).concat(GXS),VGC=VEC(GRC),VGS=VEC(GRS);
 for(const c of CO)for(const p of c.p){const k=catCo(p),cum=k==="cumbre";
-  const it={c:p[0],r:regAt(p[1],p[2]),a:cum?altCo(p[0],p[3]):null,lat:p[1],lon:p[2],co:c,ci:ALL.length,pp:p,k};
+  const it={c:p[0],a:cum?altCo(p[0],p[3]):null,lat:p[1],lon:p[2],co:c,ci:ALL.length,pp:p,k};zonaPerezosa(it);
   if(!cum)it.cat=k;
   // ¿lo tenéis también en el grupo? mismo nombre, o muy cerca y con una palabra del nombre en común
   // 29 nov 2026: o el mismo nombre quitando lo genérico hasta 1,5 km (Cerru l'Tombu = Cerro Tombu a 660 m; Bosque = Hayedo de Purupintu a 1 km)
@@ -487,7 +493,7 @@ COLX.near=(lat,lon)=>F.reg==="todas"&&!nExtra()&&!F.wz?RUT.filter(x=>!window.RFO
 COLX.rrow=(x,extra)=>{const de=x.de?(/^\+/.test(x.de)?x.de:"+"+x.de):"",nums=[x.km,de].filter(Boolean).join(" · ");
   const fo=x.pp?x.pp[5]:(x.rr!=null?x.co.r[x.rr][9]:"");
   return `<button class="row src-co" style="--cc:${x.co.c}" data-cor="${x.ci}">${fo?`<img class="thumb" src="${esc(fo)}" alt="" loading="lazy">`:`<span style="display:grid;place-items:center;width:56px;flex:none">${COLX.ico(x)}</span>`}<div class="t"><b>${esc(x.c)}</b><span>${x.rr!=null&&!x.co.r[x.rr][7]?`<em class="trktag" style="font-style:normal;font-weight:800;font-size:.85em;color:#7b2cbf;background:#f1e8fb;border-radius:6px;padding:0 5px;margin-right:4px" title="Solo el recorrido, sin reportaje en el blog">🧵 Track</em>`:""}<em class="cosrc" style="color:${x.co.c}">${esc(x.co.n)}</em> · ${typeof difTag==="function"?difTag(x):""}${x.y?(x.m?MESES[x.m]+" ":"")+x.y:"Sin fecha"} · ${esc(x.r)}${extra?" · "+esc(extra):""}</span></div><span class="alt">${esc(nums)}</span></button>`};
-if(typeof renderList==="function")renderList();
-renderCols()}
+// 2 dic 2026: las listas se repintan en otro turno, para no alargar el atasco al llegar los datos de los colaboradores
+setTimeout(()=>{if(typeof renderList==="function")renderList();renderCols()},0)}
 if(window.LISTAS)LISTAS.render();
 }).catch(e=>console.error("colaboradores",e))})();

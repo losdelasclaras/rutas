@@ -139,6 +139,6 @@ document.getElementById("v-rutas").addEventListener("click",e=>{
 {const q=document.getElementById("q"),row=document.getElementById("b-near2");if(q&&row){q.style.marginBottom="12px";row.parentElement.parentElement.insertBefore(q,row.parentElement)}}
 // sin el asistente: si estaba puesto, se quita
 if(typeof F!=="undefined"&&F.wz){F.wz=null}
-renderList();
-renderCols();
+// 2 dic 2026: las listas (Explorar) no se ven al arrancar: se pintan justo después, para que el mapa salga antes y no se congele
+setTimeout(()=>{renderList();renderCols()},0);
 })();
