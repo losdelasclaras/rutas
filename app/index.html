@@ -146,6 +146,40 @@ footer{background:#0b1a3d;color:#aebbd8;padding:56px 0 64px;font-size:16px}
   .pie nav{margin-left:0}
   .top a.abrir{display:none}
 }
+/* dentro de una entrada de blog (columna de 540-860 px): se mantiene el aspecto de ordenador, a escala */
+@media (min-width:540px) and (max-width:860px){
+  .emb body{font-size:16px}
+  .emb .w{width:calc(100% - 44px)}
+  .emb .hgrid{grid-template-columns:1.2fr .8fr;gap:22px;padding-top:30px;align-items:start}
+  .emb h1{font-size:clamp(38px,7.4vw,56px);margin-bottom:16px}
+  .emb .lead{font-size:16px;margin-bottom:20px}
+  .emb .btn{font-size:17px;padding:13px 16px;border-radius:13px}
+  .emb .datos{display:flex;gap:16px;margin-top:24px}
+  .emb .datos li{font-size:13px}
+  .emb .datos b{font-size:28px}
+  .emb .movil{width:min(210px,100%);margin-bottom:-170px;border-radius:30px;padding:7px}
+  .emb .movil img{border-radius:24px}
+  .emb .hero-pie{height:230px}
+  .emb .sierra{height:230px}
+  .emb section{padding:64px 0}
+  .emb h2{font-size:36px}
+  .emb .intro{font-size:17px}
+  .emb .filas{gap:56px;margin-top:40px}
+  .emb .fila{grid-template-columns:1fr 1fr;gap:24px}
+  .emb .fila:nth-child(even) .txt{order:2}
+  .emb .fila h3{font-size:27px}
+  .emb .fila p,.emb .fila li{font-size:15px}
+  .emb .pantalla{width:min(150px,22vw);border-radius:20px;padding:5px}
+  .emb .pantalla img{border-radius:16px}
+  .emb .pareja{gap:10px}
+  .emb .pareja .pantalla:nth-child(2){margin-top:36px}
+  .emb .poste{grid-template-columns:1fr 1fr;gap:6px 22px;margin-top:30px}
+  .emb .placa b{font-size:22px}
+  .emb .panel{grid-template-columns:1.25fr .75fr;padding:26px;gap:24px}
+  .emb .panel li{font-size:15px}
+  .emb .pie .dia{font-size:21px}
+  .emb .pie nav{margin-left:auto}
+}
 </style>
 </head>
 <body>
