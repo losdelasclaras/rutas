@@ -115,6 +115,9 @@ h2{font:800 clamp(36px,4.6vw,58px)/1 var(--f-d);margin:0 0 18px;color:var(--noch
 .panel li::before{content:counter(p);width:44px;height:44px;border-radius:50%;background:var(--nieve);color:var(--noche);display:grid;place-items:center;font:800 22px var(--f-d)}
 .panel li b{font-weight:700}
 .panel .lado{background:var(--nieve);border-radius:20px;padding:26px;text-align:center}
+.emb .top a.abrir{display:none}
+.emb .hero{border-radius:22px 22px 0 0}
+.emb footer{border-radius:0 0 22px 22px}
 .panel .lado p{margin:12px 0 0;font-size:16px;color:var(--niebla)}
 .panel .btn{margin-top:26px}
 .qr{display:inline-block;background:#fff;border-radius:14px;padding:8px}
@@ -310,11 +313,18 @@ footer{background:#0b1a3d;color:#aebbd8;padding:56px 0 64px;font-size:16px}
 
 <script>
 (function(){
+  // ?embed: la página metida en una entrada de blog (iframe). Instala directamente y avisa al blog de su altura.
+  var EMB=/[?&]embed/.test(location.search),APK="../LdC-Rutas.apk",AND=EMB?APK:"../android.html";
+  if(EMB)document.documentElement.classList.add("emb");
   var ua=navigator.userAgent||"",and=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
   var cta=document.getElementById("cta"),nota=document.getElementById("cta-nota");
-  if(and){cta.innerHTML='<a class="btn sol" href="../android.html">📲 Descargar para Android</a><a class="btn claro" href="../">Probarla sin instalar</a>';nota.textContent="Gratis · poco más de 1 MB";}
+  if(and){cta.innerHTML='<a class="btn sol" href="'+AND+'">📲 Descargar para Android</a><a class="btn claro" href="../">Probarla sin instalar</a>';nota.textContent="Gratis · poco más de 1 MB";}
   else if(ios){cta.innerHTML='<a class="btn sol" href="../">⛰️ Abrir Andariega</a><a class="btn claro" href="#instalar">Ponerla en el iPhone</a>';nota.textContent="Funciona desde Safari: añádela a tu pantalla de inicio.";}
-  else{cta.innerHTML='<a class="btn sol" href="../">🗺️ Abrir el mapa</a><a class="btn claro" href="#instalar">Llevarla al móvil</a>';nota.innerHTML='¿Tienes Android? <a href="../android.html">Descarga la app</a>.';}
+  else{cta.innerHTML='<a class="btn sol" href="../">🗺️ Abrir el mapa</a><a class="btn claro" href="#instalar">Llevarla al móvil</a>';nota.innerHTML='¿Tienes Android? <a href="'+AND+'">Descarga la app</a>.';}
+  if(EMB){[].forEach.call(document.querySelectorAll('a[href="../android.html"]'),function(a){a.href=APK});
+    [].forEach.call(document.querySelectorAll("a[href]"),function(a){if(!/^#/.test(a.getAttribute("href"))&&a.target!=="_blank")a.target="_top"});
+    var alto=0,av=function(){var h=Math.ceil(document.documentElement.scrollHeight);if(h!==alto){alto=h;try{parent.postMessage({andariegaAlto:h},"*")}catch(e){}}};
+    if(window.ResizeObserver)new ResizeObserver(av).observe(document.body);addEventListener("load",av);setTimeout(av,300);setTimeout(av,1500)}
   var tabs=[].slice.call(document.querySelectorAll('[role=tab]'));
   function elige(t,foco){tabs.forEach(function(b){var on=b===t;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute("aria-controls")).hidden=!on});if(foco)t.focus()}
   tabs.forEach(function(b,i){b.addEventListener("click",function(){elige(b)});b.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){e.preventDefault();elige(tabs[(i+d+tabs.length)%tabs.length],true)}})});
