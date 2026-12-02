@@ -186,8 +186,15 @@ async function recibidos(){if(!/[?&]recibido/.test(location.search))return;
   if(!L0.length){toast("Solo puedo abrir archivos GPX o KML");return}
   for(const f of L0){if(f.x!=null){if(window.ENLACES)ENLACES.abrirTexto(f.x);continue}MPI.importText(f.t,f.n||"track.gpx",true)}}
 setTimeout(recibidos,700);
-if("launchQueue" in window)launchQueue.setConsumer(async p=>{if(!p.files||!p.files.length)return;const fs=[];for(const h of p.files){try{const f=await h.getFile();fs.push({n:f.name,t:await f.text()})}catch(e){}}
-  for(const f of fs)MPI.importText(f.t,f.n,true)});
+// 2 dic 2026: «Abrir con» en el ordenador. Si el archivo viene de WhatsApp (que lo guarda en una carpeta temporal suya),
+// a veces no se deja leer a la primera: se reintenta y, si no hay forma, se dice en vez de abrir la app sin nada.
+// Con launch_handler (manifest) los archivos llegan a la ventana que ya estaba abierta, sin abrir otra.
+if("launchQueue" in window)launchQueue.setConsumer(async p=>{if(!p.files||!p.files.length)return;const fs=[],mal=[];
+  const lee=async h=>{let ult;for(let i=0;i<4;i++){try{const f=await h.getFile();const t=await f.text();if(t&&t.trim())return{n:f.name,t};ult=new Error("vacío")}catch(e){ult=e}await new Promise(r=>setTimeout(r,400*(i+1)))}throw ult};
+  for(const h of p.files){try{fs.push(await lee(h))}catch(e){mal.push((h.name||"archivo")+": "+((e&&(e.name||e.message))||e));if(window.DIAG)DIAG.apunta("ERROR","abrir con: "+mal[mal.length-1])}}
+  const ir=()=>{for(const f of fs)MPI.importText(f.t,f.n,true);if(mal.length&&!fs.length)toast("No he podido leer el archivo. Guárdalo primero en el ordenador (Descargas) y ábrelo desde ahí.")};
+  // si la app aún está arrancando, se espera a que esté lista para enseñar el track
+  if(MPI&&MPI.importText&&window.map)ir();else{let n=0;const t=setInterval(()=>{if((MPI&&MPI.importText&&window.map)||++n>40){clearInterval(t);ir()}},250)}});
 
 window.COMPARTIR={track:compartir,enc,dec,simple,corto,preview:t=>mostrar(t,"archivo")};
 })();
