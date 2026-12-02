@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Andariega · Las rutas de seis blogs de montaña, en tu móvil</title>
+<meta name="description" content="Andariega reúne más de 1.600 rutas y 2.000 cumbres de seis blogs de montaña del norte. Mapas, tracks para seguir sin cobertura, retos y salidas de grupos. Gratis y sin publicidad.">
+<link rel="canonical" href="https://losdelasclaras.github.io/rutas/app/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Andariega · Rutas de montaña del norte, en tu móvil">
+<meta property="og:description" content="Más de 1.600 rutas de seis blogs de montaña. Síguelas sin cobertura. Gratis y sin publicidad.">
+<meta property="og:image" content="https://losdelasclaras.github.io/rutas/og.png">
+<meta property="og:url" content="https://losdelasclaras.github.io/rutas/app/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f2350">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --noche:#0f2350;      /* el azul del icono */
+  --noche2:#18336f;
+  --cumbre:#2f5fc4;
+  --sol:#f4a024;        /* el sol del icono */
+  --prado:#5fae2e;
+  --nieve:#f3f6fb;
+  --roca:#1d2433;
+  --niebla:#5d6678;
+  --f-d:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-b:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--nieve);color:var(--roca);font:400 18px/1.55 var(--f-b);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sol);outline-offset:3px;border-radius:6px}
+.w{width:min(1120px,100% - 40px);margin-inline:auto}
+
+/* ---------- portada: el anochecer sobre la cordillera, con un track que sube ---------- */
+.hero{position:relative;color:#fff;background:linear-gradient(180deg,#0b1a3d 0%,var(--noche) 38%,#27457f 70%,#e7894a 100%);overflow:hidden;padding:28px 0 0}
+.top{display:flex;align-items:center;gap:12px}
+.top img{width:52px;height:52px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.top b{font:700 26px/1 var(--f-d);letter-spacing:.01em}
+.top a.abrir{margin-left:auto;font:600 16px var(--f-b);text-decoration:none;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.12)}
+.top a.abrir:hover{background:rgba(255,255,255,.2)}
+.hgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start;padding-top:56px;position:relative;z-index:2}
+h1{font:800 clamp(46px,7.2vw,92px)/.92 var(--f-d);margin:0 0 22px;letter-spacing:-.01em;text-wrap:balance}
+.lead{font-size:clamp(18px,2vw,21px);max-width:34ch;color:#dfe7f7;margin:0 0 30px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;font:700 21px/1 var(--f-d);letter-spacing:.02em;text-decoration:none;padding:18px 26px;border-radius:16px;border:0;cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.sol{background:var(--sol);color:#20160a;box-shadow:0 10px 28px rgba(244,160,36,.35)}
+.btn.sol:hover{background:#ffb13c}
+.btn.claro{background:rgba(255,255,255,.14);color:#fff}
+.btn.claro:hover{background:rgba(255,255,255,.22)}
+.mini{font-size:15px;color:#c9d5ee;margin:14px 0 0}
+.mini a{color:#fff}
+.datos{display:flex;flex-wrap:wrap;gap:26px;margin:40px 0 0;padding:0;list-style:none}
+.datos li{font:600 15px var(--f-b);color:#c9d5ee}
+.datos b{display:block;font:800 40px/1 var(--f-d);color:#fff}
+.movil{position:relative;justify-self:center;width:min(300px,78vw);aspect-ratio:540/1100;border-radius:42px;background:#0a0f1c;padding:10px;box-shadow:0 30px 60px rgba(5,12,30,.55),0 0 0 2px rgba(255,255,255,.08) inset;margin-bottom:-230px;z-index:3}
+.movil img{width:100%;height:100%;object-fit:cover;border-radius:33px}
+.sierra{position:absolute;left:0;right:0;bottom:0;width:100%;height:300px;z-index:1;pointer-events:none}
+.track{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:pinta 3.2s .4s cubic-bezier(.45,.1,.3,1) forwards}
+@keyframes pinta{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.track{animation:none;stroke-dashoffset:0}html{scroll-behavior:auto}}
+.hero-pie{height:290px;position:relative;z-index:1}
+
+/* ---------- qué lleva ---------- */
+section{padding:110px 0}
+h2{font:800 clamp(36px,4.6vw,58px)/1 var(--f-d);margin:0 0 18px;color:var(--noche);text-wrap:balance}
+.intro{max-width:56ch;color:var(--niebla);font-size:20px;margin:0}
+.filas{display:grid;gap:96px;margin-top:80px}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.fila:nth-child(even) .txt{order:2}
+.fila h3{font:700 clamp(30px,3.4vw,42px)/1.02 var(--f-d);margin:0 0 14px;color:var(--noche)}
+.fila p{margin:0 0 12px;max-width:46ch;color:#3a4357}
+.fila ul{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.fila li{padding-left:28px;position:relative;color:#3a4357}
+.fila li::before{content:"";position:absolute;left:0;top:.55em;width:16px;height:4px;border-radius:2px;background:var(--prado)}
+.pareja{display:flex;justify-content:center;gap:18px}
+.pantalla{width:min(250px,42vw);aspect-ratio:540/1100;border-radius:30px;padding:7px;background:#0a0f1c;box-shadow:0 22px 44px rgba(15,35,80,.25)}
+.pantalla img{width:100%;height:100%;object-fit:cover;border-radius:24px}
+.pareja .pantalla:nth-child(2){margin-top:60px}
+
+/* pendiente: la leyenda de colores del track, como en la app */
+.pend{display:flex;height:8px;border-radius:4px;overflow:hidden;max-width:260px;margin:18px 0 6px}
+.pend i{flex:1}
+.pend-l{display:flex;justify-content:space-between;max-width:260px;font-size:13px;color:var(--niebla)}
+
+/* ---------- los blogs: como las placas de un poste de sendero ---------- */
+.blogs{background:var(--noche);color:#fff}
+.blogs h2{color:#fff}
+.blogs .intro{color:#c9d5ee}
+.poste{margin-top:56px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px 28px}
+.placa{display:flex;align-items:center;gap:16px;text-decoration:none;padding:18px 22px 18px 0;border-bottom:1px solid rgba(255,255,255,.14);position:relative}
+.placa::before{content:"";width:10px;align-self:stretch;border-radius:5px;background:var(--c)}
+.placa b{font:700 28px/1.05 var(--f-d)}
+.placa small{display:block;font-size:15px;color:#aebbd8;margin-top:4px}
+.placa .flecha{margin-left:auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);flex:none}
+.placa:hover .flecha{background:var(--c)}
+.placa:hover b{text-decoration:underline;text-underline-offset:4px}
+
+/* ---------- instalar ---------- */
+.instalar h2{margin-bottom:10px}
+.tabs{display:flex;gap:8px;margin:36px 0 28px;flex-wrap:wrap}
+.tabs button{font:700 19px var(--f-d);letter-spacing:.02em;padding:12px 20px;border-radius:999px;border:2px solid #d5dcea;background:#fff;color:var(--noche);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--noche);border-color:var(--noche);color:#fff}
+.panel{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:start;background:#fff;border-radius:26px;padding:40px;box-shadow:0 1px 0 #e3e8f2}
+.panel[hidden]{display:none}
+.panel ol{margin:0;padding:0;list-style:none;counter-reset:p;display:grid;gap:18px}
+.panel li{counter-increment:p;display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+.panel li::before{content:counter(p);width:44px;height:44px;border-radius:50%;background:var(--nieve);color:var(--noche);display:grid;place-items:center;font:800 22px var(--f-d)}
+.panel li b{font-weight:700}
+.panel .lado{background:var(--nieve);border-radius:20px;padding:26px;text-align:center}
+.panel .lado p{margin:12px 0 0;font-size:16px;color:var(--niebla)}
+.panel .btn{margin-top:26px}
+.qr{display:inline-block;background:#fff;border-radius:14px;padding:8px}
+
+/* ---------- pie ---------- */
+footer{background:#0b1a3d;color:#aebbd8;padding:56px 0 64px;font-size:16px}
+.pie{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center}
+.pie .dia{font:700 26px/1.1 var(--f-d);color:#fff;max-width:24ch}
+.pie nav{margin-left:auto;display:flex;gap:22px;flex-wrap:wrap}
+.pie nav a{color:#dfe7f7}
+
+@media (max-width:860px){
+  body{font-size:17px}
+  .hgrid{grid-template-columns:1fr;padding-top:36px;gap:44px}
+  .movil{margin-bottom:-200px;width:min(260px,70vw)}
+  .hero-pie{height:220px}
+  .sierra{height:240px}
+  .datos{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:18px;margin-top:30px}
+  .datos li{font-size:13.5px}
+  .datos b{font-size:30px}
+  section{padding:84px 0}
+  .fila,.panel{grid-template-columns:1fr}
+  .fila:nth-child(even) .txt{order:0}
+  .filas{gap:72px;margin-top:56px}
+  .panel{padding:26px 20px;gap:28px}
+  .pie nav{margin-left:0}
+  .top a.abrir{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="w top">
+    <img src="../icons/icon-192.png" alt="" width="52" height="52">
+    <b>Andariega</b>
+    <a class="abrir" href="../">Abrir el mapa</a>
+  </div>
+
+  <div class="w hgrid">
+    <div>
+      <h1>Las rutas de seis blogs de montaña, en tu móvil</h1>
+      <p class="lead">Más de 1.600 rutas del norte, con su track para seguirlas aunque no haya cobertura. Gratis, sin publicidad y hecha por gente que sale al monte.</p>
+      <div class="cta" id="cta"></div>
+      <p class="mini" id="cta-nota"></p>
+      <ul class="datos">
+        <li><b>1.600+</b>rutas</li>
+        <li><b>2.000+</b>cumbres</li>
+        <li><b>6</b>blogs</li>
+        <li><b>0 €</b>siempre</li>
+      </ul>
+    </div>
+    <div class="movil"><img src="../blog/andariega-mapa.jpg" alt="El mapa de Andariega con las rutas y cumbres de Asturias" width="540" height="1100"></div>
+  </div>
+
+  <div class="hero-pie" aria-hidden="true"></div>
+  <!-- la cordillera al anochecer y un track que sube, con los colores de la pendiente de la app -->
+  <svg class="sierra" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c5a99"/><stop offset="1" stop-color="#2a467f"/></linearGradient>
+      <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22396d"/><stop offset="1" stop-color="#1a2f5e"/></linearGradient>
+      <linearGradient id="tr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5fae2e"/><stop offset=".35" stop-color="#e9d23a"/><stop offset=".6" stop-color="#f4a024"/><stop offset=".8" stop-color="#e2452f"/><stop offset="1" stop-color="#f4a024"/></linearGradient>
+    </defs>
+    <circle cx="1130" cy="190" r="70" fill="#f6b24a" opacity=".9"/>
+    <path fill="url(#g1)" d="M0 300 L90 250 L160 275 L250 190 L310 235 L380 160 L430 205 L520 120 L585 190 L650 150 L720 215 L800 140 L860 175 L930 95 L990 160 L1060 130 L1130 200 L1200 150 L1270 210 L1350 170 L1440 220 L1440 420 L0 420Z"/>
+    <path fill="#f3f6fb" opacity=".85" d="M520 120 L548 150 L534 148 L522 162 L508 146 L496 150Z M930 95 L956 124 L942 121 L931 135 L918 120 L906 125Z M380 160 L402 184 L390 182 L380 194 L370 182 L360 186Z"/>
+    <path fill="url(#g2)" d="M0 350 L120 300 L200 330 L300 270 L390 320 L470 280 L560 330 L660 285 L760 335 L850 290 L940 330 L1040 280 L1140 330 L1240 295 L1340 335 L1440 300 L1440 420 L0 420Z"/>
+    <path class="track" stroke="url(#tr)" style="--l:1400" d="M40 395 C140 380 190 360 250 345 S340 300 390 315 S470 270 520 250 S600 215 640 225 S720 190 770 175 S840 150 880 140 S920 110 931 104"/>
+    <circle cx="931" cy="104" r="9" fill="#e2452f" stroke="#fff" stroke-width="4" class="meta"/>
+    <path fill="#0f2350" d="M0 395 L140 370 L260 388 L380 360 L520 392 L640 368 L780 395 L900 372 L1040 396 L1180 370 L1320 392 L1440 378 L1440 420 L0 420Z"/>
+    <path fill="#f3f6fb" d="M0 412 Q360 396 720 410 T1440 404 L1440 420 L0 420Z"/>
+  </svg>
+</header>
+
+<main>
+<section aria-labelledby="t-que">
+  <div class="w">
+    <h2 id="t-que">Antes, durante y después de la ruta</h2>
+    <p class="intro">Todo lo que escribimos en los blogs, puesto en un mapa: dónde está cada ruta, qué te vas a encontrar y cómo seguirla paso a paso.</p>
+
+    <div class="filas">
+      <div class="fila">
+        <div class="txt">
+          <h3>Encuentra la ruta que buscas</h3>
+          <p>Las rutas, cumbres y lugares de los seis blogs en un mismo mapa topográfico. Busca por nombre, pueblo o cumbre, o mira qué tienes cerca.</p>
+          <ul><li>Filtra por dificultad, distancia o desnivel</li><li>Cada blog en su capa, con su color</li><li>El tiempo de la zona antes de salir</li></ul>
+        </div>
+        <div class="pareja"><div class="pantalla"><img src="../blog/andariega-cerca.jpg" alt="Lista de rutas cerca de Sotres" loading="lazy"></div><div class="pantalla"><img src="../blog/andariega-capas.jpg" alt="Capas del mapa con los blogs" loading="lazy"></div></div>
+      </div>
+
+      <div class="fila">
+        <div class="txt">
+          <h3>Léela antes de ir</h3>
+          <p>Cada ficha trae lo esencial: desnivel, distancia, dificultad y el perfil del recorrido, con el enlace a la crónica completa del blog.</p>
+          <p>El track va pintado según la pendiente, como en los mapas del IGN, para que sepas dónde aprieta.</p>
+          <div class="pend" aria-hidden="true"><i style="background:#1f4fb5"></i><i style="background:#62a8e6"></i><i style="background:#5fae2e"></i><i style="background:#e9d23a"></i><i style="background:#f4a024"></i><i style="background:#e2452f"></i></div>
+          <div class="pend-l"><span>baja fuerte</span><span>llano</span><span>sube fuerte</span></div>
+        </div>
+        <div class="pareja"><div class="pantalla"><img src="../blog/andariega-ficha.jpg" alt="Ficha de la ruta Subida al pico Gilbo" loading="lazy"></div></div>
+      </div>
+
+      <div class="fila">
+        <div class="txt">
+          <h3>Síguela aunque no haya cobertura</h3>
+          <p>Guarda el mapa de la zona antes de salir y, en el monte, la app te enseña dónde estás, cuánto te falta y te avisa si te sales del track.</p>
+          <ul><li>Graba tu salida y compártela</li><li>Botón SOS con tu posición</li><li>Abre los GPX que te pasen por WhatsApp</li></ul>
+        </div>
+        <div class="pareja"><div class="pantalla"><img src="../blog/andariega-seguir.jpg" alt="Siguiendo un track: km hechos, km que faltan y desnivel" loading="lazy"></div><div class="pantalla"><img src="../blog/andariega-sin-cobertura.jpg" alt="Guardar los mapas de la zona para usarlos sin cobertura" loading="lazy"></div></div>
+      </div>
+
+      <div class="fila">
+        <div class="txt">
+          <h3>Retos, salidas y tus números</h3>
+          <p>Marca las cumbres que subes, apúntate a retos como los Techos de Asturias y consulta las salidas que preparan los grupos de montaña.</p>
+          <p>Al final del año, tus kilómetros, tu desnivel y tus cumbres, listos para compartir.</p>
+        </div>
+        <div class="pareja"><div class="pantalla"><img src="../blog/andariega-retos.jpg" alt="Reto Techos de Asturias con medallas" loading="lazy"></div><div class="pantalla"><img src="../blog/andariega-salidas.jpg" alt="Salida de un grupo de montaña" loading="lazy"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="blogs" aria-labelledby="t-blogs">
+  <div class="w">
+    <h2 id="t-blogs">Seis blogs, un mismo mapa</h2>
+    <p class="intro">Andariega no inventa rutas: recoge las que llevan años contando estos blogs. Cada ruta enlaza a su crónica original.</p>
+    <div class="poste">
+      <a class="placa" style="--c:#e8710a" href="https://losdelasclaras.blogspot.com/" target="_blank" rel="noopener"><span><b>Los de las Claras</b><small>Más de 360 rutas</small></span><span class="flecha" aria-hidden="true">↗</span></a>
+      <a class="placa" style="--c:#00838f" href="https://pelescaleyes.blogspot.com/" target="_blank" rel="noopener"><span><b>Caleyando con Cienfuegos</b><small>Más de 200 rutas</small></span><span class="flecha" aria-hidden="true">↗</span></a>
+      <a class="placa" style="--c:#1e6fd9" href="https://www.rutinasvarias.com/" target="_blank" rel="noopener"><span><b>Rutinas Varias</b><small>Más de 380 rutas</small></span><span class="flecha" aria-hidden="true">↗</span></a>
+      <a class="placa" style="--c:#c2185b" href="https://www.alfilodeloimprobable.com/" target="_blank" rel="noopener"><span><b>Al filo de lo improbable</b><small>Más de 370 rutas</small></span><span class="flecha" aria-hidden="true">↗</span></a>
+      <a class="placa" style="--c:#9c27b0" href="https://gataconbotas.com/" target="_blank" rel="noopener"><span><b>Gata con botas</b><small>Más de 230 rutas</small></span><span class="flecha" aria-hidden="true">↗</span></a>
+      <a class="placa" style="--c:#1e8e3e" href="https://camudandolcamin.blogspot.com/" target="_blank" rel="noopener"><span><b>Camudando'l camín</b><small>Más de 80 rutas</small></span><span class="flecha" aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="instalar" id="instalar" aria-labelledby="t-inst">
+  <div class="w">
+    <h2 id="t-inst">Tenla en tu móvil en un minuto</h2>
+    <p class="intro">Elige tu teléfono. No hace falta registrarse para usarla.</p>
+    <div class="tabs" role="tablist" aria-label="Tu dispositivo">
+      <button role="tab" id="tb-android" aria-controls="p-android" aria-selected="true">Android</button>
+      <button role="tab" id="tb-iphone" aria-controls="p-iphone" aria-selected="false">iPhone</button>
+      <button role="tab" id="tb-pc" aria-controls="p-pc" aria-selected="false">Ordenador</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-android" aria-labelledby="tb-android">
+      <div>
+        <ol>
+          <li><span>Toca <b>Descargar la app</b>. Pesa poco más de 1 MB.</span></li>
+          <li><span>Si Chrome pregunta, elige <b>Descargar de todos modos</b> y luego <b>Abrir</b>.</span></li>
+          <li><span>Si Android lo pide, permite instalar desde esta fuente y toca <b>Instalar</b>.</span></li>
+        </ol>
+        <a class="btn sol" href="../android.html">📲 Descargar la app</a>
+      </div>
+      <div class="lado"><img src="../blog/andariega-logo.png" alt="" width="120" height="120" style="margin:auto;border-radius:26px"><p>La app aún no está en Google Play: se instala desde aquí y se actualiza sola.</p></div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-iphone" aria-labelledby="tb-iphone" hidden>
+      <div>
+        <ol>
+          <li><span>Abre Andariega en <b>Safari</b>.</span></li>
+          <li><span>Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</span></li>
+          <li><span>Elige <b>Añadir a pantalla de inicio</b>. Ya la tienes como una app más.</span></li>
+        </ol>
+        <a class="btn sol" href="../">⛰️ Abrir Andariega</a>
+      </div>
+      <div class="lado"><img src="../blog/andariega-logo.png" alt="" width="120" height="120" style="margin:auto;border-radius:26px"><p>En iPhone funciona desde el navegador, con el mismo mapa y las mismas rutas.</p></div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-pc" aria-labelledby="tb-pc" hidden>
+      <div>
+        <ol>
+          <li><span>Prepara tus salidas en grande: abre el mapa en el navegador del ordenador.</span></li>
+          <li><span>Para llevarla al monte, escanea el código con la cámara del móvil.</span></li>
+          <li><span>Entra con tu cuenta de Google y tendrás lo mismo en los dos sitios.</span></li>
+        </ol>
+        <a class="btn sol" href="../">🗺️ Abrir el mapa</a>
+      </div>
+      <div class="lado"><span class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 222 222" width="180" height="180" role="img" aria-label="Código QR para abrir esta página en el móvil" class="segno"><path transform="scale(6)" class="qrline" stroke="#0f2350" d="M2 2.5h7m4 0h1m2 0h1m1 0h2m1 0h3m1 0h1m2 0h7m-33 1h1m5 0h1m1 0h2m1 0h1m4 0h1m1 0h1m4 0h2m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m3 0h1m1 0h1m4 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h5m7 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m5 0h1m3 0h2m2 0h3m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m4 0h2m4 0h1m1 0h1m6 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-23 1h1m1 0h4m1 0h2m1 0h1m2 0h2m-24 1h3m1 0h2m2 0h1m2 0h1m1 0h4m1 0h1m1 0h1m8 0h2m-32 1h1m1 0h3m3 0h1m1 0h2m3 0h1m2 0h4m1 0h1m2 0h2m1 0h4m-30 1h1m1 0h4m3 0h4m1 0h1m2 0h2m1 0h1m3 0h3m1 0h2m-33 1h4m1 0h1m2 0h2m1 0h3m1 0h1m2 0h1m5 0h1m2 0h1m1 0h1m-29 1h1m2 0h3m2 0h1m1 0h1m2 0h3m1 0h1m6 0h1m1 0h3m2 0h1m-33 1h2m1 0h3m4 0h1m2 0h2m1 0h3m1 0h1m3 0h1m2 0h1m3 0h1m-32 1h1m1 0h3m1 0h2m2 0h2m1 0h2m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m-27 1h1m3 0h1m5 0h1m1 0h2m1 0h2m2 0h4m2 0h2m1 0h3m-30 1h1m1 0h1m1 0h3m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h2m1 0h3m-29 1h3m3 0h1m2 0h1m1 0h4m3 0h2m1 0h4m1 0h2m1 0h2m-33 1h3m1 0h6m1 0h1m1 0h2m2 0h2m1 0h1m1 0h1m2 0h4m1 0h2m-32 1h1m3 0h2m2 0h1m1 0h3m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m2 0h1m-31 1h1m2 0h3m1 0h1m2 0h1m1 0h2m3 0h2m1 0h1m2 0h2m3 0h2m-31 1h2m2 0h2m2 0h1m8 0h3m1 0h1m1 0h1m2 0h2m4 0h1m-27 1h1m2 0h1m3 0h1m1 0h1m4 0h2m1 0h1m1 0h1m2 0h2m1 0h2m-32 1h1m1 0h2m5 0h1m2 0h1m1 0h5m3 0h1m1 0h1m2 0h2m2 0h1m-33 1h1m1 0h2m1 0h2m1 0h5m1 0h1m2 0h1m4 0h1m1 0h6m2 0h1m-25 1h2m2 0h3m1 0h2m1 0h1m4 0h1m3 0h2m-30 1h7m4 0h1m2 0h1m2 0h1m1 0h1m2 0h3m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h1m1 0h1m3 0h2m4 0h5m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h2m1 0h2m2 0h2m1 0h8m1 0h2m-32 1h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h2m1 0h1m1 0h1m2 0h2m2 0h1m1 0h1m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h2m2 0h4m4 0h1m2 0h2m1 0h2m-31 1h1m5 0h1m1 0h2m5 0h1m2 0h1m1 0h1m1 0h1m1 0h2m1 0h2m3 0h1m-33 1h7m2 0h2m1 0h1m4 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1"/></svg></span><p>Escanéalo con el móvil para instalarla.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="w pie">
+    <p class="dia">Nace el 11 de diciembre de 2026, Día Internacional de las Montañas.</p>
+    <nav aria-label="Enlaces"><a href="../">Abrir el mapa</a><a href="../android.html">App para Android</a><a href="../privacidad.html">Privacidad</a></nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var ua=navigator.userAgent||"",and=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  var cta=document.getElementById("cta"),nota=document.getElementById("cta-nota");
+  if(and){cta.innerHTML='<a class="btn sol" href="../android.html">📲 Descargar para Android</a><a class="btn claro" href="../">Probarla sin instalar</a>';nota.textContent="Gratis · poco más de 1 MB";}
+  else if(ios){cta.innerHTML='<a class="btn sol" href="../">⛰️ Abrir Andariega</a><a class="btn claro" href="#instalar">Ponerla en el iPhone</a>';nota.textContent="Funciona desde Safari: añádela a tu pantalla de inicio.";}
+  else{cta.innerHTML='<a class="btn sol" href="../">🗺️ Abrir el mapa</a><a class="btn claro" href="#instalar">Llevarla al móvil</a>';nota.innerHTML='¿Tienes Android? <a href="../android.html">Descarga la app</a>.';}
+  var tabs=[].slice.call(document.querySelectorAll('[role=tab]'));
+  function elige(t,foco){tabs.forEach(function(b){var on=b===t;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute("aria-controls")).hidden=!on});if(foco)t.focus()}
+  tabs.forEach(function(b,i){b.addEventListener("click",function(){elige(b)});b.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){e.preventDefault();elige(tabs[(i+d+tabs.length)%tabs.length],true)}})});
+  elige(document.getElementById(and?"tb-android":ios?"tb-iphone":"tb-pc"));
+})();
+</script>
+</body>
+</html>
