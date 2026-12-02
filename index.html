@@ -850,10 +850,11 @@ const TIPO={c:"Ciudad",t:"Villa",v:"Pueblo",h:"Aldea"};
 const NKM=new Map(),nk=s=>{let v=NKM.get(s);if(v===undefined){v=norm(s).replace(/[^a-z0-9ñ ]+/g," ").replace(/\s+/g," ").trim();NKM.set(s,v)}return v};
 const SITES=TOWNS.map(p=>({n:p[0],alt:p[4]||"",k:TIPO[p[1]],lat:p[2],lon:p[3],o:{c:0,t:1,v:2,h:3}[p[1]]}))
   .concat(P.map(p=>({n:p.c,alt:"",k:p.a?"Cumbre":"Lugar del mapa",lat:p.lat,lon:p.lon,o:2.5})));
-SITES.forEach(s=>{s.q=[s.n,...s.alt.split(";")].filter(Boolean).map(nk)});
+// 2 dic 2026: las claves de búsqueda de pueblos se calculan la primera vez que se busca (al arrancar costaban ~0,1 s en un móvil medio)
+let SQOK=false;const sitesQ=()=>{if(SQOK)return;SQOK=true;SITES.forEach(s=>{s.q=[s.n,...s.alt.split(";")].filter(Boolean).map(nk)})};
 function regionOf(lat,lon){for(const pr of GEO.p)for(const r of pr.r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [x1,y1]=r[i],[x2,y2]=r[j];if((y1>lat)!==(y2>lat)&&lon<(x2-x1)*(lat-y1)/(y2-y1)+x1)c=!c}if(c)return pr.n}return""}
 function score(s,q){let best=9;for(const x of s.q){if(x===q)best=Math.min(best,0);else if(x.startsWith(q))best=Math.min(best,1);else if((" "+x).includes(" "+q))best=Math.min(best,2);else if(x.includes(q))best=Math.min(best,3)}return best}
-function findSites(q){q=nk(q);if(q.length<2)return[];const seen=new Set();
+function findSites(q){q=nk(q);if(q.length<2)return[];sitesQ();const seen=new Set();
   return SITES.map(s=>({s,sc:score(s,q)})).filter(x=>x.sc<9).sort((a,b)=>(a.sc-b.sc)||(a.s.o-b.s.o)||a.s.n.localeCompare(b.s.n,"es"))
    .map(x=>x.s).filter(s=>{const key=s.q[0]+"|"+s.lat.toFixed(2)+s.lon.toFixed(2);if(seen.has(key))return false;seen.add(key);return true}).slice(0,10)
    .map(s=>(s.reg??=regionOf(s.lat,s.lon),s))}
@@ -950,7 +951,7 @@ document.getElementById("b-near").addEventListener("click",openNearPanel);
 
 /* ---------- tabs ---------- */
 document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;showView(b.dataset.v)});
-function showView(v){if(v==="mapa")setTimeout(()=>map.invalidateSize(),0);if(v!=="mapa"&&window.showTrack){showTrack(null);const tp=document.getElementById("trkpill");if(tp)tp.hidden=true}document.querySelectorAll("nav.tabs [data-v]").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));["mapa","rutas","cumbres","lugares"].forEach(n=>document.getElementById("v-"+n).hidden=n!==v);store.set("ldc-tab",v)}
+function showView(v){if(v==="mapa")setTimeout(()=>map.invalidateSize(),0);if(v!=="mapa"&&window.showTrack){showTrack(null);const tp=document.getElementById("trkpill");if(tp)tp.hidden=true}document.querySelectorAll("nav.tabs [data-v]").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));["mapa","rutas","cumbres","lugares"].forEach(n=>document.getElementById("v-"+n).hidden=n!==v);store.set("ldc-tab",v);if(window.COLSUC&&COLSUC[v])renderCol(v)}
 
 /* ---------- route list ---------- */
 const q=document.getElementById("q"); q.addEventListener("input",renderList);
@@ -990,7 +991,9 @@ const COL={cumbres:{all:PEAKS,pre:"c:",done:"Subida",want:"Quiero subir",f:"toda
            lugares:{all:SPOTS,pre:"l:",done:"He estado",want:"Quiero ir",f:"todas",g:"todas",z:"cant",el:"col-lugares"}};
 const BANDS=[["todas","Todas"],["dest","⭐ Destacadas"],["2000","+2.000 m"],["1500","1.500–2.000"],["0","Menos de 1.500"]];
 function bandOk(p,g){return g==="todas"||(g==="dest"&&!!p.dest)||(g==="3000"&&p.a>=3000)||(g==="2000"&&p.a>=2000)||(g==="1500"&&p.a>=1500&&p.a<2000)||(g==="0"&&!!p.a&&p.a<1500)||(g==="techo"&&p.techo)}
-function renderCol(kind){const C=COL[kind];
+// 2 dic 2026: la lista de Cumbres o Lugares solo se pinta si se está viendo; si no, se apunta y se pinta al abrirla (ahorra ~0,3 s al arrancar)
+window.COLSUC={};
+function renderCol(kind){const vv=document.getElementById("v-"+kind);if(vv&&vv.hidden){COLSUC[kind]=true;return}COLSUC[kind]=false;const C=COL[kind];
   const zc=Object.keys(ZONES).map(z=>[z,C.all.filter(p=>zoneOf(p.r)===z).length]);
   const qs=nk(document.getElementById("qs-"+kind).value||"");
   const ZI=C.near?C.all.filter(p=>(p._d=km(C.near,p))<=C.near.rad).sort((a,b)=>a._d-b._d):C.all.filter(p=>zoneOf(p.r)===C.z);
@@ -1629,7 +1632,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-7a15e90b.json", "ln": "colab-ln-f97136cd.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-71d3e9a3.json", "ln": "colab-ln-d5fcfc32.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -1933,7 +1936,13 @@ const RJP=REJ(P),RJR=REJ(RREG);
 const cerca=(l,m,la,lo,R)=>{let b=null,bd=1e9,bi=1e9;const ry=Math.ceil(R*4),rx=Math.ceil(R*4/.73),y0=Math.floor(la*4),x0=Math.floor(lo*4);
   for(let y=y0-ry;y<=y0+ry;y++)for(let x=x0-rx;x<=x0+rx;x++){const a=m.get(y*4096+x);if(!a)continue;
     for(const i of a){const q=l[i],d=(q.lat-la)**2+((q.lon-lo)*.73)**2;if(d<bd||(d===bd&&i<bi)){bd=d;b=q;bi=i}}}return[b,bd]};
-const regAt=(la,lo)=>{let[b,bd]=cerca(P,RJP,la,lo,.2);
+// 2 dic 2026: la zona (concejo/comarca) de cada punto se calcula la primera vez que se pide (listas, búsqueda), no al arrancar
+const zonaPerezosa=it=>Object.defineProperty(it,"r",{configurable:true,enumerable:true,
+  get(){const v=regAt(this.lat,this.lon);Object.defineProperty(this,"r",{value:v,writable:true,enumerable:true,configurable:true});return v},
+  set(v){Object.defineProperty(this,"r",{value:v,writable:true,enumerable:true,configurable:true})}});
+const RGC=new Map();   // 2 dic 2026: zona ya calculada para ese sitio (a ~100 m)
+const regAt=(la,lo)=>{const ck=la.toFixed(3)+","+lo.toFixed(3);if(RGC.has(ck))return RGC.get(ck);const v=regAt0(la,lo);RGC.set(ck,v);return v};
+const regAt0=(la,lo)=>{let[b,bd]=cerca(P,RJP,la,lo,.2);
   let[c,cd]=cerca(RREG,RJR,la,lo,.5);
   if(b&&bd<.04&&bd<=cd)return String(b.r).split(" / ")[0];if(c&&cd<.25)return String(c.r).split(" / ")[0];if(b&&bd<.04)return String(b.r).split(" / ")[0];return ""};
 const kmd=(a,b)=>Math.hypot(a.lat-b.lat,(a.lon-b.lon)*.73)*111;
@@ -1949,7 +1958,7 @@ const pareN=(a,b)=>{const A=nucs(a),B=nucs(b);for(const x of A)for(const y of B)
 const sig=n=>new Set(nk(n).split(" ").filter(w=>w.length>=4&&!/^(pico|pena|picu|ruta|senda|desde|circular|braña|brana|playa|mirador|cascada|bosque|cueva)$/.test(w)));
 const GRC=PEAKS.filter(x=>!x.co).concat(GXC),GRS=SPOTS.filter(x=>!x.co).concat(GXS),VGC=VEC(GRC),VGS=VEC(GRS);
 for(const c of CO)for(const p of c.p){const k=catCo(p),cum=k==="cumbre";
-  const it={c:p[0],r:regAt(p[1],p[2]),a:cum?altCo(p[0],p[3]):null,lat:p[1],lon:p[2],co:c,ci:ALL.length,pp:p,k};
+  const it={c:p[0],a:cum?altCo(p[0],p[3]):null,lat:p[1],lon:p[2],co:c,ci:ALL.length,pp:p,k};zonaPerezosa(it);
   if(!cum)it.cat=k;
   // ¿lo tenéis también en el grupo? mismo nombre, o muy cerca y con una palabra del nombre en común
   // 29 nov 2026: o el mismo nombre quitando lo genérico hasta 1,5 km (Cerru l'Tombu = Cerro Tombu a 660 m; Bosque = Hayedo de Purupintu a 1 km)
@@ -2115,8 +2124,8 @@ COLX.near=(lat,lon)=>F.reg==="todas"&&!nExtra()&&!F.wz?RUT.filter(x=>!window.RFO
 COLX.rrow=(x,extra)=>{const de=x.de?(/^\+/.test(x.de)?x.de:"+"+x.de):"",nums=[x.km,de].filter(Boolean).join(" · ");
   const fo=x.pp?x.pp[5]:(x.rr!=null?x.co.r[x.rr][9]:"");
   return `<button class="row src-co" style="--cc:${x.co.c}" data-cor="${x.ci}">${fo?`<img class="thumb" src="${esc(fo)}" alt="" loading="lazy">`:`<span style="display:grid;place-items:center;width:56px;flex:none">${COLX.ico(x)}</span>`}<div class="t"><b>${esc(x.c)}</b><span>${x.rr!=null&&!x.co.r[x.rr][7]?`<em class="trktag" style="font-style:normal;font-weight:800;font-size:.85em;color:#7b2cbf;background:#f1e8fb;border-radius:6px;padding:0 5px;margin-right:4px" title="Solo el recorrido, sin reportaje en el blog">🧵 Track</em>`:""}<em class="cosrc" style="color:${x.co.c}">${esc(x.co.n)}</em> · ${typeof difTag==="function"?difTag(x):""}${x.y?(x.m?MESES[x.m]+" ":"")+x.y:"Sin fecha"} · ${esc(x.r)}${extra?" · "+esc(extra):""}</span></div><span class="alt">${esc(nums)}</span></button>`};
-if(typeof renderList==="function")renderList();
-renderCols()}
+// 2 dic 2026: las listas se repintan en otro turno, para no alargar el atasco al llegar los datos de los colaboradores
+setTimeout(()=>{if(typeof renderList==="function")renderList();renderCols()},0)}
 if(window.LISTAS)LISTAS.render();
 }).catch(e=>console.error("colaboradores",e))})();
 
@@ -5137,8 +5146,8 @@ document.getElementById("v-rutas").addEventListener("click",e=>{
 {const q=document.getElementById("q"),row=document.getElementById("b-near2");if(q&&row){q.style.marginBottom="12px";row.parentElement.parentElement.insertBefore(q,row.parentElement)}}
 // sin el asistente: si estaba puesto, se quita
 if(typeof F!=="undefined"&&F.wz){F.wz=null}
-renderList();
-renderCols();
+// 2 dic 2026: las listas (Explorar) no se ven al arrancar: se pintan justo después, para que el mapa salga antes y no se congele
+setTimeout(()=>{renderList();renderCols()},0);
 })();
 
 }catch(e){console.error("módulo cerca",e);(window.__ERRS=window.__ERRS||[]).push("cerca: "+(e&&e.message))}
@@ -7995,5 +8004,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="02/12 15:43 · 8bbb51";window.LDC_BUILD="8bbb511a6b";window.LDC_FUNC="9545821d44";(function(){const B="8bbb511a6b";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="02/12 23:51 · 3be8df";window.LDC_BUILD="3be8df6967";window.LDC_FUNC="54e0376e4e";(function(){const B="3be8df6967";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
 </body></html>
