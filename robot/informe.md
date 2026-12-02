@@ -1,4 +1,4 @@
-# Informe del robot · 01/12/2026 22:36
+# Informe del robot · 02/12/2026 01:21
 
 **Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; salidas de webs de clubes
 
@@ -44,7 +44,6 @@
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - Colaborador «Caleyando con Cienfuegos»: sin cambios.
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
--    FEMPA: 4 entradas en su canal; agenda con enlaces
-- 📅 Salidas de la web de FEMPA: 1 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 2ª Prueba Copa Asturias de Escalada One Move; 3ª Prueba Copa Asturias de Escalada El Roko
--    · 2026-12-13 10:00 «Belén de Cumbres» · 10.5 km
+-    FEMPA: 0 entradas en su canal; agenda sin enlaces (se usan las fechas del texto)
+- 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores)
 - App regenerada: 388 rutas, 199 con track.
