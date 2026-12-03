@@ -226,16 +226,16 @@ rep('  const row=e.target.closest("[data-r]");if(row){ovShow({t:"route",id:+row.
 # ficha de una ruta del grupo: si alguno de sus puntos también lo tiene un colaborador, se ve su ficha debajo
 rep('target="_blank" rel="noopener">Google Maps</a></div>\n  <div class="sec"><h3>El tiempo</h3>','target="_blank" rel="noopener">Google Maps</a></div>\n  ${window.COLX?COLX.also(r):""}\n  <div class="sec"><h3>El tiempo</h3>')
 # Cumbres y Lugares: cerca de un lugar / de mí (pwa/cerca.js)
-rep('const ZI=C.all.filter(p=>zoneOf(p.r)===C.z);','const ZI=C.near?C.all.filter(p=>(p._d=km(C.near,p))<=C.near.rad).sort((a,b)=>a._d-b._d):C.all.filter(p=>zoneOf(p.r)===C.z);')
+rep('const ZI=C.all.filter(p=>zoneOf(p.r)===C.z);','const ZI=C.near?C.all.filter(p=>(p._d=km(C.near,p))<=C.near.rad).sort((a,b)=>a._d-b._d):(kind==="cumbres"?C.all:C.all.filter(p=>zoneOf(p.r)===C.z));   // 3 dic 2026: en Cumbres ya no hay filtro Norte · Pirineos: salen todas')
 rep('const HTML=`','const HTML=`${window.cercaBar?cercaBar(kind,C):""}')
-rep('${zc.filter(x=>x[1]).length>1?','${!C.near&&zc.filter(x=>x[1]).length>1?')
+rep('${zc.filter(x=>x[1]).length>1?','${!C.near&&kind!=="cumbres"&&zc.filter(x=>x[1]).length>1?')
 rep('<b>${esc(p.c)}</b><span>${window.COLX?COLX.src(p):""}','<b>${esc(p.c)}</b><span>${C.near?`<b class="dkm">${p._d<10?p._d.toFixed(1).replace(".",","):p._d.toFixed(0)} km</b> · `:""}${window.COLX?COLX.src(p):""}')
 rep('<b>${esc(p.c)}</b><span>${C.near?','<b>${p.dest&&kind==="cumbres"?"⭐ ":""}${esc(p.c)}</b><span>${C.near?')   # 24 nov 2026: cumbres destacadas
 rep('if(st.t==="search"){h=`<h2 class="ovh">Rutas cerca de…</h2>','if(st.t==="search"){h=`<h2 class="ovh">${window.cercaTit?cercaTit():"Rutas cerca de…"}</h2>')
 rep('p=>ovShow({t:"near",lat:p.coords.latitude,lon:p.coords.longitude,label:"tu ubicación"})','p=>{if(window.nearPick&&nearPick(p.coords.latitude,p.coords.longitude,"tu ubicación"))return;ovShow({t:"near",lat:p.coords.latitude,lon:p.coords.longitude,label:"tu ubicación"})}')
 rep('const st=e.target.closest("[data-ovsite]");if(st){const s=ovFound[+st.dataset.ovsite];ovShow(','const st=e.target.closest("[data-ovsite]");if(st){const s=ovFound[+st.dataset.ovsite];if(window.nearPick&&nearPick(s.lat,s.lon,s.alt?s.alt.split(";")[0]:s.n))return;ovShow(')
 # filtros: un botón «⚙ Filtros» que abre un panel desde abajo (pwa/cerca.js); en Cumbres y Lugares las filas de botones van dentro del panel
-rep('  ${!C.near&&zc.filter(x=>x[1]).length>1?','  ${window.fpOpen?fpOpen(kind,C):""}${!C.near&&zc.filter(x=>x[1]).length>1?')
+rep('  ${!C.near&&kind!=="cumbres"&&zc.filter(x=>x[1]).length>1?','  ${window.fpOpen?fpOpen(kind,C):""}${!C.near&&kind!=="cumbres"&&zc.filter(x=>x[1]).length>1?')
 rep('.join("")}</div>\n  <div class="rows">${list.length?','.join("")}</div>${window.fpClose?fpClose(kind,C,list.length):""}\n  <div class="rows">${list.length?')
 rep('function routeOk(r){return','function routeOk(r){return (!window.RFOK||RFOK(r))&&')
 rep('function renderList(){','function renderList(){if(window.rfSync)setTimeout(rfSync,0);')
