@@ -1,34 +1,15 @@
-# Informe del robot · 03/12/2026 19:26
+# Informe del robot · 03/12/2026 19:49
 
-**Cambios:** mapa: 3 puntos nuevos o cambiados; fotos del mapa: 11 nuevas, 0 cambiadas, 0 quitadas; correcciones a mano; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos; regeneración forzada
+**Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
 
 - 🔎 «LOS PROFUNDOS VALLES DEL RAIGOSU (Raigosu, Cuadrazales, Forno y L'Gallu)»: sin dificultad. Texto del cuadro: «collados de la Piedriquina, cruzamos el valle de Cuadrazu, bajamos como pudimos al del Forno y volvimos por el valle de L’Gallu. Una ruta muy dura, con senderos desaparecidos y una bajada al Forno bastante comprometida. 📏 13,8 km Distancia 📈 1.150 m Desnivel acumulado 🏔️ 1.040 m Horcada sobre el valle del Forno ⚡ Muy difícil Sin sendero en varios tramos 🔄 Circular Desde Les Mestres (Laviana) 📅 Abril 2017 Fecha ⚠️ Antes de ir Buena parte del recorrido va por zonas ya poco transitadas, con senderos desaparecidos o que nunca existieron. Sin el track y experiencia en orientación, mejor no meterse.»
-- ✏️ «Los secretos de Peña Mea (Senda L'Gatu, Cobayos Pedromoro)»: completado dif = Media
-- ✏️ «PEÑA MEA»: completado dif = Media
-- ✏️ «LA XAMOCA - LOS CASPIOS Y TRIGUERO (CRESTA SUR)  DESDE BOROÑES (LAVIANA)»: completado km = 14,5
-- ✏️ «LA XAMOCA - LOS CASPIOS Y TRIGUERO (CRESTA SUR)  DESDE BOROÑES (LAVIANA)»: completado dif = Difícil
-- ✏️ «CUYARGAYOS (CIRCUITO DESDE EL EMBALSE DE TANES)»: completado dif = Difícil
-- ✏️ «Tiatordos (Circuito desde Pendones por Piedrafita y Palombar)»: completado dif = Difícil
 - 🔎 «Pico Maoñu, Monte Moñacos y Foz de los Cubilones»: sin dificultad. Texto del cuadro: «orcada Traslasenda a Braña Nueva y bajamos por la foz de los Cubilones , un rincón sombrío y apenas pisado en el que hay que bajar por el propio cauce del arroyo. La vuelta, por la pista junto al río Infierno y sus pozas. 📏 19 km Distancia 📈 1.300 m Desnivel acumulado 🏔️ 1.429 m Maoñu ⚡ Muy Difícil Tramos sin sendero y maleza y bajada por el cauce de la foz 🔄 Circular Desde La Pesanca (405 m) 📅 2012 Publicada en noviembre ⚠️ Antes de ir Monte privado: el monte que va del Maoñu hasta pasar la cresta de Los Tornos, en la vertiente que cae hacia el río Infierno, es de uso privado y está prohibido»
 - 🔎 «PUENTE LA VIDRE - CUETO LAS VACAS - CUETO CARRASPION Y FOZ DEL RUBÓ  (PARTE 2)»: sin dificultad. Texto del cuadro: « la majada de Sobreviña , la Cueva Negra y la Foz del Rubó , con su senda tallada en la roca, el Pontigo y la senda del Gato de vuelta al puente La Vidre. La subida la contamos en la primera parte . 📏 17 km Circular completa (partes 1 y 2) 📈 1.350 m Desnivel 🏞️ 900 m Majada de Tamandón 🌉 180 m Pontigo Rubó 🔄 Circular Desde el puente La Vidre (Trescares) 📅 Julio 2014 11 de julio ⬅️ Volver a la parte 1 🌄 Esta segunda parte deja atrás las cumbres y se mete de lleno en el valle del Rubó , desde su cabecera hasta su desembocadura en el Cares. Es el tramo más salvaje del día: majadas olvidadas, cana»
 - Blog: sin entradas nuevas.
-- 🗺️ Mapa: 714 puntos (3 nuevos o movidos, 1 quitados).
--    + Majada Xuacu
--    + Pico Cerro Montarro (981 m.)
--    + Mayau la Rubieta
-- 📷 Foto nueva en tu mapa: «Majada Xuacu»
-- 📷 Foto nueva en tu mapa: «Picu Los Tornos (1558 m.)»
-- 📷 Foto nueva en tu mapa: «Los Caspios (1.243 m.)»
-- 📷 Foto nueva en tu mapa: «Pico el Cordal (1.014 m.»
-- 📷 Foto nueva en tu mapa: «Pico Cocaliente (754 m.)»
-- 📷 Foto nueva en tu mapa: «Peña les Boñiques (1.007 m.)»
-- 📷 Foto nueva en tu mapa: «Pico Mediodia (1199 m.) Sierra de Peñamayor»
-- 📷 Foto nueva en tu mapa: «Pico el Coton (1133 m.) Sierra de Peñamayor»
-- 📷 Foto nueva en tu mapa: «Pico Cerro Montarro (981 m.)»
-- 📷 Foto nueva en tu mapa: «Mayau la Rubieta»
-- 📷 Foto nueva en tu mapa: «Mayá de Piedrafita»
+- 🗺️ Mapa: 714 puntos (0 nuevos o movidos, 0 quitados).
+- Fotos de tu mapa: 318, sin cambios.
 - Drive: sin tracks nuevos.
-- ✏️ Correcciones a mano: 140 en total · 8 nuevas o cambiadas
+- Correcciones a mano: 140 (sin cambios).
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -41,14 +22,12 @@
 - ⛰ Camudando'l camín: 127 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Camudando'l camín: 89 rutas con corrección a mano
 - 📝 Blog de Camudando'l camín: 1 rutas emparejadas con su entrada (96 de 98 con enlace al blog; índice con 810 entradas).
-- 📷 Fotos de rutas de Camudando'l camín (de su blog): 7 nuevas, 96 en total
-- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (95 de 98 con fecha).
-- 🤝 Colaborador «Camudando'l camín»: 152 puntos, 98 tracks.
+- Colaborador «Camudando'l camín»: sin cambios.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (106), rutas/portugal (27), portugal (0).
 -    (72 peticiones a su web en 1.9 min)
 - 🐾 Gata con botas: 270 entradas en sus zonas, 238 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
-- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
+- ⚠ OpenStreetMap no ha respondido (overpass-api.de: <urlopen error [Errno 101] Network is unreachable>; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
 - ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 234 en total, 4 sin foto
 - Colaborador «Gata con botas»: sin cambios.
@@ -56,8 +35,7 @@
 -    (quitados 492 puntos de publicidad: capas o nombres que no queremos)
 - ⛰ Caleyando con Cienfuegos: 598 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 4 rutas con corrección a mano
-- 📷 Fotos de rutas de Caleyando con Cienfuegos (de su blog): 52 nuevas, 391 en total, 2 sin foto
-- 📷 Fotos de Caleyando con Cienfuegos (de su blog): 0 nuevas, 1 sin foto
+- 📷 Fotos de rutas de Caleyando con Cienfuegos (de su blog): 18 nuevas, 393 en total, 1 sin foto
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 658 de 701 puntos con datos de su entrada, 1 no han respondido
 - 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (393 de 393 con fecha).
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
@@ -65,8 +43,4 @@
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
 -    FEMPA: 4 entradas en su canal; agenda con enlaces
 - 📅 Salidas de la web de FEMPA: 1 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 2ª Prueba Copa Asturias de Escalada One Move; 3ª Prueba Copa Asturias de Escalada El Roko
-- 🧵 Track añadido a «PEÑA CRESPA O LOS TORNOS DESDE ORLÉ» (10.8 km, +870 m)
-- ✅ Ruta nueva en la app: «Los secretos de Peña Mea (Senda L'Gatu, Cobayos Pedromoro)» · con track
-- ✅ Ruta nueva en la app: «CUYARGAYOS (CIRCUITO DESDE EL EMBALSE DE TANES)» · sin track todavía
-- ✅ Ruta nueva en la app: «PEÑA MEA» · sin track todavía
 - App regenerada: 391 rutas, 200 con track.
