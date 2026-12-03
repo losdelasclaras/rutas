@@ -4,7 +4,7 @@
    · Con «ventana emergente», la primera vez que se abre la app dentro de su temporada sale una ventana con la foto,
      3 rutas de muestra y «Ver las N rutas». Sale una vez por temporada y aparato.
    · Las crean y editan los administradores y los editores de cada blog (Firestore › editores/<correo>) con «➕ Nueva».
-   Se guardan en Firestore › correcciones/sel_<id> = {k:"sel|<id>", typ:"sel", co, n, s:<JSON>, fo:<foto en dataURL>, t, por}.
+   Se guardan en Firestore › correcciones/sel_<id> = {k:"<co>|sel:<id>" (las reglas piden que k empiece por el co de quien guarda), typ:"sel", co, n, s:<JSON>, fo:<foto en dataURL>, t, por}.
    (correcciones se puede leer sin cuenta; el robot no toca las claves «sel|…»).
    s = {tit, ico, txt, desde:"MM-DD", hasta:"MM-DD", aviso, pop:bool, rutas:["g|<entrada>" | "<co>|<clave>"]}. */
 (function(){
@@ -136,11 +136,18 @@ function temporada(s){const h=new Date(),a=s.desde||"01-01";return md(h)>=a?h.ge
 
 /* ---------- crear / editar ---------- */
 function reduce(file,max,q){return new Promise((ok,no)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL("image/jpeg",q))};img.onerror=e=>{URL.revokeObjectURL(url);no(e)};img.src=url})}
+const DK="ldc-seldraft";
+async function sube(nid,S,FO){const a=await LDCFB.load();await a.fs.setDoc(a.fs.doc(a.db,"correcciones","sel_"+nid),{k:coMio()+"|sel:"+nid,typ:"sel",co:coMio(),n:S.tit.slice(0,80),s:JSON.stringify(S),fo:FO||"",t:Date.now(),por:em()});
+  const nx={id:nid,s:JSON.parse(JSON.stringify(S)),fo:FO||"",t:Date.now()};SEL=SEL.filter(y=>y.id!==nid).concat(nx);try{store.set(CK,SEL)}catch(e){}pintaFila()}
 const aFecha=m=>m?`${new Date().getFullYear()}-${m}`:"";
 const deFecha=v=>v?v.slice(5,10):"";
 async function editor(x0){if(!await puedo()){toast("Solo los administradores y editores pueden crear selecciones");return}
-  const nueva=!x0,id=x0?x0.id:(Date.now().toString(36)+Math.random().toString(36).slice(2,6));
-  const S=Object.assign({tit:"",ico:"✨",txt:"",desde:"",hasta:"",aviso:"",pop:true,borr:true,rutas:[],col:"#1f5fae"},x0?JSON.parse(JSON.stringify(x0.s)):{});let FO=x0?x0.fo:"";
+  const nueva=!x0;let id=x0?x0.id:(Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  let S=Object.assign({tit:"",ico:"✨",txt:"",desde:"",hasta:"",aviso:"",pop:true,borr:true,rutas:[],col:"#1f5fae"},x0?JSON.parse(JSON.stringify(x0.s)):{});let FO=x0?x0.fo:"";
+  // 3 dic 2026: lo que dejaste a medias (se guarda en el móvil mientras escribes) vuelve al abrir otra vez
+  const dr=store.get(DK,null);
+  if(dr&&dr.S&&((nueva&&dr.nueva)||(!nueva&&x0.id&&dr.id===x0.id))){id=dr.id;S=dr.S;FO=dr.FO!=null?dr.FO:FO;setTimeout(()=>toast("📝 Sigues con lo que dejaste a medias"),300)}
+  let HECHO=false;
   const d=abre(`<div class="selcu seled"><div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0;flex:1;font-size:22px">${nueva?"➕ Nueva selección":"✏️ Editar selección"}</h2><button class="x" data-selx style="border:0;background:#f1f3f7;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer" aria-label="Cerrar">✕</button></div>
     <label for="se-t">Título</label><input id="se-t" type="text" maxlength="70" placeholder="Las mejores rutas para este otoño" value="${esc(S.tit)}">
     <label>Icono</label><div class="ics">${ICOS.map(i=>`<button type="button" data-ico="${i}" aria-pressed="${i===S.ico}">${i}</button>`).join("")}</div>
@@ -166,6 +173,13 @@ async function editor(x0){if(!await puedo()){toast("Solo los administradores y e
   let tb=0;$("#se-b").addEventListener("input",()=>{clearTimeout(tb);tb=setTimeout(busca,200)});
   $("#se-f").addEventListener("change",async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;try{let j=await reduce(f,1000,.72);if(j.length>600000)j=await reduce(f,800,.62);FO=j;pintaFoto()}catch(e){toast("No he podido leer esa foto")}});
   const lee=()=>{S.tit=$("#se-t").value.trim();S.txt=$("#se-x").value.trim();S.desde=deFecha($("#se-d").value);S.hasta=deFecha($("#se-h").value);S.pop=$("#se-p").checked;S.borr=$("#se-bo").checked;S.aviso=$("#se-a").value.trim()};
+  const snap=()=>{if(HECHO||(x0&&x0._dup))return;lee();try{store.set(DK,{id,nueva,S,FO})}catch(e){}if(localStorage.getItem(DK)==null)store.set(DK,{id,nueva,S,FO:null})};
+  d.addEventListener("input",snap);d.addEventListener("change",snap);d.addEventListener("click",()=>setTimeout(snap,0));
+  // al cerrar sin guardar: una selección nueva con algo dentro se guarda sola como borrador (en la nube; si no se puede, queda en el móvil)
+  d.addEventListener("click",ev=>{if(!(ev.target===d||ev.target.closest("[data-selx]")))return;snap();HECHO=true;
+    if(!nueva||(!S.tit&&!S.rutas.length))return;const S2=Object.assign({},S,{borr:true,tit:S.tit||"Sin título"});
+    sube(id,S2,FO).then(()=>{store.set(DK,null);toast("📝 Guardada como borrador: la sigues cuando quieras desde Explorar › Rutas")},
+      ()=>toast("📝 Guardada en este móvil: al tocar «Nueva selección» sigues donde lo dejaste"))},true);
   d.addEventListener("click",async ev=>{const t=ev.target;
     const ic=t.closest("[data-ico]");if(ic){S.ico=ic.dataset.ico;d.querySelectorAll("[data-ico]").forEach(b=>b.setAttribute("aria-pressed",b===ic));return}
     const ad=t.closest("[data-seadd]");if(ad){S.rutas.push(ad.dataset.seadd);pintaEleg();busca();return}
@@ -176,12 +190,11 @@ async function editor(x0){if(!await puedo()){toast("Solo los administradores y e
     if(t.closest("[data-seprev]")){lee();if(!S.tit){toast("Ponle un título");return}if(!S.rutas.length){toast("Añade alguna ruta");return}ventana({id,s:S,fo:FO},true);return}
     if(t.closest("[data-sedup]")){lee();d.remove();editor({id:"",s:Object.assign({},S,{tit:S.tit+" (copia)"}),fo:FO,_dup:1});return}
     if(t.closest("[data-sedel]")){if(!confirm("¿Borrar esta selección? Se quita para todos."))return;
-      try{const a=await LDCFB.load();await a.fs.deleteDoc(a.fs.doc(a.db,"correcciones","sel_"+id));SEL=SEL.filter(y=>y.id!==id);store.set(CK,SEL);d.remove();pintaFila();toast("Selección borrada")}catch(e){toast("No se ha podido borrar: "+((e&&e.code)||"sin conexión"))}return}
+      try{const a=await LDCFB.load();await a.fs.deleteDoc(a.fs.doc(a.db,"correcciones","sel_"+id));HECHO=true;{const q=store.get(DK,null);if(q&&q.id===id)store.set(DK,null)}SEL=SEL.filter(y=>y.id!==id);store.set(CK,SEL);d.remove();pintaFila();toast("Selección borrada")}catch(e){toast("No se ha podido borrar: "+((e&&e.code)||"sin conexión"))}return}
     if(t.closest("[data-sesave]")){lee();if(!S.tit){toast("Ponle un título");return}if(!S.rutas.length){toast("Añade alguna ruta");return}
       const b=t.closest("[data-sesave]");b.disabled=true;b.textContent="Guardando…";
       const nid=x0&&x0._dup?(Date.now().toString(36)+Math.random().toString(36).slice(2,6)):id;
-      try{const a=await LDCFB.load();await a.fs.setDoc(a.fs.doc(a.db,"correcciones","sel_"+nid),{k:"sel|"+nid,typ:"sel",co:coMio(),n:S.tit.slice(0,80),s:JSON.stringify(S),fo:FO||"",t:Date.now(),por:em()});
-        const nx={id:nid,s:JSON.parse(JSON.stringify(S)),fo:FO||"",t:Date.now()};SEL=SEL.filter(y=>y.id!==nid).concat(nx);try{store.set(CK,SEL)}catch(e){}
+      try{await sube(nid,S,FO);HECHO=true;store.set(DK,null);
         d.remove();pintaFila();toast(S.borr?"📝 Guardada como borrador: solo la veis los administradores":"✅ Selección publicada para todos");ver(nid)}
       catch(e){b.disabled=false;b.textContent="💾 Guardar";toast("No se ha podido guardar: "+((e&&e.code)||"sin conexión"))}}});
   pintaEleg()}
@@ -190,5 +203,5 @@ async function editor(x0){if(!await puedo()){toast("Solo los administradores y e
 setTimeout(carga,3500);setTimeout(emergente,6000);
 setTimeout(miraAdm,5000);
 let ultU="";setInterval(()=>{const e=em();if(e!==ultU){ultU=e;miraAdm()}},4000);
-window.SELECCIONES={carga,ver,editor,puedo,lista:()=>SEL};
+window.SELECCIONES={carga,ver,editor,puedo,coMio,lista:()=>SEL};
 })();

@@ -1,7 +1,7 @@
 /* ---------- 📌 Puntos añadidos a mano a los tracks (3 dic 2026) ----------
    Los administradores y editores pueden añadir puntos con nombre (fuente, cabaña, collado…) al track de una ruta del grupo,
    como los que traen algunos GPX. En la ficha: «📌 Añadir punto al track» → tocas en el recorrido → escribes el nombre.
-   Se guardan en Firestore › correcciones/wp_<id> = {k:"wp|<id>", typ:"wp", u:<entrada de la ruta>, s:JSON [nombre,lat,lon,km,altura], t, por}
+   Se guardan en Firestore › correcciones/wp_<id> = {k:"<co>|wp:<id>", co, typ:"wp", u:<entrada de la ruta>, s:JSON [nombre,lat,lon,km,altura], t, por}
    y la app los junta con los del GPX (r.gx.w) al arrancar. Los ve todo el mundo. */
 (function(){
 const PRJ="losdelasclaras-rutas",KEY="AIzaSyBzYlxsZhJVPJpCk0_EgxaplD7zWMOOg1I",CK="ldc-wpx";
@@ -80,7 +80,7 @@ function nombre(r,id,d){const o=document.createElement("div");o.className="wpdlg
   o.querySelector(".no").onclick=()=>{o.remove();if(MODO&&MODO.mk){MODO.mk.remove();MODO.mk=null}};
   const guarda=async()=>{const n=inp.value.trim().replace(/\s+/g," ");if(!n){inp.focus();return}const b=o.querySelector(".si");b.disabled=true;b.textContent="Guardando…";
     const pid=Date.now().toString(36)+Math.random().toString(36).slice(2,6),w=[n,+d[0].toFixed(5),+d[1].toFixed(5),d[2],d[3]];
-    try{const a=await LDCFB.load();await a.fs.setDoc(a.fs.doc(a.db,"correcciones","wp_"+pid),{k:"wp|"+pid,typ:"wp",u:r.u,n:n,s:JSON.stringify(w),t:Date.now(),por:em()});
+    try{const co=SELECCIONES.coMio?SELECCIONES.coMio():"g",a=await LDCFB.load();await a.fs.setDoc(a.fs.doc(a.db,"correcciones","wp_"+pid),{k:co+"|wp:"+pid,co,typ:"wp",u:r.u,n:n,s:JSON.stringify(w),t:Date.now(),por:em()});
       EX=EX.concat({id:pid,u:r.u,w});store.set(CK,EX);junta();o.remove();fin();reabre(id);toast("📌 Punto añadido: lo verá todo el mundo")}
     catch(e){b.disabled=false;b.textContent="Guardar";toast("No se ha podido guardar: "+((e&&e.code)||"sin conexión"))}};
   o.querySelector(".si").onclick=guarda;inp.addEventListener("keydown",e=>{if(e.key==="Enter")guarda()})}

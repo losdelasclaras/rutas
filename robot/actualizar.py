@@ -1338,6 +1338,8 @@ def correcciones():
     # 24 nov 2026: cumbres destacadas (⭐) desde la ficha de la cumbre: k = "<co>|dest:<nombre normalizado>", co = "g" o el colaborador.
     # Van aparte (app/destacadas.json), como mucho 50 por blog (las primeras que se marcaron), y no son correcciones de rutas.
     DS = {k: v for k, v in C.items() if '|dest:' in k}
+    # 3 dic 2026: las selecciones de rutas («<co>|sel:…») y los puntos añadidos a los tracks («<co>|wp:…») los lee la app directamente; aquí no pintan nada
+    for k in [k for k in C if '|sel:' in k or '|wp:' in k]: C.pop(k)
     for k in DS: C.pop(k)
     for v in C.values(): v.pop('t', None)   # la hora solo hace falta para el orden de las destacadas
     try:
