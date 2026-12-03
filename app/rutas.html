@@ -801,7 +801,7 @@ function renderCol(kind){const vv=document.getElementById("v-"+kind);if(vv&&vv.h
   const ZI=C.all.filter(p=>zoneOf(p.r)===C.z);
   C.items=qs?ZI.filter(p=>nk(p.c).includes(qs)):ZI;const key=p=>C.pre+norm(p.c);const st=p=>MARKS[key(p)]||"";
   const nd=ZI.filter(p=>st(p)==="hecha").length,nq=ZI.filter(p=>st(p)==="quiero").length;
-  const groups=kind==="cumbres"?(C.z==="cant"?BANDS:[["todas","Todas"],["dest","⭐ Destacadas"],["3000","+3.000 m"],["2000","+2.000 m"],["1500","1.500–2.000"],["0","Menos de 1.500"]]):[["todas","Todos"],...CATS.map(([k,l])=>[k,l]).filter(([k])=>C.items.some(p=>p.cat===k)),...(C.items.some(p=>p.cat==="otros")?[["otros","Otros"]]:[])];
+  const groups=kind==="cumbres"?(true?BANDS:[["todas","Todas"],["dest","⭐ Destacadas"],["3000","+3.000 m"],["2000","+2.000 m"],["1500","1.500–2.000"],["0","Menos de 1.500"]]):[["todas","Todos"],...CATS.map(([k,l])=>[k,l]).filter(([k])=>C.items.some(p=>p.cat===k)),...(C.items.some(p=>p.cat==="otros")?[["otros","Otros"]]:[])];
   const list=C.items.filter(p=>(kind==="cumbres"?bandOk(p,C.g):(C.g==="todas"||p.cat===C.g))&&(C.f==="todas"||(C.f==="hecha"&&st(p)==="hecha")||(C.f==="quiero"&&st(p)==="quiero")||(C.f==="nada"&&!st(p))));
   const HTML=`
   <div class="colhead"><div class="prog"><i style="width:${(ZI.length?nd/ZI.length*100:0).toFixed(1)}%"></i></div>

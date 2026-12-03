@@ -1,4 +1,4 @@
-# Informe del robot · 03/12/2026 21:12
+# Informe del robot · 03/12/2026 21:35
 
 **Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos; regeneración forzada
 
@@ -9,7 +9,7 @@
 - 🗺️ Mapa: 714 puntos (0 nuevos o movidos, 0 quitados).
 - Fotos de tu mapa: 318, sin cambios.
 - Drive: sin tracks nuevos.
-- ✏️ Correcciones a mano: 149 en total · 9 nuevas o cambiadas
+- Correcciones a mano: 149 (sin cambios).
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -35,7 +35,7 @@
 -    (quitados 492 puntos de publicidad: capas o nombres que no queremos)
 - ⛰ Caleyando con Cienfuegos: 598 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 13 rutas con corrección a mano
-- 📷 Fotos de rutas de Caleyando con Cienfuegos (de su blog): 2 nuevas, 392 en total, 1 sin foto
+- 📷 Fotos de rutas de Caleyando con Cienfuegos (de su blog): 1 nuevas, 392 en total, 1 sin foto
 - 📷 Fotos de Caleyando con Cienfuegos (de su blog): 0 nuevas, 1 sin foto
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 658 de 701 puntos con datos de su entrada, 1 no han respondido
 - 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (393 de 393 con fecha).
