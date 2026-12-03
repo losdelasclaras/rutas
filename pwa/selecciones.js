@@ -190,5 +190,5 @@ async function editor(x0){if(!await puedo()){toast("Solo los administradores y e
 setTimeout(carga,3500);setTimeout(emergente,6000);
 setTimeout(miraAdm,5000);
 let ultU="";setInterval(()=>{const e=em();if(e!==ultU){ultU=e;miraAdm()}},4000);
-window.SELECCIONES={carga,ver,editor,lista:()=>SEL};
+window.SELECCIONES={carga,ver,editor,puedo,lista:()=>SEL};
 })();
