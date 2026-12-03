@@ -89,7 +89,7 @@ $("gpx").addEventListener("click",e=>{e.preventDefault();
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([g],{type:"application/gpx+xml"}));
   a.download=R.gpxn.replace(/[\\/:*?"<>|]+/g," ").slice(0,80)+".gpx";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000)});
 
-const map=L.map("map",{scrollWheelZoom:false,dragging:!L.Browser.mobile,tap:false});
+const map=L.map("map",{scrollWheelZoom:false,dragging:!L.Browser.mobile,tap:false,zoomSnap:0.1,zoomDelta:1});
 L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxNativeZoom:17,maxZoom:18,
   attribution:'© <a href="https://opentopomap.org" target="_blank">OpenTopoMap</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank">OSM</a> · <a href="'+APP+'" target="_blank">Los de las Claras</a>'}).addTo(map);
 L.polyline(ll,{color:"#fff",weight:7,opacity:.9}).addTo(map);
@@ -100,7 +100,12 @@ if(conAlt){let c=0;R.trk.forEach((p,i)=>{if(p[2]>R.trk[c][2])c=i});
     .bindTooltip((R.cima||"Punto más alto")+" · "+nf(R.trk[c][2])+" m").addTo(map)}
 for(const q of R.w)L.marker([q[1],q[2]],{icon:L.divIcon({className:"",html:'<div class="wp">'+(/^\p{Extended_Pictographic}/u.test(q[4]||"")?q[4]:"📍")+'</div>',iconSize:[18,18],iconAnchor:[9,16]})})
   .bindTooltip(xe(q[0])+(q[3]!=null?" · "+nf(q[3])+" m":"")).addTo(map);
-map.fitBounds(line.getBounds(),{padding:[18,18]});
+/* 3 dic 2026: el track llena el mapa (zoom fraccionario) y se vuelve a encuadrar si cambia el tamaño del marco,
+   p. ej. cuando el blog carga el iframe más tarde o lo hace más alto en el PC; deja de hacerlo en cuanto alguien mueve el mapa */
+let tocado=false;const encuadra=()=>{if(!tocado)map.fitBounds(line.getBounds(),{padding:[14,14]})};
+map.on("dragstart",()=>tocado=true);map.getContainer().addEventListener("click",e=>{if(e.target.closest(".leaflet-control-zoom"))tocado=true});map.getContainer().addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey)tocado=true},{passive:true});
+encuadra();
+if(window.ResizeObserver)new ResizeObserver(()=>{map.invalidateSize();encuadra()}).observe($("map"));
 const dot=L.circleMarker(ll[0],{radius:6,color:"#fff",weight:2,fillColor:"#1f2a24",fillOpacity:1});
 
 /* para no secuestrar el scroll del blog: el mapa se mueve con dos dedos o Ctrl + rueda */
@@ -109,7 +114,7 @@ map.getContainer().addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey){e.preve
 if(L.Browser.mobile)map.getContainer().addEventListener("touchstart",e=>{if(e.touches.length>1)map.dragging.enable();else{map.dragging.disable();aviso()}},{passive:true});
 
 /* perfil de alturas: al pasar el dedo, un punto recorre el track */
-if(conAlt){$("pf").hidden=false;map.invalidateSize();map.fitBounds(line.getBounds(),{padding:[18,18]});
+if(conAlt){$("pf").hidden=false;map.invalidateSize();encuadra();
   const E=R.trk.map(p=>p[2]),mn=Math.min(...E),mx=Math.max(...E);
   const W=1000,H=100,X=d=>d/tot*W,Y=e=>H-6-(e-mn)/(mx-mn||1)*(H-26);
   const path=R.trk.map((p,i)=>(i?"L":"M")+X(D[i]).toFixed(1)+","+Y(p[2]).toFixed(1)).join("");
