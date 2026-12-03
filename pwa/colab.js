@@ -146,10 +146,13 @@ const grpDe=m=>{if(m.__grp===undefined){const it=window.COLX&&COLX.byP&&COLX.byP
 const itDe=m=>{if(m.__it===undefined){const it=window.COLX&&COLX.byP&&COLX.byP(m.__p);if(!it)return null;m.__it=it}return m.__it};
 const tapado=m=>{if(!m.__cum){const it=itDe(m);if(!it)return false;
     if(it.par&&LAY.spots&&!LAY.solo)return true;   // ya lo enseña el grupo
-    const d=it.dup;return !!(d&&d.co&&G[d.co.id+"_l"]&&map.hasLayer(G[d.co.id+"_l"]))}
+    const d=it.dup;return !!(d&&d.co&&G[d.co.id+"_l"]&&map.hasLayer(G[d.co.id+"_l"])&&!LAY.solo&&!LOFF[d.co.id+"_l"])}
   const r=m.__sup;
   if(LAY.peaks&&!LAY.solo&&(grpDe(m)||(r&&grpDe(r))))return true;     // ya la enseña el grupo
-  return !!(r&&G[r.__co.id+"_c"]&&map.hasLayer(G[r.__co.id+"_c"]))};   // ya la enseña otro colaborador
+  return !!(r&&G[r.__co.id+"_c"]&&map.hasLayer(G[r.__co.id+"_c"])&&seVe(r))};   // ya la enseña otro colaborador
+// 3 dic 2026: la capa del otro blog puede estar en el mapa pero apagada (solo enseña tus ✓/★): entonces su icono no se ve
+// y esta cumbre no se debe tapar (el Nevadín y el Catoute de Pelescaleyes desaparecían con las Cumbres de Rutinas apagadas)
+function seVe(r){const v=MARKS[r.__k],on=(v==="hecha"&&LAY.mh)||(v==="quiero"&&LAY.mq);return !((!!LAY.solo||!!LOFF[r.__g])&&!on)}
 const grupoDe=m=>CUMM.filter(x=>x!==m&&(x.__sup||x)===(m.__sup||m));
 function tambien(m){if(sheet.hidden||!sheet.querySelector("h2"))return;
   // 27 nov 2026: también los LUGARES (Braña de Mumián de Cienfuegos con la capa del grupo apagada no enseñaba vuestra ruta)
