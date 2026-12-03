@@ -7,6 +7,7 @@ const KO="ldc-orden-rutas",KP="ldc-ultpos";
 let ORD=store.get(KO,"cerca");if(ORD!=="cerca"&&ORD!=="fecha")ORD="cerca";
 let POS=store.get(KP,null);if(!POS||typeof POS.lat!=="number")POS=null;
 if(ORD==="cerca"&&!POS)ORD="fecha"; // nov 2026: si aún no sé dónde estás, empiezo por las más recientes
+ORD="fecha";   // 3 dic 2026 (Jonathan): fuera el «📍 Más cerca» de aquí, repetía «📍 Cerca de…»; la lista va por las más recientes y lo de cerca, con «Cerca de…»
 // cualquier ubicación que reciba la app se apunta como «última conocida»
 const G=navigator.geolocation;
 if(G){const guarda=p=>{try{const c=p&&p.coords;if(!c)return;const n={lat:c.latitude,lon:c.longitude,t:Date.now()};
@@ -21,7 +22,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .ordnote{font-size:.85em;color:var(--muted,#666);margin:-4px 0 10px}
 </style>`);
 const hace=t=>{const m=Math.round((Date.now()-t)/60000);return m<2?"ahora mismo":m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} días`};
-const barra=()=>`<div class="ordrow" role="group" aria-label="Ordenar"><button data-ord="cerca" aria-pressed="${ORD==="cerca"}">📍 Más cerca</button><button data-ord="fecha" aria-pressed="${ORD==="fecha"}">🗓 Más recientes</button></div>`
+const barra=()=>"";const barra0=()=>`<div class="ordrow" role="group" aria-label="Ordenar"><button data-ord="cerca" aria-pressed="${ORD==="cerca"}">📍 Más cerca</button><button data-ord="fecha" aria-pressed="${ORD==="fecha"}">🗓 Más recientes</button></div>`
   +(ORD==="cerca"?`<p class="ordnote">${POS?`Desde tu última ubicación (${hace(POS.t)}). <button class="linkbtn" data-ordgps>Actualizar</button>`:`Todavía no sé dónde estás. <button class="linkbtn" data-ordgps>Usar mi ubicación</button>`}</p>`:"");
 const RL=window.renderList;
 window.renderList=renderList=function(){
