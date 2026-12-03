@@ -25,6 +25,10 @@ const SYM={aloja:["#b5532f",'<path d="M-7.5-5h2v4.2H6a1.8 1.8 0 0 1 1.8 1.8V5.5h
 const MIN=new Set(["de","del","la","las","el","los","y","a","al","por","en","e","o","u","con","sobre","desde"]);
 const capi=n=>n&&n===n.toUpperCase()&&/[A-ZÁÉÍÓÚÑ]{3}/.test(n)?n.toLowerCase().replace(/[^\s(/-]+/g,(w,i)=>i&&MIN.has(w)?w:/^(pr|gr|sl)\b|^as-?\d/i.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).replace(/\b(PR|GR|SL)([-. ]?)As\b/g,"$1$2AS"):n;
 for(const c of CO)for(const p of c.p)p[0]=capi(p[0]);
+// 3 dic 2026: rutas con track sin dificultad (Pelescaleyes casi todas): se coge la «Dificultad: …» que el robot pone en el punto de la misma entrada del blog
+{const lc=u=>String(u||"").replace(/^https?:\/\//,"").replace(/\.blogspot\.com\.es\//,".blogspot.com/").replace(/[?#].*$/,"").toLowerCase();
+ for(const c of CO){if(!c.r||!c.p)continue;const D=new Map();for(const p of c.p){const m=/(?:^|\n)\W*Dificultad\s*:\s*([^\n]+)/i.exec(p[3]||"");if(m&&p[4])D.set(lc(p[4]),m[1].trim())}
+   if(D.size)for(const r of c.r)if(!String(r[5]||"").trim()&&r[7]){const d=D.get(lc(r[7]));if(d)r[5]=d}}}
 // 23 nov 2026: colaboradores que distinguen cumbres y lugares por el ICONO de su My Maps (Caleyando con Cienfuegos): «iconos_cat» en
 // colaboradores.json = {icono: categoría}. Va por delante de la capa (su única capa, «Rutas de montaña», hacía todo cumbre).
 for(const c of CO)if(c.ic)for(const p of c.p)if(c.ic[p[6]])p.icat=c.ic[p[6]];
