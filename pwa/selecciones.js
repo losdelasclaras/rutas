@@ -33,7 +33,8 @@ async function carga(){if(!navigator.onLine)return;
     emergente()}catch(e){}}
 const md=d=>String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function activa(s,hoy){if(s.oculta)return false;if(!s.desde&&!s.hasta)return true;const h=md(hoy||new Date()),a=s.desde||"01-01",b=s.hasta||"12-31";return a<=b?(h>=a&&h<=b):(h>=a||h<=b)}
-const activas=()=>SEL.filter(x=>activa(x.s));
+// 3 dic 2026: los borradores solo los ven los administradores y editores (en la fila); nunca en el «Top» ni en la ventana
+const activas=bor=>SEL.filter(x=>activa(x.s)&&(!x.s.borr||(bor&&FILA_ADM)));
 // claves de ruta (las mismas para guardar y para buscar)
 const kG=r=>"g|"+r.u;
 const kC=x=>x.co.id+"|"+norm(String(x.c||"")).replace(/[^a-z0-9]+/g,"-");
@@ -96,8 +97,8 @@ function pintaTop(){let b=document.querySelector(".seltop");const L=activas().fi
 function pintaFila(){try{pintaTop()}catch(e){}const box=document.getElementById("list");if(!box)return;const v=document.getElementById("v-rutas");if(v&&v.hidden)return;
   const old=box.querySelector(".selrow");if(old)old.remove();
   if(window.NEAR||F.wz)return;
-  const L=activas();const ad=FILA_ADM;if(!L.length&&!ad)return;
-  const h=`<div class="selrow" role="list" aria-label="Selecciones"><span class="selh">✨ Selecciones</span>${L.map(x=>{const f=portada(x);return`<button type="button" class="selchip" data-sel="${esc(x.id)}" role="listitem"><i style="${f?`background-image:url('${String(f).replace(/'/g,"%27")}')`:""}">${f?"":esc(x.s.ico||"✨")}</i>${esc(x.s.ico||"")} ${esc(x.s.tit)}</button>`}).join("")}${ad?`<button type="button" class="selchip nueva" data-selnew>➕ Nueva selección</button>`:""}</div>`;
+  const L=activas(true);const ad=FILA_ADM;if(!L.length&&!ad)return;
+  const h=`<div class="selrow" role="list" aria-label="Selecciones"><span class="selh">✨ Selecciones</span>${L.map(x=>{const f=portada(x);return`<button type="button" class="selchip" data-sel="${esc(x.id)}" role="listitem"><i style="${f?`background-image:url('${String(f).replace(/'/g,"%27")}')`:""}">${f?"":esc(x.s.ico||"✨")}</i>${esc(x.s.ico||"")} ${esc(x.s.tit)}${x.s.borr?` <small style="font-weight:700;color:#8a4b00">📝 borrador</small>`:""}</button>`}).join("")}${ad?`<button type="button" class="selchip nueva" data-selnew>➕ Nueva selección</button>`:""}</div>`;
   const ord=box.querySelector(".ordsel"),cnt=box.querySelector(".count");(ord||cnt)?(ord||cnt).insertAdjacentHTML("beforebegin",h):box.insertAdjacentHTML("afterbegin",h)}
 let FILA_ADM=false;
 async function miraAdm(){FILA_ADM=await puedo();pintaFila()}
@@ -113,7 +114,7 @@ function abre(html,cls){const d=document.createElement("div");d.className="selov
     const co=ev.target.closest("[data-cor]");if(co){ev.stopPropagation();d.remove();const ci=+co.dataset.cor;if(typeof showView==="function")showView("mapa");if(!(COLX.abrirRuta&&COLX.abrirRuta(ci)))COLX.open(ci)}});
   return d}
 async function ver(id){const x=SEL.find(y=>y.id===id);if(!x)return;const L=rutasDe(x.s),ad=await puedo();
-  const d=abre(cabecera(x,"Selección de los creadores")+`<div class="selcu sellist">${x.s.txt?`<p>${esc(x.s.txt)}</p>`:""}${x.s.aviso?`<p class="selav">⚠️ ${esc(x.s.aviso)}</p>`:""}
+  const d=abre(cabecera(x,"Selección de los creadores")+`<div class="selcu sellist">${x.s.borr?`<p class="selav" style="color:#5a4a00!important">📝 Borrador: solo la veis los administradores.</p>`:""}${x.s.txt?`<p>${esc(x.s.txt)}</p>`:""}${x.s.aviso?`<p class="selav">⚠️ ${esc(x.s.aviso)}</p>`:""}
     <p style="margin:0;font-weight:800;color:var(--ink)">${L.length} ${L.length===1?"ruta":"rutas"}</p><div class="rows fpt-rutas">${L.map(rowR).join("")}</div>
     ${ad?`<div class="selbt"><button class="no" data-seled style="flex:1">✏️ Editar esta selección</button></div>`:""}</div>`);
   const b=d.querySelector("[data-seled]");if(b)b.onclick=()=>{d.remove();editor(x)}}
@@ -139,7 +140,7 @@ const aFecha=m=>m?`${new Date().getFullYear()}-${m}`:"";
 const deFecha=v=>v?v.slice(5,10):"";
 async function editor(x0){if(!await puedo()){toast("Solo los administradores y editores pueden crear selecciones");return}
   const nueva=!x0,id=x0?x0.id:(Date.now().toString(36)+Math.random().toString(36).slice(2,6));
-  const S=Object.assign({tit:"",ico:"✨",txt:"",desde:"",hasta:"",aviso:"",pop:true,rutas:[],col:"#1f5fae"},x0?JSON.parse(JSON.stringify(x0.s)):{});let FO=x0?x0.fo:"";
+  const S=Object.assign({tit:"",ico:"✨",txt:"",desde:"",hasta:"",aviso:"",pop:true,borr:true,rutas:[],col:"#1f5fae"},x0?JSON.parse(JSON.stringify(x0.s)):{});let FO=x0?x0.fo:"";
   const d=abre(`<div class="selcu seled"><div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0;flex:1;font-size:22px">${nueva?"➕ Nueva selección":"✏️ Editar selección"}</h2><button class="x" data-selx style="border:0;background:#f1f3f7;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer" aria-label="Cerrar">✕</button></div>
     <label for="se-t">Título</label><input id="se-t" type="text" maxlength="70" placeholder="Las mejores rutas para este otoño" value="${esc(S.tit)}">
     <label>Icono</label><div class="ics">${ICOS.map(i=>`<button type="button" data-ico="${i}" aria-pressed="${i===S.ico}">${i}</button>`).join("")}</div>
@@ -147,6 +148,7 @@ async function editor(x0){if(!await puedo()){toast("Solo los administradores y e
     <label for="se-x">Texto corto</label><textarea id="se-x" maxlength="240" placeholder="Hayedos, robledales y castañares en su mejor momento…">${esc(S.txt)}</textarea>
     <label>Temporada <small style="font-weight:500;color:var(--muted)">(vacío = todo el año; el año no cuenta, se repite cada año)</small></label>
     <div class="dos"><input id="se-d" type="date" value="${aFecha(S.desde)}" aria-label="Desde"><input id="se-h" type="date" value="${aFecha(S.hasta)}" aria-label="Hasta"></div>
+    <label class="chk" style="background:#fff4e0;border-radius:12px;padding:10px 12px"><input id="se-bo" type="checkbox"${S.borr?" checked":""}> <span>📝 Borrador <small style="display:block;font-weight:500;color:var(--muted)">Solo la veis los administradores. Desmárcalo cuando esté lista para que la vea todo el mundo.</small></span></label>
     <label class="chk"><input id="se-p" type="checkbox"${S.pop?" checked":""}> Ventana emergente al empezar la temporada</label>
     <label for="se-a">Aviso de seguridad <small style="font-weight:500;color:var(--muted)">(opcional)</small></label><input id="se-a" type="text" maxlength="140" placeholder="Antes de salir, mira el parte de aludes y lleva el material adecuado." value="${esc(S.aviso||"")}">
     <label for="se-b">Rutas <small style="font-weight:500;color:var(--muted)">(de todos los blogs · las 3 primeras salen en la ventana)</small></label>
@@ -163,7 +165,7 @@ async function editor(x0){if(!await puedo()){toast("Solo los administradores y e
     $("#se-r").innerHTML=out.length?out.map(([k,o])=>it(o,k)).join(""):`<p class="note" style="margin:0">Ninguna ruta con «${esc($("#se-b").value.trim())}».</p>`};
   let tb=0;$("#se-b").addEventListener("input",()=>{clearTimeout(tb);tb=setTimeout(busca,200)});
   $("#se-f").addEventListener("change",async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;try{let j=await reduce(f,1000,.72);if(j.length>600000)j=await reduce(f,800,.62);FO=j;pintaFoto()}catch(e){toast("No he podido leer esa foto")}});
-  const lee=()=>{S.tit=$("#se-t").value.trim();S.txt=$("#se-x").value.trim();S.desde=deFecha($("#se-d").value);S.hasta=deFecha($("#se-h").value);S.pop=$("#se-p").checked;S.aviso=$("#se-a").value.trim()};
+  const lee=()=>{S.tit=$("#se-t").value.trim();S.txt=$("#se-x").value.trim();S.desde=deFecha($("#se-d").value);S.hasta=deFecha($("#se-h").value);S.pop=$("#se-p").checked;S.borr=$("#se-bo").checked;S.aviso=$("#se-a").value.trim()};
   d.addEventListener("click",async ev=>{const t=ev.target;
     const ic=t.closest("[data-ico]");if(ic){S.ico=ic.dataset.ico;d.querySelectorAll("[data-ico]").forEach(b=>b.setAttribute("aria-pressed",b===ic));return}
     const ad=t.closest("[data-seadd]");if(ad){S.rutas.push(ad.dataset.seadd);pintaEleg();busca();return}
@@ -180,7 +182,7 @@ async function editor(x0){if(!await puedo()){toast("Solo los administradores y e
       const nid=x0&&x0._dup?(Date.now().toString(36)+Math.random().toString(36).slice(2,6)):id;
       try{const a=await LDCFB.load();await a.fs.setDoc(a.fs.doc(a.db,"correcciones","sel_"+nid),{k:"sel|"+nid,typ:"sel",co:coMio(),n:S.tit.slice(0,80),s:JSON.stringify(S),fo:FO||"",t:Date.now(),por:em()});
         const nx={id:nid,s:JSON.parse(JSON.stringify(S)),fo:FO||"",t:Date.now()};SEL=SEL.filter(y=>y.id!==nid).concat(nx);try{store.set(CK,SEL)}catch(e){}
-        d.remove();pintaFila();toast("✅ Selección guardada");ver(nid)}
+        d.remove();pintaFila();toast(S.borr?"📝 Guardada como borrador: solo la veis los administradores":"✅ Selección publicada para todos");ver(nid)}
       catch(e){b.disabled=false;b.textContent="💾 Guardar";toast("No se ha podido guardar: "+((e&&e.code)||"sin conexión"))}}});
   pintaEleg()}
 
