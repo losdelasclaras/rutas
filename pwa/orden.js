@@ -6,6 +6,7 @@
 const KO="ldc-orden-rutas",KP="ldc-ultpos";
 // 3 dic 2026: desplegable «↕ Ordenar» con varios criterios (Jonathan)
 const OPS=[["fecha","🗓 Más recientes"],["cerca","📍 Más cerca de mí"],["facil","🟢 Más fáciles primero"],["dificil","🔴 Más difíciles primero"],["corta","📏 Más cortas"],["larga","📏 Más largas"],["menosde","⛰️ Menos desnivel"],["masde","⛰️ Más desnivel"],["nombre","🔤 Por nombre (A-Z)"]];
+let NORD=null,LASTN=null;   // el orden dentro de «Cerca de…» (no se guarda: cada sitio nuevo empieza por lo más cercano)
 let ORD=store.get(KO,"fecha");if(!OPS.some(o=>o[0]===ORD))ORD="fecha";
 let POS=store.get(KP,null);if(!POS||typeof POS.lat!=="number")POS=null;
 if(ORD==="cerca"&&!POS)ORD="fecha"; // nov 2026: si aún no sé dónde estás, empiezo por las más recientes
@@ -40,7 +41,18 @@ const CRIT={facil:[difOf,1,"de la más fácil a la más difícil"],dificil:[difO
 const RL=window.renderList;
 window.renderList=renderList=function(){
   const r=RL.apply(this,arguments);
-  if(window.NEAR||F.wz)return r;   // «Cerca de…» y propuestas tienen su propio orden
+  if(F.wz)return r;   // las propuestas tienen su propio orden
+  // 3 dic 2026: en «Cerca de…» también se puede ordenar; «Más cerca» es desde el sitio elegido
+  if(window.NEAR){if(window.NEAR!==LASTN){LASTN=window.NEAR;NORD=null}const box=document.getElementById("list"),N=window.NEARL,cnt=box.querySelector(".count");if(!N||!N.row||!cnt)return r;
+    const sel=`<div class="ordsel"><label>↕ Ordenar <select data-ordsel aria-label="Ordenar las rutas">${OPS.map(([v,l])=>`<option value="${v}"${v===(NORD||"cerca")?" selected":""}>${v==="cerca"?"📍 Más cerca de ese sitio":l}</option>`).join("")}</select></label></div>`;
+    cnt.insertAdjacentHTML("beforebegin",sel);
+    const O=NORD||"cerca";if(O==="cerca")return r;
+    const L=N.L.slice();let txt;
+    if(O==="fecha"){L.sort((a,b)=>((b.r.y||0)*100+(b.r.m||0))-((a.r.y||0)*100+(a.r.m||0)));txt="de la más reciente a la más antigua"}
+    else if(O==="nombre"){L.sort((a,b)=>nomOf(a.r).localeCompare(nomOf(b.r),"es"));txt="por nombre"}
+    else{const [f,sg,t]=CRIT[O];txt=t;L.sort((a,b)=>{const x=f(a.r),y=f(b.r);if(x==null&&y==null)return a.d-b.d;if(x==null)return 1;if(y==null)return -1;return (x-y)*sg||a.d-b.d})}
+    const rows=box.querySelector(".rows");if(rows)rows.innerHTML=L.map(N.row).join("");cnt.textContent=cnt.textContent+", "+txt;
+    return r}
   const box=document.getElementById("list");
   if(ORD==="cerca"&&POS){
     const s=norm(document.getElementById("q").value.trim()),o=window.COLX?COLX.rsrc:"todas";
@@ -65,7 +77,7 @@ window.renderList=renderList=function(){
   return r};
 function pideGPS(){if(!G){toast("Este aparato no da la ubicación");return}toast("Buscando dónde estás…");
   G.getCurrentPosition(()=>{toast("Rutas ordenadas desde donde estás");renderList()},()=>toast("No he podido saber dónde estás. Prueba con «Cerca de un lugar»."),{enableHighAccuracy:false,timeout:15000,maximumAge:300000})}
-document.getElementById("list").addEventListener("change",e=>{const sl=e.target.closest("[data-ordsel]");if(!sl)return;ORD=sl.value;store.set(KO,ORD);if(ORD==="cerca"&&!POS){renderList();pideGPS();return}renderList()});
+document.getElementById("list").addEventListener("change",e=>{const sl=e.target.closest("[data-ordsel]");if(!sl)return;if(window.NEAR){NORD=sl.value;renderList();return}ORD=sl.value;store.set(KO,ORD);if(ORD==="cerca"&&!POS){renderList();pideGPS();return}renderList()});
 document.getElementById("list").addEventListener("click",(e)=>{
   const b=e.target.closest("[data-ord]");if(b){ORD=b.dataset.ord;store.set(KO,ORD);if(ORD==="cerca"&&!POS){renderList();pideGPS();return}renderList();return}
   if(e.target.closest("[data-ordgps]"))pideGPS()});
