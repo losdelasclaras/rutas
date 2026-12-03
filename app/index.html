@@ -346,6 +346,13 @@ footer{background:#0b1a3d;color:#aebbd8;padding:56px 0 64px;font-size:16px}
 </footer>
 
 <script>
+/* 3 dic 2026: si esta presentación aparece en el sitio de la app (una copia vieja guardada por el móvil, antes del arreglo del sw),
+   se borra esa copia y se carga la app de verdad. Solo actúa fuera de /app/ (o sea, cuando no debería estar aquí). */
+(function(){if(/\/app\/(index\.html)?$/.test(location.pathname))return;
+  var ir=function(){location.replace(location.pathname.replace(/index\.html$/,"")+"?fresca="+Date.now())};
+  try{if(window.caches&&caches.keys){caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return /^ldc-v/.test(k)}).map(function(k){return caches.delete(k)}))}).then(ir,ir)}else ir()}catch(e){ir()}})();
+</script>
+<script>
 (function(){
   // ?embed: la página metida en una entrada de blog (iframe). Instala directamente y avisa al blog de su altura.
   var EMB=/[?&]embed/.test(location.search),APK="../LdC-Rutas.apk",AND=EMB?APK:"../android.html";
