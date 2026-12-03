@@ -1632,7 +1632,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-56916a84.json", "ln": "colab-ln-d5fcfc32.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-02ac20b4.json", "ln": "colab-ln-d5fcfc32.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -5455,10 +5455,11 @@ try{
    Se recuerda lo último que eligió cada uno. Con «Cerca de un lugar / de mí» puesto manda ese modo (con su radio). */
 (function(){
 const KO="ldc-orden-rutas",KP="ldc-ultpos";
-let ORD=store.get(KO,"cerca");if(ORD!=="cerca"&&ORD!=="fecha")ORD="cerca";
+// 3 dic 2026: desplegable «↕ Ordenar» con varios criterios (Jonathan)
+const OPS=[["fecha","🗓 Más recientes"],["cerca","📍 Más cerca de mí"],["facil","🟢 Más fáciles primero"],["dificil","🔴 Más difíciles primero"],["corta","📏 Más cortas"],["larga","📏 Más largas"],["menosde","⛰️ Menos desnivel"],["masde","⛰️ Más desnivel"],["nombre","🔤 Por nombre (A-Z)"]];
+let ORD=store.get(KO,"fecha");if(!OPS.some(o=>o[0]===ORD))ORD="fecha";
 let POS=store.get(KP,null);if(!POS||typeof POS.lat!=="number")POS=null;
 if(ORD==="cerca"&&!POS)ORD="fecha"; // nov 2026: si aún no sé dónde estás, empiezo por las más recientes
-ORD="fecha";   // 3 dic 2026 (Jonathan): fuera el «📍 Más cerca» de aquí, repetía «📍 Cerca de…»; la lista va por las más recientes y lo de cerca, con «Cerca de…»
 // cualquier ubicación que reciba la app se apunta como «última conocida»
 const G=navigator.geolocation;
 if(G){const guarda=p=>{try{const c=p&&p.coords;if(!c)return;const n={lat:c.latitude,lon:c.longitude,t:Date.now()};
@@ -5470,11 +5471,23 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .ordrow{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:2px 0 10px;border:2px solid #20302a;border-radius:14px;overflow:hidden}
 .ordrow button{border:0;background:var(--card,#fff);color:var(--ink,#222);padding:11px 6px;font:inherit;font-weight:800;cursor:pointer;min-width:0;line-height:1.2}
 .ordrow button[aria-pressed=true]{background:#20302a;border-color:#20302a;color:#fff}
+.ordsel{margin:2px 0 8px}.ordsel label{display:flex;align-items:center;gap:8px;font-weight:800}
+.ordsel select{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid var(--edge,#ccd);background:var(--card,#fff);color:var(--ink,#222);font:inherit;font-weight:700}
 .ordnote{font-size:.85em;color:var(--muted,#666);margin:-4px 0 10px}
 </style>`);
 const hace=t=>{const m=Math.round((Date.now()-t)/60000);return m<2?"ahora mismo":m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} días`};
-const barra=()=>"";const barra0=()=>`<div class="ordrow" role="group" aria-label="Ordenar"><button data-ord="cerca" aria-pressed="${ORD==="cerca"}">📍 Más cerca</button><button data-ord="fecha" aria-pressed="${ORD==="fecha"}">🗓 Más recientes</button></div>`
+const barra=()=>`<div class="ordsel"><label>↕ Ordenar <select data-ordsel aria-label="Ordenar las rutas">${OPS.map(([v,l])=>`<option value="${v}"${v===ORD?" selected":""}>${l}</option>`).join("")}</select></label></div>`
   +(ORD==="cerca"?`<p class="ordnote">${POS?`Desde tu última ubicación (${hace(POS.t)}). <button class="linkbtn" data-ordgps>Actualizar</button>`:`Todavía no sé dónde estás. <button class="linkbtn" data-ordgps>Usar mi ubicación</button>`}</p>`:"");
+// valores para ordenar, igual para las rutas del grupo y las de los colaboradores
+const num=v=>{if(typeof v==="number")return v;const m=/(\d+(?:[.,]\d+)?)/.exec(String(v||"").replace(/\./g,"").replace(",","."));return m?+m[1]:null};
+const kmOf=r=>r.cox?num(String(r.km||"").replace(",",".")):(+r.km||(r.gx&&r.gx.km)||null);
+const deOf=r=>r.cox?num(r.de):(+r.de||(r.gx&&r.gx.up)||null);
+const DN={baja:1,moderada:2,alta:3,"muy-alta":4,b:1,m:2,a:3,x:4};
+const difOf=r=>r.cox?(DN[r.nivd]||null):(DN[r.dl]||null);
+const nomOf=r=>String(r.ti||r.c||r.t||"").replace(/^[^\p{L}\d]+/u,"");
+const fmt=n=>n==null?"":(n<10?String(Math.round(n*10)/10).replace(".",","):Math.round(n).toLocaleString("es-ES"));
+const CRIT={facil:[difOf,1,"de la más fácil a la más difícil"],dificil:[difOf,-1,"de la más difícil a la más fácil"],corta:[kmOf,1,"de la más corta a la más larga"],larga:[kmOf,-1,"de la más larga a la más corta"],
+  menosde:[deOf,1,"de menos a más desnivel"],masde:[deOf,-1,"de más a menos desnivel"]};
 const RL=window.renderList;
 window.renderList=renderList=function(){
   const r=RL.apply(this,arguments);
@@ -5488,10 +5501,22 @@ window.renderList=renderList=function(){
     const row=x=>{const dd="📍 a "+(x.d<10?x.d.toFixed(1).replace(".",","):Math.round(x.d).toLocaleString("es-ES"))+" km";return x.r.cox?COLX.rrow(x.r,dd):rowHTML(x.r,dd)};
     const pre=box.querySelector(".rsrc");
     box.innerHTML=(pre?pre.outerHTML:"")+barra()+`<p class="count">${L.length} ${L.length===1?"ruta":"rutas"}, de la más cercana a la más lejana</p>`+(L.length?`<div class="rows">${L.map(row).join("")}</div>`:`<p class="empty">No hay rutas con esa búsqueda y esos filtros.</p>`);
+  }else if(ORD!=="fecha"&&ORD!=="cerca"){
+    const s=norm(document.getElementById("q").value.trim()),o=window.COLX?COLX.rsrc:"todas";
+    const g=o!=="todas"&&o!=="grupo"?[]:R.filter(r=>r.u&&routeOk(r)&&(!s||norm((r.ti||"")+" "+r.p.map(i=>P[i].n).join(" ")+" "+r.r+" "+(r.sal||"")+" "+(r.zo||"")+" "+(r.co||[]).join(" ")).includes(s)));
+    const c=o==="grupo"||!window.COLX||!COLX.near?[]:COLX.near(43.3,-5.8).map(x=>x.r).filter(x=>(o==="todas"||o==="co_"+x.co.id)&&(!s||x.txt.includes(s)));
+    let L=g.concat(c),txt;
+    if(ORD==="nombre"){L.sort((a,b)=>nomOf(a).localeCompare(nomOf(b),"es"));txt="por nombre"}
+    else{const [f,sg,t]=CRIT[ORD];txt=t;L.sort((a,b)=>{const x=f(a),y=f(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (x-y)*sg})}
+    const ex0=r=>ORD==="facil"||ORD==="dificil"?"":ORD==="corta"||ORD==="larga"?(kmOf(r)!=null?"📏 "+fmt(kmOf(r))+" km":""):ORD==="menosde"||ORD==="masde"?(deOf(r)!=null?"⛰️ +"+fmt(deOf(r))+" m":""):"";
+    const row=r=>r.cox?COLX.rrow(r,""):rowHTML(r,"");   // la fila ya enseña km y desnivel
+    const pre=box.querySelector(".rsrc");
+    box.innerHTML=(pre?pre.outerHTML:"")+barra()+`<p class="count">${L.length} ${L.length===1?"ruta":"rutas"}, ${txt}</p>`+(L.length?`<div class="rows">${L.map(row).join("")}</div>`:`<p class="empty">No hay rutas con esa búsqueda y esos filtros.</p>`);
   }else{const cnt=box.querySelector(".count");if(cnt)cnt.insertAdjacentHTML("beforebegin",barra());else box.insertAdjacentHTML("afterbegin",barra())}
   return r};
 function pideGPS(){if(!G){toast("Este aparato no da la ubicación");return}toast("Buscando dónde estás…");
   G.getCurrentPosition(()=>{toast("Rutas ordenadas desde donde estás");renderList()},()=>toast("No he podido saber dónde estás. Prueba con «Cerca de un lugar»."),{enableHighAccuracy:false,timeout:15000,maximumAge:300000})}
+document.getElementById("list").addEventListener("change",e=>{const sl=e.target.closest("[data-ordsel]");if(!sl)return;ORD=sl.value;store.set(KO,ORD);if(ORD==="cerca"&&!POS){renderList();pideGPS();return}renderList()});
 document.getElementById("list").addEventListener("click",(e)=>{
   const b=e.target.closest("[data-ord]");if(b){ORD=b.dataset.ord;store.set(KO,ORD);if(ORD==="cerca"&&!POS){renderList();pideGPS();return}renderList();return}
   if(e.target.closest("[data-ordgps]"))pideGPS()});
@@ -8012,5 +8037,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="03/12 09:22 · 4ca16f";window.LDC_BUILD="4ca16f8fbd";window.LDC_FUNC="f624191b83";(function(){const B="4ca16f8fbd";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="03/12 09:38 · 4095f1";window.LDC_BUILD="4095f1f8af";window.LDC_FUNC="8ad4154dc1";(function(){const B="4095f1f8af";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
 </body></html>
