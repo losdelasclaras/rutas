@@ -151,6 +151,10 @@ function resolver(x){const it={id:x.id,n:x.n,sub:x.sub||"",peso:1,lat:x.lat,lon:
   if(x.nv)return it;
   if(!x.co){it.pi=P.findIndex(p=>norm(p.c)===norm(x.n)&&Math.abs(p.lat-x.lat)<.02&&Math.abs(p.lon-x.lon)<.02);
     if(x.t==="c"&&it.pi>=0&&window.COLX&&COLX.cumDe)try{for(const m of COLX.cumDe(it.pi))it.keys.push(COLX.coKey(m.c,m.p[0]))}catch(e){}}
+  // 3 dic 2026: cumbre elegida de un colaborador: se abre la suya, y cuenta igual si la marcaste en otro blog o en el del grupo
+  else if(window.COLX&&COLX.todo)try{const y=COLX.todo().find(z=>z.pp&&z.co&&z.co.id===x.co&&norm(z.c)===norm(x.n)&&Math.abs(z.lat-x.lat)<.01&&Math.abs(z.lon-x.lon)<.01);
+    if(y){it.ci=y.ci;if(x.t==="c"&&COLX.cumCo){const q=COLX.cumCo(y.pp);for(const m of q.ms)it.keys.push(COLX.coKey(m.c,m.p[0]));if(q.gi!=null&&P[q.gi])it.keys.push("c:"+norm(P[q.gi].c))}
+      it.keys=[...new Set(it.keys)]}}catch(e){}
   return it}
 function deFire(r){const items=(r.it||[]).map(resolver);
   return{id:r.id,n:r.n||"Reto",e:r.e||"🏆",d:r.d||"",org:r.org||"",tipo:r.ini||r.fin?"fechas":"perm",ini:r.ini||"",fin:r.fin||"",prem:r.prem||"",activo:r.activo!==false,
@@ -369,7 +373,7 @@ function fuentes(){const v=[];
   for(const p of PEAKS)if(!p.co)v.push({n:p.c,t:"c",lat:p.lat,lon:p.lon,a:p.a||null,k:"c:"+norm(p.c),co:"",s:"Cumbre · Los de las Claras"});
   if(typeof SPOTS!=="undefined")for(const p of SPOTS)if(!p.co)v.push({n:p.c,t:"l",lat:p.lat,lon:p.lon,a:null,k:"l:"+norm(p.c),co:"",s:"Lugar · Los de las Claras"});
   if(window.COLX&&COLX.todo)for(const x of COLX.todo()){if(!x.pp||(x.k!=="cumbre"&&x.k!=="lugar"))continue;
-    if(v.some(y=>!y.co&&norm(y.n)===norm(x.c)&&Math.abs(y.lat-x.lat)<.005))continue;
+    // 3 dic 2026: ya no se esconde la de un colaborador si el grupo tiene la misma cumbre: cada uno puede elegir la suya (Javi y su Peña Ubiña)
     v.push({n:x.c,t:x.k==="cumbre"?"c":"l",lat:x.lat,lon:x.lon,a:null,k:COLX.coKeyK?COLX.coKeyK(x.co,x.c,x.k):COLX.coKey(x.co,x.c),co:x.co.id,s:(x.k==="cumbre"?"Cumbre · ":"Lugar · ")+x.co.n})}
   return v}
 const nomCo=()=>{try{const x=EDI.co&&window.COLX&&COLX.todo?COLX.todo().find(y=>y.co&&y.co.id===EDI.co):null;return x?x.co.n:""}catch(_){return""}};
