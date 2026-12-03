@@ -83,8 +83,17 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .seled .acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.seled .acc button{flex:1 1 140px;padding:13px;border-radius:13px;border:1.5px solid var(--edge,#ccd);background:var(--card,#fff);font:inherit;font-weight:800;cursor:pointer;color:var(--ink)}
 .seled .acc .pri{background:#c3262e;color:#fff;border-color:transparent}.seled .acc .del{color:#b00020}
 .sellist .rows{margin-top:6px}
+.seltop{flex:none;margin-left:8px;display:flex;align-items:center;gap:4px;border:0;border-radius:999px;padding:0 12px;height:36px;background:#fff4e6;color:#7a3e00;box-shadow:0 1px 5px rgba(0,0,0,.2);font:inherit;font-weight:800;font-size:14px;white-space:nowrap;cursor:pointer}
+.seltop span{font-size:17px}.seltop+.ayubtn{margin-left:6px!important}
+@media(max-width:380px){.seltop{padding:0 9px}.seltop b{display:none}}
 </style>`);
-function pintaFila(){const box=document.getElementById("list");if(!box)return;const v=document.getElementById("v-rutas");if(v&&v.hidden)return;
+// 3 dic 2026: botón «Top» arriba, entre el SOS y la ayuda, con la selección de temporada más reciente (las de todo el año solo si no hay ninguna de temporada)
+function pintaTop(){let b=document.querySelector(".seltop");const L=activas().filter(x=>rutasDe(x.s).length);
+  const x=L.filter(y=>y.s.desde||y.s.hasta).sort((a,b)=>b.t-a.t)[0]||L.sort((a,b)=>b.t-a.t)[0];
+  if(!x){if(b)b.remove();return}
+  if(!b){const a=document.querySelector("header.top .ayubtn");if(!a)return;a.insertAdjacentHTML("beforebegin",`<button type="button" class="seltop"></button>`);b=document.querySelector(".seltop");b.onclick=()=>ver(b.dataset.sel)}
+  b.dataset.sel=x.id;b.title=x.s.tit;b.setAttribute("aria-label","Top rutas: "+x.s.tit);b.innerHTML=`<span>${esc(x.s.ico||"✨")}</span><b>Top</b>`}
+function pintaFila(){try{pintaTop()}catch(e){}const box=document.getElementById("list");if(!box)return;const v=document.getElementById("v-rutas");if(v&&v.hidden)return;
   const old=box.querySelector(".selrow");if(old)old.remove();
   if(window.NEAR||F.wz)return;
   const L=activas();const ad=FILA_ADM;if(!L.length&&!ad)return;
