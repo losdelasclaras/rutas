@@ -233,7 +233,14 @@ function toKML(){return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="htt
   MP.map(p=>`<Placemark><name>${xe(p.n)}</name><description>${xe((ICO(p.ic)[2])+(p.nota?" – "+p.nota:""))}</description><Point><coordinates>${p.lon},${p.lat},0</coordinates></Point></Placemark>`).join("\n")+`\n</Document></kml>\n`}
 function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();if(/\.(gpx|kml)$/i.test(name))toast("Descargado «"+name+"» en la carpeta Descargas del móvil");setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000)}
 function dist(a,b){const R=6371000,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
-function thin(pts){if(pts.length<3)return pts;const out=[pts[0]];let acc=0;for(let i=1;i<pts.length;i++){acc+=dist(pts[i-1],pts[i]);if(acc>=15||i===pts.length-1){out.push(pts[i]);acc=0}}return out.map(p=>p[2]!=null&&isFinite(p[2])?[c5(p[0]),c5(p[1]),Math.round(p[2])]:[c5(p[0]),c5(p[1])])}
+// 4 dic 2026: antes se dejaba un punto cada 15 m y, al ampliar, el track importado (de Wikiloc, por ejemplo) se veía a tramos rectos
+// comparado con OruxMaps o el IGN. Ahora Douglas-Peucker a 1,5 m: solo se quitan los puntos que sobran en las rectas; las curvas quedan todas (máx. ~12.000 puntos)
+function dpT(p,tol){const c=Math.cos(p[0][0]*Math.PI/180),X=q=>q[1]*111320*c,Y=q=>q[0]*110540,n=p.length,keep=new Uint8Array(n);keep[0]=keep[n-1]=1;const st=[[0,n-1]];
+  while(st.length){const[a,b]=st.pop();if(b<=a+1)continue;const ax=X(p[a]),ay=Y(p[a]),bx=X(p[b]),by=Y(p[b]),dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy);let mx=-1,ix=-1;
+    for(let i=a+1;i<b;i++){const x=X(p[i]),y=Y(p[i]);const d=l>0?Math.abs(dy*x-dx*y+bx*ay-by*ax)/l:Math.hypot(x-ax,y-ay);if(d>mx){mx=d;ix=i}}
+    if(mx>tol){keep[ix]=1;st.push([a,ix],[ix,b])}}
+  const out=[];for(let i=0;i<n;i++)if(keep[i])out.push(p[i]);return out}
+function thin(pts){if(pts.length<3)return pts;let tol=1.5,out=dpT(pts,tol);while(out.length>12000&&tol<30){tol*=1.6;out=dpT(pts,tol)}return out.map(p=>p[2]!=null&&isFinite(p[2])?[c5(p[0]),c5(p[1]),Math.round(p[2])]:[c5(p[0]),c5(p[1])])}
 fin.addEventListener("change",()=>{const f=fin.files&&fin.files[0];if(!f)return;if(/\.kmz$/i.test(f.name)){toast("Los .kmz no los leo: expórtalo como .kml");return}
   const rd=new FileReader();rd.onload=()=>{try{imp(String(rd.result),f.name,true)}catch(e){toast("No he podido leer ese archivo")}};rd.readAsText(f)});
 function imp(txt,fname,prev){const doc=new DOMParser().parseFromString(txt,"application/xml");if(doc.getElementsByTagName("parsererror").length)throw 0;
