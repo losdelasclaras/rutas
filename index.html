@@ -1639,7 +1639,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-d3038f47.json", "ln": "colab-ln-0aedf0ba.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-3dc7af7b.json", "ln": "colab-ln-0aedf0ba.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -6016,6 +6016,13 @@ try{
    · «Guardar track»: una copia del recorrido como track tuyo (se puede renombrar, editar y exportar). */
 (function(){
 const MPI=window.MISPUNTOS;
+// 4 dic 2026: «📥 Mapa para ir sin cobertura» en Otras opciones (solo en la app del APK). Un profesor de orientación lo echó en falta:
+// antes el mapa solo se ofrecía al darle a Seguir, ya en el punto de salida y quizá sin cobertura. Abre la pantalla de grabar
+// con el track y la pregunta de guardar el mapa de la zona (lo mismo que «Mapa sin cobertura» de Mis cosas).
+document.head.insertAdjacentHTML("beforeend",`<style>html:not(.apk) .frmapoff{display:none!important}</style>`);
+document.addEventListener("click",e=>{const b=e.target.closest(".frmapoff");if(!b)return;e.preventDefault();e.stopPropagation();
+  const f=b.closest(".fru"),s=f&&f.querySelector(".fracts .frseg");if(!s){toast("Esta ruta no tiene track");return}
+  window.__mapaOff=true;s.click();setTimeout(()=>{window.__mapaOff=false},120000)},true);
 // 4 dic 2026: en el móvil la ficha de una ruta ocupa menos (48 % en vez de 62 %) para que el track se vea más grande y centrado encima;
 // se puede subir arrastrando o con «ver todo»
 document.head.insertAdjacentHTML("beforeend",`<style>@media(max-width:859px){#sheet:has(.fru):not(.full){max-height:48%}}</style>`);
@@ -6092,6 +6099,7 @@ function pinta(d){
   <div class="fracts">${d.blog?`<a class="btn primary" href="${esc(d.blog)}" target="_blank" rel="noopener">📖 Leer en el blog</a>`:""}${d.seguir?`<button class="btn ghost frseg frtrk" ${d.seguir}${t}>▶ Seguir</button>`:`<span class="frsin" title="Esta ruta no tiene track para seguirla">Sin track</span>`}${d.gTrack?`<button class="btn ghost frseg frgtpc frtrk" ${d.gTrack}${t}>〰️ Guardar track</button>`:""}</div><button class="btn ghost frmasb" data-frmas aria-expanded="false">··· Otras opciones</button>
   <div class="frvel" data-frx hidden></div><div class="frmas" hidden><div class="ag"></div><div class="frmh"><h3>Otras opciones</h3><button class="frmx" data-frx aria-label="Cerrar">×</button></div>
     ${d.gRuta?`<button class="btn ghost" ${d.gRuta}>${gRL(d.gRutaOn)}</button>`:""}
+    ${d.seguir?`<button class="btn ghost frmapoff">📥 <span>Mapa para ir sin cobertura<small>Descárgalo ahora, con cobertura o wifi, antes de ir</small></span></button>`:""}
     ${d.gTrack?`<button class="btn ghost frtrk frgtm" ${d.gTrack}${t}>〰️ <span>Guardar track<small>Copia en Mis cosas, para usar sin cobertura</small></span></button>`:""}
     ${d.share?`<button class="btn ghost" ${d.share}>📤 Compartir</button>`:""}
     ${d.emb?`<button class="btn ghost frtrk" ${d.emb}${t}>🧩 <span>Incrustar en un blog o web<small>El mapa con el track, para pegarlo en una entrada</small></span></button>`:""}
@@ -8379,5 +8387,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="04/12 14:22 · 35f53d";window.LDC_BUILD="35f53d242a";window.LDC_FUNC="eb9d91b794";(function(){const B="35f53d242a";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="04/12 16:17 · 45d430";window.LDC_BUILD="45d4304733";window.LDC_FUNC="4c1287a04a";(function(){const B="45d4304733";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
 </body></html>
