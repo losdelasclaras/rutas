@@ -1,6 +1,6 @@
-# Informe del robot · 04/12/2026 13:53
+# Informe del robot · 04/12/2026 14:11
 
-**Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos; regeneración forzada
+**Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos; regeneración forzada
 
 - 🔎 «LOS PROFUNDOS VALLES DEL RAIGOSU (Raigosu, Cuadrazales, Forno y L'Gallu)»: sin dificultad. Texto del cuadro: «collados de la Piedriquina, cruzamos el valle de Cuadrazu, bajamos como pudimos al del Forno y volvimos por el valle de L’Gallu. Una ruta muy dura, con senderos desaparecidos y una bajada al Forno bastante comprometida. 📏 13,8 km Distancia 📈 1.150 m Desnivel acumulado 🏔️ 1.040 m Horcada sobre el valle del Forno ⚡ Muy difícil Sin sendero en varios tramos 🔄 Circular Desde Les Mestres (Laviana) 📅 Abril 2017 Fecha ⚠️ Antes de ir Buena parte del recorrido va por zonas ya poco transitadas, con senderos desaparecidos o que nunca existieron. Sin el track y experiencia en orientación, mejor no meterse.»
 - 🔎 «Pico Maoñu, Monte Moñacos y Foz de los Cubilones»: sin dificultad. Texto del cuadro: «orcada Traslasenda a Braña Nueva y bajamos por la foz de los Cubilones , un rincón sombrío y apenas pisado en el que hay que bajar por el propio cauce del arroyo. La vuelta, por la pista junto al río Infierno y sus pozas. 📏 19 km Distancia 📈 1.300 m Desnivel acumulado 🏔️ 1.429 m Maoñu ⚡ Muy Difícil Tramos sin sendero y maleza y bajada por el cauce de la foz 🔄 Circular Desde La Pesanca (405 m) 📅 2012 Publicada en noviembre ⚠️ Antes de ir Monte privado: el monte que va del Maoñu hasta pasar la cresta de Los Tornos, en la vertiente que cae hacia el río Infierno, es de uso privado y está prohibido»
@@ -8,7 +8,7 @@
 - 🗺️ Mapa: 714 puntos (0 nuevos o movidos, 0 quitados).
 - Fotos de tu mapa: 319, sin cambios.
 - Drive: sin tracks nuevos.
-- ✏️ Correcciones a mano: 163 en total · 5 nuevas o cambiadas
+- Correcciones a mano: 163 (sin cambios).
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -21,14 +21,12 @@
 - ⛰ Camudando'l camín: 144 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Camudando'l camín: 103 rutas con corrección a mano
 - 📝 Blog de Camudando'l camín: 2 rutas emparejadas con su entrada (108 de 110 con enlace al blog; índice con 810 entradas).
-- 📷 Fotos de rutas de Camudando'l camín (de su blog): 5 nuevas, 108 en total
-- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (106 de 110 con fecha).
-- 🤝 Colaborador «Camudando'l camín»: 152 puntos, 110 tracks.
+- Colaborador «Camudando'l camín»: sin cambios.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (106), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.4 min)
+-    (72 peticiones a su web en 2.1 min)
 - 🐾 Gata con botas: 270 entradas en sus zonas, 238 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
-- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
+- ⚠ OpenStreetMap no ha respondido (overpass-api.de: <urlopen error [Errno 101] Network is unreachable>; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
 - ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 234 en total, 4 sin foto
 - Colaborador «Gata con botas»: sin cambios.
@@ -36,7 +34,7 @@
 -    (quitados 492 puntos de publicidad: capas o nombres que no queremos)
 - ⛰ Caleyando con Cienfuegos: 623 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 13 rutas con corrección a mano
-- 📷 Fotos de rutas de Caleyando con Cienfuegos (de su blog): 22 nuevas, 419 en total, 2 sin foto
+- 📷 Fotos de rutas de Caleyando con Cienfuegos (de su blog): 1 nuevas, 420 en total, 1 sin foto
 - 📷 Fotos de Caleyando con Cienfuegos (de su blog): 0 nuevas, 1 sin foto
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 658 de 701 puntos con datos de su entrada, 1 no han respondido
 - 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (421 de 421 con fecha).
