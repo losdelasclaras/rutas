@@ -57,6 +57,14 @@ const enApp=(()=>{try{if(document.referrer.startsWith("android-app://es.losdelas
 if(enApp){document.documentElement.classList.add("apk");document.head.insertAdjacentHTML("beforeend",`<style>html.apk [data-offr],html.apk [data-offt],html.apk .offhint{display:none!important}</style>`)}
 if(enApp&&fabs){fabs.insertAdjacentHTML("afterbegin",`<button class="btn ghost" id="b-grab" data-short="Grabar" title="Grabar recorrido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4" fill="#c3262e" stroke="none"/></svg>Grabar</button>`);
   document.getElementById("b-grab").addEventListener("click",()=>{location.href="intent://grabar?b="+buzon()+"#Intent;scheme=ldcgrabar;package=es.losdelasclaras.rutas;end"})}
+/* 4 dic 2026: botón «Mapa» al lado de Grabar (idea de un profesor de orientación: el mapa sin cobertura solo se ofrecía al darle a Seguir,
+   ya en la salida y quizá sin cobertura). Con la ficha de una ruta abierta: abre la pantalla de grabar con su track y la pregunta de
+   guardar el mapa de la zona (lo mismo que Seguir: mismo guardado; al seguirla luego, lo reconoce y no lo baja otra vez).
+   Sin ruta abierta: encuadras la zona que quieras y se guarda igual (Capas › Mapa de una zona para grabar sin cobertura). */
+if(enApp&&fabs){document.getElementById("b-grab").insertAdjacentHTML("afterend",`<button class="btn ghost" id="b-mapoff" data-short="Mapa" title="Guardar el mapa para ir sin cobertura"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M12 8v7m-3-3l3 3 3-3" stroke="#2a7a3b" stroke-width="2.4"/></svg></button>`);
+  document.getElementById("b-mapoff").addEventListener("click",()=>{const sh=document.getElementById("sheet"),s=sh&&!sh.hidden&&sh.querySelector(".fru .fracts .frseg");
+    if(s){window.__mapaOff=true;s.click();setTimeout(()=>{window.__mapaOff=false},120000);return}
+    if(window.OFFLINE&&OFFLINE.zona){OFFLINE.zona();toast("Encuadra la zona y toca «Descargar esta zona». Para el mapa de una ruta: ábrela y toca «Mapa»",6000)}})}
 /* en la app del APK, Chrome no le da la ubicación a la web: se la pide a Android (intent://ubicar) y vuelve con #yo=lat,lon,precisión,hora,para.
    Al volver la página se recarga: la posición se guarda un par de minutos y se repite lo que se había tocado (Yo, Cerca de mí, Punto, Más cerca…). */
 if(enApp&&navigator.geolocation){const G=navigator.geolocation,gcp=G.getCurrentPosition.bind(G),wp=G.watchPosition.bind(G),cw=G.clearWatch.bind(G);

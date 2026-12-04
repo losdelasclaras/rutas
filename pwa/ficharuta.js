@@ -9,13 +9,6 @@
    · «Guardar track»: una copia del recorrido como track tuyo (se puede renombrar, editar y exportar). */
 (function(){
 const MPI=window.MISPUNTOS;
-// 4 dic 2026: «📥 Mapa para ir sin cobertura» en Otras opciones (solo en la app del APK). Un profesor de orientación lo echó en falta:
-// antes el mapa solo se ofrecía al darle a Seguir, ya en el punto de salida y quizá sin cobertura. Abre la pantalla de grabar
-// con el track y la pregunta de guardar el mapa de la zona (lo mismo que «Mapa sin cobertura» de Mis cosas).
-document.head.insertAdjacentHTML("beforeend",`<style>html:not(.apk) .frmapoff{display:none!important}</style>`);
-document.addEventListener("click",e=>{const b=e.target.closest(".frmapoff");if(!b)return;e.preventDefault();e.stopPropagation();
-  const f=b.closest(".fru"),s=f&&f.querySelector(".fracts .frseg");if(!s){toast("Esta ruta no tiene track");return}
-  window.__mapaOff=true;s.click();setTimeout(()=>{window.__mapaOff=false},120000)},true);
 // 4 dic 2026: en el móvil la ficha de una ruta ocupa menos (48 % en vez de 62 %) para que el track se vea más grande y centrado encima;
 // se puede subir arrastrando o con «ver todo»
 document.head.insertAdjacentHTML("beforeend",`<style>@media(max-width:859px){#sheet:has(.fru):not(.full){max-height:48%}}</style>`);
@@ -92,7 +85,6 @@ function pinta(d){
   <div class="fracts">${d.blog?`<a class="btn primary" href="${esc(d.blog)}" target="_blank" rel="noopener">📖 Leer en el blog</a>`:""}${d.seguir?`<button class="btn ghost frseg frtrk" ${d.seguir}${t}>▶ Seguir</button>`:`<span class="frsin" title="Esta ruta no tiene track para seguirla">Sin track</span>`}${d.gTrack?`<button class="btn ghost frseg frgtpc frtrk" ${d.gTrack}${t}>〰️ Guardar track</button>`:""}</div><button class="btn ghost frmasb" data-frmas aria-expanded="false">··· Otras opciones</button>
   <div class="frvel" data-frx hidden></div><div class="frmas" hidden><div class="ag"></div><div class="frmh"><h3>Otras opciones</h3><button class="frmx" data-frx aria-label="Cerrar">×</button></div>
     ${d.gRuta?`<button class="btn ghost" ${d.gRuta}>${gRL(d.gRutaOn)}</button>`:""}
-    ${d.seguir?`<button class="btn ghost frmapoff">📥 <span>Mapa para ir sin cobertura<small>Descárgalo ahora, con cobertura o wifi, antes de ir</small></span></button>`:""}
     ${d.gTrack?`<button class="btn ghost frtrk frgtm" ${d.gTrack}${t}>〰️ <span>Guardar track<small>Copia en Mis cosas, para usar sin cobertura</small></span></button>`:""}
     ${d.share?`<button class="btn ghost" ${d.share}>📤 Compartir</button>`:""}
     ${d.emb?`<button class="btn ghost frtrk" ${d.emb}${t}>🧩 <span>Incrustar en un blog o web<small>El mapa con el track, para pegarlo en una entrada</small></span></button>`:""}
