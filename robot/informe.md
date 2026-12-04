@@ -1,4 +1,4 @@
-# Informe del robot · 04/12/2026 12:29
+# Informe del robot · 04/12/2026 13:53
 
 **Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos; regeneración forzada
 
@@ -8,7 +8,7 @@
 - 🗺️ Mapa: 714 puntos (0 nuevos o movidos, 0 quitados).
 - Fotos de tu mapa: 319, sin cambios.
 - Drive: sin tracks nuevos.
-- ✏️ Correcciones a mano: 158 en total · 11 nuevas o cambiadas
+- ✏️ Correcciones a mano: 163 en total · 5 nuevas o cambiadas
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -17,15 +17,15 @@
 - 🧭 c2: quitados 2 puntos/rutas al sur del Sistema Central.
 - Colaborador «Rutinas Varias»: sin cambios.
 -    (quitados 78 puntos de publicidad: capas o nombres que no queremos)
-- 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (13): Arenas (Cabrales) - La Trenosa (Cabrales) · Desafío Somiedo 2022 (MDS) · ermita-santana-marabiu-cordal-de-gradura · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · pola-gordon-fontanan-la-miezca-barrios · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · Salgueiro_Climb · sotres-pene-main · trail-pica-torbina · trail-puerta-de-muniellos-2016 · Vegarrionda (Cangues dOnís) - Peñesanta d'Asturiesl - H.orcada - Enmediu
-- ⛰ Camudando'l camín: 133 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
-- ✏️ Camudando'l camín: 98 rutas con corrección a mano
-- 📝 Blog de Camudando'l camín: 1 rutas emparejadas con su entrada (103 de 103 con enlace al blog; índice con 810 entradas).
-- 📷 Fotos de rutas de Camudando'l camín (de su blog): 7 nuevas, 103 en total
-- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (102 de 103 con fecha).
-- 🤝 Colaborador «Camudando'l camín»: 152 puntos, 103 tracks.
+- 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (16): altul-fitu-colunga-picu-pienzu · Arenas (Cabrales) - La Trenosa (Cabrales) · Desafío Somiedo 2022 (MDS) · ermita-santana-marabiu-cordal-de-gradura · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · pola-gordon-fontanan-la-miezca-barrios · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · Salgueiro_Climb · sotres-pene-main · Suarías (Valle Baju de Peñamellera) - Cantu Gamonal · trail-diantre-2022 · trail-pica-torbina · trail-puerta-de-muniellos-2016 · Vegarrionda (Cangues dOnís) - Peñesanta d'Asturiesl - H.orcada - Enmediu
+- ⛰ Camudando'l camín: 144 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
+- ✏️ Camudando'l camín: 103 rutas con corrección a mano
+- 📝 Blog de Camudando'l camín: 2 rutas emparejadas con su entrada (108 de 110 con enlace al blog; índice con 810 entradas).
+- 📷 Fotos de rutas de Camudando'l camín (de su blog): 5 nuevas, 108 en total
+- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (106 de 110 con fecha).
+- 🤝 Colaborador «Camudando'l camín»: 152 puntos, 110 tracks.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (106), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 1.9 min)
+-    (72 peticiones a su web en 2.4 min)
 - 🐾 Gata con botas: 270 entradas en sus zonas, 238 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
@@ -34,15 +34,14 @@
 - Colaborador «Gata con botas»: sin cambios.
 - Colaborador «Al filo de lo improbable»: sin cambios.
 -    (quitados 492 puntos de publicidad: capas o nombres que no queremos)
-- ⛰ Caleyando con Cienfuegos: 600 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
+- ⛰ Caleyando con Cienfuegos: 623 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 13 rutas con corrección a mano
-- 📷 Fotos del colaborador c6: 1 nuevas, 663 en total
-- 📷 Fotos de rutas de Caleyando con Cienfuegos (de su blog): 0 nuevas, 393 en total, 1 sin foto
+- 📷 Fotos de rutas de Caleyando con Cienfuegos (de su blog): 22 nuevas, 419 en total, 2 sin foto
 - 📷 Fotos de Caleyando con Cienfuegos (de su blog): 0 nuevas, 1 sin foto
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 658 de 701 puntos con datos de su entrada, 1 no han respondido
-- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (394 de 394 con fecha).
+- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (421 de 421 con fecha).
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
-- 🤝 Colaborador «Caleyando con Cienfuegos»: 810 puntos, 394 tracks.
+- 🤝 Colaborador «Caleyando con Cienfuegos»: 810 puntos, 421 tracks.
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
 -    FEMPA: 4 entradas en su canal; agenda con enlaces
 - 📅 Salidas de la web de FEMPA: 1 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 2ª Prueba Copa Asturias de Escalada One Move; 3ª Prueba Copa Asturias de Escalada El Roko
