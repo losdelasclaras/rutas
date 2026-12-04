@@ -1639,7 +1639,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-ea64bf5a.json", "ln": "colab-ln-fdb07f53.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-65a5da38.json", "ln": "colab-ln-0aedf0ba.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -5652,7 +5652,7 @@ function pintaFila(){try{pintaTop()}catch(e){}const box=document.getElementById(
   const old=box.querySelector(".selrow");if(old)old.remove();
   if(window.NEAR||F.wz)return;
   const L=activas(true);const ad=FILA_ADM;if(!L.length&&!ad)return;
-  const h=`<div class="selrow" role="list" aria-label="Selecciones"><span class="selh">✨ Selecciones</span>${L.map(x=>{const f=portada(x);return`<button type="button" class="selchip" data-sel="${esc(x.id)}" role="listitem"><i style="${f?`background-image:url('${String(f).replace(/'/g,"%27")}')`:""}">${f?"":esc(x.s.ico||"✨")}</i>${esc(x.s.ico||"")} ${esc(x.s.tit)}${x.s.borr?` <small style="font-weight:700;color:#8a4b00">📝 borrador</small>`:""}</button>`}).join("")}${ad?`<button type="button" class="selchip nueva" data-selnew>➕ Nueva selección</button>`:""}</div>`;
+  const h=`<div class="selrow" role="list" aria-label="Selecciones"><span class="selh">✨ Selecciones</span>${ad?`<button type="button" class="selchip nueva" data-selnew>➕ Nueva</button>`:""}${L.map(x=>{const f=portada(x);return`<button type="button" class="selchip" data-sel="${esc(x.id)}" role="listitem"><i style="${f?`background-image:url('${String(f).replace(/'/g,"%27")}')`:""}">${f?"":esc(x.s.ico||"✨")}</i>${esc(x.s.ico||"")} ${esc(x.s.tit)}${x.s.borr?` <small style="font-weight:700;color:#8a4b00">📝 borrador</small>`:""}</button>`}).join("")}</div>`;   // 4 dic 2026: «➕ Nueva» al principio (al final quedaba fuera de la pantalla y no se veía)
   const ord=box.querySelector(".ordsel"),cnt=box.querySelector(".count");(ord||cnt)?(ord||cnt).insertAdjacentHTML("beforebegin",h):box.insertAdjacentHTML("afterbegin",h)}
 let FILA_ADM=false;
 async function miraAdm(){FILA_ADM=await puedo();pintaFila()}
@@ -5670,8 +5670,8 @@ function abre(html,cls){const d=document.createElement("div");d.className="selov
 async function ver(id){const x=SEL.find(y=>y.id===id);if(!x)return;const L=rutasDe(x.s),ad=await puedo();
   const d=abre(cabecera(x,"Selección de los creadores")+`<div class="selcu sellist">${x.s.borr?`<p class="selav" style="color:#5a4a00!important">📝 Borrador: solo la veis los administradores.</p>`:""}${x.s.txt?`<p>${esc(x.s.txt)}</p>`:""}${x.s.aviso?`<p class="selav">⚠️ ${esc(x.s.aviso)}</p>`:""}
     <p style="margin:0;font-weight:800;color:var(--ink)">${L.length} ${L.length===1?"ruta":"rutas"}</p><div class="rows fpt-rutas">${L.map(rowR).join("")}</div>
-    ${ad?`<div class="selbt"><button class="no" data-seled style="flex:1">✏️ Editar esta selección</button></div>`:""}</div>`);
-  const b=d.querySelector("[data-seled]");if(b)b.onclick=()=>{d.remove();editor(x)}}
+    ${ad?`<div class="selbt"><button class="no" data-seled style="flex:1">✏️ Editar esta selección</button><button class="no" data-selnew2 style="flex:1">➕ Nueva selección</button></div>`:""}</div>`);
+  const b=d.querySelector("[data-seled]");if(b)b.onclick=()=>{d.remove();editor(x)};const b2=d.querySelector("[data-selnew2]");if(b2)b2.onclick=()=>{d.remove();editor(null)}}
 
 /* ---------- la ventana emergente de temporada ---------- */
 function ventana(x,prev){const L=rutasDe(x.s),m=L.slice(0,3),col=x.s.col||"#1f5fae";
@@ -8376,5 +8376,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="04/12 12:37 · 261470";window.LDC_BUILD="2614707556";window.LDC_FUNC="c808f4bbcf";(function(){const B="2614707556";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="04/12 14:07 · 4ef258";window.LDC_BUILD="4ef258ecb4";window.LDC_FUNC="28634e8f1c";(function(){const B="4ef258ecb4";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
 </body></html>
