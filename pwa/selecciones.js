@@ -100,7 +100,7 @@ function pintaFila(){try{pintaTop()}catch(e){}const box=document.getElementById(
   const old=box.querySelector(".selrow");if(old)old.remove();
   if(window.NEAR||F.wz)return;
   const L=activas(true);const ad=FILA_ADM;if(!L.length&&!ad)return;
-  const h=`<div class="selrow" role="list" aria-label="Selecciones"><span class="selh">✨ Selecciones</span>${L.map(x=>{const f=portada(x);return`<button type="button" class="selchip" data-sel="${esc(x.id)}" role="listitem"><i style="${f?`background-image:url('${String(f).replace(/'/g,"%27")}')`:""}">${f?"":esc(x.s.ico||"✨")}</i>${esc(x.s.ico||"")} ${esc(x.s.tit)}${x.s.borr?` <small style="font-weight:700;color:#8a4b00">📝 borrador</small>`:""}</button>`}).join("")}${ad?`<button type="button" class="selchip nueva" data-selnew>➕ Nueva selección</button>`:""}</div>`;
+  const h=`<div class="selrow" role="list" aria-label="Selecciones"><span class="selh">✨ Selecciones</span>${ad?`<button type="button" class="selchip nueva" data-selnew>➕ Nueva</button>`:""}${L.map(x=>{const f=portada(x);return`<button type="button" class="selchip" data-sel="${esc(x.id)}" role="listitem"><i style="${f?`background-image:url('${String(f).replace(/'/g,"%27")}')`:""}">${f?"":esc(x.s.ico||"✨")}</i>${esc(x.s.ico||"")} ${esc(x.s.tit)}${x.s.borr?` <small style="font-weight:700;color:#8a4b00">📝 borrador</small>`:""}</button>`}).join("")}</div>`;   // 4 dic 2026: «➕ Nueva» al principio (al final quedaba fuera de la pantalla y no se veía)
   const ord=box.querySelector(".ordsel"),cnt=box.querySelector(".count");(ord||cnt)?(ord||cnt).insertAdjacentHTML("beforebegin",h):box.insertAdjacentHTML("afterbegin",h)}
 let FILA_ADM=false;
 async function miraAdm(){FILA_ADM=await puedo();pintaFila()}
@@ -118,8 +118,8 @@ function abre(html,cls){const d=document.createElement("div");d.className="selov
 async function ver(id){const x=SEL.find(y=>y.id===id);if(!x)return;const L=rutasDe(x.s),ad=await puedo();
   const d=abre(cabecera(x,"Selección de los creadores")+`<div class="selcu sellist">${x.s.borr?`<p class="selav" style="color:#5a4a00!important">📝 Borrador: solo la veis los administradores.</p>`:""}${x.s.txt?`<p>${esc(x.s.txt)}</p>`:""}${x.s.aviso?`<p class="selav">⚠️ ${esc(x.s.aviso)}</p>`:""}
     <p style="margin:0;font-weight:800;color:var(--ink)">${L.length} ${L.length===1?"ruta":"rutas"}</p><div class="rows fpt-rutas">${L.map(rowR).join("")}</div>
-    ${ad?`<div class="selbt"><button class="no" data-seled style="flex:1">✏️ Editar esta selección</button></div>`:""}</div>`);
-  const b=d.querySelector("[data-seled]");if(b)b.onclick=()=>{d.remove();editor(x)}}
+    ${ad?`<div class="selbt"><button class="no" data-seled style="flex:1">✏️ Editar esta selección</button><button class="no" data-selnew2 style="flex:1">➕ Nueva selección</button></div>`:""}</div>`);
+  const b=d.querySelector("[data-seled]");if(b)b.onclick=()=>{d.remove();editor(x)};const b2=d.querySelector("[data-selnew2]");if(b2)b2.onclick=()=>{d.remove();editor(null)}}
 
 /* ---------- la ventana emergente de temporada ---------- */
 function ventana(x,prev){const L=rutasDe(x.s),m=L.slice(0,3),col=x.s.col||"#1f5fae";
