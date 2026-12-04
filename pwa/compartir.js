@@ -37,15 +37,22 @@ async function corto(t){const u=window.LDCFB&&LDCFB.user();if(!u||!navigator.onL
     mem[t.id]={c,h:huella};try{localStorage.setItem(EK,JSON.stringify(mem))}catch(e){}
     return base()+"#c="+c}catch(e){console.warn("enlace corto",e);return null}}
 async function abrirCorto(c){if(typeof toast==="function")toast("Abriendo lo que te han compartido…");
-  try{const a=await LDCFB.load(),fs=a.fs,d=await fs.getDoc(fs.doc(a.db,"enlaces",c));
-    if(!d.exists()){toast("Ese enlace ya no existe");return}
-    const x=d.data();if(x.tipo==="puntos"){MPI.verCompartidos({n:x.n,ps:JSON.parse(x.d)});return}
+  try{// 4 dic 2026: primero se lee directamente (es público y no hace falta cargar Firebase, que en algunos móviles fallaba al abrir el enlace);
+    // si eso falla, como antes con Firebase
+    let x=null;
+    try{const r=await fetch(`https://firestore.googleapis.com/v1/projects/losdelasclaras-rutas/databases/(default)/documents/enlaces/${c}?key=AIzaSyBzYlxsZhJVPJpCk0_EgxaplD7zWMOOg1I`);
+      if(r.status===404){toast("Ese enlace ya no existe");return}
+      if(r.ok){const j=await r.json(),f=j.fields||{},v=q=>q==null?undefined:"stringValue"in q?q.stringValue:"integerValue"in q?+q.integerValue:"doubleValue"in q?q.doubleValue:"nullValue"in q?null:undefined;
+        x={};for(const k in f)x[k]=v(f[k])}}catch(e){if(window.DIAG)DIAG.apunta("ERROR","enlace REST "+c+": "+((e&&e.message)||e))}
+    if(!x){const a=await LDCFB.load(),fs=a.fs,d=await fs.getDoc(fs.doc(a.db,"enlaces",c));
+      if(!d.exists()){toast("Ese enlace ya no existe");return}
+      x=d.data()}if(x.tipo==="puntos"){MPI.verCompartidos({n:x.n,ps:JSON.parse(x.d)});return}
     let pts=JSON.parse(x.d),gr;let km=x.km;
     // 15 nov 2026: altura congelada (enlaces de tracks grabados antes del arreglo): se quita y se pide al terreno; el desnivel guardado no vale
     if(pts.length>2&&pts.every(p=>p[2]!=null)&&MPI.congel&&MPI.congel(pts,1000)){pts=pts.map(p=>[p[0],p[1]]);x.up=null;gr=1}if(!km){km=0;for(let i=1;i<pts.length;i++)km+=map.distance(pts[i-1],pts[i]);km=Math.round(km/100)/10}
     let w;try{w=x.w?JSON.parse(x.w).map((q,i)=>({id:"w"+i,n:q[0],lat:q[1],lon:q[2],a:q[3],ic:q[4]||"📍"})):undefined}catch(e){}
     mostrar({n:x.n||"Track compartido",pts,km,up:x.up!=null?x.up:undefined,w,gr},"enlace")}
-  catch(e){toast(navigator.onLine?"No he podido abrir ese track":"Sin conexión: abre el enlace cuando tengas cobertura")}}
+  catch(e){if(window.DIAG)DIAG.apunta("ERROR","abrir enlace "+c+": "+((e&&(e.code||e.message))||e));toast(navigator.onLine?"No he podido abrir ese track":"Sin conexión: abre el enlace cuando tengas cobertura")}}
 function cache(t){try{const m=JSON.parse(localStorage.getItem(EK)||"{}")[t.id],h=t.n+"|"+t.pts.length+"|"+t.pts[0][0]+"|"+t.pts[t.pts.length-1][1];return m&&m.h===h?base()+"#c="+m.c:null}catch(e){return null}}
 /* 📤 Compartir un track: primero se elige cómo. Archivo GPX (lo que él prefiere: vale para WhatsApp, Wikiloc, OruxMaps…) o enlace a la app */
 const enApk=()=>{try{return sessionStorage.getItem("ldc-apk")==="1"}catch(e){return false}};
