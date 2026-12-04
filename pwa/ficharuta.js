@@ -9,6 +9,9 @@
    · «Guardar track»: una copia del recorrido como track tuyo (se puede renombrar, editar y exportar). */
 (function(){
 const MPI=window.MISPUNTOS;
+// 4 dic 2026: en el móvil la ficha de una ruta ocupa menos (48 % en vez de 62 %) para que el track se vea más grande y centrado encima;
+// se puede subir arrastrando o con «ver todo»
+document.head.insertAdjacentHTML("beforeend",`<style>@media(max-width:859px){#sheet:has(.fru):not(.full){max-height:48%}}</style>`);
 document.head.insertAdjacentHTML("beforeend",`<style>
 .fru .frtop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px}
 .fru .frtop .tipo{margin:0}

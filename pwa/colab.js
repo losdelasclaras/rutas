@@ -231,8 +231,8 @@ function gxDe(ll){const cum=[0];for(let j=1;j<ll.length;j++)cum.push(cum[j-1]+ma
   g.up=Math.round(up/10)*10;g.mx=Math.round(Math.max(...E));g.mn=Math.round(Math.min(...E));
   const T=cum[cum.length-1];let j=0;for(let k=0;k<=100;k++){const t=T*k/100;while(j<cum.length-1&&Math.abs(cum[j+1]-t)<=Math.abs(cum[j]-t))j++;g.pf.push([Math.round(cum[j]/10)/100,Math.round(E[j])])}
   return g}
-let GXC=null;
-function extraR(c,i,ll){const r=c.r[i],g=gxDe(ll);GXC={c,i,g};
+let GXR=null;   // 4 dic 2026: antes GXC, que chocaba con la lista GXC de más abajo: el perfil de las rutas de colaboradores no movía el punto en el mapa
+function extraR(c,i,ll){const r=c.r[i],g=gxDe(ll);GXR={c,i,g};
   if(window.FRUTA&&sheet.querySelector(".fru")){FRUTA.track(c,i,ll,g);return}
   let hi=ll[0];if(g.mx!=null)for(const q of ll)if(q[2]!=null&&q[2]>(hi[2]??-1e9))hi=q;
   const az=typeof aemetZone==="function"?aemetZone(hi[0],hi[1]):null,alt=g.mx!=null?Math.round(hi[2]):"";
@@ -248,7 +248,7 @@ function extraR(c,i,ll){const r=c.r[i],g=gxDe(ll);GXC={c,i,g};
   <div class="actions" style="margin-top:0"><button class="btn primary" data-cogpx>⬇ Descargar GPX</button><a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=${ll[0][0]},${ll[0][1]}" target="_blank" rel="noopener">🚗 Cómo llegar al inicio</a></div></div>
   ${cum.length?`<div class="sec"><h3>${cum.length===1?"Cumbre":"Cumbres"} de esta ruta</h3><div class="rows">${cum.map(x=>COLX.rrow(x)).join("")}</div></div>`:""}
   ${(ng.length||nc.length)?`<div class="near"><h3>Otras rutas por la zona</h3><div class="rows">${ng.map(x=>rowHTML(x.r,x.d.toFixed(0)+" km")).join("")}${nc.map(x=>COLX.rrow(x.r,x.d.toFixed(0)+" km")).join("")}</div></div>`:""}`)}
-sheet.addEventListener("click",e=>{if(!e.target.closest("[data-cogpx]")||!GXC)return;const{c,i,g}=GXC,n=c.r[i][0],x=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+sheet.addEventListener("click",e=>{if(!e.target.closest("[data-cogpx]")||!GXR)return;const{c,i,g}=GXR,n=c.r[i][0],x=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
   const gpx=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="${x(c.n)}" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${x(n)}</name></metadata><trk><name>${x(n)}</name><trkseg>\n${g.ln.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[2]!=null?`<ele>${p[2]}</ele>`:""}</trkpt>`).join("\n")}\n</trkseg></trk></gpx>`;
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([gpx],{type:"application/gpx+xml"}));a.download=norm(n).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)+".gpx";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)});
 sheet.addEventListener("click",e=>{if(e.target.closest("[data-trcox]"))sheet._cor=null});   // el track se queda en el mapa hasta tocar otro punto, como en las del grupo
@@ -485,7 +485,7 @@ COLX.de=p=>duenos(p).map(c=>c.n);COLX.deG=i=>duenos({i}).map(c=>c.n);
 COLX.pasan=k=>{const v=[];for(const c of CO)for(const i of ((c.pz||{})[k]||[]))v.push({c,i});return v};   // 10 nov 2026: rutas que pasan por una cumbre (las calcula build_pwa.py)
 COLX.ln=(c,i)=>lineas().then(J=>(J[c.id]||[])[i]);
 COLX.findPt=(n,lat,lon)=>{const k=norm(n);let b=-1,bd=.4;for(const x of ALL){if(!x.pp||norm(x.c)!==k)continue;const d=km({lat,lon},x);if(d<bd){bd=d;b=x.ci}}return b};
-COLX.trkOf=k=>GXC&&GXC.c===k.c&&GXC.i===k.i?{ln:GXC.g.ln,km:GXC.g.km}:null;
+COLX.trkOf=k=>GXR&&GXR.c===k.c&&GXR.i===k.i?{ln:GXR.g.ln,km:GXR.g.km}:null;
 // en la ficha de una ruta del grupo: «También en <colaborador>» con su tarjeta
 COLX.also=r=>{const v=[];for(const i of r.p||[])for(const it of PAR[i]||[])if(!v.includes(it))v.push(it);if(!v.length)return "";
   const by={};for(const it of v)(by[it.co.n] ||= []).push(it);
