@@ -189,7 +189,12 @@ setTimeout(recibidos,700);
 // 2 dic 2026: «Abrir con» en el ordenador. Si el archivo viene de WhatsApp (que lo guarda en una carpeta temporal suya),
 // a veces no se deja leer a la primera: se reintenta y, si no hay forma, se dice en vez de abrir la app sin nada.
 // Con launch_handler (manifest) los archivos llegan a la ventana que ya estaba abierta, sin abrir otra.
-if("launchQueue" in window)launchQueue.setConsumer(async p=>{if(!p.files||!p.files.length)return;const fs=[],mal=[];
+// 4 dic 2026: con «launch_handler: focus-existing» (manifest), si la app ya estaba abierta (aunque la cerraras, Android la deja en memoria)
+// un enlace de WhatsApp (track #c=, ruta #co=…) solo traía la app al frente con la página de antes y el enlace se perdía.
+// Ahora se lee la dirección del enlace (targetURL) y se abre lo que trae.
+if("launchQueue" in window)launchQueue.setConsumer(async p=>{
+  if(p.targetURL&&(!p.files||!p.files.length))try{const u=new URL(p.targetURL);if(u.hash&&u.hash.length>3&&/^#(c|co|t|t3|f|pt|r|sal|g|yo|sel)=/.test(u.hash)){if(performance.now()>8000){if(location.hash===u.hash)location.hash="";location.hash=u.hash}}   /* al arrancar en frío ya lo abre lo de siempre */}catch(e){}
+  if(!p.files||!p.files.length)return;const fs=[],mal=[];
   const lee=async h=>{let ult;for(let i=0;i<4;i++){try{const f=await h.getFile();const t=await f.text();if(t&&t.trim())return{n:f.name,t};ult=new Error("vacío")}catch(e){ult=e}await new Promise(r=>setTimeout(r,400*(i+1)))}throw ult};
   for(const h of p.files){try{fs.push(await lee(h))}catch(e){mal.push((h.name||"archivo")+": "+((e&&(e.name||e.message))||e));if(window.DIAG)DIAG.apunta("ERROR","abrir con: "+mal[mal.length-1])}}
   const ir=()=>{for(const f of fs)MPI.importText(f.t,f.n,true);if(mal.length&&!fs.length)toast("No he podido leer el archivo. Guárdalo primero en el ordenador (Descargas) y ábrelo desde ahí.")};
