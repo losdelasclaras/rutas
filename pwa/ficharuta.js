@@ -9,6 +9,11 @@
    · «Guardar track»: una copia del recorrido como track tuyo (se puede renombrar, editar y exportar). */
 (function(){
 const MPI=window.MISPUNTOS;
+// 4 dic 2026 (Berto): «📥 Mapa» junto a Seguir en la ficha de las rutas con track (solo APK): guarda el mapa de la zona del track
+// para ir sin cobertura, con el mismo guardado que Seguir (al seguirla luego lo reconoce y no lo baja otra vez)
+document.head.insertAdjacentHTML("beforeend",`<style>html:not(.apk) .fracts .frmapa{display:none!important}.fracts .frmapa{flex:.8 1 0;color:#1f6b33;border-color:#2a7a3b}</style>`);
+document.addEventListener("click",e=>{const b=e.target.closest(".frmapa");if(!b)return;e.preventDefault();e.stopPropagation();
+  const s=b.parentNode.querySelector(".frseg");if(!s)return;window.__mapaOff=true;s.click();setTimeout(()=>{window.__mapaOff=false},120000)},true);
 // 4 dic 2026: en el móvil la ficha de una ruta ocupa menos (48 % en vez de 62 %) para que el track se vea más grande y centrado encima;
 // se puede subir arrastrando o con «ver todo»
 document.head.insertAdjacentHTML("beforeend",`<style>@media(max-width:859px){#sheet:has(.fru):not(.full){max-height:48%}}</style>`);
@@ -82,7 +87,7 @@ function pinta(d){
   ${d.mk||""}
   ${dat.length?`<div class="ficha" style="grid-template-columns:repeat(${dat.length},1fr)">${dat.map(([l,v])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>`:""}
   ${d.dib?`<div class="frdib" role="note"><b>✏️ Track dibujado sobre el mapa · solo orientativo</b><p>No se grabó haciendo la ruta: se trazó después sobre el mapa y puede no coincidir con el camino real. No te fíes de él al 100 %: compáralo con el terreno, las señales y la descripción del blog.</p></div>`:""}${aviso(d.y,d.m)}
-  <div class="fracts">${d.blog?`<a class="btn primary" href="${esc(d.blog)}" target="_blank" rel="noopener">📖 Leer en el blog</a>`:""}${d.seguir?`<button class="btn ghost frseg frtrk" ${d.seguir}${t}>▶ Seguir</button>`:`<span class="frsin" title="Esta ruta no tiene track para seguirla">Sin track</span>`}${d.gTrack?`<button class="btn ghost frseg frgtpc frtrk" ${d.gTrack}${t}>〰️ Guardar track</button>`:""}</div><button class="btn ghost frmasb" data-frmas aria-expanded="false">··· Otras opciones</button>
+  <div class="fracts">${d.blog?`<a class="btn primary" href="${esc(d.blog)}" target="_blank" rel="noopener">📖 Leer en el blog</a>`:""}${d.seguir?`<button class="btn ghost frmapa" title="Guardar el mapa de la zona para ir sin cobertura">📥 Mapa</button>`:""}${d.seguir?`<button class="btn ghost frseg frtrk" ${d.seguir}${t}>▶ Seguir</button>`:`<span class="frsin" title="Esta ruta no tiene track para seguirla">Sin track</span>`}${d.gTrack?`<button class="btn ghost frseg frgtpc frtrk" ${d.gTrack}${t}>〰️ Guardar track</button>`:""}</div><button class="btn ghost frmasb" data-frmas aria-expanded="false">··· Otras opciones</button>
   <div class="frvel" data-frx hidden></div><div class="frmas" hidden><div class="ag"></div><div class="frmh"><h3>Otras opciones</h3><button class="frmx" data-frx aria-label="Cerrar">×</button></div>
     ${d.gRuta?`<button class="btn ghost" ${d.gRuta}>${gRL(d.gRutaOn)}</button>`:""}
     ${d.gTrack?`<button class="btn ghost frtrk frgtm" ${d.gTrack}${t}>〰️ <span>Guardar track<small>Copia en Mis cosas, para usar sin cobertura</small></span></button>`:""}
