@@ -1,14 +1,70 @@
-# Informe del robot · 05/12/2026 16:04
+# Informe del robot · 05/12/2026 16:32
 
-**Cambios:** mapa: 0 puntos nuevos o cambiados; drive: 1 tracks nuevos; colaborador Caleyando con Cienfuegos
+**Cambios:** foto recuperada; foto recuperada; foto recuperada; foto recuperada; mapa: 0 puntos nuevos o cambiados; fotos del mapa: 3 nuevas, 0 cambiadas, 0 quitadas; drive: 1 tracks nuevos; correcciones a mano; colaborador Caleyando con Cienfuegos; regeneración forzada
 
+- 📷 «PEÑA LOS TORNOS DESDE LA PESANCA»: foto recuperada
 - 🔎 «LOS PROFUNDOS VALLES DEL RAIGOSU (Raigosu, Cuadrazales, Forno y L'Gallu)»: sin dificultad. Texto del cuadro: «collados de la Piedriquina, cruzamos el valle de Cuadrazu, bajamos como pudimos al del Forno y volvimos por el valle de L’Gallu. Una ruta muy dura, con senderos desaparecidos y una bajada al Forno bastante comprometida. 📏 13,8 km Distancia 📈 1.150 m Desnivel acumulado 🏔️ 1.040 m Horcada sobre el valle del Forno ⚡ Muy difícil Sin sendero en varios tramos 🔄 Circular Desde Les Mestres (Laviana) 📅 Abril 2017 Fecha ⚠️ Antes de ir Buena parte del recorrido va por zonas ya poco transitadas, con senderos desaparecidos o que nunca existieron. Sin el track y experiencia en orientación, mejor no meterse.»
 - 🔎 «Pico Maoñu, Monte Moñacos y Foz de los Cubilones»: sin dificultad. Texto del cuadro: «orcada Traslasenda a Braña Nueva y bajamos por la foz de los Cubilones , un rincón sombrío y apenas pisado en el que hay que bajar por el propio cauce del arroyo. La vuelta, por la pista junto al río Infierno y sus pozas. 📏 19 km Distancia 📈 1.300 m Desnivel acumulado 🏔️ 1.429 m Maoñu ⚡ Muy Difícil Tramos sin sendero y maleza y bajada por el cauce de la foz 🔄 Circular Desde La Pesanca (405 m) 📅 2012 Publicada en noviembre ⚠️ Antes de ir Monte privado: el monte que va del Maoñu hasta pasar la cresta de Los Tornos, en la vertiente que cae hacia el río Infierno, es de uso privado y está prohibido»
+- 🔎 «PUENTE LA VIDRE - CUETO LAS VACAS - CUETO CARRASPION Y FOZ DEL RUBÓ  (PARTE 2)»: sin dificultad. Texto del cuadro: « la majada de Sobreviña , la Cueva Negra y la Foz del Rubó , con su senda tallada en la roca, el Pontigo y la senda del Gato de vuelta al puente La Vidre. La subida la contamos en la primera parte . 📏 17 km Circular completa (partes 1 y 2) 📈 1.350 m Desnivel 🏞️ 900 m Majada de Tamandón 🌉 180 m Pontigo Rubó 🔄 Circular Desde el puente La Vidre (Trescares) 📅 Julio 2014 11 de julio ⬅️ Volver a la parte 1 🌄 Esta segunda parte deja atrás las cumbres y se mete de lleno en el valle del Rubó , desde su cabecera hasta su desembocadura en el Cares. Es el tramo más salvaje del día: majadas olvidadas, cana»
+- ✏️ «Pico Pienzu por la Mayá Espineres, Los Vasos y El Potril (Sueve)»: completado dif = Media
+- 📷 «Ruta de las Brañas Alleranas (PR-AS 30) desde Felechosa»: foto recuperada
+- ✏️ «Ruta de las Brañas Alleranas (PR-AS 30) desde Felechosa»: completado dif = Media
+- 📷 «Gradura por la Senda L’Gabitu, L’Arcu y la cueva de Cuafurada»: foto recuperada
+- ✏️ «Gradura por la Senda L’Gabitu, L’Arcu y la cueva de Cuafurada»: completado dif = Alta
+- 🔎 «Pico Yordas o Burín desde Liegos por el hayedo de Tendeña»: sin distancia. Texto del cuadro: «la montaña de Riaño: el Yordas o Pico Burín (1.964 m), desde el valle de San Pelayo, en Liegos , por el hayedo de Tendeña, la majada Bahulloso y la collada Burín, con el embalse de Riaño a los pies. 📏 12 / 18 km Corta / completa desde Liegos 📈 950 m Desnivel acumulado 🏔️ 1.964 m Yordas o Pico Burín ⚡ Moderada Sendero muy marcado 🔄 Circular Valle de San Pelayo 📍 Liegos (León) ↗ 📅 Mayo de 2021 🌿 Mayo, junio y finales de octubre o principios de noviembre 🚰 Liegos, fuente la Tejal y majada Burín 👨‍👩‍👧 Con niños, teniendo en cuenta el desnivel Hoy os propongo un clásico de la montaña de Riaño : un »
+- ✏️ «Pico Yordas o Burín desde Liegos por el hayedo de Tendeña»: completado dif = Moderada
+- ✏️ «Peña Negra y Michu por las brañas de Saliencia y la foz de la Güergola»: completado dif = Media
+- 🔎 «Ruta de las Brañas Teverganas (PR AS-104) desde Barrio, con variante por Carroceda»: sin distancia. Texto del cuadro: «rga) entre Teverga y Somiedo por el PR AS-104: la Cuendia Negra y el Paso Malu, las brañas de las Segadas, l'Aguil, La Mesa y Fonfría , y vuelta por una variante fuera del PR por el viejo camino de Carroceda. 📏 15–16 km Según la variante 📈 800–900 m Desnivel acumulado ⏱️ 5 h 30 – 6 h 30 Según ritmo y paradas ⚡ Moderada Sobre todo con la variante 🔄 Circular Barrio · 755 m 📍 Barrio (Teverga) ↗ 📅 Mayo de 2021 🌿 Todo el año 🚰 Torce, l'Aguil, La Mesa y Fonfría (según estiaje) 👨‍👩‍👧 Con niños, bajando por la pista de Fonfría Una ruta imprescindible entre Teverga y Somiedo que enlaza algunas de las b»
+- ✏️ «Ruta de las Brañas Teverganas (PR AS-104) desde Barrio, con variante por Carroceda»: completado dif = Moderada
+- ✏️ «Ermita de San Lorenzo y Faedo de Ciñera desde Villasimpliz»: completado dif = Fácil
+- ✏️ «Portillón de Benasque, Salvaguardia y Tuc de Escaleta desde el Hospital de Benasque»: completado dif = Moderada
+- ✏️ «Travesía a Jermoso (día 2): Torre de la Palanca y bajada a Cordiñanes por el Argayo Congosto»: completado dif = Media
+- ✏️ «Travesía a Jermoso (día 1): de Valcabao a Collado Jermoso por la Padiorna»: completado dif = Media
+- ✏️ «Travesía por los valles de Remuñé y Literola, bajo el Perdiguero (Benasque)»: completado dif = Moderada
+- ✏️ «: Ranchón y Huertos del Diablo por la Muezca la Cigacha, desde Bueida (Quirós)»: completado dif = Alta
+- ✏️ «Otoño en el bosque de Moñacos: circular desde La Pesanca hasta la Majada Felguerina»: completado dif = Media
+- ✏️ «Ruta costera por Coaña: de Foxos al faro de San Agustín, Ortiguera y Torbás»: completado dif = Fácil
+- ✏️ «Pico la Xamoca, Les Llombes y La Carba desde Campiellos (PR-AS 123)»: completado dif = Media
+- ✏️ «De  Playa de Torbas a Playa de Porcía (travesía).»: completado dif = Fácil
+- ✏️ «Brañavalera por la cresta de Peña Chago desde Vache (valle de Zureda)»: completado dif = Media
+- ✏️ «Peña Melera y Los Pandos desde Felechosa, con bajada por las Foces del Pino»: completado dif = Media
+- ✏️ «Banduxu por el camín vieyu de la foz de Valmoru: circular desde la Senda del Oso»: completado dif = Media
+- ✏️ «Puertos de Marabio y Pico Tórzanu desde Banduxu por el Camín Francés»: completado dif = Media
+- ✏️ «Abedulón y Peña Chana: dos cumbres escondidas de Ubiña desde Tuiza»: completado dif = Media
+- ✏️ «Pico Pienzu y Mirueño desde Cofiño por la vertiente sur del Sueve»: completado dif = Media
+- ✏️ «CASCADA AGUAS BLANCAS DESDE POSADA DE RENGOS»: completado km = 3
+- ✏️ «CASCADA AGUAS BLANCAS DESDE POSADA DE RENGOS»: completado dif = Muy fácil
+- ✏️ «Bosque de Moal, Peña Muncó y Oubachu: circular ampliada del PR-AS 132»: completado dif = Media
+- ✏️ «Teso Mular y lagunas de Sisterna: circular desde Tablado (Degaña)»: completado dif = Media
+- ✏️ «Moncuevo,Pelitrón y Champaza desde Bermiego»: completado dif = Media
+- ✏️ «Los Castillines por la Senda de las Merinas: de La Cubilla a Tuiza»: completado dif = Media-alta
+- 🔎 «Torre de la Párdida desde Pandébano»: sin dificultad. Texto del cuadro: «rdida (2.596 m), en el Macizo Central de Picos de Europa, desde Pandébano por la Vega de Urriellu y la Brecha de los Cazadores . Sin trepadas, pero larga y de alta montaña, con unas vistas de las mejores de los Urrieles. 📏 20 km Distancia 📈 +1.650 m Desnivel ⏱️ 8 h 30 min Tiempo total 🏔️ 2.596 m Torre de la Párdida ⚠️ Exigente Sin trepadas ↔️ Ida y vuelta Desde Pandébano 📍 Collado de Pandébano (Cabrales) ↗ 🗺️ Picos de Europa · Macizo Central 📅 Julio de 2022 💧 Agua en La Terenosa y en el refugio de Urriellu 🏔️ Los tres hitos del día Vega de Urriellu Al pie del Picu El Naranjo de Bulnes dominand»
+- ✏️ «Ruta de la Marmota (día 2)  De Refugio Respomuso a Pont d Spagne»: completado dif = Media
+- ✏️ «RUTA DE LA MARMOTA (día 3): PETIT VIGNEMALE»: completado dif = Alta
+- ✏️ «Brañas de Cuevas, Navariegas y Cascada del Xiblu desde Focella»: completado dif = Media
+- ✏️ «Sierra del Crespón y Pico Fueyo desde Villamorey: el canal del agua de Gijón (PR-AS 121)»: completado dif = Media
+- ✏️ «En torno al Cabo Vidio»: completado dif = Fácil
+- ✏️ «Lago del Valle (invernal)»: completado dif = Fácil
+- ✏️ «La Peña Serandi por las Foces de Las Xanas y los Picarós»: completado dif = Moderada
+- ✏️ «Circular al Aguión (Techo de Salas)»: completado dif = Fácil
+- ✏️ «Peña Tromeo desde la Braña Tuiza  (Raquetas)»: completado dif = Fácil
+- 📷 «Braña Vicenturo y Pico Sobrepena desde Marabio  (raquetas)»: foto recuperada
+- ✏️ «Braña Vicenturo y Pico Sobrepena desde Marabio  (raquetas)»: completado dif = Fácil
+- ✏️ « Foz de los Calderones y picos la Portilla y Machaos»: completado dif = Moderada
+- ✏️ « Cabeza Pandescura y Foz del Casaño por la Canal de la Llucia»: completado dif = Moderada
+- ✏️ «Cuiña y El Campanario desde Tejedo de Ancares»: completado dif = Alta
+- ✏️ «Pico Miravalles desde Balouta»: completado dif = Media
+- ✏️ «Circular al Tiatordos desde Taranes»: completado dif = Alta
+- ✏️ «El Cirbanal desde Caldas de Luna»: completado dif = Media
+- ✏️ «Maoñu y Moñacos desde la Pesanca por la Horcada del Canalón»: completado dif = Media
+- ✏️ «Almagrera, La Mesa y La Tesa desde el Puerto de la Cubilla»: completado dif = Media
 - Blog: sin entradas nuevas.
 - 🗺️ Mapa: 714 puntos (0 nuevos o movidos, 0 quitados).
-- Fotos de tu mapa: 319, sin cambios.
-- 🧵 Track nuevo en Drive: «PeñaCrespa-Moñacos(modificado)(2).gpx»
-- Correcciones a mano: 170 (sin cambios).
+- 📷 Foto nueva en tu mapa: «La Foz de Nozalín»
+- 📷 Foto nueva en tu mapa: «Peña Riegos (1.389 m.)»
+- 📷 Foto nueva en tu mapa: «Pasá La Ensellá (895 m.)»
+- 🧵 Track nuevo en Drive: «RIEGOS.gpx»
+- ✏️ Correcciones a mano: 171 en total · 1 nuevas o cambiadas
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -41,5 +97,6 @@
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
 -    FEMPA: 4 entradas en su canal; agenda con enlaces
 - 📅 Salidas de la web de FEMPA: 1 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 2ª Prueba Copa Asturias de Escalada One Move; 3ª Prueba Copa Asturias de Escalada El Roko
-- ✅ Ruta nueva en la app: «PEÑA LOS TORNOS DESDE LA PESANCA» · con track · sin foto
-- App regenerada: 392 rutas, 201 con track.
+- 🧵 Track añadido a «Peña Riegos desde Caleao» (15.5 km, +820 m)
+- 🧵 Track añadido a «PEÑA RIEGOS» (14.3 km, +1200 m)
+- App regenerada: 392 rutas, 203 con track.
