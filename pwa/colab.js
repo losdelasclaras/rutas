@@ -420,15 +420,23 @@ COLX.rutasCo=()=>ALL.filter(x=>x.rr!=null);
 /* 📤 Compartir una ruta de un colaborador: texto con nombre, km, desnivel y de quién es + enlace que la abre en la app */
 sheet.addEventListener("click",async e=>{if(!e.target.closest("[data-coshare]")||!sheet._cor)return;const{c,i}=sheet._cor,r=c.r[i];
   const deN=(/(\d[\d.]*)/.exec(r[4])||[])[1],nums=[r[3],deN?"+"+deN+" m":""].filter(Boolean).join(" · ");
-  const url=APPURL+"#co="+c.id+"!"+encodeURIComponent(norm(r[0]).slice(0,90)),title=r[0];
-  const text="🏔️ "+r[0]+(nums?" · "+nums:"")+"\nRuta de "+c.n+(r[7]?"\n📖 "+r[7]:"")+"\n🗺 Ábrela en la app de Los de las Claras:";
+  // 5 dic 2026: el nombre va solo con letras, números y guiones (sin %20, %7C…): algunos móviles y WhatsApp estropeaban el enlace
+  const url=APPURL+"#co="+c.id+"!"+slugEnl(r[0]).slice(0,80),title=r[0];
+  const text="🏔️ "+r[0]+(nums?" · "+nums:"")+"\nRuta de "+c.n+(r[7]?"\n📖 "+r[7]:"")+"\n🗺 Ábrela en Andariega:";
   try{if(navigator.share){await navigator.share({title,text,url});return}}catch(er){if(er&&er.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text+"\n"+url);toast("Enlace copiado. Pégalo en WhatsApp.")}catch(er){window.open("https://wa.me/?text="+encodeURIComponent(text+"\n"+url),"_blank","noopener")}});
 /* abrir un enlace compartido #co=<colaborador>!<nombre de la ruta> */
-function abrirEnlaceCo(){const h=location.hash||"";if(!h.startsWith("#co="))return;const raw=h.slice(4),k=raw.indexOf("!");if(k<0)return;
-  const id=raw.slice(0,k),nm=decodeURIComponent(raw.slice(k+1));try{history.replaceState(null,"",location.pathname+location.search)}catch(er){}
-  const c=CO.find(x=>x.id===id),i=c&&c.r?c.r.findIndex(r=>norm(r[0]).slice(0,90)===nm):-1;
-  if(i<0){toast("No encuentro esa ruta en la app");return}
+function slugEnl(t){return norm(String(t||"")).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+// 5 dic 2026: se compara sin espacios ni signos (vale para los enlaces viejos con %20 y los nuevos con guiones), deshaciendo la
+// codificación aunque venga doble, y si el nombre llega cortado se busca la ruta que empieza igual. Si aun así no aparece, se avisa al administrador (🐞 Fallos)
+function abrirEnlaceCo(){const h=location.hash||"";if(!/^#co=/i.test(h))return;let raw=h.slice(4);
+  for(let n=0;n<3&&/%[0-9a-f]{2}/i.test(raw);n++)try{raw=decodeURIComponent(raw)}catch(er){break}
+  const k=raw.search(/[!|]/);if(k<0)return;
+  const id=raw.slice(0,k).trim().toLowerCase(),q=slugEnl(raw.slice(k+1)).replace(/-/g,"");try{history.replaceState(null,"",location.pathname+location.search)}catch(er){}
+  const c=CO.find(x=>x.id===id);let i=-1;
+  if(c&&c.r&&q){const S=c.r.map(r=>slugEnl(r[0]).replace(/-/g,""));i=S.findIndex(x=>x===q||x.slice(0,q.length)===q&&q.length>=70);
+    if(i<0&&q.length>=10){let best=-1,bl=0;S.forEach((x,j)=>{if(x.startsWith(q)||q.startsWith(x)){const l=Math.min(x.length,q.length);if(l>bl){bl=l;best=j}}});i=best}}
+  if(i<0){toast("No encuentro esa ruta en la app");if(window.DIAG&&DIAG.envia)DIAG.envia("enlace","no encuentro la ruta del enlace","#co="+h.slice(4,160),"colaboradores: "+CO.map(x=>x.id+":"+(x.r?x.r.length:"-")).join(" "));return}
   if(typeof ovCloseAll==="function")ovCloseAll();if(typeof showView==="function")showView("mapa");setTimeout(()=>verR(c,i),300)}
 addEventListener("hashchange",abrirEnlaceCo);setTimeout(abrirEnlaceCo,400);
 COLX.rut=()=>RUT;
