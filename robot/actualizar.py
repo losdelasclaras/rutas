@@ -96,8 +96,9 @@ def ficha(c):
         t = txt(p)
         if len(t) > 60 and not re.match(r'(Ficha|Distancia|Desnivel)', t):
             o['desc'] = t[:400]; break
-    m = re.search(r'<img\b[^>]*\bsrc="(https://[^"]+)"', c)
-    if m: o['img'] = html.unescape(m.group(1))
+    # 5 dic 2026: las entradas antiguas (2009-2012) tienen las fotos con «http://»: antes solo se cogían las «https://» y se quedaban sin foto
+    m = re.search(r'<img\b[^>]*\bsrc="(https?://[^"]+)"', c)
+    if m: o['img'] = re.sub(r'^http://', 'https://', html.unescape(m.group(1)))
     o['ficha'] = bool(re.search(r'ruta-datos|ca-ficha', c))
     return o
 
@@ -118,7 +119,19 @@ def foto(url, n):
 def blog():
     B = json.load(open(APP + 'blog.json')); idx = {p['u']: i for i, p in enumerate(B)}
     ns = {'a': 'http://www.w3.org/2005/Atom'}
-    root = ET.fromstring(get(CFG['blog'] + '/feeds/posts/default?orderby=updated&max-results=40').encode('utf-8'))
+    # 5 dic 2026: con el archivo robot/repasar-fotos se leen todas las entradas (una vez) para sacar las fotos que faltan
+    rep = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'repasar-fotos'))
+    root = ET.fromstring(get(CFG['blog'] + '/feeds/posts/default?orderby=updated&max-results=' + ('150' if rep else '40')).encode('utf-8'))
+    if rep:   # Blogger da como mucho 150 por página: se piden las siguientes y se juntan
+        for st in (151, 301, 451):
+            try:
+                r2 = ET.fromstring(get(CFG['blog'] + f'/feeds/posts/default?orderby=updated&max-results=150&start-index={st}').encode('utf-8'))
+                es = r2.findall('{http://www.w3.org/2005/Atom}entry')
+                for e2 in es: root.append(e2)
+                if len(es) < 150: break
+            except Exception as ex: log(f'   ⚠ repasar fotos, página {st}: {ex}'); break
+        try: os.remove(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'repasar-fotos'))
+        except Exception: pass
     nuevas = renov = 0
     for e in root.findall('a:entry', ns):
         url = next((l.get('href') for l in e.findall('a:link', ns) if l.get('rel') == 'alternate'), None)
