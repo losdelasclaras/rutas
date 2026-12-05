@@ -1,6 +1,6 @@
-# Informe del robot · 05/12/2026 11:10
+# Informe del robot · 05/12/2026 13:16
 
-**Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos; regeneración forzada
+**Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
 
 - 🔎 «LOS PROFUNDOS VALLES DEL RAIGOSU (Raigosu, Cuadrazales, Forno y L'Gallu)»: sin dificultad. Texto del cuadro: «collados de la Piedriquina, cruzamos el valle de Cuadrazu, bajamos como pudimos al del Forno y volvimos por el valle de L’Gallu. Una ruta muy dura, con senderos desaparecidos y una bajada al Forno bastante comprometida. 📏 13,8 km Distancia 📈 1.150 m Desnivel acumulado 🏔️ 1.040 m Horcada sobre el valle del Forno ⚡ Muy difícil Sin sendero en varios tramos 🔄 Circular Desde Les Mestres (Laviana) 📅 Abril 2017 Fecha ⚠️ Antes de ir Buena parte del recorrido va por zonas ya poco transitadas, con senderos desaparecidos o que nunca existieron. Sin el track y experiencia en orientación, mejor no meterse.»
 - 🔎 «Pico Maoñu, Monte Moñacos y Foz de los Cubilones»: sin dificultad. Texto del cuadro: «orcada Traslasenda a Braña Nueva y bajamos por la foz de los Cubilones , un rincón sombrío y apenas pisado en el que hay que bajar por el propio cauce del arroyo. La vuelta, por la pista junto al río Infierno y sus pozas. 📏 19 km Distancia 📈 1.300 m Desnivel acumulado 🏔️ 1.429 m Maoñu ⚡ Muy Difícil Tramos sin sendero y maleza y bajada por el cauce de la foz 🔄 Circular Desde La Pesanca (405 m) 📅 2012 Publicada en noviembre ⚠️ Antes de ir Monte privado: el monte que va del Maoñu hasta pasar la cresta de Los Tornos, en la vertiente que cae hacia el río Infierno, es de uso privado y está prohibido»
