@@ -1,13 +1,13 @@
-# Informe del robot · 05/12/2026 15:42
+# Informe del robot · 05/12/2026 16:04
 
-**Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
+**Cambios:** mapa: 0 puntos nuevos o cambiados; drive: 1 tracks nuevos; colaborador Caleyando con Cienfuegos
 
 - 🔎 «LOS PROFUNDOS VALLES DEL RAIGOSU (Raigosu, Cuadrazales, Forno y L'Gallu)»: sin dificultad. Texto del cuadro: «collados de la Piedriquina, cruzamos el valle de Cuadrazu, bajamos como pudimos al del Forno y volvimos por el valle de L’Gallu. Una ruta muy dura, con senderos desaparecidos y una bajada al Forno bastante comprometida. 📏 13,8 km Distancia 📈 1.150 m Desnivel acumulado 🏔️ 1.040 m Horcada sobre el valle del Forno ⚡ Muy difícil Sin sendero en varios tramos 🔄 Circular Desde Les Mestres (Laviana) 📅 Abril 2017 Fecha ⚠️ Antes de ir Buena parte del recorrido va por zonas ya poco transitadas, con senderos desaparecidos o que nunca existieron. Sin el track y experiencia en orientación, mejor no meterse.»
 - 🔎 «Pico Maoñu, Monte Moñacos y Foz de los Cubilones»: sin dificultad. Texto del cuadro: «orcada Traslasenda a Braña Nueva y bajamos por la foz de los Cubilones , un rincón sombrío y apenas pisado en el que hay que bajar por el propio cauce del arroyo. La vuelta, por la pista junto al río Infierno y sus pozas. 📏 19 km Distancia 📈 1.300 m Desnivel acumulado 🏔️ 1.429 m Maoñu ⚡ Muy Difícil Tramos sin sendero y maleza y bajada por el cauce de la foz 🔄 Circular Desde La Pesanca (405 m) 📅 2012 Publicada en noviembre ⚠️ Antes de ir Monte privado: el monte que va del Maoñu hasta pasar la cresta de Los Tornos, en la vertiente que cae hacia el río Infierno, es de uso privado y está prohibido»
 - Blog: sin entradas nuevas.
 - 🗺️ Mapa: 714 puntos (0 nuevos o movidos, 0 quitados).
 - Fotos de tu mapa: 319, sin cambios.
-- Drive: sin tracks nuevos.
+- 🧵 Track nuevo en Drive: «PeñaCrespa-Moñacos(modificado)(2).gpx»
 - Correcciones a mano: 170 (sin cambios).
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
@@ -35,13 +35,11 @@
 - 🔗 Tracks de Drive de Caleyando con Cienfuegos sin entrada de blog (1): sierras-del-naranco-y-llubrio-de-puente-vieyu-a-puente-galle
 - ⛰ Caleyando con Cienfuegos: 623 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 13 rutas con corrección a mano
-- 📷 Fotos de rutas de Caleyando con Cienfuegos (de su blog): 0 nuevas, 421 en total, 1 sin foto
-- 📷 Fotos de Caleyando con Cienfuegos (de su blog): 0 nuevas, 1 sin foto
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 657 de 700 puntos con datos de su entrada, 1 no han respondido
-- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (421 de 422 con fecha); su blog no responde (1 fallos).
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 809 puntos, 422 tracks.
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
 -    FEMPA: 4 entradas en su canal; agenda con enlaces
 - 📅 Salidas de la web de FEMPA: 1 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 2ª Prueba Copa Asturias de Escalada One Move; 3ª Prueba Copa Asturias de Escalada El Roko
-- App regenerada: 391 rutas, 200 con track.
+- ✅ Ruta nueva en la app: «PEÑA LOS TORNOS DESDE LA PESANCA» · con track · sin foto
+- App regenerada: 392 rutas, 201 con track.
