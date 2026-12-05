@@ -1,4 +1,4 @@
-# Informe del robot · 05/12/2026 13:16
+# Informe del robot · 05/12/2026 15:42
 
 **Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
 
@@ -23,7 +23,7 @@
 - 📝 Blog de Camudando'l camín: 2 rutas emparejadas con su entrada (110 de 110 con enlace al blog; índice con 810 entradas).
 - Colaborador «Camudando'l camín»: sin cambios.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (106), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 1.9 min)
+-    (72 peticiones a su web en 1.8 min)
 - 🐾 Gata con botas: 270 entradas en sus zonas, 238 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
