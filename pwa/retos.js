@@ -69,6 +69,12 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .rtfil button{border:1px solid var(--edge);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .rtfil button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .rtit{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--edge)}
+.rtpos{flex:none;min-width:40px;height:36px;border:1.5px solid var(--edge);border-radius:9px;background:var(--paper);color:var(--ink);font:800 15px system-ui;cursor:pointer;padding:0 4px}
+input.rtpos{width:58px;text-align:center;border-color:#c3262e}
+.rtar{flex:none;width:34px;height:36px;border:1.5px solid var(--edge);border-radius:9px;background:var(--paper);color:var(--ink);font-size:13px;cursor:pointer;padding:0}
+.rtar:disabled{opacity:.3;cursor:default}
+.rtit.rtluz{background:#fff3b0;transition:background 1.2s}
+.rtnum{flex:none;min-width:26px;color:var(--muted);font:700 13.5px system-ui;text-align:right}
 .rtck{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--edge);background:var(--card);color:var(--muted);font-size:22px;font-weight:900;cursor:pointer}
 .rtit.ok .rtck{background:#2e7d4f;border-color:#2e7d4f;color:#fff}
 .rtck:disabled{opacity:.4;cursor:default}
@@ -295,7 +301,7 @@ function pintaReto(R){const n=prog(R),st=estado(R),H=hitos(R.tot),L=lo(R.id),u=u
     :`<p>Apúntate para salir en la lista de participantes y poder subir una foto de cada cumbre.${u?"":" Hace falta entrar con Google."}</p><div class="rw"><button class="rtb pri" data-rtjoin>🙋 Apuntarme al reto</button></div>`}</div>
   <div class="subtabs" style="grid-template-columns:repeat(2,1fr)"><button role="tab" data-rtsub="cum" aria-selected="${SUB==="cum"}"><span class="i">⛰️</span><span>${R.u==="concejos"?"Cumbres":"Lista"}</span><small>${R.items.length}</small></button><button role="tab" data-rtsub="gente" aria-selected="${SUB==="gente"}"><span class="i">👥</span><span>Participantes</span><small>${PART[R.id]?part.length:"…"}</small></button></div>
   ${SUB==="cum"?`<div class="rtfil">${[["todas","Todas"],["hechas","✓ Hechas"],["pend","Me faltan"]].map(([k,t])=>`<button data-rtfil="${k}" aria-pressed="${FIL===k}">${t}</button>`).join("")}</div>
-    ${its.map(it=>`<div class="rtit${hecho(R,it)?" ok":""}"><button class="rtck" data-rtck="${esc(it.id)}" aria-label="Hecha"${!st.on&&fechas?" disabled":""}>✓</button>
+    ${its.map(it=>`<div class="rtit${hecho(R,it)?" ok":""}">${R.raw?`<span class="rtnum">${R.items.indexOf(it)+1}</span>`:""}<button class="rtck" data-rtck="${esc(it.id)}" aria-label="Hecha"${!st.on&&fechas?" disabled":""}>✓</button>
       <button class="rtinfo" data-rtit="${esc(it.id)}"><b>${esc(it.n)}</b><small>${[it.sub,it.a?it.a+" m":""].filter(Boolean).map(esc).join(" · ")}</small></button><span class="rtn">${cuenta[it.id]?"👥 "+cuenta[it.id]:""}</span>${fot[it.id]?`<button class="rtfo rtmini" data-rtfo="${esc(it.id)}" data-rtver1 aria-label="Ver fotos" title="Ver las fotos"><img src="${esc(fot[it.id].m)}" alt="">${fot[it.id].n>1?`<i>${fot[it.id].n}</i>`:""}</button>`:`<button class="rtfo" data-rtfo="${esc(it.id)}" aria-label="Foto" title="Subir o ver fotos" style="flex:none;border:0;background:none;font-size:20px;padding:4px 6px;cursor:pointer;${hecho(R,it)?"":"opacity:.45"}">📷</button>`}</div>`).join("")||`<p class="rtvacio">Nada por aquí.</p>`}`
   :`${!PART[R.id]?`<p class="rtvacio">Cargando…</p>`:part.length?part.map((p,i)=>`<div class="rtpe" data-rtpe="${i}"><span class="pos">${i+1}</span>${mejor(R,p.n||0)||`<span style="width:30px"></span>`}<span class="nm"><b>${esc(p.nom||"Sin nombre")}${p.comp?" 🏆":""}</b><small>${p.n||0} de ${R.tot} ${esc(R.u)}${Object.keys(p.v||{}).length?` · ✔ ${Object.keys(p.v).length} con track`:""}</small></span>${esAdm()?`<button class="rtb sm" data-rtdel="${esc(p.u||"")}" title="Quitar de la lista (administrador)" style="margin-left:auto;flex:none">🗑</button>`:""}</div>`).join("")
     :`<p class="rtvacio">${PART[R.id].err?"Sin conexión: no se puede ver quién participa.":"Todavía no se ha apuntado nadie. ¡Sé el primero!"}</p>`}`}
@@ -378,6 +384,11 @@ function fuentes(){const v=[];
   return v}
 const nomCo=()=>{try{const x=EDI.co&&window.COLX&&COLX.todo?COLX.todo().find(y=>y.co&&y.co.id===EDI.co):null;return x?x.co.n:""}catch(_){return""}};
 function editar(r){ED=r?JSON.parse(JSON.stringify(r)):{id:"",n:"",e:"🏆",d:"",org:esAdm()?"":nomCo(),ini:"",fin:"",prem:"",activo:false,it:[]};ED._fe=!!(ED.ini||ED.fin);pintaEd()}
+/* 6 dic 2026: cambiar el orden de las cumbres de un reto (número o ▲▼). El progreso va por cumbre, no por puesto. */
+function moverEd(i,j,centrar){const L=ED.it;j=Math.max(0,Math.min(L.length-1,j));if(i===j||!L[i])return;leeEd();
+  const sc=dlg.scrollTop,[x]=L.splice(i,1);L.splice(j,0,x);pintaEd();dlg.scrollTop=sc;
+  const f=dlg.querySelector(`[data-edfila="${j}"]`);if(f){if(centrar)f.scrollIntoView({block:"center"});f.classList.add("rtluz");setTimeout(()=>f.classList.remove("rtluz"),900)}
+  if(centrar)toast(`«${x.n}» al puesto ${j+1}`)}
 function pintaEd(){const r=ED,fe=!!r._fe;
   abreDlg(`<div class="hd"><h3>${r.id?"Editar reto":"Reto nuevo"}</h3><button class="x" data-rtx aria-label="Cerrar">×</button></div>
   <label>Nombre</label><input type="text" data-ed="n" value="${esc(r.n)}" maxlength="60" placeholder="Reto de la Federación 2027">
@@ -388,7 +399,8 @@ function pintaEd(){const r=ED,fe=!!r._fe;
   <label>Tipo</label><select data-edtipo><option value="perm"${fe?"":" selected"}>Permanente</option><option value="fechas"${fe?" selected":""}>Con fechas (anual, temporal…)</option></select>
   ${fe?`<label>Empieza</label><input type="date" data-ed="ini" value="${esc(r.ini)}"><label>Termina</label><input type="date" data-ed="fin" value="${esc(r.fin)}">`:""}
   <label>Cumbres y lugares (${r.it.length})</label>
-  <div>${r.it.map((x,i)=>`<div class="rtit"><span class="rtinfo"><b>${esc(x.n)}</b><small>${esc(x.s||"")}</small></span><button class="rtb sm" data-edq="${i}">✕</button></div>`).join("")||`<p style="color:var(--muted);margin:0">Busca abajo y toca para añadir.</p>`}</div>
+  ${r.it.length>1?`<p style="margin:0 0 6px;font-size:13.5px;color:var(--muted)">Para cambiar el orden: toca el número y escribe el puesto nuevo, o usa ▲ ▼.</p>`:""}
+  <div>${r.it.map((x,i)=>`<div class="rtit" data-edfila="${i}"><button class="rtpos" data-edpos="${i}" aria-label="Puesto ${i+1}: cambiar">${i+1}</button><span class="rtinfo"><b>${esc(x.n)}</b><small>${esc(x.s||"")}</small></span>${r.it.length>1?`<button class="rtar" data-edmv="${i}:-1" aria-label="Subir"${i?"":" disabled"}>▲</button><button class="rtar" data-edmv="${i}:1" aria-label="Bajar"${i<r.it.length-1?"":" disabled"}>▼</button>`:""}<button class="rtb sm" data-edq="${i}">✕</button></div>`).join("")||`<p style="color:var(--muted);margin:0">Busca abajo y toca para añadir.</p>`}</div>
   <input type="search" data-edbus placeholder="Buscar una cumbre o un lugar…" style="margin-top:8px"><div class="rtsel" data-edres hidden></div>
   ${r._nv?nuevaHtml(r._nv):`<p style="margin:10px 0 0"><button class="rtb" data-ednv>＋ Cumbre o lugar nuevo (que no está en la app)</button></p>`}
   ${r.activo===false?`<p style="margin:16px 0 0;font-size:14px;color:var(--muted)">📝 Puedes guardarlo como borrador y seguir otro día: ${esAdm()?"solo lo veis los administradores":"solo lo ves tú (y los administradores)"} hasta que lo publiques.</p>`:""}
@@ -471,6 +483,9 @@ dlg.addEventListener("click",e=>{const t=e.target;let b;
     if(b=t.closest("[data-rtver]")){verFoto(+b.dataset.rtver);return}}
   if(ED){
     if(b=t.closest("[data-edadd]")){leeEd();const x=EDRES[+b.dataset.edadd];if(x){ED.it.push(Object.assign({id:slug(x.t+"-"+x.n)},x));pintaEd();const s=dlg.querySelector("[data-edbus]");if(s)s.focus()}return}
+    if(b=t.closest("[data-edmv]")){const[i,d]=b.dataset.edmv.split(":").map(Number);moverEd(i,i+d);return}
+    if(b=t.closest("button[data-edpos]")){const i=+b.dataset.edpos,n=document.createElement("input");n.type="number";n.inputMode="numeric";n.min=1;n.max=ED.it.length;
+      n.className="rtpos";n.value=i+1;n.dataset.edpin=i;b.replaceWith(n);n.focus();n.select();return}
     if(b=t.closest("[data-edq]")){leeEd();ED.it.splice(+b.dataset.edq,1);pintaEd();return}
     if(t.closest("[data-ednv]")){leeEd();ED._nv={t:"c"};pintaEd();setTimeout(()=>{const f=dlg.querySelector(".rtnv input");if(f){f.scrollIntoView({block:"center"});f.focus()}},80);return}
     if(t.closest("[data-nvno]")){leeEd();delete ED._nv;pintaEd();return}
@@ -486,6 +501,10 @@ dlg.addEventListener("click",e=>{const t=e.target;let b;
     if(b=t.closest("[data-edok]")){guardaEd(b.dataset.edok);return}
     if(t.closest("[data-edborra]")){borraEd();return}}});
 dlg.addEventListener("input",e=>{if(e.target.matches("[data-edbus]"))buscaEd(e.target.value)});
+const posOk=e=>{const n=e.target;if(!n.matches||!n.matches("input[data-edpin]")||n._hecho||!ED)return;n._hecho=1;const i=+n.dataset.edpin,j=parseInt(n.value,10);
+  if(j>0&&j-1!==i)moverEd(i,j-1,true);else{const sc=dlg.scrollTop;pintaEd();dlg.scrollTop=sc}};
+dlg.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input[data-edpin]")){e.preventDefault();posOk(e)}});
+dlg.addEventListener("focusout",posOk);
 dlg.addEventListener("change",e=>{if(!e.target.matches("[data-nvpega]")||!ED||!ED._nv)return;const tx=e.target.value.trim();if(!tx)return;
   const p=window.ENLACES&&ENLACES.punto?ENLACES.punto(tx):(m=>m?[+m[1],+m[2]]:null)(/(-?\d{1,2}\.\d+)\s*[,;]\s*(-?\d{1,3}\.\d+)/.exec(tx));
   if(!p||!enSitio(p[0],p[1])){toast(/goo\.gl|omaps\.app|ge0\.me/.test(tx)?"No puedo leer ese enlace corto. En Google Maps, mantén pulsado el punto y copia las coordenadas (43.1234, -5.6789).":"No entiendo esas coordenadas. Ejemplo: 43.1234, -5.6789");return}
