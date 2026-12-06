@@ -28,8 +28,16 @@ jobs:
           mkdir -p apk && cp LdC-Rutas.apk apk/
           git config user.name "Los de las Claras"; git config user.email "losdelasclaras@users.noreply.github.com"
           git add -f apk/LdC-Rutas.apk && git commit -m "APK compilado ${{ github.run_number }} [apk] [skip ci]" && git push
+      - name: PRUEBA (6 dic 2026) · si el mensaje lleva [prueba], se publica aparte como LdC-Rutas-prueba.apk y no se avisa a nadie
+        if: "contains(github.event.head_commit.message, '[prueba]') && !contains(github.event.head_commit.message, '[apk]')"
+        run: |
+          git config --global user.name "Los de las Claras"; git config --global user.email "losdelasclaras@users.noreply.github.com"
+          git clone --depth 1 -b main https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} webp
+          cp LdC-Rutas.apk webp/LdC-Rutas-prueba.apk
+          cd webp && git add LdC-Rutas-prueba.apk && git commit -qm "App Android: APK de PRUEBA ${{ github.run_number }} [skip ci]" && git pull -q --rebase origin main && git push -q origin HEAD:main
+          curl -s -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/${{ github.repository }}/pages/builds || true
       - name: Publicar en la web (rutas/LdC-Rutas.apk)
-        if: "!contains(github.event.head_commit.message, '[apk]')"
+        if: "!contains(github.event.head_commit.message, '[apk]') && !contains(github.event.head_commit.message, '[prueba]')"
         run: |
           git config --global user.name "Los de las Claras"; git config --global user.email "losdelasclaras@users.noreply.github.com"
           git clone --depth 1 -b main https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} web
@@ -37,6 +45,7 @@ jobs:
           cd web && git add LdC-Rutas.apk apk-version.txt && git commit -qm "App Android: APK ${{ github.run_number }} [skip ci]" && git pull -q --rebase origin main && git push -q origin HEAD:main
           curl -s -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/${{ github.repository }}/pages/builds || true
       - name: Publicar
+        if: "!contains(github.event.head_commit.message, '[prueba]')"
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-${{ github.run_number }}

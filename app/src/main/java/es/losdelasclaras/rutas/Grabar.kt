@@ -43,6 +43,8 @@ object Grab {
     /* 16 nov 2026: si vas en coche (más de 25 km/h seguidos 90 s y 800 m), pausa la grabación y quita ese tramo. Se puede apagar (bici). */
     fun cocheOn(c: Context): Boolean = prefs(c).getBoolean("coche", true)
     fun archivo(c: Context) = File(c.filesDir, "grabacion.txt")
+    /** 6 dic 2026 (PRUEBA del barómetro): «ms,altura del barómetro» en un archivo APARTE; el GPX y el recorrido no cambian. */
+    fun baro(c: Context) = File(c.filesDir, "baro.txt")
     fun ultima(c: Context) = File(c.filesDir, "ultima.txt")
     fun prefs(c: Context) = c.getSharedPreferences("grabar", Context.MODE_PRIVATE)
     fun leer(f: File): List<DoubleArray> = if (!f.exists()) emptyList() else f.readLines().mapNotNull { l ->
@@ -132,6 +134,10 @@ object Buzon {
         val a = JSONArray(); for (q in pts) a.put(JSONArray().put(q[0]).put(q[1]).put(q[3].toLong()).put(if (q[2].isNaN()) JSONObject.NULL else Math.round(q[2])))   // [lat, lon, ms, altura GPS]
         val item = JSONObject().put("n", nombre).put("t0", if (pts.isNotEmpty()) pts[0][3].toLong() else System.currentTimeMillis()).put("p", a)
         if (wps.length() > 0) item.put("w", wps)
+        try { if (pts.size >= 2) { val t0 = pts[0][3]; val t1 = pts[pts.size - 1][3]; val ba = JSONArray()
+            for (ln in Grab.baro(c).readLines()) { val v = ln.split(","); if (v.size < 2) continue; val t = v[0].toDoubleOrNull() ?: continue; val h = v[1].toDoubleOrNull() ?: continue
+                if (t >= t0 - 1000 && t <= t1 + 1000) ba.put(JSONArray().put(t.toLong()).put(h)) }
+            if (ba.length() >= 2) item.put("ba", ba) } } catch (e: Exception) {}   // 6 dic 2026: PRUEBA del barómetro
         // primero a la lista de pendientes (por si no hay cobertura) y luego se intenta mandar todo
         synchronized(this) { val l = try { JSONArray(pend(c).readText()) } catch (e: Exception) { JSONArray() }; l.put(item); pend(c).writeText(l.toString()) }
         Thread { fin(mandar(c)) }.start()
@@ -215,8 +221,18 @@ class GrabarService : Service(), LocationListener {
         val m = getSystemService(LOCATION_SERVICE) as LocationManager; lm = m
         try { m.removeUpdates(this) } catch (e: Exception) {}
         try { m.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2000L, 4f, this, Looper.getMainLooper()) } catch (e: Exception) {}
+        baroOff(); baroOn()
     }
-    private fun quitar() { try { lm?.removeUpdates(this) } catch (e: Exception) {} }
+    private fun quitar() { try { lm?.removeUpdates(this) } catch (e: Exception) {}; baroOff() }
+    /* 6 dic 2026 (PRUEBA): altura del barómetro, suavizada; solo se apunta junto a cada punto del GPS, en baro.txt */
+    private var sm: android.hardware.SensorManager? = null; @Volatile private var baroAlt = Double.NaN
+    private val baroL = object : android.hardware.SensorEventListener {
+        override fun onSensorChanged(e: android.hardware.SensorEvent) { try { val h = android.hardware.SensorManager.getAltitude(android.hardware.SensorManager.PRESSURE_STANDARD_ATMOSPHERE, e.values[0]).toDouble()
+            if (h.isFinite()) baroAlt = if (baroAlt.isNaN()) h else baroAlt * 0.8 + h * 0.2 } catch (x: Exception) {} }
+        override fun onAccuracyChanged(s: android.hardware.Sensor?, a: Int) {} }
+    private fun baroOn() { try { val m = getSystemService(SENSOR_SERVICE) as android.hardware.SensorManager; val sn = m.getDefaultSensor(android.hardware.Sensor.TYPE_PRESSURE) ?: return
+        sm = m; m.registerListener(baroL, sn, 1_000_000) } catch (e: Exception) {} }
+    private fun baroOff() { try { sm?.unregisterListener(baroL) } catch (e: Exception) {}; sm = null; baroAlt = Double.NaN }
 
     /* 16 nov 2026: ¿vas en coche? Tramo rápido: desde que pasas de 25 km/h; se corta si vas despacio más de 45 s seguidos
        (un semáforo o un atasco corto no lo cortan). Si dura 90 s y 800 m: pausa y se quita del archivo desde donde empezó. */
@@ -256,6 +272,7 @@ class GrabarService : Service(), LocationListener {
         val fa = Grab.archivo(this); val antes = fa.length()
         fa.appendText("${"%.6f".format(java.util.Locale.US, l.latitude)},${"%.6f".format(java.util.Locale.US, l.longitude)},$alt,${l.time}\n")
         try { mirarTrack(l) } catch (e: Exception) {}
+        try { val b = baroAlt; if (!b.isNaN()) Grab.baro(this).appendText("${l.time},${"%.1f".format(java.util.Locale.US, b)}\n") } catch (e: Exception) {}
         try { if (rapIni == 0L) rapOff = antes; mirarCoche(l, fa) } catch (e: Exception) {}
     }
     @Deprecated("") override fun onStatusChanged(p: String?, s: Int, e: Bundle?) {}
@@ -510,7 +527,7 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
     private fun arrancar() {
         val p = Grab.prefs(this)
         cerrarAppDetras()
-        if (!p.getBoolean("activo", false)) { Grab.archivo(this).delete(); Puntos.borrar(this)
+        if (!p.getBoolean("activo", false)) { Grab.archivo(this).delete(); try { Grab.baro(this).delete() } catch (e: Exception) {}; Puntos.borrar(this)
             p.edit().putBoolean("activo", true).putLong("t0", System.currentTimeMillis()).putLong("pau", 0).putLong("pz", 0).apply() }
         servicio(null); web.evaluateJavascript("refresca()", null)
     }
@@ -541,7 +558,7 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
             val wps = Puntos.leer(c); Puntos.borrar(c)
             Grab.prefs(c).edit().putBoolean("activo", false).remove("t0").remove("pau").remove("pz").putString("nombre", nombre).putString("wps", wps.toString()).apply(); f.delete()
             hecho(pts, nombre, wps) }
-        @JavascriptInterface fun tirar() = runOnUiThread { servicio("parar"); Grab.archivo(c).delete()
+        @JavascriptInterface fun tirar() = runOnUiThread { servicio("parar"); Grab.archivo(c).delete(); try { Grab.baro(c).delete() } catch (e: Exception) {}
             Grab.prefs(c).edit().putBoolean("activo", false).remove("t0").remove("pau").remove("pz").apply()
             // los puntos no se tiran: pasan a la app igualmente
             val w = Puntos.leer(c); Puntos.borrar(c); if (w.length() > 0) Buzon.enviar(c, emptyList(), "Puntos", w) {}
