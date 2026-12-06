@@ -1,4 +1,4 @@
-# Informe del robot · 06/12/2026 18:58
+# Informe del robot · 06/12/2026 22:02
 
 **Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos; regeneración forzada
 
@@ -23,10 +23,10 @@
 - 📝 Blog de Camudando'l camín: 2 rutas emparejadas con su entrada (110 de 110 con enlace al blog; índice con 810 entradas).
 - Colaborador «Camudando'l camín»: sin cambios.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (106), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 1.8 min)
+-    (72 peticiones a su web en 2.0 min)
 - 🐾 Gata con botas: 270 entradas en sus zonas, 238 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
-- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
+- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 504: Gateway Timeout <?xml version="1.0" encoding="UTF-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"     "http://www.w3.org/T; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
 - ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 234 en total, 4 sin foto
 - Colaborador «Gata con botas»: sin cambios.
@@ -35,10 +35,10 @@
 - 🔗 Tracks de Drive de Caleyando con Cienfuegos sin entrada de blog (1): sierras-del-naranco-y-llubrio-de-puente-vieyu-a-puente-galle
 - ⛰ Caleyando con Cienfuegos: 623 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 15 rutas con corrección a mano
-- 📷 Fotos del colaborador c6: 13 nuevas, 690 en total
+- 📷 Fotos del colaborador c6: 3 nuevas, 693 en total
 - 📷 Fotos de rutas de Caleyando con Cienfuegos (de su blog): 0 nuevas, 421 en total, 1 sin foto
 - 📷 Fotos de Caleyando con Cienfuegos (de su blog): 0 nuevas, 1 sin foto
-- 📊 Datos de las rutas de Caleyando con Cienfuegos: 659 de 707 puntos con datos de su entrada (2 entradas leídas hoy), 1 no han respondido
+- 📊 Datos de las rutas de Caleyando con Cienfuegos: 661 de 709 puntos con datos de su entrada (1 entradas leídas hoy), 1 no han respondido
 - 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (421 de 422 con fecha); su blog no responde (1 fallos).
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 809 puntos, 422 tracks.
