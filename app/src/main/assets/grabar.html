@@ -168,7 +168,9 @@ function capas(){PANEL="capas";$("sh").classList.add("cmp");const ga=guardadoAqu
   `<button class="b2" onclick="misMapas()">💾 Tus mapas sin cobertura${nz?" ("+nz+")":""} ›</button><button class="b2" onclick="cierra()">Cerrar</button><p style="font-size:12px;color:#8a958e;text-align:center;margin:6px 0 0">Versión ${(()=>{try{return Nativo.version()}catch(e){return"?"}})()}</p>`;$("sheet").hidden=false}
 const seg2B=L.polyline([],{color:"#fff",weight:7,opacity:.8}).addTo(map),seg2L=L.polyline([],{color:"#e8711a",weight:4,opacity:.95,dashArray:"8 6"}).addTo(map);
 const segB=L.polyline([],{color:"#fff",weight:9,opacity:.85}).addTo(map),segL=L.polyline([],{color:"#7b2cbf",weight:5,opacity:.95,dashArray:"10 7"}).addTo(map);
-const lineB=L.polyline([],{color:"#fff",weight:8,opacity:.9}).addTo(map),line=L.polyline([],{color:"#c3262e",weight:5}).addTo(map);
+/* 6 dic 2026 (Berto): lo grabado en fucsia y siempre por encima del track que sigues (pendiente, morado o naranja). Antes rojo #c3262e */
+const lineB=L.polyline([],{color:"#fff",weight:10,opacity:.95}).addTo(map),line=L.polyline([],{color:"#ff1aa8",weight:6,opacity:1}).addTo(map);
+const arriba=()=>{lineB.bringToFront();line.bringToFront()};
 let me=null,acc=null;const WPL=L.layerGroup().addTo(map);
 function centrar(){SIGUE=true;clearTimeout(VUELTA);if(YO)map.setView([YO[0],YO[1]],Math.max(map.getZoom(),15));else toast("Buscando dónde estás…")}
 // el mapa te sigue solo; si lo mueves con el dedo, vuelve a ti a los 20 s sin tocarlo (o al tocar ◎)
@@ -247,7 +249,7 @@ function pintaPend(){if(PENDL){PENDL.remove();PENDL=null}PENDA=ACT;
   segL.setStyle({opacity:.95,color:"#7b2cbf"});seg2L.setStyle({opacity:.95,color:"#e8711a"});
   const r=TR[ACT];if(!r||!pendOn())return;const tr=tramosPend(r.t);if(!tr)return;
   if(ACT===1){seg2L.setStyle({opacity:0});segL.setStyle({color:"#8a8f8c"})}else{segL.setStyle({opacity:0});if(TR[1])seg2L.setStyle({color:"#8a8f8c"})}
-  PENDL=L.layerGroup(tr.map(x=>L.polyline(x.ll,{color:PCOL[x.c],weight:6,opacity:.97,interactive:false}))).addTo(map)}
+  PENDL=L.layerGroup(tr.map(x=>L.polyline(x.ll,{color:PCOL[x.c],weight:6,opacity:.97,interactive:false}))).addTo(map);arriba()}
 function filaPend(){const on=pendOn(),hay=TR[ACT]&&tramosPend(TR[ACT].t);if(!hay)return"";
   return`<div class="avf"><b>Colores del track según la pendiente:</b><div style="grid-template-columns:1fr 1fr"><button class="avb${on?" on":""}" onclick="event.stopPropagation();ponPend(1)">🎨 Sí</button><button class="avb${on?"":" on"}" onclick="event.stopPropagation();ponPend(0)">Morado</button></div>
    ${on?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:8px;font-size:14px;font-weight:700">${PNOM.map((n,i)=>`<span style="display:flex;align-items:center;gap:6px"><i style="flex:none;width:22px;height:7px;border-radius:4px;background:${PCOL[i]}"></i>${n}</span>`).join("")}</div>`:""}</div>`}
@@ -568,7 +570,7 @@ function cortes(){let n=0,t=0;for(let i=1;i<PTS.length;i++){const a=PTS[i-1],b=P
 let CORTE=null;
 function nuevos(){if(S&&CORTE!==(S.corte||0)){const pr=CORTE;CORTE=S.corte||0;if(pr!==null){PTS=[];D=0;line.setLatLngs([]);lineB.setLatLngs([])}cocheNota()}
   const n=JSON.parse(Nativo.puntos(PTS.length));for(const p of n){if(PTS.length)D+=dm(PTS[PTS.length-1],p);PTS.push(p)}
-  if(n.length){const ll=PTS.map(p=>[p[0],p[1]]);line.setLatLngs(ll);lineB.setLatLngs(ll)}}
+  if(n.length){const ll=PTS.map(p=>[p[0],p[1]]);line.setLatLngs(ll);lineB.setLatLngs(ll);arriba()}}
 function refresca(){const antes=S&&S.activo;S=JSON.parse(Nativo.estado());$("b-pt").style.display=S.activo?"":"none";/* 8 nov 2026: puntos solo grabando */if(S.activo&&!antes&&!T.length){const q=YO||(()=>{try{return JSON.parse(localStorage.getItem("ultpos")||"null")}catch(e){return null}})();if(q){SIGUE=true;map.setView([q[0],q[1]],Math.max(15,map.getZoom()),{animate:false})}}if(!S.activo){PTS=[];D=0;line.setLatLngs([]);lineB.setLatLngs([])}nuevos();pinta();pintaPuntos()}
 function fin(){const d=new Date(S.t0),np=+(Nativo.nPuntos()||0);
   const ct=cortes();
