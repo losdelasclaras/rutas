@@ -148,6 +148,9 @@ object Buzon {
 
 /** Servicio en primer plano: sigue grabando con la pantalla apagada (con la notificación «Grabando tu recorrido»). */
 class GrabarService : Service(), LocationListener {
+    /** 6 dic 2026: para saber si el GPS de la grabación está en marcha (al instalar un APK nuevo Android lo cierra) */
+    companion object { @Volatile var vivo = false }
+    override fun onCreate() { super.onCreate(); vivo = true }
     private var lm: LocationManager? = null
     private var ultimo: Location? = null
     /* 9 nov 2026: aviso fuera del track aquí, en el servicio, para que funcione con la pantalla apagada */
@@ -258,7 +261,7 @@ class GrabarService : Service(), LocationListener {
     @Deprecated("") override fun onStatusChanged(p: String?, s: Int, e: Bundle?) {}
     override fun onProviderEnabled(p: String) {}
     override fun onProviderDisabled(p: String) {}
-    override fun onDestroy() { quitar(); super.onDestroy() }
+    override fun onDestroy() { vivo = false; quitar(); super.onDestroy() }
 }
 
 /**
@@ -331,7 +334,7 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
     }
     private var desdeIcono = false
     override fun onNewIntent(i: Intent?) { super.onNewIntent(i); setIntent(i); desdeIcono = i?.getBooleanExtra("desdeIcono", false) == true; datosDe(i); web.evaluateJavascript("cargaSeguir();refresca();miraZona();window.abrePedido&&abrePedido()", null) }
-    override fun onResume() { super.onResume(); aLaApp = false; mirar(); brujula(true); try { web.evaluateJavascript("window.movilListo&&movilListo()", null) } catch (e: Exception) {} }   // al volver de un ajuste, la lista «Preparar el móvil» se pone al día
+    override fun onResume() { super.onResume(); aLaApp = false; mirar(); brujula(true); reanudar(); try { web.evaluateJavascript("window.movilListo&&movilListo()", null) } catch (e: Exception) {} }   // al volver de un ajuste, la lista «Preparar el móvil» se pone al día
     override fun onPause() { super.onPause(); soltar(); brujula(false) }
     /** 29 nov 2026: «atrás» lo decide la pantalla (atras() en grabar.html): cierra lo abierto o hace lo mismo que 🏠. */
     @Deprecated("") override fun onBackPressed() {
@@ -482,6 +485,15 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) { mirar(); if (empezarTrasPermiso) arrancar() }
         else web.evaluateJavascript("sinPermiso()", null)
         empezarTrasPermiso = false
+    }
+    /** 6 dic 2026: si se estaba grabando (sin pausa) y el GPS se paró porque Android cerró la app (p. ej. al instalar un APK nuevo
+     *  a mitad de ruta), vuelve a arrancarlo solo. Lo grabado antes sigue en el archivo; solo se pierde el rato que estuvo cerrada. */
+    private fun reanudar() {
+        val p = Grab.prefs(this)
+        if (!p.getBoolean("activo", false) || p.getLong("pz", 0) != 0L || GrabarService.vivo) return
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
+        try { servicio(null) } catch (e: Exception) { return }
+        try { web.evaluateJavascript("refresca();window.toast&&toast('▶ Grabación reanudada')", null) } catch (e: Exception) {}
     }
     private fun servicio(accion: String?) {
         val i = Intent(this, GrabarService::class.java); if (accion != null) i.action = accion
