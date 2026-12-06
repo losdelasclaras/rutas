@@ -331,10 +331,13 @@ async function demAlt(id){const o=MT.find(x=>x.id===id);if(!o)return;const p=o.p
 /* 6 dic 2026: tracks que se quedaron SIN las alturas del terreno (la consulta falló y los 5 reintentos eran solo en esa sesión):
    se vuelven a pedir al abrir la app, de uno en uno, como mucho una vez al día por track. Mientras no las tienen, su desnivel
    es el del GPS con el filtro fuerte (ug), que sale corto (caso: Cerro Alto de Tarna, 576 m). */
-setTimeout(async()=>{let H={};try{H=JSON.parse(localStorage.getItem("ldc-demtry")||"{}")}catch(e){}
-  const hoy=new Date().toISOString().slice(0,10),L=MT.filter(o=>o&&o.pts&&o.pts.length>1&&!o.ac&&o.pts.some(x=>x[2]==null)&&H[o.id]!==hoy);
-  for(const o of L){if(!navigator.onLine)break;H[o.id]=hoy;try{localStorage.setItem("ldc-demtry",JSON.stringify(H))}catch(e){}
-    try{await demAlt(o.id)}catch(e){}await new Promise(r=>setTimeout(r,8000))}},12000);
+// (6 dic, 17:30) solo se apuntan los intentos FALLIDOS y se reintenta hasta 4 veces al día; antes un fallo bloqueaba el track hasta el día siguiente
+setTimeout(async()=>{let H={};try{H=JSON.parse(localStorage.getItem("ldc-demtry2")||"{}")}catch(e){}
+  const hoy=new Date().toISOString().slice(0,10),n=id=>H[id]&&H[id].d===hoy?H[id].n:0;
+  const L=MT.filter(o=>o&&o.pts&&o.pts.length>1&&!o.ac&&o.pts.some(x=>x[2]==null)&&n(o.id)<4);
+  for(const o of L){if(!navigator.onLine)break;try{await demAlt(o.id)}catch(e){}
+    const q=MT.find(x=>x.id===o.id);if(q&&!q.ac){H[o.id]={d:hoy,n:n(o.id)+1};try{localStorage.setItem("ldc-demtry2",JSON.stringify(H))}catch(e){}}
+    await new Promise(r=>setTimeout(r,8000))}},12000);
 // 15 nov 2026: alturas del terreno para unos puntos sueltos (vista previa de un archivo o enlace); null si falla
 async function demPts(p){if(!navigator.onLine||!p||p.length<2)return null;const idx=[];const step=Math.max(1,Math.ceil(p.length/1000));for(let i=0;i<p.length;i+=step)idx.push(i);if(idx[idx.length-1]!==p.length-1)idx.push(p.length-1);
   const ele={};try{for(let k=0;k<idx.length;k+=100){const g=idx.slice(k,k+100);
