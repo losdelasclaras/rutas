@@ -136,6 +136,9 @@ async function recoger(){let b=null;try{b=localStorage.getItem("ldc-buzon")}catc
         // tiempos: la grabadora apunta un punto cada pocos metros; si entre dos pasa más de 1 min es que estabas parado (o en pausa)
         {const tt=(it.p||[]).map(q=>+q[2]).filter(v=>v>1e12);if(tt.length>1){let mov=0;for(let i=1;i<tt.length;i++){const d=tt[i]-tt[i-1];if(d>0&&d<=60000)mov+=d}o.tm={a:tt[0],b:tt[tt.length-1],m:Math.round(mov/1000)}}}
         if(ws.length)nw+=meter(o,ws);
+        // 6 dic 2026: PRUEBA del barómetro (APK de prueba): subida con 2, 3 y 5 m de margen; se ve en la ficha como «🧪 Barómetro»
+        try{const ba=(it.ba||[]).map(x=>+x[1]).filter(isFinite);if(ba.length>=10){const s=m=>{let U=0,ref=ba[0];for(const h of ba){if(h-ref>=m){U+=h-ref;ref=h}else if(ref-h>=m)ref=h}return Math.round(U)};
+          o.bar={u2:s(2),u3:s(3),u5:s(5),n:ba.length};if(window.DIAG)DIAG.apunta("barómetro",(o.n||"")+" · +"+o.bar.u3+" m (2 m: "+o.bar.u2+" · 5 m: "+o.bar.u5+") · "+ba.length+" lecturas")}}catch(e){}
         if(MPI.desn)MPI.desn(o);   // desnivel ya (del GPS, filtrado); se afina al llegar las alturas del relieve
         ts.push(o);ult=o;n++;cambio=true}
       let ok=true;if(cambio){ok=MPI.saveTracks(ts)!==false;for(const o of ts.slice(-n))if(n)MPI.demAlt(o.id)}

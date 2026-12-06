@@ -111,7 +111,7 @@ function open(id,fit,vista){const t=T().find(x=>String(x.id)===String(id));if(!t
   const cab=`${r?tipoHTML("ruta","Guardada · Los de las Claras"):tipoHTML("track",t.src==="grab"?"Tuyo · grabado":t.src==="dib"?"Tuyo · dibujado":"Tuyo")}<div class="sheet-head"><h2>${esc(t.n)}</h2><button class="x" aria-label="Cerrar" data-close>×</button></div>`,volver=`<button class="btn ghost tvol" data-mtback="${ie}">← Volver</button>`;
   let h;
   if(vista==="datos"){   // 9 nov 2026: solo la cuadrícula de datos, el perfil y los puntos (sin la franja grande ni el tiempo)
-    h=cab+volver+`<div class="tdat">`+datosHTML(t,d)+perfil(t)+puntosHTML(t)+
+    h=cab+volver+`<div class="tdat">`+datosHTML(t,d)+(t.bar?`<p class="note">🧪 <b>Barómetro (prueba): +${t.bar.u3} m</b> de subida · con margen 2 m: +${t.bar.u2} · 5 m: +${t.bar.u5}</p>`:"")+perfil(t)+puntosHTML(t)+
       (!r&&t.pts&&t.pts.some(x=>x[2]==null)&&!conAlt(t.pts)?`<p class="note">${navigator.onLine?"Todavía no tiene las alturas del terreno, así que el desnivel es aproximado (del GPS).":"Este track no trae alturas; se calcularán cuando haya conexión."}</p>${navigator.onLine?`<p><button class="mpb" data-mtdem="${esc(String(t.id))}">⛰ Calcular las alturas ahora</button></p>`:""}`:"")+`</div>`}
   else if(vista==="mas"){
     h=cab+volver+`<div class="tmas"><button class="mpb pri" data-mtshare="${ie}">📤 Compartir (GPX o enlace de la app)</button>${t.src==="grab"&&window.TARJETA?`<button class="mpb" data-mtimg="${ie}">🖼 Imagen para redes</button>`:""}
