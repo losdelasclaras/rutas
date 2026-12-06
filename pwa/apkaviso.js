@@ -13,6 +13,7 @@ try{
   enApk=sessionStorage.getItem("ldc-apk")==="1";
   const q=new URLSearchParams(location.search).get("apk");
   if(q)sessionStorage.setItem("ldc-apkv",q);
+  const g=new URLSearchParams(location.search).get("grab");if(g!==null)sessionStorage.setItem("ldc-apkgrab",g);   // 6 dic 2026: lo manda el APK 74+
   mia=parseInt(sessionStorage.getItem("ldc-apkv")||"0",10)||0;
 }catch(e){}
 if(!enApk)return;
@@ -25,8 +26,13 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .apkbar .apkdl{background:#fff;color:#1a4bb0;padding:10px 14px;font-weight:800}
 .apkbar .apkx{background:none;color:#fff;font-size:24px;padding:4px 8px;line-height:1}
 </style>`);
+/* 6 dic 2026: no se ofrece el APK nuevo mientras se graba o se sigue una ruta: instalarlo cierra la app y cortaba la grabación.
+   Grabando en el APK lo avisa él (?grab=1, desde el APK 74); en la web, GRABAR/SEGUIR. Se vuelve a mirar al rato. */
+const ocupado=()=>{try{if(sessionStorage.getItem("ldc-apkgrab")==="1")return true}catch(e){}
+  return!!((window.GRABAR&&GRABAR.get&&GRABAR.get())||(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))};
 function pinta(){
   if(document.querySelector(".apkbar"))return;
+  if(ocupado()){const b0=document.querySelector(".apkbar");if(b0)b0.remove();return}
   if(document.querySelector(".bvbg:not([hidden])")){setTimeout(pinta,1500);return}       // primero que termine la bienvenida (19 nov: está siempre en la página, escondida; antes esperaba para siempre)
   const b=document.createElement("div");b.className="apkbar";
   b.innerHTML=`<span>🆕 Hay una versión nueva de la app para Android</span><button class="apkdl">Descargar</button><button class="apkx" aria-label="Cerrar">×</button>`;
@@ -40,7 +46,7 @@ function pinta(){
 let ULT=0;function mira(){if(Date.now()-ULT<300000)return;ULT=Date.now();
   fetch("apk-version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
   const ult=parseInt((t||"").trim(),10)||0;
-  if(ult>mia)pinta();
+  if(ult>mia&&!ocupado())pinta();else if(ult>mia)ULT=0;
 }).catch(()=>{})}
 setTimeout(mira,2500);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(mira,1500)});
