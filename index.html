@@ -1462,9 +1462,10 @@ function desn(o){const p=o.pts;if(!p.length||p.some(x=>x[2]==null)){if(o.ug){o.u
      porque el relieve da saltos al ir el camino a media ladera. Medido con dos grabaciones reales y su dato de Wikiloc:
        150/8 → 8 nov 653 (W 650) · Tarna 595 (W 672)      120/6 → 8 nov 685 · Tarna 640      100/6 → 693 · 661
      Se queda 120 m / 6 m para lo grabado con alturas del terreno (±5 % en las dos); 150/8 para la altura del GPS en bruto. */
-  const gr=esGrab(o),[U,D]=gr?(o.ac?suben(p,120,6):sg(p)):suben(p);o.up=U;o.dn=D;o.mx=mx;o.mn=mn;o.dv=gr?5:2}
+  // 6 dic (18:45): alturas de las teselas (ac:2) → 60 m / 4 m · las antiguas de Open-Meteo (ac:1), mientras se rehacen → 120/6 · GPS en bruto → 150/8
+  const gr=esGrab(o),[U,D]=gr?(o.ac===2?suben(p,60,4):o.ac?suben(p,120,6):sg(p)):suben(p);o.up=U;o.dn=D;o.mx=mx;o.mn=mn;o.dv=gr?6:2}
 // tracks grabados guardados antes del 8 nov: se recalculan una vez (también los que lleguen de la cuenta)
-function fixDv(l){let k=0;for(const o of l||[])if(esGrab(o)&&o.dv!==5&&o.pts&&o.pts.length>1){
+function fixDv(l){let k=0;for(const o of l||[])if(esGrab(o)&&o.dv!==6&&o.pts&&o.pts.length>1){
     if(!o.pts.every(x=>x[2]!=null))continue;desn(o);k++}return k}   // sin alturas: se arregla cuando llegan las del relieve (demAlt)
 // 15 nov 2026: altura congelada (el mismo valor durante más de 1 km): no es real (GPS que deja de actualizarla, o relleno a medias).
 // Se quitan esas alturas y se piden al mapa del terreno (una sola vez por track: «ac»).
@@ -1477,45 +1478,40 @@ if(fixDv(MT)+fixCong(MT))try{localStorage.setItem(MTK,JSON.stringify(MT))}catch(
 if(MT.some(t=>t&&!t.lz&&t.pts&&t.pts.length>2))setTimeout(()=>{if(MT.some(t=>ligero(t)))saveMT()},3000);
 // si el GPX no trae alturas, se sacan del modelo de relieve (hace falta conexión)
 const DEMR={};
-/* 6 dic 2026 (18:15): Open-Meteo cuenta CADA altura como una consulta y corta a partir de ~600 por minuto (429).
-   Todas las peticiones de alturas pasan por esta cola: una a la vez y 13 s entre bloques de 100 (≈460 por minuto). */
-let COLA_ALT=Promise.resolve(),ULT_ALT=0;
-function pideAlt(url,nom){const t=COLA_ALT.then(async()=>{for(let k=0;k<4;k++){const w=ULT_ALT+13000-Date.now();if(w>0)await new Promise(z=>setTimeout(z,w));
-    ULT_ALT=Date.now();const r=await fetch(url);if(r.status!==429){if(!r.ok)throw new Error("alturas "+r.status);return r}
-    if(window.DIAG)DIAG.apunta("alturas","429, espero 65 s · "+(nom||""));ULT_ALT=Date.now()+52000}throw new Error("alturas 429 tras 4 intentos")});
-  COLA_ALT=t.catch(()=>{});return t}
-async function demAlt(id){const o=MT.find(x=>x.id===id);if(!o)return;const p=o.pts;
-  // 15 nov 2026: si no hay conexión o la consulta falla a medias, no se rellena nada: se reintenta (hasta 5 veces, cada vez más tarde)
+/* 6 dic 2026 (18:45): ALTURAS DEL TERRENO DE MAPAS EN TESELAS (AWS Terrain Tiles, formato «terrarium»), en vez de Open-Meteo.
+   · Sin cupo ni límite por minuto (Open-Meteo cuenta cada altura como una consulta: ~600/min y 10.000/día, y hoy bloqueó el móvil de Jonathan).
+   · Más detalle (zoom 13 ≈ 15 m por píxel) y más rápido: una ruta de 15 km son 4-5 imágenes. Se guardan en el móvil (caché «ldc-alturas»).
+   · Altura = R·256 + G + B/256 − 32768, interpolada entre los 4 píxeles vecinos.
+   · Calibrado (GitHub, rama prueba-dem) con dos grabaciones y su dato de Wikiloc, tramos de 60 m y repechos de 4 m:
+       Tarna 659 (Wikiloc 672) · 8 nov 695 (Wikiloc 650). Con Open-Meteo, 120/6 daba 640 / 685.
+   · Los tracks con alturas de Open-Meteo («ac:1») se rehacen solos con esta fuente («ac:2»). */
+const TZ=13,TURL=(x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${TZ}/${x}/${y}.png`,TMEM=new Map();
+async function tesela(x,y){const k=x+"/"+y;if(TMEM.has(k))return TMEM.get(k);
+  const pr=(async()=>{const u=TURL(x,y);let r=null,cc=null;
+    try{if(window.caches){cc=await caches.open("ldc-alturas");r=await cc.match(u)}}catch(e){}
+    if(!r){for(let t=0;t<3&&!r;t++){try{const q=await fetch(u,{mode:"cors"});if(q.ok)r=q;else if(q.status===404)throw new Error("sin tesela")}catch(e){if(t===2)throw e;await new Promise(z=>setTimeout(z,1500*(t+1)))}}
+      if(cc&&r)try{await cc.put(u,r.clone())}catch(e){}}
+    const bm=await createImageBitmap(await r.blob());const cv=document.createElement("canvas");cv.width=256;cv.height=256;
+    const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(bm,0,0);return cx.getImageData(0,0,256,256).data})();
+  TMEM.set(k,pr);pr.catch(()=>TMEM.delete(k));if(TMEM.size>60)TMEM.delete(TMEM.keys().next().value);return pr}
+async function alturaTes(la,lo){const n=2**TZ,X=(lo+180)/360*n,r=la*Math.PI/180,Y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;
+  const px=X*256-.5,py=Y*256-.5,i0=Math.floor(px),j0=Math.floor(py),fx=px-i0,fy=py-j0;
+  const v=async(i,j)=>{const tx=Math.floor(i/256),ty=Math.floor(j/256),d=await tesela(tx,ty),o=((j-ty*256)*256+(i-tx*256))*4;return d[o]*256+d[o+1]+d[o+2]/256-32768};
+  const[a,b,c,d]=await Promise.all([v(i0,j0),v(i0+1,j0),v(i0,j0+1),v(i0+1,j0+1)]);return a*(1-fx)*(1-fy)+b*fx*(1-fy)+c*(1-fx)*fy+d*fx*fy}
+async function alturasTes(p){const out=[];for(let i=0;i<p.length;i+=200){const g=p.slice(i,i+200);out.push(...await Promise.all(g.map(x=>alturaTes(x[0],x[1]))))}return out}
+async function demAlt(id){const o=MT.find(x=>x.id===id);if(!o)return;
   const otra=()=>{const n=DEMR[id]=(DEMR[id]||0)+1;if(n<=5)setTimeout(()=>demAlt(id),[0,20,60,180,600,1800][n]*1000)};
   if(!navigator.onLine){addEventListener("online",()=>demAlt(id),{once:true});return}
-  const idx=[];const step=Math.max(1,Math.ceil(p.length/400));for(let i=0;i<p.length;i+=step)idx.push(i);if(idx[idx.length-1]!==p.length-1)idx.push(p.length-1);
-  // 6 dic 2026: Open-Meteo corta si se le piden muchas alturas seguidas («demasiadas por minuto», 429): una pausa entre consultas y, si corta, esperar 65 s
-  const ele={};try{for(let k=0;k<idx.length;k+=100){const g=idx.slice(k,k+100);
-    const url=`https://api.open-meteo.com/v1/elevation?latitude=${g.map(i=>p[i][0]).join(",")}&longitude=${g.map(i=>p[i][1]).join(",")}`;
-    const r=await pideAlt(url,o.n);const j=await r.json();
-    g.forEach((i,n)=>{const v=j.elevation&&j.elevation[n];if(v!=null&&isFinite(v))ele[i]=v});}}catch(e){if(window.DIAG)DIAG.apunta("alturas","falla · "+(o.n||"")+" · "+(e&&e.message));otra();return}
-  const known=idx.filter(i=>ele[i]!=null);if(known.length<idx.length){otra();return}   // antes: con lo que hubiera, y el resto repetía la última altura
-  const q=MT.find(x=>x.id===id);if(!q)return;let a=0;
-  q.pts=q.pts.map((x,i)=>{while(a<known.length-2&&known[a+1]<i)a++;const i0=known[a],i1=known[a+1];const t=i1>i0?Math.min(1,Math.max(0,(i-i0)/(i1-i0))):0;return[x[0],x[1],Math.round(ele[i0]+(ele[i1]-ele[i0])*t)]});
-  q.ac=1;desn(q);saveMT();if(window.DIAG)DIAG.apunta("alturas","ok · "+(q.n||"")+" · desnivel "+q.up+" m");if(window.MISTRACKS)MISTRACKS.refresh(id)}
-/* 6 dic 2026: tracks que se quedaron SIN las alturas del terreno (la consulta falló y los 5 reintentos eran solo en esa sesión):
-   se vuelven a pedir al abrir la app, de uno en uno, como mucho una vez al día por track. Mientras no las tienen, su desnivel
-   es el del GPS con el filtro fuerte (ug), que sale corto (caso: Cerro Alto de Tarna, 576 m). */
-// (6 dic, 17:30) solo se apuntan los intentos FALLIDOS y se reintenta hasta 4 veces al día; antes un fallo bloqueaba el track hasta el día siguiente
-setTimeout(async()=>{let H={};try{H=JSON.parse(localStorage.getItem("ldc-demtry2")||"{}")}catch(e){}
-  const hoy=new Date().toISOString().slice(0,10),n=id=>H[id]&&H[id].d===hoy?H[id].n:0;
-  const L=MT.filter(o=>o&&esGrab(o)&&o.pts&&o.pts.length>1&&!o.ac&&o.pts.some(x=>x[2]==null)&&n(o.id)<4).slice(0,3);
-  for(const o of L){if(!navigator.onLine)break;try{await demAlt(o.id)}catch(e){}
-    const q=MT.find(x=>x.id===o.id);if(q&&!q.ac){H[o.id]={d:hoy,n:n(o.id)+1};try{localStorage.setItem("ldc-demtry2",JSON.stringify(H))}catch(e){}}
-    }},12000);
-// 15 nov 2026: alturas del terreno para unos puntos sueltos (vista previa de un archivo o enlace); null si falla
-async function demPts(p){if(!navigator.onLine||!p||p.length<2)return null;const idx=[];const step=Math.max(1,Math.ceil(p.length/400));for(let i=0;i<p.length;i+=step)idx.push(i);if(idx[idx.length-1]!==p.length-1)idx.push(p.length-1);
-  const ele={};try{for(let k=0;k<idx.length;k+=100){const g=idx.slice(k,k+100);
-    const url=`https://api.open-meteo.com/v1/elevation?latitude=${g.map(i=>p[i][0]).join(",")}&longitude=${g.map(i=>p[i][1]).join(",")}`;
-    const r=await pideAlt(url,"vista previa");const j=await r.json();
-    g.forEach((i,n)=>{const v=j.elevation&&j.elevation[n];if(v!=null&&isFinite(v))ele[i]=v});}}catch(e){return null}
-  if(idx.some(i=>ele[i]==null))return null;let a=0;
-  return p.map((x,i)=>{while(a<idx.length-2&&idx[a+1]<i)a++;const i0=idx[a],i1=idx[a+1];const t=i1>i0?Math.min(1,Math.max(0,(i-i0)/(i1-i0))):0;return[x[0],x[1],Math.round(ele[i0]+(ele[i1]-ele[i0])*t)]})}
+  let h;try{h=await alturasTes(o.pts)}catch(e){if(window.DIAG)DIAG.apunta("alturas","falla · "+(o.n||"")+" · "+(e&&e.message));otra();return}
+  const q=MT.find(x=>x.id===id);if(!q||h.length!==q.pts.length||h.some(v=>!isFinite(v))){otra();return}
+  const antes=q.up;q.pts=q.pts.map((x,i)=>[x[0],x[1],Math.round(h[i])]);q.ac=2;desn(q);saveMT();
+  if(window.DIAG)DIAG.apunta("alturas","ok · "+(q.n||"")+" · desnivel "+(antes!=null?Math.round(antes)+" → ":"")+q.up+" m");if(window.MISTRACKS)MISTRACKS.refresh(id)}
+/* al abrir la app: lo GRABADO sin alturas de las teselas (sin alturas, o con las de Open-Meteo) se rehace solo, de uno en uno */
+setTimeout(async()=>{const L=MT.filter(o=>o&&esGrab(o)&&o.pts&&o.pts.length>1&&o.ac!==2).slice(0,30);
+  for(const o of L){if(!navigator.onLine)break;try{await demAlt(o.id)}catch(e){}await new Promise(z=>setTimeout(z,500))}},6000);
+// alturas del terreno para unos puntos sueltos (vista previa de un archivo o enlace); null si falla
+async function demPts(p){if(!navigator.onLine||!p||p.length<2)return null;try{const h=await alturasTes(p);if(h.some(v=>!isFinite(v)))return null;
+  return p.map((x,i)=>[x[0],x[1],Math.round(h[i])])}catch(e){return null}}
 
 
 /* ---------- copia de seguridad en archivo: marcas, mis puntos y mis tracks ---------- */
@@ -1666,7 +1662,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-f15bd5d9.json", "ln": "colab-ln-e25e1e8e.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-0c32c5fd.json", "ln": "colab-ln-e25e1e8e.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -4776,7 +4772,7 @@ function soloVer(){const d=sheet._tmp;if(!d)return;ULT={t:Object.assign({},d,d.x
   svOn({n:d.n,pts:d.pts,w:d.x&&d.x.w},()=>mostrar(u.t,u.origen),()=>{if(TMP){TMP.remove();TMP=null}sheet._tmp=null;ULT=null})}
 // enseñar un track sin guardarlo: desde un enlace o desde un archivo compartido con la app
 function mostrar(t,origen){const n=t.n,pts=t.pts,km=t.km;quitaPill();
-  if(t.up==null&&pts.length>1&&pts.every(x=>x[2]!=null)&&MPI.suben){const u=(t.gr?MPI.suben(pts,120,6):MPI.suben(pts));   /* 6 dic 2026: grabado con alturas del terreno → 120/6 (ver desn en mispuntos.js) */t=Object.assign({},t,{up:u[0],dn:u[1]})}
+  if(t.up==null&&pts.length>1&&pts.every(x=>x[2]!=null)&&MPI.suben){const u=(t.gr?MPI.suben(pts,60,4):MPI.suben(pts));   /* 6 dic 2026: grabado con alturas del terreno (teselas) → 60/4 (ver desn en mispuntos.js) */t=Object.assign({},t,{up:u[0],dn:u[1]})}
   if(typeof showView==="function")showView("mapa");
   if(TMP)TMP.remove();TMP=L.layerGroup([L.polyline(pts.map(x=>[x[0],x[1]]),{color:"#fff",weight:8,opacity:.9}),L.polyline(pts.map(x=>[x[0],x[1]]),{color:"#7b2cbf",weight:5,opacity:.95,dashArray:"10 6"})]).addTo(map);
   for(const w of t.w||[])TMP.addLayer(L.marker([w.lat,w.lon],{icon:L.divIcon({className:"mpk wpk",html:`<span>${MPI.emo?MPI.emo(w.ic):"📍"}</span>`,iconSize:[0,0]}),title:w.n,zIndexOffset:950}).bindTooltip(esc(w.n),{permanent:true,direction:"right",offset:[12,0],className:"lbl mpl",interactive:false}));
@@ -4792,7 +4788,7 @@ function mostrar(t,origen){const n=t.n,pts=t.pts,km=t.km;quitaPill();
   sheet._tmp={n,pts,km,up:t.up,dn:t.dn,mx:t.mx,mn:t.mn,x:{w:t.w,gr:t.gr,ug:t.ug,tm:t.tm,fh:t.fh}};sheet._tmpo=origen;
   // 15 nov 2026: sin alturas (GPX de la grabadora, o enlace con la altura congelada): se piden al terreno y se vuelve a pintar con perfil y desnivel
   if(!t._dem&&pts.length>1&&pts.some(x=>x[2]==null)&&MPI.demPts){const yo=sheet._tmp;MPI.demPts(pts).then(q=>{if(q&&sheet._tmp===yo&&!sheet.hidden){
-    const u=(t.gr?MPI.suben(q,120,6):MPI.suben(q));   /* 6 dic 2026: grabado con alturas del terreno → 120/6 (ver desn en mispuntos.js) */mostrar(Object.assign({},t,{pts:q,up:u[0],dn:u[1],ug:undefined,_dem:1}),origen)}})}}   // x: lo de un GPX de la grabadora (puntos dentro, horas)
+    const u=(t.gr?MPI.suben(q,60,4):MPI.suben(q));   /* 6 dic 2026: grabado con alturas del terreno (teselas) → 60/4 (ver desn en mispuntos.js) */mostrar(Object.assign({},t,{pts:q,up:u[0],dn:u[1],ug:undefined,_dem:1}),origen)}})}}   // x: lo de un GPX de la grabadora (puntos dentro, horas)
 sheet.addEventListener("click",e=>{const d=sheet._tmp;
   if(e.target.closest("[data-tmpver]")){soloVer();return}
   if(e.target.closest("[data-tmpx]")&&TMP){TMP.remove();TMP=null}
@@ -8488,5 +8484,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="06/12 18:14 · 8cb70d";window.LDC_BUILD="8cb70d5ade";window.LDC_FUNC="f2320920fe";(function(){const B="8cb70d5ade";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="06/12 18:42 · 0120b5";window.LDC_BUILD="0120b5ebcc";window.LDC_FUNC="5ecb1db225";(function(){const B="0120b5ebcc";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
 </body></html>
