@@ -1494,21 +1494,28 @@ async function tesela(x,y){const k=x+"/"+y;if(TMEM.has(k))return TMEM.get(k);
     const bm=await createImageBitmap(await r.blob());const cv=document.createElement("canvas");cv.width=256;cv.height=256;
     const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(bm,0,0);return cx.getImageData(0,0,256,256).data})();
   TMEM.set(k,pr);pr.catch(()=>TMEM.delete(k));if(TMEM.size>60)TMEM.delete(TMEM.keys().next().value);return pr}
-async function alturaTes(la,lo){const n=2**TZ,X=(lo+180)/360*n,r=la*Math.PI/180,Y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;
-  const px=X*256-.5,py=Y*256-.5,i0=Math.floor(px),j0=Math.floor(py),fx=px-i0,fy=py-j0;
-  const v=async(i,j)=>{const tx=Math.floor(i/256),ty=Math.floor(j/256),d=await tesela(tx,ty),o=((j-ty*256)*256+(i-tx*256))*4;return d[o]*256+d[o+1]+d[o+2]/256-32768};
-  const[a,b,c,d]=await Promise.all([v(i0,j0),v(i0+1,j0),v(i0,j0+1),v(i0+1,j0+1)]);return a*(1-fx)*(1-fy)+b*fx*(1-fy)+c*(1-fx)*fy+d*fx*fy}
-async function alturasTes(p){const out=[];for(let i=0;i<p.length;i+=200){const g=p.slice(i,i+200);out.push(...await Promise.all(g.map(x=>alturaTes(x[0],x[1]))))}return out}
-async function demAlt(id){const o=MT.find(x=>x.id===id);if(!o)return;
+/* 6 dic (22:10): más ligero para móviles modestos (iba a tirones): solo ~400 puntos por ruta (mismo resultado: Tarna 647 frente a 659),
+   primero se cargan las teselas que hacen falta y luego se calcula todo de seguido; el resto de puntos, interpolado. */
+function pixTes(la,lo){const n=2**TZ,r=la*Math.PI/180;return[(lo+180)/360*n*256-.5,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n*256-.5]}
+async function alturasTes(p){const n=p.length,st=Math.max(1,Math.ceil(n/400)),idx=[];for(let i=0;i<n;i+=st)idx.push(i);if(idx[idx.length-1]!==n-1)idx.push(n-1);
+  const pos=idx.map(i=>pixTes(p[i][0],p[i][1])),need=new Set();
+  for(const[px,py]of pos){const a=Math.floor(px),b=Math.floor(py);for(const i of[a,a+1])for(const j of[b,b+1])need.add(Math.floor(i/256)+"/"+Math.floor(j/256))}
+  const T={};for(const k of need){const[x,y]=k.split("/").map(Number);T[k]=await tesela(x,y)}
+  const v=(i,j)=>{const tx=Math.floor(i/256),ty=Math.floor(j/256),d=T[tx+"/"+ty],o=((j-ty*256)*256+(i-tx*256))*4;return d[o]*256+d[o+1]+d[o+2]/256-32768};
+  const e=pos.map(([px,py])=>{const a=Math.floor(px),b=Math.floor(py),fx=px-a,fy=py-b;return v(a,b)*(1-fx)*(1-fy)+v(a+1,b)*fx*(1-fy)+v(a,b+1)*(1-fx)*fy+v(a+1,b+1)*fx*fy});
+  const out=new Array(n);let a=0;for(let i=0;i<n;i++){while(a<idx.length-2&&idx[a+1]<i)a++;const i0=idx[a],i1=idx[a+1],t=i1>i0?Math.min(1,Math.max(0,(i-i0)/(i1-i0))):0;out[i]=e[a]+(e[a+1]-e[a])*t}
+  return out}
+async function demAlt(id,lote){const o=MT.find(x=>x.id===id);if(!o)return;
   const otra=()=>{const n=DEMR[id]=(DEMR[id]||0)+1;if(n<=5)setTimeout(()=>demAlt(id),[0,20,60,180,600,1800][n]*1000)};
   if(!navigator.onLine){addEventListener("online",()=>demAlt(id),{once:true});return}
   let h;try{h=await alturasTes(o.pts)}catch(e){if(window.DIAG)DIAG.apunta("alturas","falla · "+(o.n||"")+" · "+(e&&e.message));otra();return}
   const q=MT.find(x=>x.id===id);if(!q||h.length!==q.pts.length||h.some(v=>!isFinite(v))){otra();return}
-  const antes=q.up;q.pts=q.pts.map((x,i)=>[x[0],x[1],Math.round(h[i])]);q.ac=2;desn(q);saveMT();
-  if(window.DIAG)DIAG.apunta("alturas","ok · "+(q.n||"")+" · desnivel "+(antes!=null?Math.round(antes)+" → ":"")+q.up+" m");if(window.MISTRACKS)MISTRACKS.refresh(id)}
+  const antes=q.up;q.pts=q.pts.map((x,i)=>[x[0],x[1],Math.round(h[i])]);q.ac=2;desn(q);if(!lote)saveMT();
+  if(window.DIAG)DIAG.apunta("alturas","ok · "+(q.n||"")+" · desnivel "+(antes!=null?Math.round(antes)+" → ":"")+q.up+" m");if(!lote&&window.MISTRACKS)MISTRACKS.refresh(id);return true}
 /* al abrir la app: lo GRABADO sin alturas de las teselas (sin alturas, o con las de Open-Meteo) se rehace solo, de uno en uno */
-setTimeout(async()=>{const L=MT.filter(o=>o&&esGrab(o)&&o.pts&&o.pts.length>1&&o.ac!==2).slice(0,30);
-  for(const o of L){if(!navigator.onLine)break;try{await demAlt(o.id)}catch(e){}await new Promise(z=>setTimeout(z,500))}},6000);
+setTimeout(async()=>{const L=MT.filter(o=>o&&esGrab(o)&&o.pts&&o.pts.length>1&&o.ac!==2).slice(0,5);let k=0;
+  for(const o of L){if(!navigator.onLine)break;await new Promise(z=>setTimeout(z,1500));try{if(await demAlt(o.id,true))k++}catch(e){}}
+  if(k){saveMT();if(window.MISTRACKS)try{MISTRACKS.render()}catch(e){}}},8000);
 // alturas del terreno para unos puntos sueltos (vista previa de un archivo o enlace); null si falla
 async function demPts(p){if(!navigator.onLine||!p||p.length<2)return null;try{const h=await alturasTes(p);if(h.some(v=>!isFinite(v)))return null;
   return p.map((x,i)=>[x[0],x[1],Math.round(h[i])])}catch(e){return null}}
@@ -1662,7 +1669,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-bce514ec.json", "ln": "colab-ln-e25e1e8e.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-876528c7.json", "ln": "colab-ln-e25e1e8e.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -8487,5 +8494,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="06/12 19:05 · fbf0df";window.LDC_BUILD="fbf0df4a18";window.LDC_FUNC="86c123b35b";(function(){const B="fbf0df4a18";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="06/12 22:12 · 1407c6";window.LDC_BUILD="1407c6003d";window.LDC_FUNC="e75f0535e9";(function(){const B="1407c6003d";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
 </body></html>
