@@ -299,9 +299,10 @@ function desn(o){const p=o.pts;if(!p.length||p.some(x=>x[2]==null)){if(o.ug){o.u
      porque el relieve da saltos al ir el camino a media ladera. Medido con dos grabaciones reales y su dato de Wikiloc:
        150/8 → 8 nov 653 (W 650) · Tarna 595 (W 672)      120/6 → 8 nov 685 · Tarna 640      100/6 → 693 · 661
      Se queda 120 m / 6 m para lo grabado con alturas del terreno (±5 % en las dos); 150/8 para la altura del GPS en bruto. */
-  const gr=esGrab(o),[U,D]=gr?(o.ac?suben(p,120,6):sg(p)):suben(p);o.up=U;o.dn=D;o.mx=mx;o.mn=mn;o.dv=gr?5:2}
+  // 6 dic (18:45): alturas de las teselas (ac:2) → 60 m / 4 m · las antiguas de Open-Meteo (ac:1), mientras se rehacen → 120/6 · GPS en bruto → 150/8
+  const gr=esGrab(o),[U,D]=gr?(o.ac===2?suben(p,60,4):o.ac?suben(p,120,6):sg(p)):suben(p);o.up=U;o.dn=D;o.mx=mx;o.mn=mn;o.dv=gr?6:2}
 // tracks grabados guardados antes del 8 nov: se recalculan una vez (también los que lleguen de la cuenta)
-function fixDv(l){let k=0;for(const o of l||[])if(esGrab(o)&&o.dv!==5&&o.pts&&o.pts.length>1){
+function fixDv(l){let k=0;for(const o of l||[])if(esGrab(o)&&o.dv!==6&&o.pts&&o.pts.length>1){
     if(!o.pts.every(x=>x[2]!=null))continue;desn(o);k++}return k}   // sin alturas: se arregla cuando llegan las del relieve (demAlt)
 // 15 nov 2026: altura congelada (el mismo valor durante más de 1 km): no es real (GPS que deja de actualizarla, o relleno a medias).
 // Se quitan esas alturas y se piden al mapa del terreno (una sola vez por track: «ac»).
@@ -314,45 +315,40 @@ if(fixDv(MT)+fixCong(MT))try{localStorage.setItem(MTK,JSON.stringify(MT))}catch(
 if(MT.some(t=>t&&!t.lz&&t.pts&&t.pts.length>2))setTimeout(()=>{if(MT.some(t=>ligero(t)))saveMT()},3000);
 // si el GPX no trae alturas, se sacan del modelo de relieve (hace falta conexión)
 const DEMR={};
-/* 6 dic 2026 (18:15): Open-Meteo cuenta CADA altura como una consulta y corta a partir de ~600 por minuto (429).
-   Todas las peticiones de alturas pasan por esta cola: una a la vez y 13 s entre bloques de 100 (≈460 por minuto). */
-let COLA_ALT=Promise.resolve(),ULT_ALT=0;
-function pideAlt(url,nom){const t=COLA_ALT.then(async()=>{for(let k=0;k<4;k++){const w=ULT_ALT+13000-Date.now();if(w>0)await new Promise(z=>setTimeout(z,w));
-    ULT_ALT=Date.now();const r=await fetch(url);if(r.status!==429){if(!r.ok)throw new Error("alturas "+r.status);return r}
-    if(window.DIAG)DIAG.apunta("alturas","429, espero 65 s · "+(nom||""));ULT_ALT=Date.now()+52000}throw new Error("alturas 429 tras 4 intentos")});
-  COLA_ALT=t.catch(()=>{});return t}
-async function demAlt(id){const o=MT.find(x=>x.id===id);if(!o)return;const p=o.pts;
-  // 15 nov 2026: si no hay conexión o la consulta falla a medias, no se rellena nada: se reintenta (hasta 5 veces, cada vez más tarde)
+/* 6 dic 2026 (18:45): ALTURAS DEL TERRENO DE MAPAS EN TESELAS (AWS Terrain Tiles, formato «terrarium»), en vez de Open-Meteo.
+   · Sin cupo ni límite por minuto (Open-Meteo cuenta cada altura como una consulta: ~600/min y 10.000/día, y hoy bloqueó el móvil de Jonathan).
+   · Más detalle (zoom 13 ≈ 15 m por píxel) y más rápido: una ruta de 15 km son 4-5 imágenes. Se guardan en el móvil (caché «ldc-alturas»).
+   · Altura = R·256 + G + B/256 − 32768, interpolada entre los 4 píxeles vecinos.
+   · Calibrado (GitHub, rama prueba-dem) con dos grabaciones y su dato de Wikiloc, tramos de 60 m y repechos de 4 m:
+       Tarna 659 (Wikiloc 672) · 8 nov 695 (Wikiloc 650). Con Open-Meteo, 120/6 daba 640 / 685.
+   · Los tracks con alturas de Open-Meteo («ac:1») se rehacen solos con esta fuente («ac:2»). */
+const TZ=13,TURL=(x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${TZ}/${x}/${y}.png`,TMEM=new Map();
+async function tesela(x,y){const k=x+"/"+y;if(TMEM.has(k))return TMEM.get(k);
+  const pr=(async()=>{const u=TURL(x,y);let r=null,cc=null;
+    try{if(window.caches){cc=await caches.open("ldc-alturas");r=await cc.match(u)}}catch(e){}
+    if(!r){for(let t=0;t<3&&!r;t++){try{const q=await fetch(u,{mode:"cors"});if(q.ok)r=q;else if(q.status===404)throw new Error("sin tesela")}catch(e){if(t===2)throw e;await new Promise(z=>setTimeout(z,1500*(t+1)))}}
+      if(cc&&r)try{await cc.put(u,r.clone())}catch(e){}}
+    const bm=await createImageBitmap(await r.blob());const cv=document.createElement("canvas");cv.width=256;cv.height=256;
+    const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(bm,0,0);return cx.getImageData(0,0,256,256).data})();
+  TMEM.set(k,pr);pr.catch(()=>TMEM.delete(k));if(TMEM.size>60)TMEM.delete(TMEM.keys().next().value);return pr}
+async function alturaTes(la,lo){const n=2**TZ,X=(lo+180)/360*n,r=la*Math.PI/180,Y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;
+  const px=X*256-.5,py=Y*256-.5,i0=Math.floor(px),j0=Math.floor(py),fx=px-i0,fy=py-j0;
+  const v=async(i,j)=>{const tx=Math.floor(i/256),ty=Math.floor(j/256),d=await tesela(tx,ty),o=((j-ty*256)*256+(i-tx*256))*4;return d[o]*256+d[o+1]+d[o+2]/256-32768};
+  const[a,b,c,d]=await Promise.all([v(i0,j0),v(i0+1,j0),v(i0,j0+1),v(i0+1,j0+1)]);return a*(1-fx)*(1-fy)+b*fx*(1-fy)+c*(1-fx)*fy+d*fx*fy}
+async function alturasTes(p){const out=[];for(let i=0;i<p.length;i+=200){const g=p.slice(i,i+200);out.push(...await Promise.all(g.map(x=>alturaTes(x[0],x[1]))))}return out}
+async function demAlt(id){const o=MT.find(x=>x.id===id);if(!o)return;
   const otra=()=>{const n=DEMR[id]=(DEMR[id]||0)+1;if(n<=5)setTimeout(()=>demAlt(id),[0,20,60,180,600,1800][n]*1000)};
   if(!navigator.onLine){addEventListener("online",()=>demAlt(id),{once:true});return}
-  const idx=[];const step=Math.max(1,Math.ceil(p.length/400));for(let i=0;i<p.length;i+=step)idx.push(i);if(idx[idx.length-1]!==p.length-1)idx.push(p.length-1);
-  // 6 dic 2026: Open-Meteo corta si se le piden muchas alturas seguidas («demasiadas por minuto», 429): una pausa entre consultas y, si corta, esperar 65 s
-  const ele={};try{for(let k=0;k<idx.length;k+=100){const g=idx.slice(k,k+100);
-    const url=`https://api.open-meteo.com/v1/elevation?latitude=${g.map(i=>p[i][0]).join(",")}&longitude=${g.map(i=>p[i][1]).join(",")}`;
-    const r=await pideAlt(url,o.n);const j=await r.json();
-    g.forEach((i,n)=>{const v=j.elevation&&j.elevation[n];if(v!=null&&isFinite(v))ele[i]=v});}}catch(e){if(window.DIAG)DIAG.apunta("alturas","falla · "+(o.n||"")+" · "+(e&&e.message));otra();return}
-  const known=idx.filter(i=>ele[i]!=null);if(known.length<idx.length){otra();return}   // antes: con lo que hubiera, y el resto repetía la última altura
-  const q=MT.find(x=>x.id===id);if(!q)return;let a=0;
-  q.pts=q.pts.map((x,i)=>{while(a<known.length-2&&known[a+1]<i)a++;const i0=known[a],i1=known[a+1];const t=i1>i0?Math.min(1,Math.max(0,(i-i0)/(i1-i0))):0;return[x[0],x[1],Math.round(ele[i0]+(ele[i1]-ele[i0])*t)]});
-  q.ac=1;desn(q);saveMT();if(window.DIAG)DIAG.apunta("alturas","ok · "+(q.n||"")+" · desnivel "+q.up+" m");if(window.MISTRACKS)MISTRACKS.refresh(id)}
-/* 6 dic 2026: tracks que se quedaron SIN las alturas del terreno (la consulta falló y los 5 reintentos eran solo en esa sesión):
-   se vuelven a pedir al abrir la app, de uno en uno, como mucho una vez al día por track. Mientras no las tienen, su desnivel
-   es el del GPS con el filtro fuerte (ug), que sale corto (caso: Cerro Alto de Tarna, 576 m). */
-// (6 dic, 17:30) solo se apuntan los intentos FALLIDOS y se reintenta hasta 4 veces al día; antes un fallo bloqueaba el track hasta el día siguiente
-setTimeout(async()=>{let H={};try{H=JSON.parse(localStorage.getItem("ldc-demtry2")||"{}")}catch(e){}
-  const hoy=new Date().toISOString().slice(0,10),n=id=>H[id]&&H[id].d===hoy?H[id].n:0;
-  const L=MT.filter(o=>o&&esGrab(o)&&o.pts&&o.pts.length>1&&!o.ac&&o.pts.some(x=>x[2]==null)&&n(o.id)<4).slice(0,3);
-  for(const o of L){if(!navigator.onLine)break;try{await demAlt(o.id)}catch(e){}
-    const q=MT.find(x=>x.id===o.id);if(q&&!q.ac){H[o.id]={d:hoy,n:n(o.id)+1};try{localStorage.setItem("ldc-demtry2",JSON.stringify(H))}catch(e){}}
-    }},12000);
-// 15 nov 2026: alturas del terreno para unos puntos sueltos (vista previa de un archivo o enlace); null si falla
-async function demPts(p){if(!navigator.onLine||!p||p.length<2)return null;const idx=[];const step=Math.max(1,Math.ceil(p.length/400));for(let i=0;i<p.length;i+=step)idx.push(i);if(idx[idx.length-1]!==p.length-1)idx.push(p.length-1);
-  const ele={};try{for(let k=0;k<idx.length;k+=100){const g=idx.slice(k,k+100);
-    const url=`https://api.open-meteo.com/v1/elevation?latitude=${g.map(i=>p[i][0]).join(",")}&longitude=${g.map(i=>p[i][1]).join(",")}`;
-    const r=await pideAlt(url,"vista previa");const j=await r.json();
-    g.forEach((i,n)=>{const v=j.elevation&&j.elevation[n];if(v!=null&&isFinite(v))ele[i]=v});}}catch(e){return null}
-  if(idx.some(i=>ele[i]==null))return null;let a=0;
-  return p.map((x,i)=>{while(a<idx.length-2&&idx[a+1]<i)a++;const i0=idx[a],i1=idx[a+1];const t=i1>i0?Math.min(1,Math.max(0,(i-i0)/(i1-i0))):0;return[x[0],x[1],Math.round(ele[i0]+(ele[i1]-ele[i0])*t)]})}
+  let h;try{h=await alturasTes(o.pts)}catch(e){if(window.DIAG)DIAG.apunta("alturas","falla · "+(o.n||"")+" · "+(e&&e.message));otra();return}
+  const q=MT.find(x=>x.id===id);if(!q||h.length!==q.pts.length||h.some(v=>!isFinite(v))){otra();return}
+  const antes=q.up;q.pts=q.pts.map((x,i)=>[x[0],x[1],Math.round(h[i])]);q.ac=2;desn(q);saveMT();
+  if(window.DIAG)DIAG.apunta("alturas","ok · "+(q.n||"")+" · desnivel "+(antes!=null?Math.round(antes)+" → ":"")+q.up+" m");if(window.MISTRACKS)MISTRACKS.refresh(id)}
+/* al abrir la app: lo GRABADO sin alturas de las teselas (sin alturas, o con las de Open-Meteo) se rehace solo, de uno en uno */
+setTimeout(async()=>{const L=MT.filter(o=>o&&esGrab(o)&&o.pts&&o.pts.length>1&&o.ac!==2).slice(0,30);
+  for(const o of L){if(!navigator.onLine)break;try{await demAlt(o.id)}catch(e){}await new Promise(z=>setTimeout(z,500))}},6000);
+// alturas del terreno para unos puntos sueltos (vista previa de un archivo o enlace); null si falla
+async function demPts(p){if(!navigator.onLine||!p||p.length<2)return null;try{const h=await alturasTes(p);if(h.some(v=>!isFinite(v)))return null;
+  return p.map((x,i)=>[x[0],x[1],Math.round(h[i])])}catch(e){return null}}
 
 
 /* ---------- copia de seguridad en archivo: marcas, mis puntos y mis tracks ---------- */
