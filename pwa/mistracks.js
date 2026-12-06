@@ -112,7 +112,7 @@ function open(id,fit,vista){const t=T().find(x=>String(x.id)===String(id));if(!t
   let h;
   if(vista==="datos"){   // 9 nov 2026: solo la cuadrícula de datos, el perfil y los puntos (sin la franja grande ni el tiempo)
     h=cab+volver+`<div class="tdat">`+datosHTML(t,d)+perfil(t)+puntosHTML(t)+
-      (!r&&t.pts&&t.pts.some(x=>x[2]==null)&&!conAlt(t.pts)?`<p class="note">${navigator.onLine?"Calculando las alturas…":"Este track no trae alturas; se calcularán cuando haya conexión."}</p>`:"")+`</div>`}
+      (!r&&t.pts&&t.pts.some(x=>x[2]==null)&&!conAlt(t.pts)?`<p class="note">${navigator.onLine?"Todavía no tiene las alturas del terreno, así que el desnivel es aproximado (del GPS).":"Este track no trae alturas; se calcularán cuando haya conexión."}</p>${navigator.onLine?`<p><button class="mpb" data-mtdem="${esc(String(t.id))}">⛰ Calcular las alturas ahora</button></p>`:""}`:"")+`</div>`}
   else if(vista==="mas"){
     h=cab+volver+`<div class="tmas"><button class="mpb pri" data-mtshare="${ie}">📤 Compartir (GPX o enlace de la app)</button>${t.src==="grab"&&window.TARJETA?`<button class="mpb" data-mtimg="${ie}">🖼 Imagen para redes</button>`:""}
       ${p?`<a class="mpb" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p[0][0]},${p[0][1]}">🚗 Cómo llegar al inicio</a>`:""}
@@ -180,6 +180,12 @@ sheet.addEventListener("click",e=>{
   const es=e.target.closest("[data-mtest]");if(es){const k2=es.dataset.id,v=es.dataset.mtest;
     MPI.saveTracks(T().map(x=>{if(String(x.id)!==k2)return x;const y={...x};if(y.est===v){delete y.est;delete y.fh}else{y.est=v;if(v==="hecho")y.fh=new Date().toISOString().slice(0,10);else delete y.fh}return y}));
     toast(v==="hecho"?"Marcado como hecho":"Apuntado como pendiente");open(k2,false);return}
+  // 6 dic 2026: pedir a mano las alturas del terreno de un track que no las tiene (y ver si funciona)
+  if((k=id("[data-mtdem]"))!=null){const b=e.target.closest("[data-mtdem]");if(b){b.disabled=true;b.textContent="⏳ Pidiendo alturas… (hasta 1-2 min)"}
+    const t0=T().find(x=>String(x.id)===k),antes=t0&&t0.up;
+    (async()=>{try{await MISPUNTOS.demAlt(t0.id)}catch(er){}const t=T().find(x=>String(x.id)===k);
+      if(t&&t.ac){toast(`⛰ Listo: desnivel ${antes!=null?Math.round(antes)+" → ":""}${Math.round(t.up)} m`,6000)}
+      else{toast("El servicio de alturas no ha respondido. Prueba otra vez en un rato.",6000);if(b){b.disabled=false;b.textContent="⛰ Calcular las alturas ahora"}}})();return}
   if((k=id("[data-mtshare]"))!=null){const t=T().find(x=>String(x.id)===k);if(t&&window.COMPARTIR)COMPARTIR.track(t);return}
   if((k=id("[data-mtroute]"))!=null){const t=T().find(x=>String(x.id)===k);const r=routeOf(t);if(r)openRoute(r.id);return}
   if((k=id("[data-mtemb]"))!=null){const t=T().find(x=>String(x.id)===k);if(t)incrustar(t);return}

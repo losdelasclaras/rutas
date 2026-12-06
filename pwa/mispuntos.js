@@ -322,12 +322,12 @@ async function demAlt(id){const o=MT.find(x=>x.id===id);if(!o)return;const p=o.p
   // 6 dic 2026: Open-Meteo corta si se le piden muchas alturas seguidas («demasiadas por minuto», 429): una pausa entre consultas y, si corta, esperar 65 s
   const ele={};try{for(let k=0;k<idx.length;k+=100){const g=idx.slice(k,k+100);
     const url=`https://api.open-meteo.com/v1/elevation?latitude=${g.map(i=>p[i][0]).join(",")}&longitude=${g.map(i=>p[i][1]).join(",")}`;
-    let r=await fetch(url);if(r.status===429){await new Promise(z=>setTimeout(z,65000));r=await fetch(url)}if(!r.ok)throw new Error("alturas "+r.status);const j=await r.json();
-    g.forEach((i,n)=>{const v=j.elevation&&j.elevation[n];if(v!=null&&isFinite(v))ele[i]=v});if(k+100<idx.length)await new Promise(z=>setTimeout(z,4000))}}catch(e){otra();return}
+    let r=await fetch(url);if(r.status===429){if(window.DIAG)DIAG.apunta("alturas","429, espero 65 s · "+(o.n||""));await new Promise(z=>setTimeout(z,65000));r=await fetch(url)}if(!r.ok)throw new Error("alturas "+r.status);const j=await r.json();
+    g.forEach((i,n)=>{const v=j.elevation&&j.elevation[n];if(v!=null&&isFinite(v))ele[i]=v});if(k+100<idx.length)await new Promise(z=>setTimeout(z,4000))}}catch(e){if(window.DIAG)DIAG.apunta("alturas","falla · "+(o.n||"")+" · "+(e&&e.message));otra();return}
   const known=idx.filter(i=>ele[i]!=null);if(known.length<idx.length){otra();return}   // antes: con lo que hubiera, y el resto repetía la última altura
   const q=MT.find(x=>x.id===id);if(!q)return;let a=0;
   q.pts=q.pts.map((x,i)=>{while(a<known.length-2&&known[a+1]<i)a++;const i0=known[a],i1=known[a+1];const t=i1>i0?Math.min(1,Math.max(0,(i-i0)/(i1-i0))):0;return[x[0],x[1],Math.round(ele[i0]+(ele[i1]-ele[i0])*t)]});
-  q.ac=1;desn(q);saveMT();if(window.MISTRACKS)MISTRACKS.refresh(id)}
+  q.ac=1;desn(q);saveMT();if(window.DIAG)DIAG.apunta("alturas","ok · "+(q.n||"")+" · desnivel "+q.up+" m");if(window.MISTRACKS)MISTRACKS.refresh(id)}
 /* 6 dic 2026: tracks que se quedaron SIN las alturas del terreno (la consulta falló y los 5 reintentos eran solo en esa sesión):
    se vuelven a pedir al abrir la app, de uno en uno, como mucho una vez al día por track. Mientras no las tienen, su desnivel
    es el del GPS con el filtro fuerte (ug), que sale corto (caso: Cerro Alto de Tarna, 576 m). */
