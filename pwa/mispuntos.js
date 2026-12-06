@@ -314,16 +314,23 @@ if(fixDv(MT)+fixCong(MT))try{localStorage.setItem(MTK,JSON.stringify(MT))}catch(
 if(MT.some(t=>t&&!t.lz&&t.pts&&t.pts.length>2))setTimeout(()=>{if(MT.some(t=>ligero(t)))saveMT()},3000);
 // si el GPX no trae alturas, se sacan del modelo de relieve (hace falta conexión)
 const DEMR={};
+/* 6 dic 2026 (18:15): Open-Meteo cuenta CADA altura como una consulta y corta a partir de ~600 por minuto (429).
+   Todas las peticiones de alturas pasan por esta cola: una a la vez y 13 s entre bloques de 100 (≈460 por minuto). */
+let COLA_ALT=Promise.resolve(),ULT_ALT=0;
+function pideAlt(url,nom){const t=COLA_ALT.then(async()=>{for(let k=0;k<4;k++){const w=ULT_ALT+13000-Date.now();if(w>0)await new Promise(z=>setTimeout(z,w));
+    ULT_ALT=Date.now();const r=await fetch(url);if(r.status!==429){if(!r.ok)throw new Error("alturas "+r.status);return r}
+    if(window.DIAG)DIAG.apunta("alturas","429, espero 65 s · "+(nom||""));ULT_ALT=Date.now()+52000}throw new Error("alturas 429 tras 4 intentos")});
+  COLA_ALT=t.catch(()=>{});return t}
 async function demAlt(id){const o=MT.find(x=>x.id===id);if(!o)return;const p=o.pts;
   // 15 nov 2026: si no hay conexión o la consulta falla a medias, no se rellena nada: se reintenta (hasta 5 veces, cada vez más tarde)
   const otra=()=>{const n=DEMR[id]=(DEMR[id]||0)+1;if(n<=5)setTimeout(()=>demAlt(id),[0,20,60,180,600,1800][n]*1000)};
   if(!navigator.onLine){addEventListener("online",()=>demAlt(id),{once:true});return}
-  const idx=[];const step=Math.max(1,Math.ceil(p.length/1000));for(let i=0;i<p.length;i+=step)idx.push(i);if(idx[idx.length-1]!==p.length-1)idx.push(p.length-1);
+  const idx=[];const step=Math.max(1,Math.ceil(p.length/400));for(let i=0;i<p.length;i+=step)idx.push(i);if(idx[idx.length-1]!==p.length-1)idx.push(p.length-1);
   // 6 dic 2026: Open-Meteo corta si se le piden muchas alturas seguidas («demasiadas por minuto», 429): una pausa entre consultas y, si corta, esperar 65 s
   const ele={};try{for(let k=0;k<idx.length;k+=100){const g=idx.slice(k,k+100);
     const url=`https://api.open-meteo.com/v1/elevation?latitude=${g.map(i=>p[i][0]).join(",")}&longitude=${g.map(i=>p[i][1]).join(",")}`;
-    let r=await fetch(url);if(r.status===429){if(window.DIAG)DIAG.apunta("alturas","429, espero 65 s · "+(o.n||""));await new Promise(z=>setTimeout(z,65000));r=await fetch(url)}if(!r.ok)throw new Error("alturas "+r.status);const j=await r.json();
-    g.forEach((i,n)=>{const v=j.elevation&&j.elevation[n];if(v!=null&&isFinite(v))ele[i]=v});if(k+100<idx.length)await new Promise(z=>setTimeout(z,4000))}}catch(e){if(window.DIAG)DIAG.apunta("alturas","falla · "+(o.n||"")+" · "+(e&&e.message));otra();return}
+    const r=await pideAlt(url,o.n);const j=await r.json();
+    g.forEach((i,n)=>{const v=j.elevation&&j.elevation[n];if(v!=null&&isFinite(v))ele[i]=v});}}catch(e){if(window.DIAG)DIAG.apunta("alturas","falla · "+(o.n||"")+" · "+(e&&e.message));otra();return}
   const known=idx.filter(i=>ele[i]!=null);if(known.length<idx.length){otra();return}   // antes: con lo que hubiera, y el resto repetía la última altura
   const q=MT.find(x=>x.id===id);if(!q)return;let a=0;
   q.pts=q.pts.map((x,i)=>{while(a<known.length-2&&known[a+1]<i)a++;const i0=known[a],i1=known[a+1];const t=i1>i0?Math.min(1,Math.max(0,(i-i0)/(i1-i0))):0;return[x[0],x[1],Math.round(ele[i0]+(ele[i1]-ele[i0])*t)]});
@@ -334,16 +341,16 @@ async function demAlt(id){const o=MT.find(x=>x.id===id);if(!o)return;const p=o.p
 // (6 dic, 17:30) solo se apuntan los intentos FALLIDOS y se reintenta hasta 4 veces al día; antes un fallo bloqueaba el track hasta el día siguiente
 setTimeout(async()=>{let H={};try{H=JSON.parse(localStorage.getItem("ldc-demtry2")||"{}")}catch(e){}
   const hoy=new Date().toISOString().slice(0,10),n=id=>H[id]&&H[id].d===hoy?H[id].n:0;
-  const L=MT.filter(o=>o&&o.pts&&o.pts.length>1&&!o.ac&&o.pts.some(x=>x[2]==null)&&n(o.id)<4);
+  const L=MT.filter(o=>o&&esGrab(o)&&o.pts&&o.pts.length>1&&!o.ac&&o.pts.some(x=>x[2]==null)&&n(o.id)<4).slice(0,3);
   for(const o of L){if(!navigator.onLine)break;try{await demAlt(o.id)}catch(e){}
     const q=MT.find(x=>x.id===o.id);if(q&&!q.ac){H[o.id]={d:hoy,n:n(o.id)+1};try{localStorage.setItem("ldc-demtry2",JSON.stringify(H))}catch(e){}}
-    await new Promise(r=>setTimeout(r,8000))}},12000);
+    }},12000);
 // 15 nov 2026: alturas del terreno para unos puntos sueltos (vista previa de un archivo o enlace); null si falla
-async function demPts(p){if(!navigator.onLine||!p||p.length<2)return null;const idx=[];const step=Math.max(1,Math.ceil(p.length/1000));for(let i=0;i<p.length;i+=step)idx.push(i);if(idx[idx.length-1]!==p.length-1)idx.push(p.length-1);
+async function demPts(p){if(!navigator.onLine||!p||p.length<2)return null;const idx=[];const step=Math.max(1,Math.ceil(p.length/400));for(let i=0;i<p.length;i+=step)idx.push(i);if(idx[idx.length-1]!==p.length-1)idx.push(p.length-1);
   const ele={};try{for(let k=0;k<idx.length;k+=100){const g=idx.slice(k,k+100);
     const url=`https://api.open-meteo.com/v1/elevation?latitude=${g.map(i=>p[i][0]).join(",")}&longitude=${g.map(i=>p[i][1]).join(",")}`;
-    let r=await fetch(url);if(r.status===429){await new Promise(z=>setTimeout(z,65000));r=await fetch(url)}if(!r.ok)throw new Error("alturas "+r.status);const j=await r.json();
-    g.forEach((i,n)=>{const v=j.elevation&&j.elevation[n];if(v!=null&&isFinite(v))ele[i]=v});if(k+100<idx.length)await new Promise(z=>setTimeout(z,4000))}}catch(e){return null}
+    const r=await pideAlt(url,"vista previa");const j=await r.json();
+    g.forEach((i,n)=>{const v=j.elevation&&j.elevation[n];if(v!=null&&isFinite(v))ele[i]=v});}}catch(e){return null}
   if(idx.some(i=>ele[i]==null))return null;let a=0;
   return p.map((x,i)=>{while(a<idx.length-2&&idx[a+1]<i)a++;const i0=idx[a],i1=idx[a+1];const t=i1>i0?Math.min(1,Math.max(0,(i-i0)/(i1-i0))):0;return[x[0],x[1],Math.round(ele[i0]+(ele[i1]-ele[i0])*t)]})}
 
