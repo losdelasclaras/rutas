@@ -37,8 +37,9 @@ function panel(){if(!EL){EL=document.createElement("div");EL.className="grb";vm.
   <p class="gn">${G.pts.length?"":"Esperando la señal del GPS… "}No apagues la pantalla ni cambies de app: si lo haces, la grabación se para y sigue al volver.</p>
   <div class="gb"><button data-grp>${G.pz?"▶ Seguir":"⏸ Pausa"}</button><button class="fin" data-grf>■ Terminar</button></div>`}
 function dibuja(){const ll=G.pts.map(p=>[p[0],p[1]]);
-  if(!LINE)LINE=L.layerGroup([L.polyline([],{color:"#fff",weight:8,opacity:.9,interactive:false}),L.polyline([],{color:"#c3262e",weight:5,opacity:.95,interactive:false})]).addTo(map);
-  LINE.eachLayer(l=>l.setLatLngs(ll));
+  // 6 dic 2026 (Berto): lo grabado en fucsia y por encima, para que se distinga del track que sigues (colores de pendiente o morado). Antes rojo #c3262e
+  if(!LINE)LINE=L.layerGroup([L.polyline([],{color:"#fff",weight:10,opacity:.95,interactive:false}),L.polyline([],{color:"#ff1aa8",weight:6,opacity:1,interactive:false})]).addTo(map);
+  LINE.eachLayer(l=>{l.setLatLngs(ll);l.bringToFront()});
   const last=G.pts[G.pts.length-1];if(!last)return;
   if(!ME)ME=L.marker([last[0],last[1]],{icon:L.divIcon({className:"grbme",html:"<i></i>",iconSize:[18,18]}),interactive:false,zIndexOffset:1000}).addTo(map);else ME.setLatLng([last[0],last[1]])}
 function fix(pos){if(!G||G.pz)return;const c=pos.coords;if(c.accuracy>50)return;
