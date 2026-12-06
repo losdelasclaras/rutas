@@ -323,6 +323,13 @@ async function demAlt(id){const o=MT.find(x=>x.id===id);if(!o)return;const p=o.p
   const q=MT.find(x=>x.id===id);if(!q)return;let a=0;
   q.pts=q.pts.map((x,i)=>{while(a<known.length-2&&known[a+1]<i)a++;const i0=known[a],i1=known[a+1];const t=i1>i0?Math.min(1,Math.max(0,(i-i0)/(i1-i0))):0;return[x[0],x[1],Math.round(ele[i0]+(ele[i1]-ele[i0])*t)]});
   q.ac=1;desn(q);saveMT();if(window.MISTRACKS)MISTRACKS.refresh(id)}
+/* 6 dic 2026: tracks que se quedaron SIN las alturas del terreno (la consulta falló y los 5 reintentos eran solo en esa sesión):
+   se vuelven a pedir al abrir la app, de uno en uno, como mucho una vez al día por track. Mientras no las tienen, su desnivel
+   es el del GPS con el filtro fuerte (ug), que sale corto (caso: Cerro Alto de Tarna, 576 m). */
+setTimeout(async()=>{let H={};try{H=JSON.parse(localStorage.getItem("ldc-demtry")||"{}")}catch(e){}
+  const hoy=new Date().toISOString().slice(0,10),L=MT.filter(o=>o&&o.pts&&o.pts.length>1&&!o.ac&&o.pts.some(x=>x[2]==null)&&H[o.id]!==hoy);
+  for(const o of L){if(!navigator.onLine)break;H[o.id]=hoy;try{localStorage.setItem("ldc-demtry",JSON.stringify(H))}catch(e){}
+    try{await demAlt(o.id)}catch(e){}await new Promise(r=>setTimeout(r,1500))}},7000);
 // 15 nov 2026: alturas del terreno para unos puntos sueltos (vista previa de un archivo o enlace); null si falla
 async function demPts(p){if(!navigator.onLine||!p||p.length<2)return null;const idx=[];const step=Math.max(1,Math.ceil(p.length/1000));for(let i=0;i<p.length;i+=step)idx.push(i);if(idx[idx.length-1]!==p.length-1)idx.push(p.length-1);
   const ele={};try{for(let k=0;k<idx.length;k+=100){const g=idx.slice(k,k+100);
