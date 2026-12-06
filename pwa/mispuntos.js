@@ -295,10 +295,13 @@ function desn(o){const p=o.pts;if(!p.length||p.some(x=>x[2]==null)){if(o.ug){o.u
   /* 6 dic 2026: quitado el doble recorte. Las alturas de lo grabado son las del mapa del terreno (demAlt, «ac»), que ya vienen suaves:
      llevan el cálculo normal (50 m / 4 m). El filtro fuerte (150 m / 8 m) solo para la altura del GPS en bruto: grabado en la web
      mientras no llegan las del terreno, y el desnivel «ug». Caso real: Cerro Alto (Tarna), 15,42 km: 576 m con el doble recorte; Wikiloc 672. */
-  const gpsBruto=esGrab(o)&&!o.ac&&o.src==="grab";
-  const[U,D]=gpsBruto?sg(p):suben(p);o.up=U;o.dn=D;o.mx=mx;o.mn=mn;o.dv=esGrab(o)?4:2}
+  /* 6 dic 2026 (tarde), CORREGIDO: el cálculo normal (50/4) sobre el relieve de 90 m INFLA lo grabado (Tarna: 1.022 m; Wikiloc 672),
+     porque el relieve da saltos al ir el camino a media ladera. Medido con dos grabaciones reales y su dato de Wikiloc:
+       150/8 → 8 nov 653 (W 650) · Tarna 595 (W 672)      120/6 → 8 nov 685 · Tarna 640      100/6 → 693 · 661
+     Se queda 120 m / 6 m para lo grabado con alturas del terreno (±5 % en las dos); 150/8 para la altura del GPS en bruto. */
+  const gr=esGrab(o),[U,D]=gr?(o.ac?suben(p,120,6):sg(p)):suben(p);o.up=U;o.dn=D;o.mx=mx;o.mn=mn;o.dv=gr?5:2}
 // tracks grabados guardados antes del 8 nov: se recalculan una vez (también los que lleguen de la cuenta)
-function fixDv(l){let k=0;for(const o of l||[])if(esGrab(o)&&o.dv!==4&&o.pts&&o.pts.length>1){
+function fixDv(l){let k=0;for(const o of l||[])if(esGrab(o)&&o.dv!==5&&o.pts&&o.pts.length>1){
     if(!o.pts.every(x=>x[2]!=null))continue;desn(o);k++}return k}   // sin alturas: se arregla cuando llegan las del relieve (demAlt)
 // 15 nov 2026: altura congelada (el mismo valor durante más de 1 km): no es real (GPS que deja de actualizarla, o relleno a medias).
 // Se quitan esas alturas y se piden al mapa del terreno (una sola vez por track: «ac»).
@@ -316,9 +319,11 @@ async function demAlt(id){const o=MT.find(x=>x.id===id);if(!o)return;const p=o.p
   const otra=()=>{const n=DEMR[id]=(DEMR[id]||0)+1;if(n<=5)setTimeout(()=>demAlt(id),[0,20,60,180,600,1800][n]*1000)};
   if(!navigator.onLine){addEventListener("online",()=>demAlt(id),{once:true});return}
   const idx=[];const step=Math.max(1,Math.ceil(p.length/1000));for(let i=0;i<p.length;i+=step)idx.push(i);if(idx[idx.length-1]!==p.length-1)idx.push(p.length-1);
+  // 6 dic 2026: Open-Meteo corta si se le piden muchas alturas seguidas («demasiadas por minuto», 429): una pausa entre consultas y, si corta, esperar 65 s
   const ele={};try{for(let k=0;k<idx.length;k+=100){const g=idx.slice(k,k+100);
-    const j=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${g.map(i=>p[i][0]).join(",")}&longitude=${g.map(i=>p[i][1]).join(",")}`).then(r=>r.json());
-    g.forEach((i,n)=>{const v=j.elevation&&j.elevation[n];if(v!=null&&isFinite(v))ele[i]=v})}}catch(e){otra();return}
+    const url=`https://api.open-meteo.com/v1/elevation?latitude=${g.map(i=>p[i][0]).join(",")}&longitude=${g.map(i=>p[i][1]).join(",")}`;
+    let r=await fetch(url);if(r.status===429){await new Promise(z=>setTimeout(z,65000));r=await fetch(url)}if(!r.ok)throw new Error("alturas "+r.status);const j=await r.json();
+    g.forEach((i,n)=>{const v=j.elevation&&j.elevation[n];if(v!=null&&isFinite(v))ele[i]=v});if(k+100<idx.length)await new Promise(z=>setTimeout(z,4000))}}catch(e){otra();return}
   const known=idx.filter(i=>ele[i]!=null);if(known.length<idx.length){otra();return}   // antes: con lo que hubiera, y el resto repetía la última altura
   const q=MT.find(x=>x.id===id);if(!q)return;let a=0;
   q.pts=q.pts.map((x,i)=>{while(a<known.length-2&&known[a+1]<i)a++;const i0=known[a],i1=known[a+1];const t=i1>i0?Math.min(1,Math.max(0,(i-i0)/(i1-i0))):0;return[x[0],x[1],Math.round(ele[i0]+(ele[i1]-ele[i0])*t)]});
@@ -329,12 +334,13 @@ async function demAlt(id){const o=MT.find(x=>x.id===id);if(!o)return;const p=o.p
 setTimeout(async()=>{let H={};try{H=JSON.parse(localStorage.getItem("ldc-demtry")||"{}")}catch(e){}
   const hoy=new Date().toISOString().slice(0,10),L=MT.filter(o=>o&&o.pts&&o.pts.length>1&&!o.ac&&o.pts.some(x=>x[2]==null)&&H[o.id]!==hoy);
   for(const o of L){if(!navigator.onLine)break;H[o.id]=hoy;try{localStorage.setItem("ldc-demtry",JSON.stringify(H))}catch(e){}
-    try{await demAlt(o.id)}catch(e){}await new Promise(r=>setTimeout(r,1500))}},7000);
+    try{await demAlt(o.id)}catch(e){}await new Promise(r=>setTimeout(r,8000))}},12000);
 // 15 nov 2026: alturas del terreno para unos puntos sueltos (vista previa de un archivo o enlace); null si falla
 async function demPts(p){if(!navigator.onLine||!p||p.length<2)return null;const idx=[];const step=Math.max(1,Math.ceil(p.length/1000));for(let i=0;i<p.length;i+=step)idx.push(i);if(idx[idx.length-1]!==p.length-1)idx.push(p.length-1);
   const ele={};try{for(let k=0;k<idx.length;k+=100){const g=idx.slice(k,k+100);
-    const j=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${g.map(i=>p[i][0]).join(",")}&longitude=${g.map(i=>p[i][1]).join(",")}`).then(r=>r.json());
-    g.forEach((i,n)=>{const v=j.elevation&&j.elevation[n];if(v!=null&&isFinite(v))ele[i]=v})}}catch(e){return null}
+    const url=`https://api.open-meteo.com/v1/elevation?latitude=${g.map(i=>p[i][0]).join(",")}&longitude=${g.map(i=>p[i][1]).join(",")}`;
+    let r=await fetch(url);if(r.status===429){await new Promise(z=>setTimeout(z,65000));r=await fetch(url)}if(!r.ok)throw new Error("alturas "+r.status);const j=await r.json();
+    g.forEach((i,n)=>{const v=j.elevation&&j.elevation[n];if(v!=null&&isFinite(v))ele[i]=v});if(k+100<idx.length)await new Promise(z=>setTimeout(z,4000))}}catch(e){return null}
   if(idx.some(i=>ele[i]==null))return null;let a=0;
   return p.map((x,i)=>{while(a<idx.length-2&&idx[a+1]<i)a++;const i0=idx[a],i1=idx[a+1];const t=i1>i0?Math.min(1,Math.max(0,(i-i0)/(i1-i0))):0;return[x[0],x[1],Math.round(ele[i0]+(ele[i1]-ele[i0])*t)]})}
 

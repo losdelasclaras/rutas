@@ -158,7 +158,7 @@ function soloVer(){const d=sheet._tmp;if(!d)return;ULT={t:Object.assign({},d,d.x
   svOn({n:d.n,pts:d.pts,w:d.x&&d.x.w},()=>mostrar(u.t,u.origen),()=>{if(TMP){TMP.remove();TMP=null}sheet._tmp=null;ULT=null})}
 // enseñar un track sin guardarlo: desde un enlace o desde un archivo compartido con la app
 function mostrar(t,origen){const n=t.n,pts=t.pts,km=t.km;quitaPill();
-  if(t.up==null&&pts.length>1&&pts.every(x=>x[2]!=null)&&MPI.suben){const u=MPI.suben(pts);   /* 6 dic 2026: alturas del terreno → cálculo normal */t=Object.assign({},t,{up:u[0],dn:u[1]})}
+  if(t.up==null&&pts.length>1&&pts.every(x=>x[2]!=null)&&MPI.suben){const u=(t.gr?MPI.suben(pts,120,6):MPI.suben(pts));   /* 6 dic 2026: grabado con alturas del terreno → 120/6 (ver desn en mispuntos.js) */t=Object.assign({},t,{up:u[0],dn:u[1]})}
   if(typeof showView==="function")showView("mapa");
   if(TMP)TMP.remove();TMP=L.layerGroup([L.polyline(pts.map(x=>[x[0],x[1]]),{color:"#fff",weight:8,opacity:.9}),L.polyline(pts.map(x=>[x[0],x[1]]),{color:"#7b2cbf",weight:5,opacity:.95,dashArray:"10 6"})]).addTo(map);
   for(const w of t.w||[])TMP.addLayer(L.marker([w.lat,w.lon],{icon:L.divIcon({className:"mpk wpk",html:`<span>${MPI.emo?MPI.emo(w.ic):"📍"}</span>`,iconSize:[0,0]}),title:w.n,zIndexOffset:950}).bindTooltip(esc(w.n),{permanent:true,direction:"right",offset:[12,0],className:"lbl mpl",interactive:false}));
@@ -174,7 +174,7 @@ function mostrar(t,origen){const n=t.n,pts=t.pts,km=t.km;quitaPill();
   sheet._tmp={n,pts,km,up:t.up,dn:t.dn,mx:t.mx,mn:t.mn,x:{w:t.w,gr:t.gr,ug:t.ug,tm:t.tm,fh:t.fh}};sheet._tmpo=origen;
   // 15 nov 2026: sin alturas (GPX de la grabadora, o enlace con la altura congelada): se piden al terreno y se vuelve a pintar con perfil y desnivel
   if(!t._dem&&pts.length>1&&pts.some(x=>x[2]==null)&&MPI.demPts){const yo=sheet._tmp;MPI.demPts(pts).then(q=>{if(q&&sheet._tmp===yo&&!sheet.hidden){
-    const u=MPI.suben(q);   /* 6 dic 2026: alturas del terreno → cálculo normal */mostrar(Object.assign({},t,{pts:q,up:u[0],dn:u[1],ug:undefined,_dem:1}),origen)}})}}   // x: lo de un GPX de la grabadora (puntos dentro, horas)
+    const u=(t.gr?MPI.suben(q,120,6):MPI.suben(q));   /* 6 dic 2026: grabado con alturas del terreno → 120/6 (ver desn en mispuntos.js) */mostrar(Object.assign({},t,{pts:q,up:u[0],dn:u[1],ug:undefined,_dem:1}),origen)}})}}   // x: lo de un GPX de la grabadora (puntos dentro, horas)
 sheet.addEventListener("click",e=>{const d=sheet._tmp;
   if(e.target.closest("[data-tmpver]")){soloVer();return}
   if(e.target.closest("[data-tmpx]")&&TMP){TMP.remove();TMP=null}
