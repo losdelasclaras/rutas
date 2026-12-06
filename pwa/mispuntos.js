@@ -292,9 +292,13 @@ function desn(o){const p=o.pts;if(!p.length||p.some(x=>x[2]==null)){if(o.ug){o.u
   for(const x of p){if(x[2]>mx)mx=x[2];if(x[2]<mn)mn=x[2]}
   // si es grabado con la app, el desnivel sale de la altura del GPS (ug), que sigue mejor los repechos; las alturas que se ven, del mapa del terreno
   // lo grabado: con el filtro GR sobre las alturas que tenga el track (las del relieve en cuanto llegan); lo demás, como siempre
-  const[U,D]=esGrab(o)?sg(p):suben(p);o.up=U;o.dn=D;o.mx=mx;o.mn=mn;o.dv=esGrab(o)?3:2}
+  /* 6 dic 2026: quitado el doble recorte. Las alturas de lo grabado son las del mapa del terreno (demAlt, «ac»), que ya vienen suaves:
+     llevan el cálculo normal (50 m / 4 m). El filtro fuerte (150 m / 8 m) solo para la altura del GPS en bruto: grabado en la web
+     mientras no llegan las del terreno, y el desnivel «ug». Caso real: Cerro Alto (Tarna), 15,42 km: 576 m con el doble recorte; Wikiloc 672. */
+  const gpsBruto=esGrab(o)&&!o.ac&&o.src==="grab";
+  const[U,D]=gpsBruto?sg(p):suben(p);o.up=U;o.dn=D;o.mx=mx;o.mn=mn;o.dv=esGrab(o)?4:2}
 // tracks grabados guardados antes del 8 nov: se recalculan una vez (también los que lleguen de la cuenta)
-function fixDv(l){let k=0;for(const o of l||[])if(esGrab(o)&&o.dv!==3&&o.pts&&o.pts.length>1){
+function fixDv(l){let k=0;for(const o of l||[])if(esGrab(o)&&o.dv!==4&&o.pts&&o.pts.length>1){
     if(!o.pts.every(x=>x[2]!=null))continue;desn(o);k++}return k}   // sin alturas: se arregla cuando llegan las del relieve (demAlt)
 // 15 nov 2026: altura congelada (el mismo valor durante más de 1 km): no es real (GPS que deja de actualizarla, o relleno a medias).
 // Se quitan esas alturas y se piden al mapa del terreno (una sola vez por track: «ac»).
