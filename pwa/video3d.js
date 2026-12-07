@@ -141,14 +141,27 @@ async function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");
     if(!finC){finC=finCam();map.getSource("ruta").setData({type:"Feature",geometry:{type:"LineString",coordinates:S.map(q=>[q[0],q[1]])}});map.getSource("yo").setData({type:"Point",coordinates:[S[S.length-1][0],S[S.length-1][1]]})}
     const u=Math.min(1,(s-TF)/1.8),e=1-Math.pow(1-u,3),q=enD(L);
     map.jumpTo({center:[q.x+(finC.center.lng-q.x)*e,q.y+(finC.center.lat-q.y)*e],zoom:ZV+(finC.zoom-ZV)*e,pitch:PV-27*e,bearing:(BR||0)*(1-e)});return null};
+  /* 7 dic 2026 (21:00, idea de Cienfuegos): perfil de la ruta abajo, que se va rellenando según avanza el vídeo */
+  const PF=(()=>{if(!conAlt||S.length<3)return null;const n=S.length,z=S.map((q,i)=>{let a=0,k=0;for(let j=Math.max(0,i-3);j<=Math.min(n-1,i+3);j++){a+=S[j][2];k++}return a/k});
+    let lo=Math.min(...z),hi=Math.max(...z);if(hi-lo<30){const m=(hi+lo)/2;lo=m-15;hi=m+15}
+    const X0=44,X1=W-44,Y0=H-282,Y1=H-176,xs=S.map(q=>X0+(X1-X0)*q[3]/L),ys=z.map(v=>Y1-(Y1-Y0)*(v-lo)/(hi-lo));
+    const ln=new Path2D();xs.forEach((x,i)=>i?ln.lineTo(x,ys[i]):ln.moveTo(x,ys[i]));const ar=new Path2D(ln);ar.lineTo(X1,Y1);ar.lineTo(X0,Y1);ar.closePath();
+    return{X0,X1,Y0,Y1,xs,ys,ln,ar}})();
+  const perfil=d=>{const P=PF;if(!P)return;caja(cx,30,H-300,W-60,138,20,"rgba(0,0,0,.5)");
+    cx.fillStyle="rgba(255,255,255,.16)";cx.fill(P.ar);cx.strokeStyle="rgba(255,255,255,.6)";cx.lineWidth=3;cx.lineJoin="round";cx.stroke(P.ln);
+    const xp=P.X0+(P.X1-P.X0)*Math.max(0,Math.min(1,d/L));cx.save();cx.beginPath();cx.rect(0,0,xp,H);cx.clip();
+    cx.fillStyle="rgba(216,27,140,.55)";cx.fill(P.ar);cx.strokeStyle="#ff4fb3";cx.lineWidth=4;cx.stroke(P.ln);cx.restore();
+    let i=1;while(i<P.xs.length-1&&P.xs[i]<xp)i++;const x0=P.xs[i-1],x1=P.xs[i],u=x1>x0?(xp-x0)/(x1-x0):0,yp=P.ys[i-1]+(P.ys[i]-P.ys[i-1])*Math.max(0,Math.min(1,u));
+    cx.strokeStyle="rgba(255,255,255,.7)";cx.lineWidth=2;cx.beginPath();cx.moveTo(xp,P.Y0-6);cx.lineTo(xp,P.Y1);cx.stroke();
+    cx.beginPath();cx.arc(xp,yp,10,0,7);cx.fillStyle="#fff";cx.fill();cx.beginPath();cx.arc(xp,yp,6,0,7);cx.fillStyle="#d81b8c";cx.fill()};
   const dibuja=(s,c)=>{cx.setTransform(1,0,0,1,0,0);cx.drawImage(mc,0,0,WR,HR);cx.setTransform(SC,0,0,SC,0,0);
     if(c){// salida, llegada, cumbres y puntos cerca de donde vas
       const mk=[{t:"Salida",lon:S[0][0],lat:S[0][1],d:0,bg:"#2a7a3b"},...MARC,{t:"Llegada",lon:S[S.length-1][0],lat:S[S.length-1][1],d:L,bg:"#111"}];
-      for(const m of mk){if(m.d<c.d-250||m.d>c.d+1200)continue;try{const p0=map.project([m.lon,m.lat]),pt={x:p0.x/SC,y:p0.y/SC};if(pt.x>-50&&pt.x<W+50&&pt.y>120&&pt.y<H-200)etiqueta(cx,m.t,pt.x,pt.y,m.bg)}catch(e){}}
+      for(const m of mk){if(m.d<c.d-250||m.d>c.d+1200)continue;try{const p0=map.project([m.lon,m.lat]),pt={x:p0.x/SC,y:p0.y/SC};if(pt.x>-50&&pt.x<W+50&&pt.y>120&&pt.y<H-(PF?320:200))etiqueta(cx,m.t,pt.x,pt.y,m.bg)}catch(e){}}
       const bx=[[fmtKm(c.d*KM/L),"km"],[c.q.z!=null?nf(c.q.z):"–","altura (m)"],[conAlt?"+"+nf(c.q.up):"–","subida (m)"]];
       bx.forEach((b,i)=>{const w=(W-60-28)/3,x=30+i*(w+14);caja(cx,x,H-150,w,106,20,"rgba(0,0,0,.62)");cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="alphabetic";
         cx.font="800 44px system-ui";cx.fillText(b[0],x+w/2,H-150+56);cx.font="500 22px system-ui";cx.globalAlpha=.85;cx.fillText(b[1],x+w/2,H-150+90);cx.globalAlpha=1});
-      cx.textAlign="left";
+      cx.textAlign="left";perfil(c.d);
       const im=c.p&&c.p.w&&FOTO[c.p.w.id];
       if(im){const a=Math.min(1,c.tp/0.3,(c.p.dur-c.tp)/0.3);cx.globalAlpha=Math.max(0,a);cx.fillStyle="rgba(0,0,0,.35)";cx.fillRect(0,0,W,H);
         const mw=W-90,mh=H*.52,k=Math.min(mw/im.width,mh/im.height),iw=im.width*k,ih=im.height*k,x=(W-iw)/2,y=200+(mh-ih)/2;
