@@ -1,7 +1,7 @@
 /* ---------- 🎬 Vídeo 3D para redes (7 dic 2026) ----------
    Un botón más en el detalle de un track tuyo (Mis cosas › track › «Más»), junto a «🖼 Imagen para redes».
-   · Vídeo vertical 720×1280 de ~36 s: 30 s de sobrevuelo siguiendo el recorrido (relieve 3D + ortofoto PNOA, línea fucsia que se va
-     dibujando, km / altura / subida abajo; salida, llegada, cumbres por las que pasas y tus 📍 con su nombre) y 6 s finales con
+   · Vídeo vertical 720×1280 de ~19 s: 15 s de sobrevuelo siguiendo el recorrido (relieve 3D + ortofoto PNOA, línea fucsia que se va
+     dibujando, km / altura / subida abajo; salida, llegada, cumbres por las que pasas y tus 📍 con su nombre) y 4 s finales con
      la ruta entera, el título y los datos.
    · La librería 3D (MapLibre 4.7.1) solo se descarga al pulsar el botón: quien no lo usa no carga nada.
    · Se monta fotograma a fotograma en un MP4 normal (WebCodecs + mp4-muxer 5.1.3, cargado también solo al pulsar); si el móvil no puede,
@@ -10,7 +10,7 @@
    Para quitarlo: borrar 'video3d' de _mods en pwa/build_pwa.py (el botón no sale si VIDEO3D no existe). */
 (function(){
 const MPI=window.MISPUNTOS;if(!MPI)return;
-const W=720,H=1280,T_VUELO=30,T_FIN=6,ZV=15.1,PV=56,ML="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl";
+const W=720,H=1280,T_VUELO=15,T_FIN=4,ZV=15.1,PV=56,ML="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl";
 const ok=()=>{try{return!!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream&&window.WebGL2RenderingContext&&document.createElement("canvas").getContext("webgl2"))}catch(e){return false}};
 let LIB=null;
 function cargaLib(){if(window.maplibregl)return Promise.resolve();if(LIB)return LIB;
@@ -122,7 +122,7 @@ async function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");
         map.getSource("ruta").setData({type:"Feature",geometry:{type:"LineString",coordinates:co}});map.getSource("yo").setData({type:"Point",coordinates:[c.q.x,c.q.y]})}
       return c}
     if(!finC){finC=finCam();map.getSource("ruta").setData({type:"Feature",geometry:{type:"LineString",coordinates:S.map(q=>[q[0],q[1]])}});map.getSource("yo").setData({type:"Point",coordinates:[S[S.length-1][0],S[S.length-1][1]]})}
-    const u=Math.min(1,(s-T_VUELO)/2.5),e=1-Math.pow(1-u,3),q=enD(L);
+    const u=Math.min(1,(s-T_VUELO)/1.8),e=1-Math.pow(1-u,3),q=enD(L);
     map.jumpTo({center:[q.x+(finC.center.lng-q.x)*e,q.y+(finC.center.lat-q.y)*e],zoom:ZV+(finC.zoom-ZV)*e,pitch:PV-27*e,bearing:(BR||0)*(1-e)});return null};
   const dibuja=(s,c)=>{cx.drawImage(mc,0,0,W,H);
     if(c){// salida, llegada, cumbres y puntos cerca de donde vas
@@ -133,14 +133,15 @@ async function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");
         cx.font="800 44px system-ui";cx.fillText(b[0],x+w/2,H-150+56);cx.font="500 22px system-ui";cx.globalAlpha=.85;cx.fillText(b[1],x+w/2,H-150+90);cx.globalAlpha=1});
       cx.textAlign="left"}
     else{const g=cx.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.78)");cx.fillStyle=g;cx.fillRect(0,H*.45,W,H*.55);
-      cx.globalAlpha=Math.min(1,(s-T_VUELO)/1.2);cx.fillStyle="#fff";cx.textAlign="left";cx.textBaseline="alphabetic";
+      cx.globalAlpha=Math.min(1,(s-T_VUELO)/0.8);cx.fillStyle="#fff";cx.textAlign="left";cx.textBaseline="alphabetic";
       cx.font="800 54px system-ui";const y=H-330,pal=nombre.split(/\s+/);let ln="";const lns=[];for(const w of pal){const p2=ln?ln+" "+w:w;if(cx.measureText(p2).width>W-80&&ln){lns.push(ln);ln=w}else ln=p2}lns.push(ln);
       lns.slice(-2).forEach((l,i,a)=>cx.fillText(l,40,y-(a.length-1-i)*62));
       cx.font="600 34px system-ui";cx.fillText(`${fmtKm(KM).replace(/,0$/,"")} km${UPT!=null?" · +"+nf(UPT)+" m":""}${mx!=null?" · "+nf(mx)+" m máx.":""}`,40,y+60);
       cx.font="500 26px system-ui";cx.globalAlpha*=.9;cx.fillText(fecha,40,y+108);cx.fillText("Grabado con Andariega · rutas de montaña",40,y+150);cx.globalAlpha=1}
     caja(cx,W-214,34,184,52,14,"#c3262e");cx.fillStyle="#fff";cx.font="800 26px system-ui";cx.textBaseline="middle";cx.textAlign="left";cx.fillText("⛰ Andariega",W-200,61);
     cx.font="500 15px system-ui";cx.globalAlpha=.75;cx.textBaseline="alphabetic";cx.fillText(enEsp?"Relieve: AWS Terrain Tiles · Ortofoto PNOA © IGN":"Relieve: AWS Terrain Tiles · © OpenTopoMap",12,H-12);cx.globalAlpha=1};
-  const pintado=()=>new Promise(r=>{let h=false;const f=()=>{if(!h){h=true;r()}};map.once("idle",f);map.triggerRepaint();setTimeout(f,1500)});
+  // un fotograma: se espera a que se pinte; solo si falta algún trozo de mapa, a que termine de cargar (como mucho 1,5 s)
+  const pintado=()=>new Promise(r=>{let h=false;const f=()=>{if(!h){h=true;r()}};map.once("render",()=>{if(map.areTilesLoaded())f();else{map.once("idle",f);setTimeout(f,1500)}});map.triggerRepaint();setTimeout(f,2500)});
   let blob=null;
   // 1) fotograma a fotograma → MP4 normal
   let cfg=null;try{if(window.VideoEncoder&&window.VideoFrame)for(const codec of["avc1.640028","avc1.4d0028","avc1.42001f"]){const c0={codec,width:W,height:H,bitrate:5e6,framerate:FPS};
@@ -168,6 +169,7 @@ async function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");
   try{map.remove()}catch(e){}
   if(!blob||!blob.size){mensaje("No se ha podido crear el vídeo en este móvil.");return}
   const ext=/mp4/.test(blob.type)?"mp4":"webm",nom=`andariega-${String(nombre).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w]+/g,"-").toLowerCase().slice(0,40)}-3d.${ext}`;
+  try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}try{const A=new(window.AudioContext||window.webkitAudioContext)(),o=A.createOscillator(),g=A.createGain();o.frequency.value=880;o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(.2,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+.4);o.start();o.stop(A.currentTime+.45);setTimeout(()=>A.close(),800)}catch(e){}
   CUR={blob,u:URL.createObjectURL(blob),nombre:nom,titulo:`🏔️ ${nombre}, grabada con Andariega`};
   ov.innerHTML=`<video src="${CUR.u}" controls autoplay loop playsinline muted></video><div class="v3msg">¡Listo! Compártelo en WhatsApp, Instagram, Facebook…</div>
     <div class="v3bt"><button class="pri" data-v3sh>📤 Compartir</button><button data-v3dl>⬇️ Guardar</button><button data-v3x>Cerrar</button></div>`;
