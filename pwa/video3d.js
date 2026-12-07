@@ -105,8 +105,15 @@ async function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");
   const listo=()=>new Promise(r=>{let h=false;const f=()=>{if(!h){h=true;r()}};map.once("idle",f);map.triggerRepaint();setTimeout(f,7000)});
   try{await new Promise((ok,no)=>{map.once("load",ok);map.once("error",e=>{if(e&&e.error&&/WebGL/i.test(String(e.error.message||"")))no(e.error)});setTimeout(ok,15000)})}catch(e){mensaje("Este móvil no puede dibujar el 3D.");return}
   // cámara: sigue el recorrido mirando ~600 m por delante (zoom ZV), con el giro suavizado
-  let BR=null;const cam=u=>{const e=u*u*(3-2*u),d=L*(0.01+0.98*e),q=enD(d),a=enD(Math.min(L,d+600)),b=enD(Math.max(0,d-150));
-    const br=rumbo([b.x,b.y],[a.x,a.y]);if(BR==null)BR=br;else BR+=ang(br-BR)*0.035;return{q,d,br:BR}};
+  /* 7 dic 2026 (14:40, Jonathan: «la pantalla baila»): el giro de la cámara se calcula ANTES, para todo el vídeo:
+     dirección de la ruta en un tramo largo (de 1,2 km atrás a 1,8 km adelante: las curvas y zetas no cuentan), promediada
+     unos ±2,3 s de vídeo (dos pasadas) y como mucho 8°/s. Así solo gira cuando la dirección general cambia de verdad. */
+  const NB=400,ub=k=>{const u=k/NB;return u*u*(3-2*u)},RB=[];
+  for(let k=0;k<=NB;k++){const d=L*(0.01+0.98*ub(k)),a=enD(Math.min(L,d+1800)),b=enD(Math.max(0,d-1200));let r=rumbo([b.x,b.y],[a.x,a.y]);if(k)r=RB[k-1]+ang(r-RB[k-1]);RB.push(r)}
+  const media=(A,w)=>A.map((_,i)=>{let s=0,n=0;for(let j=Math.max(0,i-w);j<=Math.min(A.length-1,i+w);j++){s+=A[j];n++}return s/n});
+  let RS=media(media(RB,60),60);const MX=8*(T_VUELO/NB);for(let k=1;k<RS.length;k++){const dd=RS[k]-RS[k-1];if(Math.abs(dd)>MX)RS[k]=RS[k-1]+Math.sign(dd)*MX}
+  let BR=null;const cam=u=>{const e=u*u*(3-2*u),d=L*(0.01+0.98*e),q=enD(d),x=Math.max(0,Math.min(NB,u*NB)),i=Math.min(NB-1,Math.floor(x)),br=RS[i]+(RS[i+1]-RS[i])*(x-i);
+    BR=br;return{q,d,br}};
   const finCam=()=>map.cameraForBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:{top:170*SC,bottom:560*SC,left:70*SC,right:70*SC}});
   // primero se pasa por el recorrido para que se descarguen los mapas (si no, el vídeo saldría con huecos)
   for(let k=0;k<=18&&!PARA;k++){const c=cam(k/18);map.jumpTo({center:[c.q.x,c.q.y],zoom:ZV,pitch:PV,bearing:c.br});await listo();mensaje(`🎬 Cargando el mapa de la zona… ${Math.round(k/18*100)} %<small>Deja la pantalla encendida y no salgas de la app.</small>`)}
