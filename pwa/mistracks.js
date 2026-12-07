@@ -216,6 +216,8 @@ sheet.addEventListener("click",e=>{
   // 7 dic 2026 (16:00): añadir un punto a un track ya guardado: tocas en el recorrido (a menos de 300 m), le pones nombre y luego, si quieres, foto
   const aw=e.target.closest("[data-mtaddw]");if(aw){const t=T().find(x=>String(x.id)===aw.dataset.mtaddw);const p=t&&MPI.ptsOf(t);if(!p)return;
     sheet.hidden=true;if(typeof showView==="function")showView("mapa");toast("📍 Toca en el recorrido donde quieres el punto",6000);
+    // al cerrar la ficha se quitaba también la línea del track (y no había dónde tocar): se vuelve a pintar y se centra
+    setTimeout(()=>{if(MPI.foco)MPI.foco(t);try{map.fitBounds(L.latLngBounds(p.map(q=>[q[0],q[1]])),{padding:[40,40]})}catch(er){}},60);
     setTimeout(()=>map.once("click",ev=>{const la=ev.latlng.lat,lo=ev.latlng.lng;let b=1e18,bq=null;for(const q of p){const k=map.distance([q[0],q[1]],[la,lo]);if(k<b){b=k;bq=q}}
       if(!bq||b>300){toast("Eso queda lejos del recorrido. Vuelve a probar tocando sobre la línea.",5000);open(t.id,false,"mas");return}
       const n=prompt("Nombre del punto (fuente, collado, mirador…)","");if(n==null||!n.trim()){open(t.id,false,"mas");return}
