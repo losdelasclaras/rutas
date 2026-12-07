@@ -87,7 +87,7 @@ function punto(tid,pid){const t=T().find(x=>String(x.id)===String(tid)),w=t&&(t.
   ${w.fo?`<div data-wpbig="${esc(w.id)}" style="min-height:40px"></div>`:""}
   ${w.nota?`<p class="desc" style="white-space:pre-wrap">${esc(w.nota)}</p>`:""}
   <div class="topacts"><button class="btn primary" data-mtback="${esc(t.id)}">← Ver el recorrido</button><a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${w.lat},${w.lon}">🚗 Cómo llegar</a></div>
-  <div class="mpacts"><button class="mpb" data-wpedit="${esc(w.id)}" data-t="${esc(t.id)}">✏️ Cambiar nombre o nota</button><button class="mpb dan" data-wpdel="${esc(w.id)}" data-t="${esc(t.id)}">Quitar este punto</button></div>
+  <div class="mpacts"><label class="mpb" style="cursor:pointer">📷 ${w.fo?"Cambiar la foto":"Poner una foto"}<input type="file" accept="image/*" data-wpfoto-sube="${esc(w.id)}" data-t="${esc(t.id)}" hidden></label><button class="mpb" data-wpedit="${esc(w.id)}" data-t="${esc(t.id)}">✏️ Cambiar nombre o nota</button><button class="mpb dan" data-wpdel="${esc(w.id)}" data-t="${esc(t.id)}">Quitar este punto</button></div>
   <p class="note">${w.lat.toFixed(5)}, ${w.lon.toFixed(5)}</p>`);
   sheet._mt=t.id;sheet._wp=w.id;
   const b=sheet.querySelector("[data-wpbig]");if(b)MPI.fotoGet(w.id).then(j=>{if(j&&b.isConnected)b.innerHTML=`<img src="${j}" alt="" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px;display:block;margin:4px 0 10px;cursor:zoom-in" data-fotobig>`;else b.remove()});
@@ -126,6 +126,7 @@ function open(id,fit,vista){const t=T().find(x=>String(x.id)===String(id));if(!t
       ${r?`<button class="mpb" data-mtroute="${ie}">📘 Ver la ruta del blog</button>`:""}
       ${off?`<button class="mpb" data-offt="${ie}">✓ Mapa sin cobertura</button>`:""}
       ${p||r?`<button class="mpb" data-mtemb="${ie}">🧩 Incrustar en un blog o web</button>`:""}
+      ${p&&!r?`<button class="mpb" data-mtaddw="${ie}">📍 Añadir un punto al track</button>`:""}
       <button class="mpb" data-mtren="${ie}">✏️ Cambiar nombre</button>
       ${(t.w||[]).some(w=>w.fo)?`<button class="mpb" data-mtfdel="${ie}">📷 Quitar las fotos de este track</button>`:""}
       <button class="mpb dan" data-mtdel="${ie}">${trs} Quitar de mis tracks</button></div>`}
@@ -176,6 +177,9 @@ function renombrar(k){const t=T().find(x=>String(x.id)===String(k));if(!t)return
   sheet._mt=t.id;setTimeout(()=>{const i=document.getElementById("mtn");if(i){i.focus();i.select()}},50)}
 const comoRuta=t=>({u:"mt:"+t.id,ti:t.n,gx:{ln:t.pts,km:t.km}});
 
+sheet.addEventListener("change",async e=>{const fi=e.target.closest&&e.target.closest("[data-wpfoto-sube]");if(fi){const f=fi.files&&fi.files[0];if(!f)return;
+    const tid=fi.dataset.t,wid=fi.dataset.wpfotoSube;try{toast("Preparando la foto…");const j=await MPI.reduce(f,1000,.62);await MPI.fotoPut(wid,j);
+      cambiaW(tid,y=>{const z=(y.w||[]).find(x=>x.id===wid);if(z)z.fo=1});if(MPI.foco)MPI.foco(T().find(x=>String(x.id)===String(tid)));toast("📷 Foto puesta");punto(tid,wid)}catch(er){toast("No se ha podido poner la foto")}return}});   // 7 dic 2026
 sheet.addEventListener("change",e=>{const d=e.target.closest("[data-mtfh]");if(!d||!d.value)return;const k2=d.dataset.mtfh;
   MPI.saveTracks(T().map(x=>String(x.id)===k2?{...x,fh:d.value}:x));toast("Fecha guardada")});
 sheet.addEventListener("click",e=>{
@@ -209,6 +213,14 @@ sheet.addEventListener("click",e=>{
   if((k=id("[data-mtdel]"))!=null){const b=e.target.closest("[data-mtdel]");if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="¿Seguro? Toca otra vez";return}
     borraFotos(k);MPI.saveTracks(T().filter(x=>String(x.id)!==k));sheet.hidden=true;toast("Quitado de Mis tracks");return}
   const wo=e.target.closest("[data-wpopen]");if(wo){punto(wo.dataset.t,wo.dataset.wpopen);return}
+  // 7 dic 2026 (16:00): añadir un punto a un track ya guardado: tocas en el recorrido (a menos de 300 m), le pones nombre y luego, si quieres, foto
+  const aw=e.target.closest("[data-mtaddw]");if(aw){const t=T().find(x=>String(x.id)===aw.dataset.mtaddw);const p=t&&MPI.ptsOf(t);if(!p)return;
+    sheet.hidden=true;if(typeof showView==="function")showView("mapa");toast("📍 Toca en el recorrido donde quieres el punto",6000);
+    setTimeout(()=>map.once("click",ev=>{const la=ev.latlng.lat,lo=ev.latlng.lng;let b=1e18,bq=null;for(const q of p){const k=map.distance([q[0],q[1]],[la,lo]);if(k<b){b=k;bq=q}}
+      if(!bq||b>300){toast("Eso queda lejos del recorrido. Vuelve a probar tocando sobre la línea.",5000);open(t.id,false,"mas");return}
+      const n=prompt("Nombre del punto (fuente, collado, mirador…)","");if(n==null||!n.trim()){open(t.id,false,"mas");return}
+      const id=MPI.nid();cambiaW(t.id,y=>{y.w=y.w||[];y.w.push({id,n:n.trim().slice(0,80),ic:"otro",nota:"",lat:Math.round(bq[0]*1e5)/1e5,lon:Math.round(bq[1]*1e5)/1e5})});
+      if(MPI.foco)MPI.foco(T().find(x=>String(x.id)===String(t.id)));toast("Punto añadido. Ahora le puedes poner una foto.",5000);punto(t.id,id)}),300);return}
   // 7 dic 2026: quitar las fotos de un track (el recorrido y los puntos se quedan)
   const fd=e.target.closest("[data-mtfdel]");if(fd){const t=T().find(x=>String(x.id)===fd.dataset.mtfdel);if(!t)return;const ws=(t.w||[]).filter(w=>w.fo);
     if(!ws.length||!confirm(`¿Quitar las ${ws.length} fotos de «${t.n}»?\n\nEl recorrido y los puntos se quedan. Las fotos se borran de la app y de tu cuenta (las que estén en la galería del móvil, en el álbum «Andariega», siguen allí).`))return;
