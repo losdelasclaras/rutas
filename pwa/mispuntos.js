@@ -91,11 +91,13 @@ function drawMT(){MTL.clearLayers();let falta=false;
 // 10 nov 2026: al abrir un track desde Mis cosas se ve SOLO ese track (con sus puntos), sin encender la capa «Mis tracks»;
 // se quita al cerrar su ficha
 const FOCO=L.layerGroup();let FOCOID=null;
+document.head.insertAdjacentHTML("beforeend",`<style>.wpk.wpfo span{width:46px;height:46px;border-radius:10px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45);overflow:hidden;display:grid;place-items:center;background:#1a4bb0;font-size:22px;transform:translate(-50%,-50%)}.wpk.wpfo img{width:100%;height:100%;object-fit:cover;display:block}</style>`);
 function foco(t){FOCO.clearLayers();FOCOID=null;if(!t){FOCO.remove();return}const p=ptsOf(t);if(!p||p.length<2){FOCO.remove();return}
   const ll=p.map(x=>[x[0],x[1]]);FOCOID=t.id;
   FOCO.addLayer(L.polyline(ll,{color:"#fff",weight:8,opacity:.9,interactive:false}));
   FOCO.addLayer(L.polyline(ll,{color:"#e8711a",weight:5,opacity:1}).bindTooltip(esc(t.n),{sticky:true}).on("click",e=>{L.DomEvent.stopPropagation(e);if(window.MISTRACKS)MISTRACKS.open(t.id)}));
-  for(const w of t.w||[]){const m=L.marker([w.lat,w.lon],{icon:L.divIcon({className:"mpk wpk",html:`<span>${EMO(w.ic)}</span>`,iconSize:[0,0]}),title:w.n,zIndexOffset:950,riseOnHover:true});
+  for(const w of t.w||[]){const m=L.marker([w.lat,w.lon],{icon:L.divIcon({className:"mpk wpk"+(w.fo?" wpfo":""),html:w.fo?`<span data-mfoto="${esc(String(w.id))}">📷</span>`:`<span>${EMO(w.ic)}</span>`,iconSize:[0,0]}),title:w.n,zIndexOffset:950,riseOnHover:true});
+    if(w.fo)m.on("add",()=>{const el=m.getElement&&m.getElement(),s=el&&el.querySelector("[data-mfoto]");if(s)fotoGet(w.id).then(j=>{if(j&&s.isConnected)s.innerHTML=`<img src="${j}" alt="">`})});   // 7 dic 2026: miniatura de la foto
     m.on("click",e=>{L.DomEvent.stopPropagation(e);if(window.MISTRACKS)MISTRACKS.punto(t.id,w.id)});
     m.bindTooltip(esc(w.n),{permanent:true,direction:"right",offset:[12,0],className:"lbl mpl",interactive:false});FOCO.addLayer(m)}
   if(!map.hasLayer(FOCO))FOCO.addTo(map)}
@@ -500,7 +502,7 @@ function nombreGrab(o,t0){const d=new Date(t0||(o.tm&&o.tm.a)||o.fh||o.f||Date.n
 window.MISPUNTOS={get:()=>MP,accion:carpetaAccion,nueva:nuevaCarpeta,cruz:()=>cross(),
   ver:id=>{const p=MP.find(x=>x.id===id);if(!p)return;showView("mapa");if(!LAY.mp){LAY.mp=true;saveLay();syncMP()}map.flyTo([p.lat,p.lon],Math.max(map.getZoom(),15));openMP(id)},
   exportar:k=>k==="kml"?dl("mis-puntos.kml",toKML(),"application/vnd.google-earth.kml+xml"):dl("mis-puntos.gpx",toGPX(),"application/gpx+xml"),
-  guarda:()=>{saveMP();drawMP();renderBox()},verCompartidos,carpetaTrack,guardarCarpeta,fotoGet,fotoPut,tracks:()=>MT,show,gps:()=>gps(),emo:EMO,ico:ICO,
+  guarda:()=>{saveMP();drawMP();renderBox()},verCompartidos,carpetaTrack,guardarCarpeta,fotoGet,fotoPut,fotoDel,tracks:()=>MT,show,gps:()=>gps(),emo:EMO,ico:ICO,
   addPoint(p){MP.push(p);saveMP();drawMP();renderBox()},sync:()=>syncMP(),foco,ptsOf,kmW,fotoDel,desn,suben,sube:sg,unico,esDefecto,nombreGrab,demAlt,dl,congel,demPts,
   saveTracks(a){MT.length=0;MT.push(...a);const ok=saveMT();drawMT();if(window.MISTRACKS)MISTRACKS.render();const b=document.querySelector('[data-lay="mt"]');if(b)b.hidden=!MT.length;return ok},
   importText(txt,n,prev){try{imp(String(txt),n||"track.gpx",prev)}catch(e){toast("No he podido leer ese archivo (solo GPX o KML)")}},

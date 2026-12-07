@@ -69,6 +69,13 @@ function conPuntos(svg,t,g){if(!(t.w||[]).length||!MPI.kmW)return svg;const W=60
   return svg.replace(/<\/svg>$/,m+"</svg>")}
 /* ficha de un punto de la grabación */
 const kmF=v=>"km "+v.toLocaleString("es-ES",{minimumFractionDigits:1,maximumFractionDigits:1});
+/* 7 dic 2026: las fotos de un track, a la vista: tira «📷 Fotos (N)» arriba de la ficha (tocar → la foto en grande en su punto) */
+function tiraFotos(t){const ws=(t.w||[]).filter(w=>w.fo);if(!ws.length)return"";
+  return`<div class="ftira"><b>📷 Fotos (${ws.length})</b><div>${ws.map(w=>`<button data-wpopen="${esc(w.id)}" data-t="${esc(t.id)}" title="${esc(w.n)}"><span class="wpf" data-wpfoto="${esc(w.id)}"></span></button>`).join("")}</div></div>`}
+document.head.insertAdjacentHTML("beforeend",`<style>.ftira{margin:6px 0 10px}.ftira>b{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.ftira>div{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.ftira button{flex:none;width:84px;height:84px;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--edge);cursor:pointer}
+.ftira .wpf,.ftira img{display:block;width:100%;height:100%;object-fit:cover}.ftira .wpe{display:grid;place-items:center;width:100%;height:100%;font-size:30px}</style>`);
+const ADMV=["losdelasclaras@gmail.com","jcrespopazos@gmail.com"],esAdmV=()=>{try{const u=window.LDCFB&&LDCFB.user&&LDCFB.user();return!!(u&&u.email&&ADMV.includes(u.email.toLowerCase()))}catch(e){return false}};
 function puntosHTML(t){const ws=t.w||[];if(!ws.length)return"";
   return`<h3 style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px">📍 Puntos del recorrido (${ws.length})</h3><div class="wplist">${ws.map(w=>{const q=MPI.kmW&&MPI.kmW(t,w);
     return`<button class="wprow" data-wpopen="${esc(w.id)}" data-t="${esc(t.id)}">${w.fo?`<span class="wpf" data-wpfoto="${esc(w.id)}"></span>`:`<span class="wpe">${MPI.emo(w.ic)}</span>`}<span class="wpt"><b>${esc(w.n)}</b><small>${[q?kmF(q.km):"",q&&q.a!=null?Math.round(q.a).toLocaleString("es-ES")+" m":"",w.t?hora(w.t):""].filter(Boolean).join(" · ")}</small></span></button>`}).join("")}</div>`}
@@ -111,7 +118,7 @@ function open(id,fit,vista){const t=T().find(x=>String(x.id)===String(id));if(!t
   const cab=`${r?tipoHTML("ruta","Guardada · Los de las Claras"):tipoHTML("track",t.src==="grab"?"Tuyo · grabado":t.src==="dib"?"Tuyo · dibujado":"Tuyo")}<div class="sheet-head"><h2>${esc(t.n)}</h2><button class="x" aria-label="Cerrar" data-close>×</button></div>`,volver=`<button class="btn ghost tvol" data-mtback="${ie}">← Volver</button>`;
   let h;
   if(vista==="datos"){   // 9 nov 2026: solo la cuadrícula de datos, el perfil y los puntos (sin la franja grande ni el tiempo)
-    h=cab+volver+`<div class="tdat">`+datosHTML(t,d)+(t.bar?`<p class="note">🧪 <b>Barómetro (prueba): +${t.bar.u3} m</b> de subida · con margen 2 m: +${t.bar.u2} · 5 m: +${t.bar.u5}</p>`:"")+perfil(t)+puntosHTML(t)+
+    h=cab+volver+`<div class="tdat">`+datosHTML(t,d)+(t.bar&&esAdmV()?`<p class="note">🧪 <b>Barómetro (prueba): +${t.bar.u3} m</b> de subida · con margen 2 m: +${t.bar.u2} · 5 m: +${t.bar.u5}</p>`:"")+perfil(t)+puntosHTML(t)+
       (!r&&t.pts&&t.pts.some(x=>x[2]==null)&&!conAlt(t.pts)?`<p class="note">${navigator.onLine?"Todavía no tiene las alturas del terreno, así que el desnivel es aproximado (del GPS).":"Este track no trae alturas; se calcularán cuando haya conexión."}</p>${navigator.onLine?`<p><button class="mpb" data-mtdem="${esc(String(t.id))}">⛰ Calcular las alturas ahora</button></p>`:""}`:"")+`</div>`}
   else if(vista==="mas"){
     h=cab+volver+`<div class="tmas"><button class="mpb pri" data-mtshare="${ie}">📤 Compartir (GPX o enlace de la app)</button>${t.src==="grab"&&window.TARJETA?`<button class="mpb" data-mtimg="${ie}">🖼 Imagen para redes</button>`:""}${window.VIDEO3D&&VIDEO3D.ok()&&t.pts&&t.pts.length>1?`<button class="mpb" data-mtvid="${ie}">🎬 Vídeo 3D para redes</button>`:""}
@@ -120,10 +127,12 @@ function open(id,fit,vista){const t=T().find(x=>String(x.id)===String(id));if(!t
       ${off?`<button class="mpb" data-offt="${ie}">✓ Mapa sin cobertura</button>`:""}
       ${p||r?`<button class="mpb" data-mtemb="${ie}">🧩 Incrustar en un blog o web</button>`:""}
       <button class="mpb" data-mtren="${ie}">✏️ Cambiar nombre</button>
+      ${(t.w||[]).some(w=>w.fo)?`<button class="mpb" data-mtfdel="${ie}">📷 Quitar las fotos de este track</button>`:""}
       <button class="mpb dan" data-mtdel="${ie}">${trs} Quitar de mis tracks</button></div>`}
   else h=cab+`<div class="meta">${d.km?`<span class="tag">${kmTxt(d.km)}</span>`:""}${d.up!=null?`<span class="tag">+${d.up.toLocaleString("es-ES")} m</span>`:""}</div>
     <div class="tbot"><button class="btn primary" data-mtfol="${ie}">▶ Seguir</button><button class="btn ghost" data-mtver="${ie}">👁 Solo ver</button><button class="btn ghost" data-mtdat="${ie}">📊 Datos</button><button class="btn ghost" data-mtmas="${ie}">··· Más opciones</button></div>${(()=>{try{return sessionStorage.getItem("ldc-apk")==="1"}catch(e){return false}})()?`<button class="btn ghost" style="width:100%;margin-top:8px" data-mtmapa="${ie}">⬇ Guardar el mapa de este track, para sin cobertura</button>`:""}
     <div class="estbox"><button class="mpb${t.est==="hecho"?" on":""}" data-mtest="hecho" data-id="${ie}">✓ ${t.est==="hecho"?"Hecho":"Lo he hecho"}</button><button class="mpb${t.est==="pend"?" on":""}" data-mtest="pend" data-id="${ie}">★ Pendiente</button>${t.est==="hecho"?`<label class="note" style="display:flex;align-items:center;gap:6px">el <input type="date" data-mtfh="${ie}" value="${(t.fh||"").slice(0,10)}" max="${new Date().toISOString().slice(0,10)}"></label>`:""}</div>${t.src==="grab"&&window.TARJETA?`<button class="mpb tjimg" data-mtimg="${ie}">🖼 Imagen de la salida para redes</button>`:""}`;
+  {const tf=tiraFotos(t);if(tf){const k=h.indexOf("</div>",h.indexOf("sheet-head"));if(k>0)h=h.slice(0,k+6)+tf+h.slice(k+6)}}   // 7 dic 2026
   MPI.show(h);
   sheet._mt=t.id;sheet._wp=null;sheet._mv=vista||"";fotos(sheet);
   if(fit)setTimeout(()=>encuadra(t),60);
@@ -200,6 +209,11 @@ sheet.addEventListener("click",e=>{
   if((k=id("[data-mtdel]"))!=null){const b=e.target.closest("[data-mtdel]");if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="¿Seguro? Toca otra vez";return}
     borraFotos(k);MPI.saveTracks(T().filter(x=>String(x.id)!==k));sheet.hidden=true;toast("Quitado de Mis tracks");return}
   const wo=e.target.closest("[data-wpopen]");if(wo){punto(wo.dataset.t,wo.dataset.wpopen);return}
+  // 7 dic 2026: quitar las fotos de un track (el recorrido y los puntos se quedan)
+  const fd=e.target.closest("[data-mtfdel]");if(fd){const t=T().find(x=>String(x.id)===fd.dataset.mtfdel);if(!t)return;const ws=(t.w||[]).filter(w=>w.fo);
+    if(!ws.length||!confirm(`¿Quitar las ${ws.length} fotos de «${t.n}»?\n\nEl recorrido y los puntos se quedan. Las fotos se borran de la app y de tu cuenta (las que estén en la galería del móvil, en el álbum «Andariega», siguen allí).`))return;
+    for(const w of ws)try{MPI.fotoDel&&MPI.fotoDel(w.id)}catch(er){}
+    cambiaW(t.id,y=>{for(const w of y.w||[])if(w.fo)delete w.fo});toast("Fotos quitadas");open(t.id,false,"mas");return}
   const wg=e.target.closest(".wpp");if(wg&&sheet._mt!=null){punto(sheet._mt,wg.dataset.wp);return}
   const we=e.target.closest("[data-wpedit]");if(we){const t=T().find(x=>String(x.id)===we.dataset.t),w=t&&(t.w||[]).find(x=>x.id===we.dataset.wpedit);if(!w)return;
     const n=prompt("Nombre del punto",w.n);if(n==null)return;const nt=prompt("Nota (puede quedar vacía)",w.nota||"");
