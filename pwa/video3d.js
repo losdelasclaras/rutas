@@ -1,6 +1,6 @@
 /* ---------- 🎬 Vídeo 3D para redes (7 dic 2026) ----------
    Un botón más en el detalle de un track tuyo (Mis cosas › track › «Más»), junto a «🖼 Imagen para redes».
-   · Vídeo vertical 540×960 (letras pensadas en 720×1280 y escaladas) de ~19 s: 15 s de sobrevuelo siguiendo el recorrido (relieve 3D + ortofoto PNOA, línea fucsia que se va
+   · Vídeo vertical 540×960 (letras pensadas en 720×1280 y escaladas) de ~19-28 s: 15 s de sobrevuelo (más las paradas en fotos, cumbres y puntos) siguiendo el recorrido (relieve 3D + ortofoto PNOA, línea fucsia que se va
      dibujando, km / altura / subida abajo; salida, llegada, cumbres por las que pasas y tus 📍 con su nombre) y 4 s finales con
      la ruta entera, el título y los datos.
    · La librería 3D (MapLibre 4.7.1) solo se descarga al pulsar el botón: quien no lo usa no carga nada.
@@ -10,7 +10,7 @@
    Para quitarlo: borrar 'video3d' de _mods en pwa/build_pwa.py (el botón no sale si VIDEO3D no existe). */
 (function(){
 const MPI=window.MISPUNTOS;if(!MPI)return;
-const W=720,H=1280,SC=0.75,WR=540,HR=960,T_VUELO=15,T_FIN=4,ZV=14.5,PV=56,ML="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl";
+const W=720,H=1280,SC=0.75,WR=540,HR=960,T_VUELO=15,T_FIN=4,ZV=13.9,PV=55,ML="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl";
 const ok=()=>{try{return!!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream&&window.WebGL2RenderingContext&&document.createElement("canvas").getContext("webgl2"))}catch(e){return false}};
 let LIB=null;
 function cargaLib(){if(window.maplibregl)return Promise.resolve();if(LIB)return LIB;
@@ -71,8 +71,14 @@ async function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");
   const dDe=(la,lo)=>{let b=1e18,bd=0;for(const q of S){const k=dist(q,[lo,la]);if(k<b){b=k;bd=q[3]}}return{d:bd,m:b}};
   // cumbres por las que pasas y tus puntos 📍
   const MARC=[];
-  try{for(const c of(window.CIMAS?CIMAS.de(t):[])){const r=dDe(c.lat,c.lon);MARC.push({t:"▲ "+(c.c||c.n||"Cumbre")+(c.a?" · "+nf(c.a)+" m":""),lon:c.lon,lat:c.lat,d:r.d,bg:"#7a3b10"})}}catch(e){}
-  for(const w of t.w||[])if(isFinite(w.lat)&&isFinite(w.lon)){const r=dDe(w.lat,w.lon);if(r.m<400)MARC.push({t:"📍 "+(w.n||"Punto").slice(0,28),lon:w.lon,lat:w.lat,d:r.d,bg:"#1a4bb0"})}
+  try{for(const c of(window.CIMAS?CIMAS.de(t):[])){const r=dDe(c.lat,c.lon);MARC.push({t:"▲ "+(c.c||c.n||"Cumbre")+(c.a?" · "+nf(c.a)+" m":""),lon:c.lon,lat:c.lat,d:r.d,bg:"#7a3b10",cu:1})}}catch(e){}
+  for(const w of t.w||[])if(isFinite(w.lat)&&isFinite(w.lon)){const r=dDe(w.lat,w.lon);if(r.m<400)MARC.push({t:(w.fo?"📷 ":"📍 ")+(w.n||"Punto").slice(0,28),lon:w.lon,lat:w.lat,d:r.d,bg:"#1a4bb0",w})}
+  /* 7 dic 2026 (15:05): PARADAS. El vuelo se para ~2 s en cada foto (la foto sale en grande) y 1,5 s en cada cumbre o punto 📍.
+     Como mucho 4 fotos y 6 paradas en total; dos paradas a menos de 500 m cuentan como una (gana la foto). */
+  const PAR=[];{const cand=MARC.map(m=>({...m,dur:m.w&&m.w.fo?2.2:1.5,pr:m.w&&m.w.fo?0:m.cu?1:2})).sort((a,b)=>a.pr-b.pr);let nf2=0;
+    for(const m of cand){if(m.w&&m.w.fo&&nf2>=4)continue;if(PAR.length>=6)break;if(m.d<150||m.d>L-150)continue;if(PAR.some(x=>Math.abs(x.d-m.d)<500))continue;if(m.w&&m.w.fo)nf2++;PAR.push(m)}
+    PAR.sort((a,b)=>a.d-b.d)}
+  const FOTO={};await Promise.all(PAR.filter(m=>m.w&&m.w.fo).map(async m=>{try{const j=await MPI.fotoGet(m.w.id);if(!j)return;const im=new Image();im.src=j;await im.decode();FOTO[m.w.id]=im}catch(e){}}));
   const bb=S.reduce((b,q)=>[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])],[180,90,-180,-90]);
   const nombre=t.n||"Mi ruta",fecha=(()=>{const d=new Date(t.fh||t.f||Date.now());return isNaN(d)?"":d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})})();
   const mx=conAlt?Math.max(...S.map(q=>q[2])):null;
@@ -114,6 +120,10 @@ async function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");
   let RS=media(media(RB,60),60);const MX=8*(T_VUELO/NB);for(let k=1;k<RS.length;k++){const dd=RS[k]-RS[k-1];if(Math.abs(dd)>MX)RS[k]=RS[k-1]+Math.sign(dd)*MX}
   let BR=null;const cam=u=>{const e=u*u*(3-2*u),d=L*(0.01+0.98*e),q=enD(d),x=Math.max(0,Math.min(NB,u*NB)),i=Math.min(NB-1,Math.floor(x)),br=RS[i]+(RS[i+1]-RS[i])*(x-i);
     BR=br;return{q,d,br}};
+  const uDe=d=>{const x=Math.max(0,Math.min(1,(d/L-0.01)/0.98));let a=0,b=1;for(let k=0;k<30;k++){const m=(a+b)/2;if(m*m*(3-2*m)<x)a=m;else b=m}return(a+b)/2};
+  for(const m of PAR)m.u=uDe(m.d);
+  const SP=PAR.reduce((a,m)=>a+m.dur,0),TF=T_VUELO+SP;   // TF: final del vuelo (con paradas)
+  const at=s=>{let pre=0;for(const m of PAR){const t0=m.u*T_VUELO+pre;if(s<t0)return{u:(s-pre)/T_VUELO};if(s<t0+m.dur)return{u:m.u,p:m,tp:s-t0};pre+=m.dur}return{u:Math.min(1,(s-pre)/T_VUELO)}};
   const finCam=()=>map.cameraForBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:{top:170*SC,bottom:560*SC,left:70*SC,right:70*SC}});
   // primero se pasa por el recorrido para que se descarguen los mapas (si no, el vídeo saldría con huecos)
   for(let k=0;k<=18&&!PARA;k++){const c=cam(k/18);map.jumpTo({center:[c.q.x,c.q.y],zoom:ZV,pitch:PV,bearing:c.br});await listo();mensaje(`🎬 Cargando el mapa de la zona… ${Math.round(k/18*100)} %<small>Deja la pantalla encendida y no salgas de la app.</small>`)}
@@ -122,14 +132,14 @@ async function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");
   /* 7 dic 2026 (13:00): el vídeo se monta FOTOGRAMA A FOTOGRAMA (WebCodecs + mp4-muxer) en un MP4 normal, con su duración.
      Antes se grababa en directo (MediaRecorder): el MP4 salía «troceado» y WhatsApp o Instagram solo cogían los primeros 5 s.
      Si el móvil no tiene WebCodecs con H.264, se graba en directo como antes (último recurso). */
-  const cv=document.getElementById("v3c"),cx=cv.getContext("2d"),mc=map.getCanvas(),FPS=25,TT=T_VUELO+T_FIN,NF=Math.round(TT*FPS);
+  const cv=document.getElementById("v3c"),cx=cv.getContext("2d"),mc=map.getCanvas(),FPS=25,TT=TF+T_FIN,NF=Math.round(TT*FPS);
   let ultD=-1,finC=null;
-  const escena=s=>{if(s<T_VUELO){const c=cam(s/T_VUELO);map.jumpTo({center:[c.q.x,c.q.y],zoom:ZV,pitch:PV,bearing:c.br});
+  const escena=s=>{if(s<TF){const v=at(s),c=cam(v.u);c.p=v.p;c.tp=v.tp;map.jumpTo({center:[c.q.x,c.q.y],zoom:ZV,pitch:PV,bearing:c.br});
       if(Math.abs(c.d-ultD)>L/400||ultD<0){ultD=c.d;const co=[];for(let i=0;i<=c.q.i;i++)co.push([S[i][0],S[i][1]]);co.push([c.q.x,c.q.y]);
         map.getSource("ruta").setData({type:"Feature",geometry:{type:"LineString",coordinates:co}});map.getSource("yo").setData({type:"Point",coordinates:[c.q.x,c.q.y]})}
       return c}
     if(!finC){finC=finCam();map.getSource("ruta").setData({type:"Feature",geometry:{type:"LineString",coordinates:S.map(q=>[q[0],q[1]])}});map.getSource("yo").setData({type:"Point",coordinates:[S[S.length-1][0],S[S.length-1][1]]})}
-    const u=Math.min(1,(s-T_VUELO)/1.8),e=1-Math.pow(1-u,3),q=enD(L);
+    const u=Math.min(1,(s-TF)/1.8),e=1-Math.pow(1-u,3),q=enD(L);
     map.jumpTo({center:[q.x+(finC.center.lng-q.x)*e,q.y+(finC.center.lat-q.y)*e],zoom:ZV+(finC.zoom-ZV)*e,pitch:PV-27*e,bearing:(BR||0)*(1-e)});return null};
   const dibuja=(s,c)=>{cx.setTransform(1,0,0,1,0,0);cx.drawImage(mc,0,0,WR,HR);cx.setTransform(SC,0,0,SC,0,0);
     if(c){// salida, llegada, cumbres y puntos cerca de donde vas
@@ -138,9 +148,15 @@ async function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");
       const bx=[[fmtKm(c.d*KM/L),"km"],[c.q.z!=null?nf(c.q.z):"–","altura (m)"],[conAlt?"+"+nf(c.q.up):"–","subida (m)"]];
       bx.forEach((b,i)=>{const w=(W-60-28)/3,x=30+i*(w+14);caja(cx,x,H-150,w,106,20,"rgba(0,0,0,.62)");cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="alphabetic";
         cx.font="800 44px system-ui";cx.fillText(b[0],x+w/2,H-150+56);cx.font="500 22px system-ui";cx.globalAlpha=.85;cx.fillText(b[1],x+w/2,H-150+90);cx.globalAlpha=1});
-      cx.textAlign="left"}
+      cx.textAlign="left";
+      const im=c.p&&c.p.w&&FOTO[c.p.w.id];
+      if(im){const a=Math.min(1,c.tp/0.3,(c.p.dur-c.tp)/0.3);cx.globalAlpha=Math.max(0,a);cx.fillStyle="rgba(0,0,0,.35)";cx.fillRect(0,0,W,H);
+        const mw=W-90,mh=H*.52,k=Math.min(mw/im.width,mh/im.height),iw=im.width*k,ih=im.height*k,x=(W-iw)/2,y=200+(mh-ih)/2;
+        caja(cx,x-12,y-12,iw+24,ih+24,18,"#fff");cx.drawImage(im,x,y,iw,ih);
+        if(c.p.w.n){cx.font="800 30px system-ui";const tw=cx.measureText(c.p.w.n).width+36;caja(cx,(W-tw)/2,y+ih+28,tw,52,14,"rgba(0,0,0,.65)");cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(c.p.w.n,W/2,y+ih+55);cx.textAlign="left";cx.textBaseline="alphabetic"}
+        cx.globalAlpha=1}}
     else{const g=cx.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.78)");cx.fillStyle=g;cx.fillRect(0,H*.45,W,H*.55);
-      cx.globalAlpha=Math.min(1,(s-T_VUELO)/0.8);cx.fillStyle="#fff";cx.textAlign="left";cx.textBaseline="alphabetic";
+      cx.globalAlpha=Math.min(1,(s-TF)/0.8);cx.fillStyle="#fff";cx.textAlign="left";cx.textBaseline="alphabetic";
       cx.font="800 54px system-ui";const y=H-330,pal=nombre.split(/\s+/);let ln="";const lns=[];for(const w of pal){const p2=ln?ln+" "+w:w;if(cx.measureText(p2).width>W-80&&ln){lns.push(ln);ln=w}else ln=p2}lns.push(ln);
       lns.slice(-2).forEach((l,i,a)=>cx.fillText(l,40,y-(a.length-1-i)*62));
       cx.font="600 34px system-ui";cx.fillText(`${fmtKm(KM).replace(/,0$/,"")} km${UPT!=null?" · +"+nf(UPT)+" m":""}${mx!=null?" · "+nf(mx)+" m máx.":""}`,40,y+60);
