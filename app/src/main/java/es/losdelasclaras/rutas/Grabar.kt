@@ -290,11 +290,28 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
     private var fotoCb: android.webkit.ValueCallback<Array<Uri>>? = null
     private var fotoCam: Uri? = null
     private var fotoFile: File? = null
+    /** 7 dic 2026: copia de la foto en Imágenes › Andariega (Android 10 o más; antes haría falta otro permiso). Si falla, no pasa nada. */
+    private fun aGaleria(f: File) {
+        if (Build.VERSION.SDK_INT < 29) return
+        Thread { try {
+            val nom = "Andariega_" + java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date()) + ".jpg"
+            val v = android.content.ContentValues().apply {
+                put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, nom)
+                put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
+                put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/Andariega")
+                put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1) }
+            val u = contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v) ?: return@Thread
+            contentResolver.openOutputStream(u)?.use { o -> f.inputStream().use { it.copyTo(o) } }
+            v.clear(); v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0); contentResolver.update(u, v, null, null)
+        } catch (e: Exception) {} }.start()
+    }
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(rq: Int, rs: Int, data: Intent?) {
         if (rq == 77) { val cb = fotoCb; fotoCb = null
             val cam = fotoFile?.takeIf { it.exists() && it.length() > 0 }?.let { fotoCam }
             val u: Uri? = if (rs != RESULT_OK) null else (data?.data ?: cam)
+            // 7 dic 2026: la foto hecha con la cámara se guarda TAMBIÉN en la galería, a tamaño completo, en el álbum «Andariega»
+            if (rs == RESULT_OK && data?.data == null && cam != null) fotoFile?.let { aGaleria(it) }
             cb?.onReceiveValue(if (u != null) arrayOf(u) else null); return }
         @Suppress("DEPRECATION") super.onActivityResult(rq, rs, data)
     }
