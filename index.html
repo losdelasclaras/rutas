@@ -1680,7 +1680,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-2622ef92.json", "ln": "colab-ln-e25e1e8e.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-55b79e4f.json", "ln": "colab-ln-e25e1e8e.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -3503,7 +3503,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-mtimg]");i
 try{
 /* ---------- 🎬 Vídeo 3D para redes (7 dic 2026) ----------
    Un botón más en el detalle de un track tuyo (Mis cosas › track › «Más»), junto a «🖼 Imagen para redes».
-   · Vídeo vertical 720×1280 de ~19 s: 15 s de sobrevuelo siguiendo el recorrido (relieve 3D + ortofoto PNOA, línea fucsia que se va
+   · Vídeo vertical 540×960 (letras pensadas en 720×1280 y escaladas) de ~19 s: 15 s de sobrevuelo siguiendo el recorrido (relieve 3D + ortofoto PNOA, línea fucsia que se va
      dibujando, km / altura / subida abajo; salida, llegada, cumbres por las que pasas y tus 📍 con su nombre) y 4 s finales con
      la ruta entera, el título y los datos.
    · La librería 3D (MapLibre 4.7.1) solo se descarga al pulsar el botón: quien no lo usa no carga nada.
@@ -3513,7 +3513,7 @@ try{
    Para quitarlo: borrar 'video3d' de _mods en pwa/build_pwa.py (el botón no sale si VIDEO3D no existe). */
 (function(){
 const MPI=window.MISPUNTOS;if(!MPI)return;
-const W=720,H=1280,T_VUELO=15,T_FIN=4,ZV=15.1,PV=56,ML="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl";
+const W=720,H=1280,SC=0.75,WR=540,HR=960,T_VUELO=15,T_FIN=4,ZV=14.5,PV=56,ML="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl";
 const ok=()=>{try{return!!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream&&window.WebGL2RenderingContext&&document.createElement("canvas").getContext("webgl2"))}catch(e){return false}};
 let LIB=null;
 function cargaLib(){if(window.maplibregl)return Promise.resolve();if(LIB)return LIB;
@@ -3525,7 +3525,7 @@ function cargaMux(){if(window.Mp4Muxer)return Promise.resolve();if(MUX)return MU
 document.head.insertAdjacentHTML("beforeend",`<style>
 .v3ov{position:fixed;inset:0;z-index:3000;background:#0b0f0d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;box-sizing:border-box}
 .v3ov[hidden]{display:none}
-.v3st{position:relative;width:${W}px;height:${H}px;transform-origin:top left;overflow:hidden;border-radius:14px;flex:none}
+.v3st{position:relative;width:${WR}px;height:${HR}px;transform-origin:top left;overflow:hidden;border-radius:14px;flex:none}
 .v3wrap{position:relative;overflow:hidden;border-radius:14px;flex:none;background:#000}
 .v3msg{color:#fff;font:700 17px/1.35 system-ui;text-align:center;max-width:420px}
 .v3msg small{display:block;font-weight:500;opacity:.8;margin-top:4px}
@@ -3580,8 +3580,8 @@ async function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");
   const nombre=t.n||"Mi ruta",fecha=(()=>{const d=new Date(t.fh||t.f||Date.now());return isNaN(d)?"":d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})})();
   const mx=conAlt?Math.max(...S.map(q=>q[2])):null;
   // escenario: el mapa se dibuja a 720×1280 y se ve encogido en la pantalla
-  const esc=Math.min((innerWidth-24)/W,(innerHeight-170)/H);
-  ov.innerHTML=`<div class="v3wrap" style="width:${W*esc}px;height:${H*esc}px"><div class="v3st" style="transform:scale(${esc})"><div id="v3m" style="position:absolute;inset:0"></div><canvas id="v3c" width="${W}" height="${H}" style="position:absolute;inset:0"></canvas></div></div>
+  const esc=Math.min((innerWidth-24)/WR,(innerHeight-170)/HR);
+  ov.innerHTML=`<div class="v3wrap" style="width:${WR*esc}px;height:${HR*esc}px"><div class="v3st" style="transform:scale(${esc})"><div id="v3m" style="position:absolute;inset:0"></div><canvas id="v3c" width="${WR}" height="${HR}" style="position:absolute;inset:0"></canvas></div></div>
     <div class="v3msg">🎬 Cargando el mapa de la zona…<small>Deja la pantalla encendida y no salgas de la app.</small></div><div class="v3bt"><button data-v3x>Cancelar</button></div>`;
   const ORTO="https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&Format=image/jpeg&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}";
   const DEM="https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
@@ -3608,11 +3608,11 @@ async function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");
   const listo=()=>new Promise(r=>{let h=false;const f=()=>{if(!h){h=true;r()}};map.once("idle",f);map.triggerRepaint();setTimeout(f,7000)});
   try{await new Promise((ok,no)=>{map.once("load",ok);map.once("error",e=>{if(e&&e.error&&/WebGL/i.test(String(e.error.message||"")))no(e.error)});setTimeout(ok,15000)})}catch(e){mensaje("Este móvil no puede dibujar el 3D.");return}
   // cámara: sigue el recorrido mirando ~600 m por delante (zoom ZV), con el giro suavizado
-  let BR=null;const cam=u=>{const e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,d=L*(0.01+0.98*e),q=enD(d),a=enD(Math.min(L,d+600)),b=enD(Math.max(0,d-150));
-    const br=rumbo([b.x,b.y],[a.x,a.y]);if(BR==null)BR=br;else BR+=ang(br-BR)*0.06;return{q,d,br:BR}};
-  const finCam=()=>map.cameraForBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:{top:170,bottom:560,left:70,right:70}});
+  let BR=null;const cam=u=>{const e=u*u*(3-2*u),d=L*(0.01+0.98*e),q=enD(d),a=enD(Math.min(L,d+600)),b=enD(Math.max(0,d-150));
+    const br=rumbo([b.x,b.y],[a.x,a.y]);if(BR==null)BR=br;else BR+=ang(br-BR)*0.035;return{q,d,br:BR}};
+  const finCam=()=>map.cameraForBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:{top:170*SC,bottom:560*SC,left:70*SC,right:70*SC}});
   // primero se pasa por el recorrido para que se descarguen los mapas (si no, el vídeo saldría con huecos)
-  for(let k=0;k<=12&&!PARA;k++){const c=cam(k/12);map.jumpTo({center:[c.q.x,c.q.y],zoom:ZV,pitch:PV,bearing:c.br});await listo();mensaje(`🎬 Cargando el mapa de la zona… ${Math.round(k/12*100)} %<small>Deja la pantalla encendida y no salgas de la app.</small>`)}
+  for(let k=0;k<=18&&!PARA;k++){const c=cam(k/18);map.jumpTo({center:[c.q.x,c.q.y],zoom:ZV,pitch:PV,bearing:c.br});await listo();mensaje(`🎬 Cargando el mapa de la zona… ${Math.round(k/18*100)} %<small>Deja la pantalla encendida y no salgas de la app.</small>`)}
   if(PARA)return;{const c=finCam();map.jumpTo({center:c.center,zoom:c.zoom,pitch:35,bearing:0});await listo()}
   BR=null;if(PARA)return;
   /* 7 dic 2026 (13:00): el vídeo se monta FOTOGRAMA A FOTOGRAMA (WebCodecs + mp4-muxer) en un MP4 normal, con su duración.
@@ -3627,10 +3627,10 @@ async function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");
     if(!finC){finC=finCam();map.getSource("ruta").setData({type:"Feature",geometry:{type:"LineString",coordinates:S.map(q=>[q[0],q[1]])}});map.getSource("yo").setData({type:"Point",coordinates:[S[S.length-1][0],S[S.length-1][1]]})}
     const u=Math.min(1,(s-T_VUELO)/1.8),e=1-Math.pow(1-u,3),q=enD(L);
     map.jumpTo({center:[q.x+(finC.center.lng-q.x)*e,q.y+(finC.center.lat-q.y)*e],zoom:ZV+(finC.zoom-ZV)*e,pitch:PV-27*e,bearing:(BR||0)*(1-e)});return null};
-  const dibuja=(s,c)=>{cx.drawImage(mc,0,0,W,H);
+  const dibuja=(s,c)=>{cx.setTransform(1,0,0,1,0,0);cx.drawImage(mc,0,0,WR,HR);cx.setTransform(SC,0,0,SC,0,0);
     if(c){// salida, llegada, cumbres y puntos cerca de donde vas
       const mk=[{t:"Salida",lon:S[0][0],lat:S[0][1],d:0,bg:"#2a7a3b"},...MARC,{t:"Llegada",lon:S[S.length-1][0],lat:S[S.length-1][1],d:L,bg:"#111"}];
-      for(const m of mk){if(m.d<c.d-250||m.d>c.d+1200)continue;try{const pt=map.project([m.lon,m.lat]);if(pt.x>-50&&pt.x<W+50&&pt.y>120&&pt.y<H-200)etiqueta(cx,m.t,pt.x,pt.y,m.bg)}catch(e){}}
+      for(const m of mk){if(m.d<c.d-250||m.d>c.d+1200)continue;try{const p0=map.project([m.lon,m.lat]),pt={x:p0.x/SC,y:p0.y/SC};if(pt.x>-50&&pt.x<W+50&&pt.y>120&&pt.y<H-200)etiqueta(cx,m.t,pt.x,pt.y,m.bg)}catch(e){}}
       const bx=[[fmtKm(c.d*KM/L),"km"],[c.q.z!=null?nf(c.q.z):"–","altura (m)"],[conAlt?"+"+nf(c.q.up):"–","subida (m)"]];
       bx.forEach((b,i)=>{const w=(W-60-28)/3,x=30+i*(w+14);caja(cx,x,H-150,w,106,20,"rgba(0,0,0,.62)");cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="alphabetic";
         cx.font="800 44px system-ui";cx.fillText(b[0],x+w/2,H-150+56);cx.font="500 22px system-ui";cx.globalAlpha=.85;cx.fillText(b[1],x+w/2,H-150+90);cx.globalAlpha=1});
@@ -3647,23 +3647,23 @@ async function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");
   const pintado=()=>new Promise(r=>{let h=false;const f=()=>{if(!h){h=true;r()}};map.once("render",()=>{if(map.areTilesLoaded())f();else{map.once("idle",f);setTimeout(f,1500)}});map.triggerRepaint();setTimeout(f,2500)});
   let blob=null;
   // 1) fotograma a fotograma → MP4 normal
-  let cfg=null;try{if(window.VideoEncoder&&window.VideoFrame)for(const codec of["avc1.640028","avc1.4d0028","avc1.42001f"]){const c0={codec,width:W,height:H,bitrate:5e6,framerate:FPS};
+  let cfg=null;try{if(window.VideoEncoder&&window.VideoFrame)for(const codec of["avc1.640028","avc1.4d0028","avc1.42001f"]){const c0={codec,width:WR,height:HR,bitrate:3e6,framerate:FPS};
     const r=await VideoEncoder.isConfigSupported(c0);if(r&&r.supported){cfg=c0;break}}}catch(e){cfg=null}
   if(cfg){try{await cargaMux();
-      const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:"avc",width:W,height:H,frameRate:FPS},fastStart:"in-memory"});
+      const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:"avc",width:WR,height:HR,frameRate:FPS},fastStart:"in-memory"});
       let fallo=null;const enc=new VideoEncoder({output:(ch,meta)=>mux.addVideoChunk(ch,meta),error:e=>{fallo=e}});enc.configure(cfg);CUR.enc=enc;
-      for(let f=0;f<NF;f++){if(PARA)return;if(fallo)throw fallo;const s=f/FPS,c=escena(s);await pintado();dibuja(s,c);
+      const T0=Date.now();for(let f=0;f<NF;f++){if(PARA)return;if(fallo)throw fallo;const s=f/FPS,c=escena(s);await pintado();dibuja(s,c);
         const fr=new VideoFrame(cv,{timestamp:Math.round(f*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(fr,{keyFrame:f%(FPS*2)===0});fr.close();
         while(enc.encodeQueueSize>4)await espera(15);
         if(f%10===0)mensaje(`🎬 Creando el vídeo… ${Math.round(f/NF*100)} %<small>Deja la pantalla encendida y no salgas de la app.</small>`)}
       await enc.flush();enc.close();mux.finalize();if(fallo)throw fallo;
-      blob=new Blob([mux.target.buffer],{type:"video/mp4"})}
+      blob=new Blob([mux.target.buffer],{type:"video/mp4"});if(window.DIAG)DIAG.apunta("vídeo 3D",`creado en ${Math.round((Date.now()-T0)/1000)} s (${NF} fotogramas, ${WR}×${HR})`)}
     catch(e){console.warn("vídeo 3D (fotogramas)",e);if(window.DIAG)DIAG.apunta("vídeo 3D","fotogramas fallan: "+(e&&e.message));blob=null;ultD=-1;finC=null;BR=null}}
   if(PARA)return;
   // 2) último recurso: grabar en directo
   if(!blob){const tipos=["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
     const tipo=tipos.find(x=>{try{return MediaRecorder.isTypeSupported(x)}catch(e){return false}})||"";
-    const rec=new MediaRecorder(cv.captureStream(30),tipo?{mimeType:tipo,videoBitsPerSecond:5e6}:{videoBitsPerSecond:5e6});
+    const rec=new MediaRecorder(cv.captureStream(30),tipo?{mimeType:tipo,videoBitsPerSecond:3e6}:{videoBitsPerSecond:3e6});
     const trozos=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)trozos.push(e.data)};const terminado=new Promise(r=>rec.onstop=r);
     let t0=null,fin=false;const pinta=now=>{if(PARA||fin)return;if(t0==null)t0=now;const s=(now-t0)/1000;if(s>=TT){fin=true;rec.stop();return}
       const c=escena(s);dibuja(s,c);mensaje(`🔴 Grabando el vídeo… ${Math.round(s)} de ${TT} s<small>Deja la pantalla encendida y no salgas de la app.</small>`);requestAnimationFrame(pinta)};
@@ -8703,5 +8703,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="07/12 14:04 · 51da42";window.LDC_BUILD="51da42fd35";window.LDC_FUNC="eec7c759e7";(function(){const B="51da42fd35";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="07/12 14:28 · 48bb1a";window.LDC_BUILD="48bb1afac0";window.LDC_FUNC="0ac3f77612";(function(){const B="48bb1afac0";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get()))location.reload()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B)location.reload()}).catch(()=>{})})})()</script>
 </body></html>
