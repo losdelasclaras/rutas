@@ -1,13 +1,13 @@
-name: prueba-video3d
+name: prueba-video3d-recoger
 on: { push: { branches: [prueba-dem] } }
+permissions: { contents: write, actions: read }
 jobs:
-  video:
+  recoger:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pillow playwright && python -m playwright install --with-deps chromium && sudo apt-get install -y -q ffmpeg
-      - run: python3 prepara.py
-      - run: python3 graba.py
-      - uses: actions/upload-artifact@v4
-        with: { name: video, path: andariega-cerro-alto-3d.mp4 }
+      - uses: actions/download-artifact@v4
+        with: { name: video, run-id: 47803344353, github-token: "${{ github.token }}", path: salida }
+      - run: |
+          git config user.name "Los de las Claras"; git config user.email "losdelasclaras@users.noreply.github.com"
+          git add -f salida/andariega-cerro-alto-3d.mp4 && git commit -qm "vídeo de muestra [skip ci]" && git push -q origin HEAD:prueba-dem
