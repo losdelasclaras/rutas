@@ -140,6 +140,7 @@ async function recoger(){let b=null;try{b=localStorage.getItem("ldc-buzon")}catc
         try{const ba=(it.ba||[]).map(x=>+x[1]).filter(isFinite);if(ba.length>=10){const s=m=>{let U=0,ref=ba[0];for(const h of ba){if(h-ref>=m){U+=h-ref;ref=h}else if(ref-h>=m)ref=h}return Math.round(U)};
           o.bar={u2:s(2),u3:s(3),u5:s(5),n:ba.length};if(window.DIAG)DIAG.apunta("barómetro",(o.n||"")+" · +"+o.bar.u3+" m (2 m: "+o.bar.u2+" · 5 m: "+o.bar.u5+") · "+ba.length+" lecturas")}}catch(e){}
         if(MPI.desn)MPI.desn(o);   // desnivel ya (del GPS, filtrado); se afina al llegar las alturas del relieve
+        try{if(MPI.nombreGrab&&MPI.esDefecto(o.n))o.n=MPI.nombreGrab(o,it.t0);if(MPI.unico)o.n=MPI.unico(o.n,ts)}catch(e){}   // 7 dic 2026: nombre sin repetir
         ts.push(o);ult=o;n++;cambio=true}
       let ok=true;if(cambio){ok=MPI.saveTracks(ts)!==false;for(const o of ts.slice(-n))if(n)MPI.demAlt(o.id)}
       // 15 nov 2026: el buzón solo se vacía si quedó guardado en el móvil; si no, sigue allí y se vuelve a intentar al abrir la app

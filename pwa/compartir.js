@@ -181,7 +181,7 @@ sheet.addEventListener("click",e=>{const d=sheet._tmp;
   if(!d)return;
   if(e.target.closest("[data-tmpfol]")){if(TMP){TMP.remove();TMP=null}SEGUIR.start({u:"tmp",ti:d.n,gx:{ln:d.pts,km:d.km}},false);return}
   if(e.target.closest("[data-tmpsave]")){const go=()=>{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-      const o={id,n:d.n,km:d.km,pts:d.pts,src:"gpx",f:new Date().toISOString()};for(const k in d.x||{})if(d.x[k]!=null)o[k]=d.x[k];MPI.desn(o);MPI.saveTracks([...MPI.tracks(),o]);if(d.pts.some(p=>p[2]==null))MPI.demAlt(id);if(TMP){TMP.remove();TMP=null}
+      const o={id,n:MPI.unico?MPI.unico(d.n):d.n,km:d.km,pts:d.pts,src:"gpx",f:new Date().toISOString()};for(const k in d.x||{})if(d.x[k]!=null)o[k]=d.x[k];MPI.desn(o);MPI.saveTracks([...MPI.tracks(),o]);if(d.pts.some(p=>p[2]==null))MPI.demAlt(id);if(TMP){TMP.remove();TMP=null}
       sheet._tmp=null;toast("Guardado en Mis cosas › Mis tracks");if(window.MISTRACKS)MISTRACKS.open(id,false)};
     if(window.cuentaOk&&!cuentaOk(go,"tracks"))return;go()}});
 addEventListener("hashchange",abrirCompartido);setTimeout(abrirCompartido,600);

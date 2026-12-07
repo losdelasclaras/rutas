@@ -59,7 +59,7 @@ function para(){if(W!=null){navigator.geolocation.clearWatch(W);W=null}try{WL&&W
 function pausa(){if(!G)return;if(G.pz){G.pau+=Date.now()-G.pz;G.pz=null;arranca()}else G.pz=Date.now();guarda();panel()}
 function termina(){if(!G)return;if(!G.pz){G.pz=Date.now();guarda()}panel();
   const d=km(),f=new Date(G.t0);
-  const nom="Recorrido del "+f.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"});
+  const nom="Recorrido del "+f.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"}).replace(/\./g,"")+" · "+String(f.getHours()).padStart(2,"0")+":"+String(f.getMinutes()).padStart(2,"0");
   MPI.show(`<div class="sheet-head"><h2>■ Terminar la grabación</h2><button class="x" aria-label="Cerrar" data-close>×</button></div>
   <p><b>${hms(dur())}</b> · <b>${(d/1000).toLocaleString("es-ES",{maximumFractionDigits:2})} km</b> · <b>+${sube()} m</b> · ${G.pts.length} puntos</p>
   ${G.pts.length<2?`<p class="note">No ha dado tiempo a grabar nada (el GPS no ha dado señal todavía).</p>`:`<label style="display:block;font-weight:700;margin:10px 0 4px">Nombre</label><input data-grn value="${esc(nom)}" maxlength="80" style="width:100%;box-sizing:border-box;border:1px solid var(--edge);border-radius:10px;padding:10px;font:inherit;font-size:16px;background:var(--paper);color:var(--ink)">`}
@@ -68,7 +68,8 @@ function termina(){if(!G)return;if(!G.pz){G.pz=Date.now();guarda()}panel();
 function guardar(){const inp=sheet.querySelector("[data-grn]"),n=(inp&&inp.value.trim())||"Recorrido grabado";
   const go=()=>{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),pts=G.pts.map(p=>[p[0],p[1]]);
     const o={id,n,km:Math.round(km()/100)/10,pts,src:"grab",f:new Date(G.t0).toISOString(),est:"hecho",fh:new Date(G.t0).toISOString()};
-    MPI.desn(o);MPI.saveTracks([...MPI.tracks(),o]);MPI.demAlt(id);
+    MPI.desn(o);try{if(MPI.nombreGrab&&MPI.esDefecto(o.n))o.n=MPI.nombreGrab(o,G.t0);if(MPI.unico)o.n=MPI.unico(o.n)}catch(e){}   // 7 dic 2026: nombre sin repetir
+    MPI.saveTracks([...MPI.tracks(),o]);MPI.demAlt(id);
     para();G=null;try{localStorage.removeItem(K)}catch(e){}sheet._grb=0;
     toast("Guardado en Mis cosas › Tracks");if(window.MISTRACKS)setTimeout(()=>MISTRACKS.open(id,true),300)};
   if(window.cuentaOk&&!cuentaOk(go,"tracks"))return;go()}

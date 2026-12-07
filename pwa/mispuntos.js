@@ -247,7 +247,7 @@ function imp(txt,fname,prev){const doc=new DOMParser().parseFromString(txt,"appl
   const tx=(el,tag)=>{const n=el.getElementsByTagName(tag)[0];return n?n.textContent.trim():""};
   const base=fname.replace(/\.[^.]+$/,"");let np=0,nt=0;const have=new Set(MP.map(p=>p.lat.toFixed(4)+","+p.lon.toFixed(4)+"|"+p.n));
   const addP=(lat,lon,n,nota)=>{if(!isFinite(lat)||!isFinite(lon))return;const k=lat.toFixed(4)+","+lon.toFixed(4)+"|"+n;if(have.has(k))return;have.add(k);MP.push({id:nid(),n:n||"Punto importado",ic:"otro",nota:nota||"",lat:c5(lat),lon:c5(lon),f:new Date().toISOString()});np++};
-  const addT=(pts,n,tms,ga)=>{if(pts.length<2)return;const t=thin(pts);let km=0;for(let i=1;i<pts.length;i++){const d=dist(pts[i-1],pts[i]);if(d<2000)km+=d}const o={id:nid(),n:n||base,km:Math.round(km/100)/10,pts:t,src:"gpx",f:new Date().toISOString()};
+  const addT=(pts,n,tms,ga)=>{if(pts.length<2)return;const t=thin(pts);let km=0;for(let i=1;i<pts.length;i++){const d=dist(pts[i-1],pts[i]);if(d<2000)km+=d}const o={id:nid(),n:unico(n||base),km:Math.round(km/100)/10,pts:t,src:"gpx",f:new Date().toISOString()};
     if(ga&&ga.length===pts.length){o.gr=1;const pa=pts.map((q,i)=>[q[0],q[1],ga[i]]);   // 15 nov 2026: altura del GPS congelada (mismo valor >1 km) o incompleta → no vale para el desnivel
       if(ga.every(v=>v!=null&&isFinite(v))&&!congel(pa,1000))o.ug=sg(pa)}desn(o);
     // si el GPX trae la hora de cada punto: inicio, fin y tiempo en movimiento (tramos de menos de 1 min y a más de 1 km/h)
@@ -420,7 +420,7 @@ function carpetaAccion(n,a){const ps=enCarpeta(n),ts=tracksCarpeta(n);if(!ps.len
 // guardar una carpeta que viene de otro (enlace o Seguidores)
 function guardarCarpeta(n0,ps,ts,nota){let n=n0||"Compartido";if(MP.some(p=>p.c===n)||MT.some(t=>t.c===n))n=n+" (compartido)";const have=new Set(MP.map(p=>p.lat.toFixed(4)+","+p.lon.toFixed(4)+"|"+p.n));let k=0;
   for(const p of ps||[]){const h=(+p.lat).toFixed(4)+","+(+p.lon).toFixed(4)+"|"+p.n;if(have.has(h))continue;const nq={id:nid(),n:p.n||"Punto",ic:p.ic||"otro",nota:[p.nota,nota].filter(Boolean).join("\n"),lat:c5(+p.lat),lon:c5(+p.lon),a:p.a!=null?p.a:undefined,c:n,f:new Date().toISOString()};if(p.foto){nq.fo=1;fotoPut(nq.id,p.foto)}MP.push(nq);k++}
-  for(const t of ts||[]){if(!t.pts||t.pts.length<2||MT.some(x=>x.n===t.n&&x.pts&&x.pts.length&&Math.abs(x.pts[0][0]-t.pts[0][0])<1e-4))continue;const o={id:nid(),n:t.n||"Track",km:t.km,pts:t.pts,src:"gpx",c:n,f:new Date().toISOString()};desn(o);MT.push(o);k++;if(t.pts.some(x=>x[2]==null))setTimeout(()=>demAlt(o.id),500)}
+  for(const t of ts||[]){if(!t.pts||t.pts.length<2||MT.some(x=>x.n===t.n&&x.pts&&x.pts.length&&Math.abs(x.pts[0][0]-t.pts[0][0])<1e-4))continue;const o={id:nid(),n:unico(t.n||"Track"),km:t.km,pts:t.pts,src:"gpx",c:n,f:new Date().toISOString()};desn(o);MT.push(o);k++;if(t.pts.some(x=>x[2]==null))setTimeout(()=>demAlt(o.id),500)}
   saveMP();if((ts||[]).length){saveMT();drawMT();if(window.MISTRACKS)MISTRACKS.render()}OPENF.add(n);LAY.mp=true;LAY.mt=true;saveLay();drawMP();renderBox();return k}
 // compartir: enlace corto (la carpeta se guarda en la nube) y, además, el archivo GPX
 const r5=v=>Math.round(v*1e5)/1e5;
@@ -472,7 +472,7 @@ sheet.addEventListener("click",e=>{const d=sheet._tmpc;if(!d)return;
   if(e.target.closest("[data-tmpcx]")){if(TMPC){TMPC.remove();TMPC=null}sheet._tmpc=null;return}
   if(e.target.closest("[data-tmpcs]")){const go=()=>{let n=d.n;if(MP.some(p=>p.c===n))n=n+" (compartido)";const have=new Set(MP.map(p=>p.lat.toFixed(4)+","+p.lon.toFixed(4)+"|"+p.n));let k=0;
       for(const p of d.ps){const h=(+p.lat).toFixed(4)+","+(+p.lon).toFixed(4)+"|"+p.n;if(have.has(h))continue;MP.push({id:nid(),n:p.n||"Punto",ic:p.ic||"otro",nota:p.nota||"",lat:c5(+p.lat),lon:c5(+p.lon),a:p.a!=null?p.a:undefined,c:n,f:new Date().toISOString()});k++}
-      for(const t of d.ts||[]){if(MT.some(x=>x.n===t.n&&x.pts&&x.pts.length&&Math.abs(x.pts[0][0]-t.pts[0][0])<1e-4))continue;const o={id:nid(),n:t.n||"Track",km:t.km,pts:t.pts,src:"gpx",c:n,f:new Date().toISOString()};desn(o);MT.push(o);k++;if(t.pts.some(x=>x[2]==null))setTimeout(()=>demAlt(o.id),500)}
+      for(const t of d.ts||[]){if(MT.some(x=>x.n===t.n&&x.pts&&x.pts.length&&Math.abs(x.pts[0][0]-t.pts[0][0])<1e-4))continue;const o={id:nid(),n:unico(t.n||"Track"),km:t.km,pts:t.pts,src:"gpx",c:n,f:new Date().toISOString()};desn(o);MT.push(o);k++;if(t.pts.some(x=>x[2]==null))setTimeout(()=>demAlt(o.id),500)}
       saveMP();if((d.ts||[]).length){saveMT();drawMT();if(window.MISTRACKS)MISTRACKS.render()}if(TMPC){TMPC.remove();TMPC=null}sheet._tmpc=null;OPENF.add(n);LAY.mp=true;LAY.mt=true;saveLay();drawMP();renderBox();sheet.hidden=true;toast(k?`Guardado en la carpeta «${n}» (Mis cosas › Puntos)`:"Ya tenías todo eso")};
     if(window.cuentaOk&&!cuentaOk(go,"puntos"))return;go()}});
 function carpetaTrack(id){const t=MT.find(x=>String(x.id)===String(id))||MP.find(x=>String(x.id)===String(id));if(!t)return;const ex=nombresCarpetas(),esP=t.lat!=null;
@@ -488,11 +488,20 @@ sheet.addEventListener("click",e=>{if(sheet._ct==null)return;const t=MT.find(x=>
   const go=()=>{if(out)delete t.c;else t.c=n;if(esP){saveMP();drawMP()}else{saveMT();drawMT();if(window.MISTRACKS)MISTRACKS.render()}renderBox();sheet._ct=null;toast(out?"Sacado de la carpeta":`Metido en 📁 «${n}»`);if(esP)openMP(t.id);else if(window.MISTRACKS)MISTRACKS.open(t.id,false)};
   if(window.cuentaOk&&!cuentaOk(go,esP?"puntos":"tracks"))return;go()});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mtcar]");if(b)carpetaTrack(b.dataset.mtcar)});
+/* 7 dic 2026: NOMBRES DE TRACKS SIN REPETIR (petición de Jonathan: «Recorrido del 6 dic 2026» salía igual en su ruta y en la de un colega).
+   · Lo grabado que llega con el nombre de siempre pasa a «<cumbre más alta que pisa> · 6 dic 2026 · 09:12», o «Recorrido del 6 dic 2026 · 09:12» si no pisa ninguna.
+   · Si ya tienes un track con ese nombre, el nuevo se llama «… (2)», «… (3)»…  Los que ya tenías no se tocan. */
+function unico(n,lista){n=String(n||"Track").trim()||"Track";const L=lista||MT,hay=x=>L.some(t=>t&&t.n===x);if(!hay(n))return n;let k=2;while(hay(`${n} (${k})`))k++;return`${n} (${k})`}
+const esDefecto=n=>!n||/^Recorrido (del |grabado)/i.test(String(n).trim());
+function nombreGrab(o,t0){const d=new Date(t0||(o.tm&&o.tm.a)||o.fh||o.f||Date.now());
+  const f=isNaN(d)?"":d.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"}).replace(/\./g,""),h=isNaN(d)?"":String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  let c=null;try{const cs=window.CIMAS?CIMAS.de(o):[];c=cs.slice().sort((a,b)=>(b.a||0)-(a.a||0))[0]||null}catch(e){}
+  const cn=c&&(c.c||c.n);return(cn?cn+" · ":"Recorrido del ")+f+(h?" · "+h:"")}
 window.MISPUNTOS={get:()=>MP,accion:carpetaAccion,nueva:nuevaCarpeta,cruz:()=>cross(),
   ver:id=>{const p=MP.find(x=>x.id===id);if(!p)return;showView("mapa");if(!LAY.mp){LAY.mp=true;saveLay();syncMP()}map.flyTo([p.lat,p.lon],Math.max(map.getZoom(),15));openMP(id)},
   exportar:k=>k==="kml"?dl("mis-puntos.kml",toKML(),"application/vnd.google-earth.kml+xml"):dl("mis-puntos.gpx",toGPX(),"application/gpx+xml"),
   guarda:()=>{saveMP();drawMP();renderBox()},verCompartidos,carpetaTrack,guardarCarpeta,fotoGet,fotoPut,tracks:()=>MT,show,gps:()=>gps(),emo:EMO,ico:ICO,
-  addPoint(p){MP.push(p);saveMP();drawMP();renderBox()},sync:()=>syncMP(),foco,ptsOf,kmW,fotoDel,desn,suben,sube:sg,demAlt,dl,congel,demPts,
+  addPoint(p){MP.push(p);saveMP();drawMP();renderBox()},sync:()=>syncMP(),foco,ptsOf,kmW,fotoDel,desn,suben,sube:sg,unico,esDefecto,nombreGrab,demAlt,dl,congel,demPts,
   saveTracks(a){MT.length=0;MT.push(...a);const ok=saveMT();drawMT();if(window.MISTRACKS)MISTRACKS.render();const b=document.querySelector('[data-lay="mt"]');if(b)b.hidden=!MT.length;return ok},
   importText(txt,n,prev){try{imp(String(txt),n||"track.gpx",prev)}catch(e){toast("No he podido leer ese archivo (solo GPX o KML)")}},
   importar(){if(window.cuentaOk&&!cuentaOk(()=>toast("Ya has entrado. Pulsa otra vez «Cargar GPX/KML» para elegir el archivo"),"tracks"))return;fin.value="";fin.click()},
