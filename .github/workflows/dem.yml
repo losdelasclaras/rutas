@@ -1,0 +1,13 @@
+name: prueba-video3d
+on: { push: { branches: [prueba-dem] } }
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow playwright && python -m playwright install --with-deps chromium && sudo apt-get install -y -q ffmpeg
+      - run: python3 prepara.py
+      - run: python3 graba.py
+      - uses: actions/upload-artifact@v4
+        with: { name: video, path: andariega-cerro-alto-3d.mp4 }

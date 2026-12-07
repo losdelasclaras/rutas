@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+html,body{margin:0;width:720px;height:1280px;overflow:hidden;background:#000;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#m{position:absolute;inset:0}
+.top{position:absolute;left:0;right:0;top:0;padding:46px 40px 80px;background:linear-gradient(#000c,#0000);color:#fff}
+.top b{display:block;font-size:46px;line-height:1.1;font-weight:800;text-shadow:0 2px 8px #0008}
+.top small{display:block;font-size:26px;opacity:.9;margin-top:8px}
+.dat{position:absolute;left:30px;right:30px;bottom:44px;display:flex;gap:14px}
+.dat div{flex:1;background:#000a;border-radius:20px;padding:16px 10px;color:#fff;text-align:center}
+.dat div b{display:block;font-size:44px;font-weight:800}.dat div small{font-size:22px;opacity:.85}
+.fin{position:absolute;inset:0;display:none;flex-direction:column;justify-content:flex-end;padding:0 40px 260px;background:linear-gradient(#0000 45%,#000b);color:#fff}
+.fin b{font-size:54px;font-weight:800;line-height:1.1}.fin p{font-size:34px;margin:14px 0 0}
+.marca{position:absolute;right:34px;top:40px;background:#c3262e;color:#fff;font-weight:800;font-size:26px;padding:10px 18px;border-radius:14px;box-shadow:0 2px 10px #0006}
+.att{position:absolute;left:10px;bottom:6px;color:#fffa;font-size:15px}
+</style></head><body>
+<div id="m"></div>
+<div class="top" id="top"><b id="tn"></b><small id="ts"></small></div>
+<div class="marca">⛰ Andariega</div>
+<div class="dat" id="dat"><div><b id="dk">0,0</b><small>km</small></div><div><b id="da">0</b><small>altura (m)</small></div><div><b id="du">+0</b><small>subida (m)</small></div></div>
+<div class="fin" id="fin"><b id="fn"></b><p id="fd"></p><p style="font-size:26px;opacity:.85;margin-top:22px">Grabado con Andariega · rutas de montaña de Asturias</p></div>
+<div class="att">Relieve: Mapzen/AWS Terrain Tiles · Ortofoto PNOA © IGN</div>
+<script>
+const R=window.RUTA;
+document.getElementById("tn").textContent=R.n;document.getElementById("ts").textContent=new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
+const map=new maplibregl.Map({container:"m",interactive:false,attributionControl:false,preserveDrawingBuffer:true,fadeDuration:0,pixelRatio:1,
+  style:{version:8,sources:{
+    orto:{type:"raster",tiles:["https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&Format=image/jpeg&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}"],tileSize:256,maxzoom:18},
+    dem:{type:"raster-dem",tiles:["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],encoding:"terrarium",tileSize:256,maxzoom:14},
+    ruta:{type:"geojson",data:{type:"Feature",geometry:{type:"LineString",coordinates:[]}}},
+    todo:{type:"geojson",data:{type:"Feature",geometry:{type:"LineString",coordinates:R.pts.map(p=>[p[0],p[1]])}}},
+    yo:{type:"geojson",data:{type:"Point",coordinates:[R.pts[0][0],R.pts[0][1]]}}},
+   layers:[{id:"orto",type:"raster",source:"orto",paint:{"raster-saturation":0.1,"raster-contrast":0.05}},
+    {id:"hs",type:"hillshade",source:"dem",paint:{"hillshade-exaggeration":0.25,"hillshade-shadow-color":"#000"}},
+    {id:"todo",type:"line",source:"todo",paint:{"line-color":"#fff","line-width":3,"line-opacity":0.35}},
+    {id:"rutab",type:"line",source:"ruta",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#fff","line-width":11}},
+    {id:"ruta",type:"line",source:"ruta",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#ff1aa8","line-width":7}},
+    {id:"yo",type:"circle",source:"yo",paint:{"circle-radius":11,"circle-color":"#ff1aa8","circle-stroke-color":"#fff","circle-stroke-width":4}}],
+   terrain:{source:"dem",exaggeration:1.35},sky:{"sky-color":"#8ec5f0","horizon-color":"#dbe9f4","fog-color":"#dbe9f4","sky-horizon-blend":0.6,"horizon-fog-blend":0.6,"fog-ground-blend":0.4}},
+  center:[R.pts[0][0],R.pts[0][1]],zoom:12,pitch:55});
+// suavizado del recorrido para la cámara
+const P=R.pts,L=P[P.length-1][3];
+function enD(d){let lo=0,hi=P.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(P[m][3]<d)lo=m;else hi=m}const a=P[lo],b=P[hi],t=b[3]>a[3]?(d-a[3])/(b[3]-a[3]):0;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,lo]}
+function rumbo(a,b){const y=Math.sin((b[0]-a[0])*Math.PI/180)*Math.cos(b[1]*Math.PI/180),x=Math.cos(a[1]*Math.PI/180)*Math.sin(b[1]*Math.PI/180)-Math.sin(a[1]*Math.PI/180)*Math.cos(b[1]*Math.PI/180)*Math.cos((b[0]-a[0])*Math.PI/180);return Math.atan2(y,x)*180/Math.PI}
+const subeHasta=d=>{let U=0,ref=null,acc=[],j0=0;for(let i=0;i<P.length&&P[i][3]<=d;i++){acc.push(P[i]);while(P[i][3]-acc[j0][3]>60)j0++;let s=0;for(let k=j0;k<acc.length;k++)s+=acc[k][2];const e=s/(acc.length-j0);if(ref==null)ref=e;else if(e-ref>=4){U+=e-ref;ref=e}else if(ref-e>=4)ref=e}return U};
+const UPC=[];for(let k=0;k<=200;k++)UPC.push(subeHasta(L*k/200));
+const ang=a=>((a%360)+540)%360-180;let BR=null;
+const bb=P.reduce((b,p)=>[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])],[180,90,-180,-90]);
+const FPS=window.FPS||25,T1=5,T2=30,T3=6,N=Math.round((T1+T2+T3)*FPS);
+window.TOTAL=N;
+const $=id=>document.getElementById(id);
+window.frame=async function(f){const t=f/FPS;
+  if(t<T1){ // presentación: vista general girando
+    const c=map.cameraForBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:{top:260,bottom:300,left:60,right:60}});
+    map.jumpTo({center:c.center,zoom:c.zoom-0.15+0.25*t/T1,pitch:45,bearing:-20+12*t/T1});$("fin").style.display="none";$("dat").style.opacity=0.0;
+    map.getSource("ruta").setData({type:"Feature",geometry:{type:"LineString",coordinates:[]}});
+  }else if(t<T1+T2){ // sobrevuelo
+    const u=(t-T1)/T2,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,d=L*(0.02+0.96*e),q=enD(d),ah=enD(Math.min(L,d+900)),at=enD(Math.max(0,d-150));
+    let br=rumbo(at,ah);if(BR==null)BR=br;BR=BR+ang(br-BR)*0.08;
+    map.jumpTo({center:[q[0],q[1]],zoom:14.3,pitch:62,bearing:BR});
+    const co=[];for(let i=0;i<=q[3];i++)co.push([P[i][0],P[i][1]]);co.push([q[0],q[1]]);
+    map.getSource("ruta").setData({type:"Feature",geometry:{type:"LineString",coordinates:co}});map.getSource("yo").setData({type:"Point",coordinates:[q[0],q[1]]});
+    $("dat").style.opacity=1;$("dk").textContent=(d/1000).toLocaleString("es-ES",{minimumFractionDigits:1,maximumFractionDigits:1});$("da").textContent=Math.round(q[2]);
+    $("du").textContent="+"+Math.round(UPC[Math.min(200,Math.round(200*d/L))]*(R.up/UPC[200]));
+  }else{ // final
+    const u=Math.min(1,(t-T1-T2)/2);const c=map.cameraForBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:{top:200,bottom:520,left:60,right:60}});
+    map.jumpTo({center:c.center,zoom:c.zoom,pitch:40*(1-u)+30*u,bearing:(BR||0)*(1-u)});
+    map.getSource("ruta").setData({type:"Feature",geometry:{type:"LineString",coordinates:P.map(p=>[p[0],p[1]])}});
+    $("dat").style.opacity=0;$("fin").style.display="flex";$("fn").textContent=R.n;
+    $("fd").textContent=`${R.km.toLocaleString("es-ES")} km · +${R.up.toLocaleString("es-ES")} m · ${R.max.toLocaleString("es-ES")} m máx.`}
+  await new Promise(ok=>{let hecho=false;const fin=()=>{if(!hecho){hecho=true;ok()}};map.once("idle",fin);map.triggerRepaint();setTimeout(fin,8000)});
+};
+window.listo=new Promise(ok=>map.on("load",()=>ok()));
+</script></body></html>
