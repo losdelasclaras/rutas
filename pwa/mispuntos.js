@@ -30,7 +30,11 @@ function alti(p){if(!navigator.onLine)return;fetch(`https://api.open-meteo.com/v
 
 document.head.insertAdjacentHTML("beforeend",`<style>
 .mpk{width:0;height:0}
-.mpk span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:calc(var(--ms,24px)*1.15);height:calc(var(--ms,24px)*1.15);min-width:22px;min-height:22px;border-radius:50%;background:#fff;border:2.5px solid #7b2cbf;display:flex;align-items:center;justify-content:center;font-size:calc(var(--ms,24px)*.62);line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:pointer}
+/* 8 dic 2026: lo de Mis cosas es una CHINCHETA morada (gota con la punta en el sitio), para no confundirlo con los puntos de los blogs */
+.mpk span{position:absolute;left:0;top:0;transform:translate(-50%,-118%) rotate(-45deg);width:calc(var(--ms,24px)*1.2);height:calc(var(--ms,24px)*1.2);min-width:24px;min-height:24px;border-radius:50% 50% 50% 0;background:#7b2cbf;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:calc(var(--ms,24px)*.62);line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:pointer}
+.mpk span>i{transform:rotate(45deg);font-style:normal;display:flex;align-items:center;justify-content:center;width:78%;height:78%;border-radius:50%;background:#fff}
+/* punto de un blog que también tienes en Mis cosas: marquita morada */
+.mpya::after{content:"";position:absolute;left:4px;top:-14px;width:11px;height:11px;border-radius:50%;background:#7b2cbf;border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.4);pointer-events:none}
 .mpk.sel span{outline:3px solid #222;outline-offset:1px}
 .wpk span{border-color:#e8711a!important;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.35)}
 .mpcross{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;z-index:650}
@@ -74,13 +78,40 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 const lblMP=()=>document.getElementById("map").classList.toggle("lbl-mp",map.getZoom()>=12);map.on("zoomend",lblMP);setTimeout(lblMP,0);
 const MPL=L.layerGroup(), MTL=L.layerGroup();
 let MPSEL=null;
-function drawMP(){MPL.clearLayers();
-  for(const p of MP){const m=L.marker([p.lat,p.lon],{icon:L.divIcon({className:"mpk",html:`<span>${EMO(p.ic)}</span>`,iconSize:[0,0]}),title:p.n,zIndexOffset:900,riseOnHover:true});
+/* 8 dic 2026 (Cienfuegos): un punto de Mis cosas que es la misma cumbre o lugar que uno de un blog (mismo nombre o muy parecido,
+   a menos de 300 m; con el nombre igual, hasta 1 km) ya no sale dos veces: se ve el del blog con una marquita morada y,
+   al tocarlo, abajo de la ficha sale tu punto. Si el del blog no se ve (capa apagada, lejos…), sale tu chincheta como siempre. */
+const MPM={};
+const nkM=v=>String(v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\(.*?\)/g," ").replace(/[^a-z0-9ñ ]+/g," ").replace(/\s+/g," ").trim();
+const palM=v=>new Set(nkM(v).split(" ").map(w=>w.replace(/u$/,"o")).filter(w=>w.length>=4&&!/^(pico|pena|picu|monte|alto|cueto|torre|desde|ruta|senda|circular)$/.test(w)));
+const DISTM=/\b(pequen[ao]|grande|norte|sur|este|oeste|oriental|occidental|mayor|menor|chic[ao]|alt[ao]|baj[ao]|primera|segunda|central|vieja|nueva)\b/g;
+function pareceM(a,b,d){const x=nkM(a),y=nkM(b);if(!x||!y)return false;if((x.match(DISTM)||[]).sort().join()!==(y.match(DISTM)||[]).sort().join())return false;
+  if(x===y)return d<1000;if(d>=300)return false;if(x.includes(y)||y.includes(x))return true;const pa=palM(a);return[...palM(b)].some(w=>pa.has(w))}
+let GMT=null,GMB=false;const GMY=new Set();
+function gemelos(){clearTimeout(GMT);GMT=setTimeout(gemelos0,250)}
+function gemelos0(){if(typeof map==="undefined")return;GMB=true;try{
+  for(const m of GMY){const e=m.getElement&&m.getElement();if(e)e.classList.remove("mpya");m.__mpt=null}GMY.clear();
+  const on=map.hasLayer(MPL),bb=map.getBounds().pad(.2),bl=[];
+  if(on)map.eachLayer(l=>{if(l.__blog&&l.getLatLng&&bb.contains(l.getLatLng()))bl.push(l)});
+  for(const p of MP){const m=MPM[p.id];if(!m)continue;let tw=null;
+    if(on&&bl.length&&bb.contains([p.lat,p.lon])){const ll=L.latLng(p.lat,p.lon);for(const b of bl){const d=ll.distanceTo(b.getLatLng());if(d<1000&&pareceM(p.n,b.__blog,d)){tw=b;break}}}
+    if(tw){(tw.__mpt ||= []).push(p.id);GMY.add(tw);const e=tw.getElement();if(e)e.classList.add("mpya");
+      if(!tw.__mpck){tw.__mpck=1;tw.on("click",()=>setTimeout(()=>enFicha(tw),60))}
+      if(MPL.hasLayer(m)&&MPSEL!==p.id)MPL.removeLayer(m)}
+    else if(!MPL.hasLayer(m))MPL.addLayer(m)}
+  }catch(e){}finally{GMB=false}}
+function enFicha(tw){const ids=tw.__mpt||[],sh=document.getElementById("sheet");if(!ids.length||!sh||sh.hidden||sh.querySelector(".mpenf"))return;
+  const ps=ids.map(id=>MP.find(p=>p.id===id)).filter(Boolean);if(!ps.length)return;
+  sh.insertAdjacentHTML("beforeend",`<div class="sec mpenf"><h3>📌 También en Mis cosas</h3><div class="mpacts">${ps.map(p=>`<button class="mpb" data-mpabre="${esc(p.id)}">${EMO(p.ic)} ${esc(p.n)}${p.nota?" · "+esc(String(p.nota).slice(0,40)):""}</button>`).join("")}</div></div>`)}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mpabre]");if(b){e.preventDefault();openMP(b.dataset.mpabre)}});
+if(typeof map!=="undefined"){map.on("moveend zoomend overlayadd overlayremove",gemelos);map.on("layeradd layerremove",e=>{if(!GMB&&e.layer&&!e.layer.__mp&&(e.layer.__blog||e.layer instanceof L.LayerGroup))gemelos()})}
+function drawMP(){MPL.clearLayers();for(const k in MPM)delete MPM[k];
+  for(const p of MP){const m=L.marker([p.lat,p.lon],{icon:L.divIcon({className:"mpk",html:`<span><i>${EMO(p.ic)}</i></span>`,iconSize:[0,0]}),title:p.n,zIndexOffset:900,riseOnHover:true});m.__mp=p.id;MPM[p.id]=m;
     m.on("click",e=>{L.DomEvent.stopPropagation(e);openMP(p.id)});
-    m.bindTooltip(esc(p.n)+(p.a?` <span class="la">${p.a.toLocaleString("es-ES")} m</span>`:""),{permanent:true,direction:"right",offset:[12,0],className:"lbl mpl",interactive:false});
+    m.bindTooltip(esc(p.n)+(p.a?` <span class="la">${p.a.toLocaleString("es-ES")} m</span>`:""),{permanent:true,direction:"right",offset:[14,-20],className:"lbl mpl",interactive:false});
     m.on("add",()=>{const el=m.getElement();if(el)el.classList.toggle("sel",MPSEL===p.id)});
     MPL.addLayer(m)}
-  syncMP()}
+  syncMP();gemelos()}
 // los tracks del blog guardados no copian los puntos: se cogen de la ruta
 const ptsOf=t=>t.pts&&t.pts.length?t.pts:(t.src==="blog"?(((R.find(r=>r.u===t.u)||{}).gx)||{}).ln||null:null);
 let MTLOAD=false,MTTRY=false;

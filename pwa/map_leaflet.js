@@ -38,7 +38,7 @@ window.MKdest=i=>{const m=MK[i],p=P[i];if(!m)return;m.setIcon(icoP(p));m.setZInd
 P.forEach((p,i)=>{
   const m=L.marker([p.lat,p.lon],{icon:icoP(p),title:p.c+(p.a?" · "+fmtA(p.a):""),riseOnHover:true,zIndexOffset:p.t==="cumbre"?(p.a||0)+(p.dest?6000:0):0});
   m.on("click",e=>{L.DomEvent.stopPropagation(e); if(nearMode){nearAt(p.lat,p.lon);return} pickRoute(i)});
-  m.on("add",()=>{applyCls(i);if(map.getZoom()>=(P[i].dest?DESTZ:LBLZ))bindLbl(i)}); MK[i]=m;
+  m.on("add",()=>{applyCls(i);if(map.getZoom()>=(P[i].dest?DESTZ:LBLZ))bindLbl(i)}); MK[i]=m; m.__blog=p.c;   // 8 dic 2026: para no repetir con Mis cosas
 });
 __mk("puntos creados");
 // pequeñas ayudas con la misma forma que usaba el mapa anterior
