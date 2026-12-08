@@ -512,7 +512,7 @@ window.MKdest=i=>{const m=MK[i],p=P[i];if(!m)return;m.setIcon(icoP(p));m.setZInd
 P.forEach((p,i)=>{
   const m=L.marker([p.lat,p.lon],{icon:icoP(p),title:p.c+(p.a?" · "+fmtA(p.a):""),riseOnHover:true,zIndexOffset:p.t==="cumbre"?(p.a||0)+(p.dest?6000:0):0});
   m.on("click",e=>{L.DomEvent.stopPropagation(e); if(nearMode){nearAt(p.lat,p.lon);return} pickRoute(i)});
-  m.on("add",()=>{applyCls(i);if(map.getZoom()>=(P[i].dest?DESTZ:LBLZ))bindLbl(i)}); MK[i]=m;
+  m.on("add",()=>{applyCls(i);if(map.getZoom()>=(P[i].dest?DESTZ:LBLZ))bindLbl(i)}); MK[i]=m; m.__blog=p.c;   // 8 dic 2026: para no repetir con Mis cosas
 });
 __mk("puntos creados");
 // pequeñas ayudas con la misma forma que usaba el mapa anterior
@@ -1193,7 +1193,11 @@ function alti(p){if(!navigator.onLine)return;fetch(`https://api.open-meteo.com/v
 
 document.head.insertAdjacentHTML("beforeend",`<style>
 .mpk{width:0;height:0}
-.mpk span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:calc(var(--ms,24px)*1.15);height:calc(var(--ms,24px)*1.15);min-width:22px;min-height:22px;border-radius:50%;background:#fff;border:2.5px solid #7b2cbf;display:flex;align-items:center;justify-content:center;font-size:calc(var(--ms,24px)*.62);line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:pointer}
+/* 8 dic 2026: lo de Mis cosas es una CHINCHETA morada (gota con la punta en el sitio), para no confundirlo con los puntos de los blogs */
+.mpk span{position:absolute;left:0;top:0;transform:translate(-50%,-118%) rotate(-45deg);width:calc(var(--ms,24px)*1.2);height:calc(var(--ms,24px)*1.2);min-width:24px;min-height:24px;border-radius:50% 50% 50% 0;background:#7b2cbf;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:calc(var(--ms,24px)*.62);line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:pointer}
+.mpk span>i{transform:rotate(45deg);font-style:normal;display:flex;align-items:center;justify-content:center;width:78%;height:78%;border-radius:50%;background:#fff}
+/* punto de un blog que también tienes en Mis cosas: marquita morada */
+.mpya::after{content:"";position:absolute;left:4px;top:-14px;width:11px;height:11px;border-radius:50%;background:#7b2cbf;border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.4);pointer-events:none}
 .mpk.sel span{outline:3px solid #222;outline-offset:1px}
 .wpk span{border-color:#e8711a!important;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.35)}
 .mpcross{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;z-index:650}
@@ -1237,13 +1241,40 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 const lblMP=()=>document.getElementById("map").classList.toggle("lbl-mp",map.getZoom()>=12);map.on("zoomend",lblMP);setTimeout(lblMP,0);
 const MPL=L.layerGroup(), MTL=L.layerGroup();
 let MPSEL=null;
-function drawMP(){MPL.clearLayers();
-  for(const p of MP){const m=L.marker([p.lat,p.lon],{icon:L.divIcon({className:"mpk",html:`<span>${EMO(p.ic)}</span>`,iconSize:[0,0]}),title:p.n,zIndexOffset:900,riseOnHover:true});
+/* 8 dic 2026 (Cienfuegos): un punto de Mis cosas que es la misma cumbre o lugar que uno de un blog (mismo nombre o muy parecido,
+   a menos de 300 m; con el nombre igual, hasta 1 km) ya no sale dos veces: se ve el del blog con una marquita morada y,
+   al tocarlo, abajo de la ficha sale tu punto. Si el del blog no se ve (capa apagada, lejos…), sale tu chincheta como siempre. */
+const MPM={};
+const nkM=v=>String(v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\(.*?\)/g," ").replace(/[^a-z0-9ñ ]+/g," ").replace(/\s+/g," ").trim();
+const palM=v=>new Set(nkM(v).split(" ").map(w=>w.replace(/u$/,"o")).filter(w=>w.length>=4&&!/^(pico|pena|picu|monte|alto|cueto|torre|desde|ruta|senda|circular)$/.test(w)));
+const DISTM=/\b(pequen[ao]|grande|norte|sur|este|oeste|oriental|occidental|mayor|menor|chic[ao]|alt[ao]|baj[ao]|primera|segunda|central|vieja|nueva)\b/g;
+function pareceM(a,b,d){const x=nkM(a),y=nkM(b);if(!x||!y)return false;if((x.match(DISTM)||[]).sort().join()!==(y.match(DISTM)||[]).sort().join())return false;
+  if(x===y)return d<1000;if(d>=300)return false;if(x.includes(y)||y.includes(x))return true;const pa=palM(a);return[...palM(b)].some(w=>pa.has(w))}
+let GMT=null,GMB=false;const GMY=new Set();
+function gemelos(){clearTimeout(GMT);GMT=setTimeout(gemelos0,250)}
+function gemelos0(){if(typeof map==="undefined")return;GMB=true;try{
+  for(const m of GMY){const e=m.getElement&&m.getElement();if(e)e.classList.remove("mpya");m.__mpt=null}GMY.clear();
+  const on=map.hasLayer(MPL),bb=map.getBounds().pad(.2),bl=[];
+  if(on)map.eachLayer(l=>{if(l.__blog&&l.getLatLng&&bb.contains(l.getLatLng()))bl.push(l)});
+  for(const p of MP){const m=MPM[p.id];if(!m)continue;let tw=null;
+    if(on&&bl.length&&bb.contains([p.lat,p.lon])){const ll=L.latLng(p.lat,p.lon);for(const b of bl){const d=ll.distanceTo(b.getLatLng());if(d<1000&&pareceM(p.n,b.__blog,d)){tw=b;break}}}
+    if(tw){(tw.__mpt ||= []).push(p.id);GMY.add(tw);const e=tw.getElement();if(e)e.classList.add("mpya");
+      if(!tw.__mpck){tw.__mpck=1;tw.on("click",()=>setTimeout(()=>enFicha(tw),60))}
+      if(MPL.hasLayer(m)&&MPSEL!==p.id)MPL.removeLayer(m)}
+    else if(!MPL.hasLayer(m))MPL.addLayer(m)}
+  }catch(e){}finally{GMB=false}}
+function enFicha(tw){const ids=tw.__mpt||[],sh=document.getElementById("sheet");if(!ids.length||!sh||sh.hidden||sh.querySelector(".mpenf"))return;
+  const ps=ids.map(id=>MP.find(p=>p.id===id)).filter(Boolean);if(!ps.length)return;
+  sh.insertAdjacentHTML("beforeend",`<div class="sec mpenf"><h3>📌 También en Mis cosas</h3><div class="mpacts">${ps.map(p=>`<button class="mpb" data-mpabre="${esc(p.id)}">${EMO(p.ic)} ${esc(p.n)}${p.nota?" · "+esc(String(p.nota).slice(0,40)):""}</button>`).join("")}</div></div>`)}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mpabre]");if(b){e.preventDefault();openMP(b.dataset.mpabre)}});
+if(typeof map!=="undefined"){map.on("moveend zoomend overlayadd overlayremove",gemelos);map.on("layeradd layerremove",e=>{if(!GMB&&e.layer&&!e.layer.__mp&&(e.layer.__blog||e.layer instanceof L.LayerGroup))gemelos()})}
+function drawMP(){MPL.clearLayers();for(const k in MPM)delete MPM[k];
+  for(const p of MP){const m=L.marker([p.lat,p.lon],{icon:L.divIcon({className:"mpk",html:`<span><i>${EMO(p.ic)}</i></span>`,iconSize:[0,0]}),title:p.n,zIndexOffset:900,riseOnHover:true});m.__mp=p.id;MPM[p.id]=m;
     m.on("click",e=>{L.DomEvent.stopPropagation(e);openMP(p.id)});
-    m.bindTooltip(esc(p.n)+(p.a?` <span class="la">${p.a.toLocaleString("es-ES")} m</span>`:""),{permanent:true,direction:"right",offset:[12,0],className:"lbl mpl",interactive:false});
+    m.bindTooltip(esc(p.n)+(p.a?` <span class="la">${p.a.toLocaleString("es-ES")} m</span>`:""),{permanent:true,direction:"right",offset:[14,-20],className:"lbl mpl",interactive:false});
     m.on("add",()=>{const el=m.getElement();if(el)el.classList.toggle("sel",MPSEL===p.id)});
     MPL.addLayer(m)}
-  syncMP()}
+  syncMP();gemelos()}
 // los tracks del blog guardados no copian los puntos: se cogen de la ruta
 const ptsOf=t=>t.pts&&t.pts.length?t.pts:(t.src==="blog"?(((R.find(r=>r.u===t.u)||{}).gx)||{}).ln||null:null);
 let MTLOAD=false,MTTRY=false;
@@ -1688,7 +1719,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-fbafd7ac.json", "ln": "colab-ln-03f7a8d8.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-de4293d5.json", "ln": "colab-ln-03f7a8d8.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -1802,7 +1833,7 @@ for(const c of CO){for(const[k]of KC(c))if(LAY[`co_${c.id}_${k}`]===undefined||n
   for(const p of c.p){const k=catCo(p),cum=k==="cumbre",dst=cum&&typeof esDest==="function"&&esDest(c.id,p[0]);
     const m=L.marker([p[1],p[2]],{icon:icoC(c,k,cum,dst),title:p[0]+" · "+c.n,riseOnHover:true,zIndexOffset:dst?6000:cum?-20:-50});m.__dest=dst;m.__kc=k;
     m.on("click",e=>{L.DomEvent.stopPropagation(e);if(typeof nearMode!=="undefined"&&nearMode){nearAt(p[1],p[2]);return}abrirCum(c,p,k);setTimeout(()=>tambien(m),0)});
-    m.__p=p;m.__co=c;m.__cum=cum;m.__n=p[0];m.__c=c.c;m.__g=c.id+(cum?"_c":"_l");m.__k=coKey(c,p[0],k);m.on("add",()=>setTimeout(()=>coMarks(m),0));LBL.push(m);(MKG[c.id+(cum?"_c":"_l")] ||= []).push(m)}
+    m.__p=p;m.__co=c;m.__cum=cum;m.__n=p[0];m.__blog=p[0];m.__c=c.c;m.__g=c.id+(cum?"_c":"_l");m.__k=coKey(c,p[0],k);m.on("add",()=>setTimeout(()=>coMarks(m),0));LBL.push(m);(MKG[c.id+(cum?"_c":"_l")] ||= []).push(m)}
   G[c.id+"_l"]=g;G[c.id+"_c"]=gc;
   if(c.r&&c.r.length){G[c.id+"_r"]=L.layerGroup();G[c.id+"_t"]=L.layerGroup();
     c.r.forEach((r,i)=>{const k=icoR(r);const m=L.marker(r[8],{icon:L.divIcon({className:"cpt",html:`<svg viewBox="-12 -12 24 24" style="--cc:${c.c}"><use href="#ic-${k}" x="-12" y="-12" width="24" height="24"/></svg>`,iconSize:[0,0]}),title:r[0]+" · "+c.n,riseOnHover:true,zIndexOffset:-60});
@@ -8766,5 +8797,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="08/12 11:54 · dc3771";window.LDC_BUILD="dc37716f71";window.LDC_FUNC="894003b0c8";(function(){const B="dc37716f71";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="08/12 13:19 · 4ebc10";window.LDC_BUILD="4ebc109265";window.LDC_FUNC="b6c5d110e2";(function(){const B="4ebc109265";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 </body></html>
