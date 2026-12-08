@@ -135,11 +135,17 @@ const distintas=(a,b)=>distW(a)!==distW(b);
 // 23 nov 2026: para no comparar cada punto con todos: casillas de 0,05° (más de 3 km) y solo las de alrededor; se recorren en el mismo orden que antes
 const VEC=l=>{const m=new Map();l.forEach((q,i)=>{const k=Math.floor(q.lat*20)*8192+Math.floor(q.lon*20);let a=m.get(k);if(!a)m.set(k,a=[]);a.push(i)});
   return(la,lo,hasta)=>{const o=[],y0=Math.floor(la*20),x0=Math.floor(lo*20);for(let y=y0-1;y<=y0+1;y++)for(let x=x0-2;x<=x0+2;x++){const a=m.get(y*8192+x);if(a)for(const i of a)if(hasta==null||i<hasta)o.push(i)}return o.sort((a,b)=>a-b)}};
+/* 8 dic 2026 (Jonathan): pares que SON la misma cumbre aunque las reglas no lo vean (nombre en asturiano, «Alta», «de Breza»…).
+   Se juntan si están a menos de 1 km. Para añadir más: otra pareja de nombres tal cual salen en cada blog. */
+const MISMAS_N=[["Picu Cabeza Alta de Obeson","Cabecinón (Obesón)"],["Tchan de Cabatchos","L.lan de Cabal.los"],["Los Caspios","Los Caspios de Breza"],
+  ["Pico los Raxos","Los Raxos"],["Palero","El Palero"],["Peña Curavacas","Curavacas"]];
+let MSET=null;
+const MISMA=(a,b)=>{if(!MSET){MSET=new Set();for(const[x,y]of MISMAS_N)MSET.add([nk(x),nk(y)].sort().join("|"))}return MSET.has([nk(a),nk(b)].sort().join("|"))};
 const CUMM=[];for(const c of CO)for(const m of (MKG[c.id+"_c"]||[]))CUMM.push(m);
 {const pal=n=>new Set(norm(n).replace(/[^a-z0-9 ]+/g," ").split(" ").filter(w=>w.length>=4&&!/^(pico|pena|picu|monte|alto|cueto|torre|desde)$/.test(w)));
  const igual=(a,b)=>{const x=a.getLatLng(),y=b.getLatLng(),d=Math.hypot(x.lat-y.lat,(x.lng-y.lng)*.73)*111;
    if(d>=3)return false;   // 23 nov 2026: lejos no hace falta mirar los nombres (todas las reglas piden menos de 3 km)
-   if(distintas(a.__n,b.__n))return false;
+   if(d<1&&MISMA(a.__n,b.__n))return true;if(distintas(a.__n,b.__n))return false;
    if(d<.15)return true;if(norm(a.__n)===norm(b.__n)&&d<3)return true;if(d<.35){const pa=pal(a.__n);return[...pal(b.__n)].some(w=>pa.has(w))}return false};
  // 17 nov 2026: también la misma cumbre en dos capas del mismo blog (Camudando: Techos y Montes Cimeros) → un icono
  const mismaCo=(a,b)=>{const x=a.getLatLng(),y=b.getLatLng();return norm(a.__n)===norm(b.__n)&&Math.hypot(x.lat-y.lat,(x.lng-y.lng)*.73)*111<.3};
@@ -346,8 +352,9 @@ for(const c of CO)for(const p of c.p){const k=catCo(p),cum=k==="cumbre";
   const lista=cum?PEAKS:SPOTS,sw=sig(it.c);
   const GR=cum?GRC:GRS;for(const gi of (cum?VGC:VGS)(it.lat,it.lon)){const g=GR[gi];const d=kmd(g,it);if(d>=3)continue;   // 23 nov 2026: solo los del grupo de alrededor (mismo orden y resultado)
     // (dos cimas a menos de 150 m son la misma aunque el nombre vaya en asturiano: Penubina = Peña Ubiña)
-    if(distintas(g.c,it.c)&&!(d<.6&&mismoN(g.c,it.c)))continue;
-    if((nk(g.c)===nk(it.c)&&d<3)||(d<(cum?.35:.25)&&[...sig(g.c)].some(w=>sw.has(w)))||(cum&&d<.15)||(d<.6&&pareN(g.c,it.c))||(d<1.5&&mismoN(g.c,it.c)&&(cum||(catOf(g.c)===catOf(it.c)&&!/senda|ruta/.test(catOf(it.c)+" "+nk(it.c).split(" ")[0]))))){it.both="grupo";it.par=g;g.both=g.both||c.n;(PAR[g.i]=PAR[g.i]||[]).push(it);if(!it.a&&g.a)it.a=g.a;break}}
+    const mm=d<1&&MISMA(g.c,it.c);
+    if(!mm&&distintas(g.c,it.c)&&!(d<.6&&mismoN(g.c,it.c)))continue;
+    if(mm||(nk(g.c)===nk(it.c)&&d<3)||(d<(cum?.35:.25)&&[...sig(g.c)].some(w=>sw.has(w)))||(cum&&d<.15)||(d<.6&&pareN(g.c,it.c))||(d<1.5&&mismoN(g.c,it.c)&&(cum||(catOf(g.c)===catOf(it.c)&&!/senda|ruta/.test(catOf(it.c)+" "+nk(it.c).split(" ")[0]))))){it.both="grupo";it.par=g;g.both=g.both||c.n;(PAR[g.i]=PAR[g.i]||[]).push(it);if(!it.a&&g.a)it.a=g.a;break}}
   ALL.push(it);lista.push(it)}
 for(const c of CO)(c.r||[]).forEach((r,i)=>{ALL.push({c:r[0],r:r[1],lat:r[8][0],lon:r[8][1],co:c,ci:ALL.length,rr:i,k:icoR(r),a:null})});
 // 12 nov 2026: en Explorar, UNA fila por cumbre o lugar aunque esté en varios blogs (la del grupo si la tenéis; si no, la del primer colaborador)
@@ -356,8 +363,8 @@ for(const c of CO)(c.r||[]).forEach((r,i)=>{ALL.push({c:r[0],r:r[1],lat:r[8][0],
    const g=L.find(y=>kmd(y,x)<.3);if(g){x.dup=g;x.mismo=1;if(!g.a&&x.a)g.a=x.a;if(!g.par&&x.par)g.par=x.par}else L.push(x)}}
 {const cos=ALL.filter(x=>x.co&&x.pp&&!x.par&&!x.mismo),VC=VEC(cos);
  for(let i=0;i<cos.length;i++){const it=cos[i],cum=it.k==="cumbre",sw=sig(it.c);
-   for(const j of VC(it.lat,it.lon,i)){const g=cos[j];if(g.dup||(g.k==="cumbre")!==cum)continue;const d=kmd(g,it);if(d>=3||g.co===it.co)continue;if(distintas(g.c,it.c)&&!(d<.6&&mismoN(g.c,it.c)))continue;
-     if((nk(g.c)===nk(it.c)&&d<3)||(d<(cum?.35:.25)&&[...sig(g.c)].some(w=>sw.has(w)))||(cum&&d<.15)||(d<.6&&pareN(g.c,it.c))){it.dup=g;(g.mates=g.mates||[]).push(it);g.both=g.both||it.co.n;if(!g.a&&it.a)g.a=it.a;break}}}}
+   for(const j of VC(it.lat,it.lon,i)){const g=cos[j];if(g.dup||(g.k==="cumbre")!==cum)continue;const d=kmd(g,it);if(d>=3||g.co===it.co)continue;const mm=d<1&&MISMA(g.c,it.c);if(!mm&&distintas(g.c,it.c)&&!(d<.6&&mismoN(g.c,it.c)))continue;
+     if(mm||(nk(g.c)===nk(it.c)&&d<3)||(d<(cum?.35:.25)&&[...sig(g.c)].some(w=>sw.has(w)))||(cum&&d<.15)||(d<.6&&pareN(g.c,it.c))){it.dup=g;(g.mates=g.mates||[]).push(it);g.both=g.both||it.co.n;if(!g.a&&it.a)g.a=it.a;break}}}}
 // ⭐ destacadas: la estrella vale para la cumbre aunque se vea con el icono de otro blog (la del grupo o la del primer colaborador)
 if(typeof esDest==="function")for(const x of ALL){if(!x.pp||x.k!=="cumbre"||!esDest(x.co.id,x.c))continue;x.dest=1;
   if(x.par){const gi=x.par.i;x.par.dest=1;if(!P[gi].dest){P[gi].dest=1;if(window.MKdest)MKdest(gi)}}
