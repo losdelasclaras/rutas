@@ -1719,7 +1719,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-05402035.json", "ln": "colab-ln-03f7a8d8.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-8d126aa9.json", "ln": "colab-ln-03f7a8d8.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -1866,11 +1866,16 @@ const CUMM=[];for(const c of CO)for(const m of (MKG[c.id+"_c"]||[]))CUMM.push(m)
 const grpDe=m=>{if(m.__grp===undefined){const it=window.COLX&&COLX.byP&&COLX.byP(m.__p);if(!it)return null;m.__grp=it.par||null}return m.__grp};
 // 23 nov 2026: también los LUGARES (Braña de Mumián salía dos veces en el mapa: la del grupo y la de Cienfuegos)
 const itDe=m=>{if(m.__it===undefined){const it=window.COLX&&COLX.byP&&COLX.byP(m.__p);if(!it)return null;m.__it=it}return m.__it};
+/* 8 dic 2026 (Jonathan: Canellín, Torre de los Traviesos, Canto Cabronero salían dos veces): con «solo los míos» o con las Cumbres
+   del grupo apagadas, el punto del grupo SÍ se ve si lo tienes marcado (✓/★), pero el del colaborador ya no se tapaba. Ahora se mira
+   si el del grupo se ve de verdad: capa encendida, o marcado por ti. */
+const grpVe=(g,cum)=>{if(!g)return false;let mio=false;try{const k=typeof mkKey==="function"?mkKey(g.i!=null&&P[g.i]?P[g.i]:g):null,v=k?MARKS[k]:"";mio=(v==="hecha"&&LAY.mh)||(v==="quiero"&&LAY.mq)}catch(e){}
+  return mio||(!LAY.solo&&(cum?LAY.peaks:LAY.spots))};
 const tapado=m=>{if(!m.__cum){const it=itDe(m);if(!it)return false;
-    if(it.par&&LAY.spots&&!LAY.solo)return true;   // ya lo enseña el grupo
+    if(it.par&&grpVe(it.par,false))return true;   // ya lo enseña el grupo
     const d=it.dup;return !!(d&&d.co&&G[d.co.id+"_l"]&&map.hasLayer(G[d.co.id+"_l"])&&!LAY.solo&&!LOFF[d.co.id+"_l"])}
   const r=m.__sup;
-  if(LAY.peaks&&!LAY.solo&&(grpDe(m)||(r&&grpDe(r))))return true;     // ya la enseña el grupo
+  if(grpVe(grpDe(m),true)||(r&&grpVe(grpDe(r),true)))return true;     // ya la enseña el grupo
   return !!(r&&G[r.__co.id+"_c"]&&map.hasLayer(G[r.__co.id+"_c"])&&seVe(r))};   // ya la enseña otro colaborador
 // 3 dic 2026: la capa del otro blog puede estar en el mapa pero apagada (solo enseña tus ✓/★): entonces su icono no se ve
 // y esta cumbre no se debe tapar (el Nevadín y el Catoute de Pelescaleyes desaparecían con las Cumbres de Rutinas apagadas)
@@ -8807,5 +8812,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="08/12 16:11 · 95d367";window.LDC_BUILD="95d367797c";window.LDC_FUNC="06ffb2fd38";(function(){const B="95d367797c";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="08/12 16:36 · 4e1ed3";window.LDC_BUILD="4e1ed36087";window.LDC_FUNC="264731750b";(function(){const B="4e1ed36087";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 </body></html>
