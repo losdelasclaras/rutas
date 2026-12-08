@@ -10,6 +10,13 @@ const G="https://www.gstatic.com/firebasejs/10.14.1/";
 const SK="ldc-sesion",PK="ldc-sync-pend",UK="ldc-sync-uid",TK="ldc-sync-hora",LK="ldc-sync-loc";   // LK (18 nov): lo cambiado SIN cuenta, para juntarlo al entrar
 const MPI=window.MISPUNTOS;
 let FB=null,A=null,USER=null,READY=false,BUSY=false,ERR="",unsub=[];
+/* 8 dic 2026 (Jonathan): si la conexión con la cuenta fallaba (o se colgaba), se quedaba para siempre en «Hay cambios sin subir».
+   Ahora se avisa, se apunta en el informe de fallos, hay botón de Reintentar y se reintenta solo al volver a la app o recuperar conexión. */
+let FALLO="",TKO=null;
+function falloCuenta(e){FALLO=String((e&&(e.code||e.message))||e||"?").slice(0,120);try{window.DIAG&&DIAG.apunta("cuenta","no conecta: "+FALLO)}catch(_){}BUSY=false;repaint()}
+function reconectar(){if(!A||!FALLO)return;const u=A.auth.currentUser;FALLO="";if(!u){USER=null;repaint();return}onUser(u).catch(falloCuenta)}
+addEventListener("online",()=>{if(FALLO)reconectar()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&FALLO)setTimeout(reconectar,800)});
 const T={};                       // esperas para no escribir en cada toque
 let CLOUDT=new Map();             // tracks que hay en la nube
 const pend=()=>store.get(PK,{}),setPend=(k,v)=>{const p=pend();if(v)p[k]=1;else delete p[k];store.set(PK,p)};
@@ -87,7 +94,8 @@ function panel(){OPEN=true;
     <p style="margin:14px 0 6px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="gbtn" data-gin>${GLOGO}Entrar con Google</button>${MOT?`<button class="mpb" data-close>Ahora no</button>`:""}</p>
     <p class="note" style="margin-top:12px"><a href="privacidad.html" target="_blank" rel="noopener">🔒 Qué datos se guardan (privacidad)</a></p>`);return}
   const np=Object.keys(pend()).length;
-  const st=BUSY?`<p class="syncst pe">Sincronizando…</p>`:!READY||np?`<p class="syncst pe">⏳ Hay cambios sin subir todavía${navigator.onLine?"":" (sin cobertura)"}. Se suben solos cuando haya conexión.</p>`
+  const st=!READY&&FALLO?`<p class="syncst pe">⚠️ No se ha podido conectar con tu cuenta. <button class="mpb" data-reconn>Reintentar</button><br><small>Si sigue igual, cierra la app del todo o reinicia el móvil. Lo tuyo sigue guardado en este aparato.</small></p>`
+    :BUSY?`<p class="syncst pe">Sincronizando…</p>`:!READY||np?`<p class="syncst pe">⏳ Hay cambios sin subir todavía${navigator.onLine?"":" (sin cobertura)"}. Se suben solos cuando haya conexión.</p>`
     :`<p class="syncst ok">✓ Todo guardado en tu cuenta${hora()?` · ${hora()}`:""}</p>`;
   show(`<div class="sheet-head"><h2>Tu cuenta</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
     <div class="acc">${USER.photoURL?`<img src="${esc(USER.photoURL)}" alt="" referrerpolicy="no-referrer">`:`<span class="ini">${ini(USER)}</span>`}<span><b>${esc(USER.displayName||"")}</b><small>${esc(USER.email||"")}</small></span></div>
@@ -100,14 +108,15 @@ const repaint=()=>{paintBtn();if(OPEN&&!bg.hidden)panel()};
 btn.addEventListener("click",panel);
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-gin]")){entrar();return}
-  if(e.target.closest("[data-gout]")){salir();return}});
+  if(e.target.closest("[data-gout]")){salir();return}
+  if(e.target.closest("[data-reconn]")){reconectar();return}});
 
 /* --- Firebase --- */
 function load(){if(FB)return FB;
   FB=Promise.all([import(G+"firebase-app.js"),import(G+"firebase-auth.js"),import(G+"firebase-firestore.js")]).then(([ap,au,fs])=>{
     const app=ap.initializeApp(CFG);const auth=au.getAuth(app);auth.languageCode="es";
     A={au,fs,auth,db:fs.getFirestore(app)};
-    au.onAuthStateChanged(auth,u=>{onUser(u).catch(e=>{console.warn("sync",e);BUSY=false;repaint()})});
+    au.onAuthStateChanged(auth,u=>{FALLO="";onUser(u).catch(e=>{console.warn("sync",e);falloCuenta(e)})});
     return A}).catch(e=>{FB=null;throw e});
   return FB}
 async function entrar(){ERR="";
@@ -153,6 +162,7 @@ async function onUser(u){
   setTimeout(()=>dispatchEvent(new Event("ldc-user")),0);
   if(!u){USER=null;store.set(SK,"0");repaint();return}
   USER=u;store.set(SK,"1");BUSY=true;repaint();
+  clearTimeout(TKO);TKO=setTimeout(()=>{if(!READY&&USER===u&&!FALLO)falloCuenta("tarda más de 40 s")},40000);
   const fs=A.fs,first=store.get(UK,null)!==u.uid;
   const [dm,dp,dt,dz,db]=await Promise.all([fs.getDoc(ref("marcas")),fs.getDoc(ref("puntos")),fs.getDocs(tcol()),fs.getDoc(ref("mapas")),fs.getDoc(ref("borrados")).catch(()=>null)]);
   lapidas();const cdel=db&&db.exists()?(J(db.data().j)||{}):{};const delAntes=JSON.stringify(cdel);
@@ -185,7 +195,7 @@ async function onUser(u){
   if(pn.puntos&&JSON.stringify(MPI.get())!==JSON.stringify(pts))keep.puntos=1;
   if(pn.tracks&&tKey(MPI.tracks())!==tKey(trs))keep.tracks=1;
   if(pn.mapas&&OFF&&JSON.stringify(OFF.wanted())!==JSON.stringify(zs))keep.mapas=1;
-  store.set(UK,u.uid);store.set(PK,keep);store.set(LK,{});store.set(TK,new Date().toISOString());READY=true;BUSY=false;
+  store.set(UK,u.uid);store.set(PK,keep);store.set(LK,{});store.set(TK,new Date().toISOString());READY=true;BUSY=false;clearTimeout(TKO);if(FALLO){FALLO="";repaint()}
   for(const k in keep)push(k);
   if(PEND){const f=PEND;PEND=null;MOT=null;setTimeout(()=>{try{f()}catch(e){}},300)}
   if(OPEN){bg.hidden=true;OPEN=false}
