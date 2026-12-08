@@ -148,11 +148,16 @@ const CUMM=[];for(const c of CO)for(const m of (MKG[c.id+"_c"]||[]))CUMM.push(m)
 const grpDe=m=>{if(m.__grp===undefined){const it=window.COLX&&COLX.byP&&COLX.byP(m.__p);if(!it)return null;m.__grp=it.par||null}return m.__grp};
 // 23 nov 2026: también los LUGARES (Braña de Mumián salía dos veces en el mapa: la del grupo y la de Cienfuegos)
 const itDe=m=>{if(m.__it===undefined){const it=window.COLX&&COLX.byP&&COLX.byP(m.__p);if(!it)return null;m.__it=it}return m.__it};
+/* 8 dic 2026 (Jonathan: Canellín, Torre de los Traviesos, Canto Cabronero salían dos veces): con «solo los míos» o con las Cumbres
+   del grupo apagadas, el punto del grupo SÍ se ve si lo tienes marcado (✓/★), pero el del colaborador ya no se tapaba. Ahora se mira
+   si el del grupo se ve de verdad: capa encendida, o marcado por ti. */
+const grpVe=(g,cum)=>{if(!g)return false;let mio=false;try{const k=typeof mkKey==="function"?mkKey(g.i!=null&&P[g.i]?P[g.i]:g):null,v=k?MARKS[k]:"";mio=(v==="hecha"&&LAY.mh)||(v==="quiero"&&LAY.mq)}catch(e){}
+  return mio||(!LAY.solo&&(cum?LAY.peaks:LAY.spots))};
 const tapado=m=>{if(!m.__cum){const it=itDe(m);if(!it)return false;
-    if(it.par&&LAY.spots&&!LAY.solo)return true;   // ya lo enseña el grupo
+    if(it.par&&grpVe(it.par,false))return true;   // ya lo enseña el grupo
     const d=it.dup;return !!(d&&d.co&&G[d.co.id+"_l"]&&map.hasLayer(G[d.co.id+"_l"])&&!LAY.solo&&!LOFF[d.co.id+"_l"])}
   const r=m.__sup;
-  if(LAY.peaks&&!LAY.solo&&(grpDe(m)||(r&&grpDe(r))))return true;     // ya la enseña el grupo
+  if(grpVe(grpDe(m),true)||(r&&grpVe(grpDe(r),true)))return true;     // ya la enseña el grupo
   return !!(r&&G[r.__co.id+"_c"]&&map.hasLayer(G[r.__co.id+"_c"])&&seVe(r))};   // ya la enseña otro colaborador
 // 3 dic 2026: la capa del otro blog puede estar en el mapa pero apagada (solo enseña tus ✓/★): entonces su icono no se ve
 // y esta cumbre no se debe tapar (el Nevadín y el Catoute de Pelescaleyes desaparecían con las Cumbres de Rutinas apagadas)
