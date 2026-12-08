@@ -1,14 +1,42 @@
-# Informe del robot · 08/12/2026 06:41
+# Informe del robot · 08/12/2026 11:47
 
-**Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos; salidas de webs de clubes
+**Cambios:** foto recuperada; mapa: 1 puntos nuevos o cambiados; fotos del mapa: 25 nuevas, 0 cambiadas, 0 quitadas; correcciones a mano; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos; salidas de webs de clubes; regeneración forzada
 
+- 🔎 «Tabayón de Mongayu y Remelendes desde Tarna»: sin distancia ni dificultad. Texto del cuadro: «TARNA - TABAYON DE MONGAYU - PICO REMELENDE (1.889 M) DESNIVEL APROXIMADO : 1.100 M. DURACION: 7 HORAS MAPA DE LA RUTA REALIZADA Una vez más, debido a nuestros turnos, solo realizamos la ruta mi padre y yo, a pesar de que la prevision meteorológica no era muy alagüeña, nos arriesgamos y la verdad con gran suerte ya que solos nos cayeros unas gotinas cerca del picu. Comenzamos la ruta desde el bonito p»
+- 📷 «TABAYON DE MONGAYU Y REMELENDE»: foto recuperada
+- 🔎 «Cantu l' Osu por la Ablanosa y Cerreu»: sin dificultad. Texto del cuadro: «AS-17 - ABLANOSA - CERREU - CANTU L'OSU - SIERRA DE PRIES - POCIELLU - ABLANOSA DISTANCIA RECORRIDA: 17,5 KM DESNIVEL ACUMULADO: 1.150 METROS MAPA 3D TRAMO 1: CARRETERA AS-17 - CANTU'L OSU Dejamos el vehiculo en la carretera que comunica Campo de Caso con el puerto de Tarna, un poco después de salir del desfiladero de La Canaleya y un poco antes de llegar al pueblo de Tarna. En este punto que vemos en la foto conocido como La Armadiella (a 2km del pueblo »
 - 🔎 «LOS PROFUNDOS VALLES DEL RAIGOSU (Raigosu, Cuadrazales, Forno y L'Gallu)»: sin dificultad. Texto del cuadro: «collados de la Piedriquina, cruzamos el valle de Cuadrazu, bajamos como pudimos al del Forno y volvimos por el valle de L’Gallu. Una ruta muy dura, con senderos desaparecidos y una bajada al Forno bastante comprometida. 📏 13,8 km Distancia 📈 1.150 m Desnivel acumulado 🏔️ 1.040 m Horcada sobre el valle del Forno ⚡ Muy difícil Sin sendero en varios tramos 🔄 Circular Desde Les Mestres (Laviana) 📅 Abril 2017 Fecha ⚠️ Antes de ir Buena parte del recorrido va por zonas ya poco transitadas, con senderos desaparecidos o que nunca existieron. Sin el track y experiencia en orientación, mejor no meterse.»
 - 🔎 «Pico Maoñu, Monte Moñacos y Foz de los Cubilones»: sin dificultad. Texto del cuadro: «orcada Traslasenda a Braña Nueva y bajamos por la foz de los Cubilones , un rincón sombrío y apenas pisado en el que hay que bajar por el propio cauce del arroyo. La vuelta, por la pista junto al río Infierno y sus pozas. 📏 19 km Distancia 📈 1.300 m Desnivel acumulado 🏔️ 1.429 m Maoñu ⚡ Muy Difícil Tramos sin sendero y maleza y bajada por el cauce de la foz 🔄 Circular Desde La Pesanca (405 m) 📅 2012 Publicada en noviembre ⚠️ Antes de ir Monte privado: el monte que va del Maoñu hasta pasar la cresta de Los Tornos, en la vertiente que cae hacia el río Infierno, es de uso privado y está prohibido»
 - Blog: sin entradas nuevas.
-- 🗺️ Mapa: 714 puntos (0 nuevos o movidos, 0 quitados).
-- Fotos de tu mapa: 329, sin cambios.
+- 🗺️ Mapa: 715 puntos (1 nuevos o movidos, 0 quitados).
+-    + Pozu las Chovas
+- 📷 Foto nueva en tu mapa: «La Mesa (1915 m.)»
+- 📷 Foto nueva en tu mapa: «Pico de la Magrera (1933 m.)»
+- 📷 Foto nueva en tu mapa: «La Tesa (1898 m.)»
+- 📷 Foto nueva en tu mapa: «Pico Primer Castillín (2252 m.)»
+- 📷 Foto nueva en tu mapa: «Pico Segundo Castillín (2296 m.)»
+- 📷 Foto nueva en tu mapa: «Pico el Abedulon (1651 m.)»
+- 📷 Foto nueva en tu mapa: «Peña Chana (2041 m.)»
+- 📷 Foto nueva en tu mapa: «Peña Ubiña (2411 m)»
+- 📷 Foto nueva en tu mapa: «Peña Ubiña Pequeña (2194 m)»
+- 📷 Foto nueva en tu mapa: «Los Ganchos (1.848 m.)»
+- 📷 Foto nueva en tu mapa: «Peña Las Rubias (1.815 m.)»
+- 📷 Foto nueva en tu mapa: «Pico Tapinón o Pico Vallín (2108 m.)»
+- 📷 Foto nueva en tu mapa: «Arista Este de Peña Ubiña»
+- 📷 Foto nueva en tu mapa: «Pico del Canalón Oscuro (2143 m.)»
+- 📷 Foto nueva en tu mapa: «Pico La Palazana (2128 m.)»
+- 📷 Foto nueva en tu mapa: «La Peña del Prau Albo (2131 m.)»
+- 📷 Foto nueva en tu mapa: «Pico Fariñento (2176 m)»
+- 📷 Foto nueva en tu mapa: «Peña Rueda (2151 m.)»
+- 📷 Foto nueva en tu mapa: «Peña Arpín (1682m.)»
+- 📷 Foto nueva en tu mapa: «Foix Pequeña»
+- 📷 Foto nueva en tu mapa: «La Cardosina (El Puerto Güeria)»
+- 📷 Foto nueva en tu mapa: «Foz Grande»
+- 📷 Foto nueva en tu mapa: «Braña de Manín d'Arriba»
+- 📷 Foto nueva en tu mapa: «Pozu las Chovas»
+- 📷 Foto nueva en tu mapa: «Pico La Carba Valseco (1865 m)»
 - Drive: sin tracks nuevos.
-- Correcciones a mano: 175 (sin cambios).
+- ✏️ Correcciones a mano: 182 en total · 7 nuevas o cambiadas
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -17,16 +45,18 @@
 - 🧭 c2: quitados 2 puntos/rutas al sur del Sistema Central.
 - Colaborador «Rutinas Varias»: sin cambios.
 -    (quitados 78 puntos de publicidad: capas o nombres que no queremos)
-- 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (16): altul-fitu-colunga-picu-pienzu · Arenas (Cabrales) - La Trenosa (Cabrales) · Desafío Somiedo 2022 (MDS) · ermita-santana-marabiu-cordal-de-gradura · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · pola-gordon-fontanan-la-miezca-barrios · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · Salgueiro_Climb · sotres-pene-main · Suarías (Valle Baju de Peñamellera) - Cantu Gamonal · trail-diantre-2022 · trail-pica-torbina · trail-puerta-de-muniellos-2016 · Vegarrionda (Cangues dOnís) - Peñesanta d'Asturiesl - H.orcada - Enmediu
-- ⛰ Camudando'l camín: 144 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
+- 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (18): altul-fitu-colunga-picu-pienzu · Arenas (Cabrales) - La Trenosa (Cabrales) · Desafío Somiedo 2022 (MDS) · ermita-santana-marabiu-cordal-de-gradura · Fayacaba (Bimenes) - Orosu - Peñamayor · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · pola-gordon-fontanan-la-miezca-barrios · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · Salgueiro_Climb · sotres-pene-main · Suarías (Valle Baju de Peñamellera) - Cantu Gamonal · TRACK-VILLA-DE-LA-SIDRA-LES-PRAERES · trail-diantre-2022 · trail-pica-torbina · trail-puerta-de-muniellos-2016 · Vegarrionda (Cangues dOnís) - Peñesanta d'Asturiesl - H.orcada - Enmediu
+- ⛰ Camudando'l camín: 151 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Camudando'l camín: 110 rutas con corrección a mano
-- 📝 Blog de Camudando'l camín: 2 rutas emparejadas con su entrada (110 de 110 con enlace al blog; índice con 810 entradas).
-- Colaborador «Camudando'l camín»: sin cambios.
+- 📝 Blog de Camudando'l camín: 2 rutas emparejadas con su entrada (115 de 117 con enlace al blog; índice con 810 entradas).
+- 📷 Fotos de rutas de Camudando'l camín (de su blog): 4 nuevas, 114 en total, 1 sin foto
+- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (113 de 117 con fecha).
+- 🤝 Colaborador «Camudando'l camín»: 152 puntos, 117 tracks.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (106), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.0 min)
+-    (72 peticiones a su web en 1.8 min)
 - 🐾 Gata con botas: 270 entradas en sus zonas, 238 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
-- ⚠ OpenStreetMap no ha respondido (overpass-api.de: <urlopen error [Errno 101] Network is unreachable>; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
+- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
 - ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 234 en total, 4 sin foto
 - Colaborador «Gata con botas»: sin cambios.
@@ -42,6 +72,10 @@
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 809 puntos, 422 tracks.
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
--    FEMPA: 0 entradas en su canal; agenda sin enlaces (se usan las fechas del texto)
-- 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores)
-- App regenerada: 392 rutas, 204 con track.
+-    FEMPA: 4 entradas en su canal; agenda con enlaces
+- 📅 Salidas de la web de FEMPA: 1 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 2ª Prueba Copa Asturias de Escalada One Move; 3ª Prueba Copa Asturias de Escalada El Roko
+-    · 2026-12-13 10:00 «Belén de Cumbres» · 10.5 km
+- 🧵 Track añadido a «EL TABAYÓN Y CUETU NEGRO, MAJADAS DE CERREU Y BUSUMERÓN» (18.2 km, +1390 m)
+- 🧵 Track añadido a «La Ablanosa y Vega Pociellu» (12.4 km, +520 m)
+- 🧵 Track añadido a «CANTU'L OSU» (15.8 km, +2140 m)
+- App regenerada: 392 rutas, 207 con track.
