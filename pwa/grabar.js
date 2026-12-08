@@ -68,6 +68,7 @@ function termina(){if(!G)return;if(!G.pz){G.pz=Date.now();guarda()}panel();
 function guardar(){const inp=sheet.querySelector("[data-grn]"),n=(inp&&inp.value.trim())||"Recorrido grabado";
   const go=()=>{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),pts=G.pts.map(p=>[p[0],p[1]]);
     const o={id,n,km:Math.round(km()/100)/10,pts,src:"grab",f:new Date(G.t0).toISOString(),est:"hecho",fh:new Date(G.t0).toISOString()};
+    try{if(MPI.ponHoras)MPI.ponHoras(o,G.pts.map(p=>p[3]))}catch(e){}   // 8 dic 2026: la hora de cada punto (para el GPX)
     MPI.desn(o);try{if(MPI.nombreGrab&&MPI.esDefecto(o.n))o.n=MPI.nombreGrab(o,G.t0);if(MPI.unico)o.n=MPI.unico(o.n)}catch(e){}   // 7 dic 2026: nombre sin repetir
     MPI.saveTracks([...MPI.tracks(),o]);MPI.demAlt(id);
     para();G=null;try{localStorage.removeItem(K)}catch(e){}sheet._grb=0;

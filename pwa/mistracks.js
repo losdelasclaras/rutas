@@ -167,10 +167,10 @@ function datosHTML(t,d){const c=[],x=(v,l,w)=>c.push(`<div${w?' class="w"':""}><
 function refresh(id){render();if(!sheet.hidden&&String(sheet._mt)===String(id)&&sheet.querySelector("[data-mtfol],[data-mtdat],.tdat,.tmas"))open(id,false,sheet._mv)}
 
 function gpxDe(t){const x=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  return`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Los de las Claras" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${x(t.n)}</name>${t.src==="dib"?"<desc>Track dibujado sobre el mapa (orientativo)</desc>":""}</metadata>\n`+
+  return`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Los de las Claras" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${x(t.n)}</name>${t.src==="dib"?"<desc>Track dibujado sobre el mapa (orientativo)</desc>":""}${(t.tm&&t.tm.a)||t.fh?`<time>${new Date((t.tm&&t.tm.a)||t.fh).toISOString()}</time>`:""}</metadata>\n`+
     (t.w||[]).map(w=>`<wpt lat="${w.lat}" lon="${w.lon}">${w.a!=null?`<ele>${Math.round(w.a)}</ele>`:""}${w.t?`<time>${new Date(w.t).toISOString()}</time>`:""}<name>${x(w.n)}</name>${w.nota?`<desc>${x(w.nota)}</desc>`:""}<type>${x(MPI.ico(w.ic)[2])}</type></wpt>\n`).join("")+
     `<trk><name>${x(t.n)}</name><trkseg>\n`+
-    t.pts.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[2]!=null?`<ele>${p[2]}</ele>`:""}</trkpt>`).join("\n")+`\n</trkseg></trk>\n</gpx>\n`}
+    t.pts.map((p,i)=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[2]!=null?`<ele>${p[2]}</ele>`:""}${MPI.hora?MPI.hora(t,i):""}</trkpt>`).join("\n")+`\n</trkseg></trk>\n</gpx>\n`}
 function renombrar(k){const t=T().find(x=>String(x.id)===String(k));if(!t)return;if(typeof showView==="function")showView("mapa");
   MPI.show(`<div class="sheet-head"><h2>Cambiar nombre</h2><button class="x" aria-label="Cerrar" data-close>×</button></div><div class="mpform"><label for="mtn">Nombre del track</label><input type="text" id="mtn" maxlength="100" value="${esc(t.n)}">
   <div class="mpacts"><button class="mpb pri" data-mtrensave="${esc(t.id)}">💾 Guardar</button><button class="mpb" data-mtback="${esc(t.id)}">Cancelar</button></div></div>`);

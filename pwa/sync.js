@@ -209,7 +209,7 @@ async function onUser(u){
 function done(){store.set(TK,new Date().toISOString());repaint()}
 // 27 nov 2026: un track que no se puede subir (p. ej. demasiado grande para la nube, 1 MB) ya no deja todo «pendiente» para
 // siempre: se intenta con menos puntos y, si aun así falla, se apunta el fallo y el resto sigue subiendo.
-const reducir=t=>{const o=Object.assign({},t);o.pts=(t.pts||[]).filter((q,i,a)=>i%2===0||i===a.length-1);return o};
+const reducir=t=>{const o=Object.assign({},t),k=(q,i,a)=>i%2===0||i===a.length-1;if(t.ti&&t.pts&&t.ti.length===t.pts.length)o.ti=t.ti.filter(k);else delete o.ti;o.pts=(t.pts||[]).filter(k);return o};
 async function pushTracks(){const fs=A.fs,loc=MPI.tracks(),ids=new Set(loc.map(t=>String(t.id))),w=[];let mal=0;
   for(const t of loc){let o=tOut(t);const id=String(t.id);if(CLOUDT.get(id)===o.j)continue;   // nuevos o cambiados (p. ej. de nombre)
     let q=t;while(o.j.length>950000&&q.pts&&q.pts.length>50){q=reducir(q);o=tOut(q)}

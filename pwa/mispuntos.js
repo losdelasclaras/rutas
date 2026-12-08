@@ -10,11 +10,19 @@ const c5=x=>Math.round(x*1e5)/1e5;
 /* 9 nov 2026: tracks más ligeros, para que quepan muchos en el móvil (el almacén de los tracks es de unos 5 MB): posición a ~1 m
    (5 decimales), altura en metros enteros y fuera los puntos a menos de 3 m del anterior (parado o GPS cada segundo).
    No cambia el recorrido, el perfil ni el desnivel guardado (km y desnivel no se recalculan). Una sola vez por track (lz). */
-function ligero(t){if(!t||t.lz||!t.pts||t.pts.length<3)return false;const P=t.pts,q=[];let u=null;
+/* 8 dic 2026 (Cienfuegos): la HORA de cada punto. Antes solo se guardaban inicio, fin y tiempo en movimiento, y el GPX exportado
+   salía sin horas («1 ene 1970» y velocidades a 0 en otras apps). Ahora va en una lista aparte, a la par que los puntos:
+   t.ti0 = segundos (época) del primer punto, t.ti[i] = segundos desde ahí. (No dentro del punto: el mapa no admite puntos de 4 datos.)
+   Si algo cambia los puntos y las listas dejan de cuadrar, simplemente no se usan. */
+const conHoras=t=>!!(t&&t.ti&&t.ti0&&t.pts&&t.ti.length===t.pts.length);
+function ponHoras(o,ms){if(!ms||!ms.length||!o.pts||ms.length!==o.pts.length||!ms.every(v=>v>1e12)){delete o.ti;delete o.ti0;return}
+  const b=Math.round(ms[0]/1000);o.ti0=b;o.ti=ms.map(v=>Math.round(v/1000)-b)}
+const hora=(t,i)=>conHoras(t)?`<time>${new Date((t.ti0+t.ti[i])*1000).toISOString().replace(/\.000Z$/,"Z")}</time>`:"";
+function ligero(t){if(!t||t.lz||!t.pts||t.pts.length<3)return false;const P=t.pts,q=[],TI=conHoras(t)?t.ti:null,qi=[];let u=null;
   const d=(a,b)=>Math.hypot((a[0]-b[0])*111195,(a[1]-b[1])*111195*Math.cos(a[0]*Math.PI/180));
   for(let i=0;i<P.length;i++){const p=P[i];if(!p||!isFinite(p[0])||!isFinite(p[1]))continue;const n=p.slice();n[0]=c5(p[0]);n[1]=c5(p[1]);if(n.length>2&&n[2]!=null&&isFinite(n[2]))n[2]=Math.round(n[2]);
-    if(u&&i<P.length-1&&d(u,n)<3)continue;q.push(n);u=n}
-  if(q.length>=2)t.pts=q;t.lz=1;return true}
+    if(u&&i<P.length-1&&d(u,n)<3)continue;q.push(n);if(TI)qi.push(TI[i]);u=n}
+  if(q.length>=2){t.pts=q;if(TI)t.ti=qi;else delete t.ti}t.lz=1;return true}
 const saveMP=()=>{store.set(MPK,MP);if(window.ldcSync)ldcSync("puntos")}, saveMT=()=>{for(const t of MT)ligero(t);let ok=true;try{localStorage.setItem(MTK,JSON.stringify(MT))}catch(e){ok=false;toast("No queda sitio en el móvil para más tracks")}if(window.ldcSync)ldcSync("tracks");return ok};   // 15 nov 2026: aunque no quepa en el móvil, se sube a la cuenta (antes no)
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fmtF=f=>{try{return new Date(f).toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"})}catch(e){return""}};
@@ -230,7 +238,7 @@ box.addEventListener("click",e=>{
 });
 const xe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
 function toGPX(L0,TS,NM){const LL=L0||MP;return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Los de las Claras" xmlns="http://www.topografix.com/GPX/1/1">\n`+(NM||(L0&&L0[0]&&L0[0].c)?`<metadata><name>${xe(NM||L0[0].c)}</name></metadata>\n`:"")+
-  LL.map(p=>`<wpt lat="${p.lat}" lon="${p.lon}"><name>${xe(p.n)}</name>${p.nota?`<desc>${xe(p.nota)}</desc>`:""}<type>${xe(ICO(p.ic)[2])}</type>${p.f?`<time>${p.f}</time>`:""}</wpt>`).join("\n")+(TS||[]).map(t=>{const q=ptsOf(t)||[];return q.length?`\n<trk><name>${xe(t.n)}</name><trkseg>${q.map(x=>`<trkpt lat="${x[0]}" lon="${x[1]}">${x[2]!=null?`<ele>${x[2]}</ele>`:""}</trkpt>`).join("")}</trkseg></trk>`:""}).join("")+`\n</gpx>\n`}
+  LL.map(p=>`<wpt lat="${p.lat}" lon="${p.lon}"><name>${xe(p.n)}</name>${p.nota?`<desc>${xe(p.nota)}</desc>`:""}<type>${xe(ICO(p.ic)[2])}</type>${p.f?`<time>${p.f}</time>`:""}</wpt>`).join("\n")+(TS||[]).map(t=>{const q=ptsOf(t)||[];return q.length?`\n<trk><name>${xe(t.n)}</name><trkseg>${q.map((x,i)=>`<trkpt lat="${x[0]}" lon="${x[1]}">${x[2]!=null?`<ele>${x[2]}</ele>`:""}${hora(t,i)}</trkpt>`).join("")}</trkseg></trk>`:""}).join("")+`\n</gpx>\n`}
 function toKML(){return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Mis puntos · Los de las Claras</name>\n`+
   MP.map(p=>`<Placemark><name>${xe(p.n)}</name><description>${xe((ICO(p.ic)[2])+(p.nota?" – "+p.nota:""))}</description><Point><coordinates>${p.lon},${p.lat},0</coordinates></Point></Placemark>`).join("\n")+`\n</Document></kml>\n`}
 function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();if(/\.(gpx|kml)$/i.test(name))toast("Descargado «"+name+"» en la carpeta Descargas del móvil");setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000)}
@@ -242,14 +250,14 @@ function dpT(p,tol){const c=Math.cos(p[0][0]*Math.PI/180),X=q=>q[1]*111320*c,Y=q
     for(let i=a+1;i<b;i++){const x=X(p[i]),y=Y(p[i]);const d=l>0?Math.abs(dy*x-dx*y+bx*ay-by*ax)/l:Math.hypot(x-ax,y-ay);if(d>mx){mx=d;ix=i}}
     if(mx>tol){keep[ix]=1;st.push([a,ix],[ix,b])}}
   const out=[];for(let i=0;i<n;i++)if(keep[i])out.push(p[i]);return out}
-function thin(pts){if(pts.length<3)return pts;let tol=1.5,out=dpT(pts,tol);while(out.length>12000&&tol<30){tol*=1.6;out=dpT(pts,tol)}return out.map(p=>p[2]!=null&&isFinite(p[2])?[c5(p[0]),c5(p[1]),Math.round(p[2])]:[c5(p[0]),c5(p[1])])}
+function thin(pts,tms){if(tms)pts=pts.map((p,i)=>Object.assign(p.slice(),{_t:tms[i]}));if(pts.length<3){const r=pts.map(p=>p.slice());if(tms)thin.ti=pts.map(p=>p._t);return r}let tol=1.5,out=dpT(pts,tol);while(out.length>12000&&tol<30){tol*=1.6;out=dpT(pts,tol)}if(tms)thin.ti=out.map(p=>p._t);return out.map(p=>p[2]!=null&&isFinite(p[2])?[c5(p[0]),c5(p[1]),Math.round(p[2])]:[c5(p[0]),c5(p[1])])}
 fin.addEventListener("change",()=>{const f=fin.files&&fin.files[0];if(!f)return;if(/\.kmz$/i.test(f.name)){toast("Los .kmz no los leo: expórtalo como .kml");return}
   const rd=new FileReader();rd.onload=()=>{try{imp(String(rd.result),f.name,true)}catch(e){toast("No he podido leer ese archivo")}};rd.readAsText(f)});
 function imp(txt,fname,prev){const doc=new DOMParser().parseFromString(txt,"application/xml");if(doc.getElementsByTagName("parsererror").length)throw 0;
   const tx=(el,tag)=>{const n=el.getElementsByTagName(tag)[0];return n?n.textContent.trim():""};
   const base=fname.replace(/\.[^.]+$/,"");let np=0,nt=0;const have=new Set(MP.map(p=>p.lat.toFixed(4)+","+p.lon.toFixed(4)+"|"+p.n));
   const addP=(lat,lon,n,nota)=>{if(!isFinite(lat)||!isFinite(lon))return;const k=lat.toFixed(4)+","+lon.toFixed(4)+"|"+n;if(have.has(k))return;have.add(k);MP.push({id:nid(),n:n||"Punto importado",ic:"otro",nota:nota||"",lat:c5(lat),lon:c5(lon),f:new Date().toISOString()});np++};
-  const addT=(pts,n,tms,ga)=>{if(pts.length<2)return;const t=thin(pts);let km=0;for(let i=1;i<pts.length;i++){const d=dist(pts[i-1],pts[i]);if(d<2000)km+=d}const o={id:nid(),n:unico(n||base),km:Math.round(km/100)/10,pts:t,src:"gpx",f:new Date().toISOString()};
+  const addT=(pts,n,tms,ga)=>{if(pts.length<2)return;const okT=tms&&tms.length===pts.length&&tms.every(v=>v>1e12);thin.ti=null;const t=thin(pts,okT?tms:null);let km=0;for(let i=1;i<pts.length;i++){const d=dist(pts[i-1],pts[i]);if(d<2000)km+=d}const o={id:nid(),n:unico(n||base),km:Math.round(km/100)/10,pts:t,src:"gpx",f:new Date().toISOString()};if(okT&&thin.ti&&thin.ti.length===t.length)ponHoras(o,thin.ti);
     if(ga&&ga.length===pts.length){o.gr=1;const pa=pts.map((q,i)=>[q[0],q[1],ga[i]]);   // 15 nov 2026: altura del GPS congelada (mismo valor >1 km) o incompleta → no vale para el desnivel
       if(ga.every(v=>v!=null&&isFinite(v))&&!congel(pa,1000))o.ug=sg(pa)}desn(o);
     // si el GPX trae la hora de cada punto: inicio, fin y tiempo en movimiento (tramos de menos de 1 min y a más de 1 km/h)
@@ -503,7 +511,7 @@ window.MISPUNTOS={get:()=>MP,accion:carpetaAccion,nueva:nuevaCarpeta,cruz:()=>cr
   ver:id=>{const p=MP.find(x=>x.id===id);if(!p)return;showView("mapa");if(!LAY.mp){LAY.mp=true;saveLay();syncMP()}map.flyTo([p.lat,p.lon],Math.max(map.getZoom(),15));openMP(id)},
   exportar:k=>k==="kml"?dl("mis-puntos.kml",toKML(),"application/vnd.google-earth.kml+xml"):dl("mis-puntos.gpx",toGPX(),"application/gpx+xml"),
   guarda:()=>{saveMP();drawMP();renderBox()},verCompartidos,carpetaTrack,guardarCarpeta,fotoGet,fotoPut,fotoDel,reduce,nid,tracks:()=>MT,show,gps:()=>gps(),emo:EMO,ico:ICO,
-  addPoint(p){MP.push(p);saveMP();drawMP();renderBox()},sync:()=>syncMP(),foco,ptsOf,kmW,fotoDel,desn,suben,sube:sg,unico,esDefecto,nombreGrab,demAlt,dl,congel,demPts,
+  addPoint(p){MP.push(p);saveMP();drawMP();renderBox()},sync:()=>syncMP(),foco,ptsOf,kmW,fotoDel,desn,suben,sube:sg,hora,ponHoras,unico,esDefecto,nombreGrab,demAlt,dl,congel,demPts,
   saveTracks(a){MT.length=0;MT.push(...a);const ok=saveMT();drawMT();if(window.MISTRACKS)MISTRACKS.render();const b=document.querySelector('[data-lay="mt"]');if(b)b.hidden=!MT.length;return ok},
   importText(txt,n,prev){try{imp(String(txt),n||"track.gpx",prev)}catch(e){toast("No he podido leer ese archivo (solo GPX o KML)")}},
   importar(){if(window.cuentaOk&&!cuentaOk(()=>toast("Ya has entrado. Pulsa otra vez «Cargar GPX/KML» para elegir el archivo"),"tracks"))return;fin.value="";fin.click()},
