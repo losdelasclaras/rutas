@@ -90,7 +90,14 @@ def _co_sin_alpes(d):
     def tr_este(t):
         try:return isinstance(t,list) and t and _lon(t[0][1])>ESTE
         except Exception:return False
-    d['r']=[r for r in d.get('r',[]) if not(len(r)>8 and tr_este(r[8]))]
+    # 9 dic 2026: al quitar rutas, los números de ruta de los puntos (p[9]) se recolocan (antes quedaban apuntando a otra o a ninguna)
+    rs=d.get('r',[]);m={};k=0
+    for i,r in enumerate(rs):
+        if len(r)>8 and tr_este(r[8]):continue
+        m[i]=k;k+=1
+    d['r']=[r for i,r in enumerate(rs) if i in m]
+    for p in d['p']:
+        if len(p)>9 and p[9]:p[9]=[m[i] for i in p[9] if i in m] or None
     d['d']=[x for x in d.get('d',[]) if not(len(x)>2 and tr_este(x[2]))]
     d['l']=[x for x in d.get('l',[]) if not(isinstance(x,list) and any(tr_este(v) for v in x if isinstance(v,list)))]
     return d
