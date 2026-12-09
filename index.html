@@ -1719,7 +1719,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-de339b3c.json", "ln": "colab-ln-b319c6b0.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-eb4aa853.json", "ln": "colab-ln-b319c6b0.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -5001,16 +5001,30 @@ const EK="ldc-enlaces";
 const r5=v=>Math.round(v*1e5)/1e5;
 async function corto(t){const u=window.LDCFB&&LDCFB.user();if(!u||!navigator.onLine)return null;
   let mem={};try{mem=JSON.parse(localStorage.getItem(EK)||"{}")}catch(e){}
-  const huella=t.n+"|"+t.pts.length+"|"+t.pts[0][0]+"|"+t.pts[t.pts.length-1][1]+"|w"+(t.w||[]).length+"|u"+t.up;   // 15 nov: si cambia el desnivel, enlace nuevo   // 10 nov: con los puntos
+  const huella=t.n+"|"+t.pts.length+"|"+t.pts[0][0]+"|"+t.pts[t.pts.length-1][1]+"|w"+(t.w||[]).length+"|u"+t.up+"|f"+(t.w||[]).filter(w=>w&&w.fo).length+"|v2";   // 9 dic: con las fotos   // 15 nov: si cambia el desnivel, enlace nuevo   // 10 nov: con los puntos
   if(mem[t.id]&&mem[t.id].h===huella)return base()+"#c="+mem[t.id].c;
-  try{const a=await LDCFB.load(),fs=a.fs;
+  try{const a=await LDCFB.load(),fs=a.fs;const viejo=mem[t.id]&&mem[t.id].c;
     const st=Math.max(1,Math.ceil(t.pts.length/3000)),pts=t.pts.filter((_,i)=>i%st===0||i===t.pts.length-1).map(p=>p[2]!=null?[r5(p[0]),r5(p[1]),Math.round(p[2])]:[r5(p[0]),r5(p[1])]);
     const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";let c="";const rnd=crypto.getRandomValues(new Uint8Array(8));for(const b of rnd)c+=A[b%A.length];
+    // 9 dic 2026: si este track ya tenía enlace, se reaprovecha el mismo código (así los mapas ya incrustados en blogs se actualizan solos)
+    let reusa=false;if(viejo&&/^[A-Za-z0-9]{4,20}$/.test(viejo)){c=viejo;reusa=true}
     // 10 nov 2026: los puntos del track (nombre, sitio, altura, icono) van también en el enlace (w); si la nube no deja guardarlos, sin ellos
     const doc={uid:u.uid,n:String(t.n).slice(0,100),km:t.km||null,up:t.up!=null?t.up:null,t:Date.now(),d:JSON.stringify(pts)};
-    const W=(t.w||[]).filter(w=>w&&isFinite(w.lat)&&isFinite(w.lon)).slice(0,60).map(w=>[String(w.n||"").slice(0,60),r5(w.lat),r5(w.lon),w.a!=null?Math.round(w.a):null,w.ic||""]);
-    const pon=d=>Promise.race([fs.setDoc(fs.doc(a.db,"enlaces",c),d),new Promise((_,no)=>setTimeout(()=>no(new Error("tarda")),8000))]);
-    if(W.length){try{await pon(Object.assign({w:JSON.stringify(W)},doc))}catch(e){await pon(doc)}}else await pon(doc);
+    // 9 dic 2026: sin puntos repetidos (mismo nombre en el mismo sitio)
+    const vistos=new Set(),WS=(t.w||[]).filter(w=>{if(!w||!isFinite(w.lat)||!isFinite(w.lon))return false;const k=String(w.n||"")+"|"+r5(w.lat)+"|"+r5(w.lon);if(vistos.has(k))return false;vistos.add(k);return true}).slice(0,60);
+    const W=WS.map(w=>[String(w.n||"").slice(0,60),r5(w.lat),r5(w.lon),w.a!=null?Math.round(w.a):null,w.ic||""]);
+    const conT=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error("tarda")),ms))]);
+    // 9 dic 2026: las fotos de los puntos, cada una en su propio enlace público (enlaces/{código}f{n}), para que el mapa del blog las enseñe.
+    // Las fotos de Mis cosas son privadas (usuarios/{uid}/fotos): solo se copian las de este track al compartirlo. Si la nube no deja, va sin fotos.
+    let nf=0;const MPI=window.MISPUNTOS;
+    if(MPI&&MPI.fotoGet)for(let k=0;k<WS.length&&nf<20;k++){const w=WS[k];if(!w.fo||!w.id)continue;
+      try{const j=await MPI.fotoGet(w.id);if(!j||!/^data:image\//.test(j)||j.length>900000)continue;const fid=c+"f"+k;
+        await conT(fs.setDoc(fs.doc(a.db,"enlaces",fid),{uid:u.uid,tipo:"foto",n:String(w.n||"").slice(0,60),t:Date.now(),d:j}),15000);W[k][5]=fid;nf++}catch(e){console.warn("foto del enlace",e)}}
+    if(nf)toast("📷 "+nf+(nf>1?" fotos":" foto")+" en el enlace");
+    const pon=d=>conT(fs.setDoc(fs.doc(a.db,"enlaces",c),d),8000);
+    const pon2=async d=>{try{await pon(d)}catch(e){if(!reusa)throw e;   // si no deja reescribir el enlace viejo, uno nuevo (sin las fotos, que van con el código viejo)
+        reusa=false;c="";for(const b of crypto.getRandomValues(new Uint8Array(8)))c+=A[b%A.length];W.forEach(x=>x.length=5);await pon(d.w?Object.assign({},d,{w:JSON.stringify(W)}):d)}};
+    if(W.length){try{await pon2(Object.assign({w:JSON.stringify(W)},doc))}catch(e){await pon(doc)}}else await pon2(doc);
     mem[t.id]={c,h:huella};try{localStorage.setItem(EK,JSON.stringify(mem))}catch(e){}
     return base()+"#c="+c}catch(e){console.warn("enlace corto",e);return null}}
 async function abrirCorto(c){if(typeof toast==="function")toast("Abriendo lo que te han compartido…");
@@ -8847,5 +8861,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="09/12 11:49 · d92b43";window.LDC_BUILD="d92b4385f4";window.LDC_FUNC="5ebe52366f";(function(){const B="d92b4385f4";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="09/12 13:02 · e73cf6";window.LDC_BUILD="e73cf6e0c2";window.LDC_FUNC="2b58d31cc6";(function(){const B="e73cf6e0c2";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 </body></html>
