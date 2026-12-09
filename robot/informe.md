@@ -1,6 +1,6 @@
-# Informe del robot · 09/12/2026 14:49
+# Informe del robot · 09/12/2026 15:37
 
-**Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
+**Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos
 
 - 🔎 «Tabayón de Mongayu y Remelendes desde Tarna»: sin distancia ni dificultad. Texto del cuadro: «TARNA - TABAYON DE MONGAYU - PICO REMELENDE (1.889 M) DESNIVEL APROXIMADO : 1.100 M. DURACION: 7 HORAS MAPA DE LA RUTA REALIZADA Una vez más, debido a nuestros turnos, solo realizamos la ruta mi padre y yo, a pesar de que la prevision meteorológica no era muy alagüeña, nos arriesgamos y la verdad con gran suerte ya que solos nos cayeros unas gotinas cerca del picu. Comenzamos la ruta desde el bonito p»
 - 🔎 «Cantu l' Osu por la Ablanosa y Cerreu»: sin dificultad. Texto del cuadro: «AS-17 - ABLANOSA - CERREU - CANTU L'OSU - SIERRA DE PRIES - POCIELLU - ABLANOSA DISTANCIA RECORRIDA: 17,5 KM DESNIVEL ACUMULADO: 1.150 METROS MAPA 3D TRAMO 1: CARRETERA AS-17 - CANTU'L OSU Dejamos el vehiculo en la carretera que comunica Campo de Caso con el puerto de Tarna, un poco después de salir del desfiladero de La Canaleya y un poco antes de llegar al pueblo de Tarna. En este punto que vemos en la foto conocido como La Armadiella (a 2km del pueblo »
@@ -19,13 +19,15 @@
 - 🧭 c2: quitados 2 puntos/rutas al sur del Sistema Central.
 - Colaborador «Rutinas Varias»: sin cambios.
 -    (quitados 78 puntos de publicidad: capas o nombres que no queremos)
-- 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (18): altul-fitu-colunga-picu-pienzu · Arenas (Cabrales) - La Trenosa (Cabrales) · Desafío Somiedo 2022 (MDS) · ermita-santana-marabiu-cordal-de-gradura · Fayacaba (Bimenes) - Orosu - Peñamayor · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · pola-gordon-fontanan-la-miezca-barrios · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · Salgueiro_Climb · sotres-pene-main · Suarías (Valle Baju de Peñamellera) - Cantu Gamonal · TRACK-VILLA-DE-LA-SIDRA-LES-PRAERES · trail-diantre-2022 · trail-pica-torbina · trail-puerta-de-muniellos-2016 · Vegarrionda (Cangues dOnís) - Peñesanta d'Asturiesl - H.orcada - Enmediu
-- ⛰ Camudando'l camín: 153 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
+- 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (19): altul-fitu-colunga-picu-pienzu · Arenas (Cabrales) - La Trenosa (Cabrales) · Desafío Somiedo 2022 (MDS) · ermita-santana-marabiu-cordal-de-gradura · Fayacaba (Bimenes) - Orosu - Peñamayor · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · pola-gordon-fontanan-la-miezca-barrios · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · Salgueiro_Climb · sotres-pene-main · Suarías (Valle Baju de Peñamellera) - Cantu Gamonal · TRACK-VILLA-DE-LA-SIDRA-LES-PRAERES · trail-afuegal-pitu-2023 · trail-diantre-2022 · trail-pica-torbina · trail-puerta-de-muniellos-2016 · Vegarrionda (Cangues dOnís) - Peñesanta d'Asturiesl - H.orcada - Enmediu
+- ⛰ Camudando'l camín: 160 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Camudando'l camín: 119 rutas con corrección a mano
-- 📝 Blog de Camudando'l camín: 2 rutas emparejadas con su entrada (119 de 119 con enlace al blog; índice con 810 entradas).
-- Colaborador «Camudando'l camín»: sin cambios.
+- 📝 Blog de Camudando'l camín: 3 rutas emparejadas con su entrada (125 de 125 con enlace al blog; índice con 810 entradas).
+- 📷 Fotos de rutas de Camudando'l camín (de su blog): 6 nuevas, 125 en total
+- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (122 de 125 con fecha).
+- 🤝 Colaborador «Camudando'l camín»: 152 puntos, 125 tracks.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.1 min)
+-    (72 peticiones a su web en 1.9 min)
 - 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
@@ -37,10 +39,7 @@
 - 🔗 Tracks de Drive de Caleyando con Cienfuegos sin entrada de blog (1): sierras-del-naranco-y-llubrio-de-puente-vieyu-a-puente-galle
 - ⛰ Caleyando con Cienfuegos: 623 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 20 rutas con corrección a mano
-- 📷 Fotos de rutas de Caleyando con Cienfuegos (de su blog): 0 nuevas, 421 en total, 1 sin foto
-- 📷 Fotos de Caleyando con Cienfuegos (de su blog): 0 nuevas, 1 sin foto
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 661 de 709 puntos con datos de su entrada, 1 no han respondido
-- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (421 de 422 con fecha); su blog no responde (1 fallos).
 - ✏️ Caleyando con Cienfuegos: 1 entradas sin track con corrección a mano
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 809 puntos, 422 tracks.
