@@ -33,7 +33,7 @@ footer{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--edge);al
 .cap span.on{opacity:1}
 .err{padding:24px;text-align:center;color:var(--muted)}
 .wp{font-size:18px;line-height:18px;text-shadow:0 0 3px #fff,0 0 3px #fff}
-/* pestañas Mapa / 3D (prueba dic 2026) */
+/* 9 dic 2026: pestañas «Mapa y perfil» y «Vuelo 3D» */
 #tabs{display:flex;border-bottom:1px solid var(--edge)}
 #tabs button{flex:1;border:0;background:none;padding:8px 6px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
 #tabs button.on{color:var(--ink);border-bottom-color:var(--mark)}
@@ -147,7 +147,7 @@ if(conAlt){$("pf").hidden=false;map.invalidateSize();encuadra();
   const pf=$("pf");pf.addEventListener("pointermove",e=>en(e.clientX));pf.addEventListener("pointerdown",e=>en(e.clientX));
   pf.addEventListener("pointerleave",()=>{$("cur").setAttribute("visibility","hidden");dot.remove();pi.textContent=base})}
 
-/* ===== Pestaña «Vuelo 3D» (prueba): relieve con ortofoto PNOA y una cámara que recorre el track.
+/* ===== Pestaña «Vuelo 3D»: relieve con ortofoto PNOA y una cámara que recorre el track.
    La librería (MapLibre) y el relieve solo se descargan al abrir la pestaña; si el navegador no tiene WebGL, no aparece. */
 const gl=(()=>{try{const c=document.createElement("canvas");return !!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){return false}})();
 if(gl){$("tabs").hidden=false;
