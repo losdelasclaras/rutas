@@ -256,17 +256,13 @@ function filaPend(){const on=pendOn(),hay=TR[ACT]&&tramosPend(TR[ACT].t);if(!hay
    ${on?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:8px;font-size:14px;font-weight:700">${PNOM.map((n,i)=>`<span style="display:flex;align-items:center;gap:6px"><i style="flex:none;width:22px;height:7px;border-radius:4px;background:${PCOL[i]}"></i>${n}</span>`).join("")}</div>`:""}</div>`}
 function ponPend(v){lsS("pendcol",v?null:"0");pintaPend();pintaSeg();toast(v?"🎨 Track con colores de pendiente":"Track en morado")}
 function pintaLineas(){const ll=r=>r?r.t.map(p=>[p[0],p[1]]):[];segL.setLatLngs(ll(TR[0]));segB.setLatLngs(ll(TR[0]));seg2L.setLatLngs(ll(TR[1]));seg2B.setLatLngs(ll(TR[1]));pintaPend()}
-/* 9 dic 2026: el track que sigues ya no se queda para siempre. Si lo cargaste hace más de 12 h y no estás grabando,
-   al abrir la pantalla se quita solo (antes salía días después, aunque estuvieras a 50 km). */
-function caduca(){try{if(!Nativo.seguirT)return;if(!Nativo.seguir()&&!(Nativo.seguir2&&Nativo.seguir2()))return;
-  if(JSON.parse(Nativo.estado()).activo)return;if(Date.now()-(+Nativo.seguirT()||0)<12*3600e3)return;
-  const n=(rdJ(Nativo.seguir())||{}).n;Nativo.ponSeguir("p","");Nativo.ponSeguir("s","");TR=[null,null];SEGOPEN=false;document.body.classList.remove("segab");
-  setTimeout(()=>toast("Ya no sigues «"+(n||"el track")+"»: lo cargaste hace más de 12 h",4500),1200)}catch(e){}}
+/* 9 dic 2026: se probó quitar solo el track a las 12 h, pero hay quien lo carga la víspera para el día siguiente: se quita.
+   Para dejar de seguir, la ✕ de la franja (o ▾ › «✕ Dejar de seguir»). */
 /* 9 dic 2026: ✕ en la propia franja de arriba para dejar de seguir, sin tener que abrir ▾ (pregunta antes, por si se toca sin querer) */
 function pideDejar(){$("sh").innerHTML=`<h2>✕ Dejar de seguir</h2><p>¿Dejas de seguir <b>${esc(TR[0]?TR[0].n:"el track")}</b>${TR[1]?` y <b>${esc(TR[1].n)}</b>`:""}? Si estás grabando, la grabación sigue.</p>
    <button class="b2 go" onclick="cierra();dejarTodo()">✕ Sí, dejar de seguir</button><button class="b2" onclick="cierra()">Cancelar</button>`;$("sheet").hidden=false}
 function dejarTodo(){Nativo.ponSeguir("p","");Nativo.ponSeguir("s","");TR=[null,null];SEGOPEN=false;document.body.classList.remove("segab");cargaSeguir();toast("Has dejado de seguir el track")}
-function cargaSeguir(){caduca();const p0=TR[0];
+function cargaSeguir(){const p0=TR[0];
   TR[0]=mkR(rdJ(Nativo.seguir()),TR[0]);TR[1]=mkR(rdJ(Nativo.seguir2?Nativo.seguir2():""),TR[1]);
   if(!TR[0]&&TR[1]){TR[0]=TR[1];TR[1]=null}
   cruces();pintaLineas();
