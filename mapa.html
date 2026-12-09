@@ -240,7 +240,7 @@ const PARADAS=(R.foto?R.w.filter(q=>q[5]):[]).map(q=>{let bi=0,bd=1e9;for(let i=
 let PI=0;
 function bucle(t){if(!t0)t0=t-prog*DUR;prog=Math.min(1,(t-t0)/DUR);camara(prog,true);
   if(PI<PARADAS.length&&prog*tot>=PARADAS[PI].d){const q=PARADAS[PI++].q;raf=null;
-    verFoto(q,3800,()=>{if($("p3").textContent==="❚❚"){t0=0;raf=requestAnimationFrame(bucle)}});return}
+    verFoto(q,2500,()=>{if($("p3").textContent==="❚❚"){t0=0;raf=requestAnimationFrame(bucle)}});return}
   if(prog<1)raf=requestAnimationFrame(bucle);else{raf=null;$("p3").textContent="↺";
     M3.fitBounds(caja(),{padding:40,pitch:55,bearing:brg,duration:2500})}}
 function juega(){if(!M3||!M3.__ok)return;if(prog>=1)prog=0;t0=0;brg=null;PI=PARADAS.findIndex(p=>p.d>=prog*tot-.001);if(PI<0)PI=PARADAS.length;
