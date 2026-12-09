@@ -32,7 +32,14 @@ footer{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--edge);al
 .cap span{background:rgba(31,42,36,.78);color:#fff;font-size:12px;padding:4px 10px;border-radius:20px;opacity:0;transition:opacity .25s}
 .cap span.on{opacity:1}
 .err{padding:24px;text-align:center;color:var(--muted)}
-.wp{font-size:18px;line-height:18px;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.wp{font-size:18px;line-height:18px;text-shadow:0 0 3px #fff,0 0 3px #fff;cursor:pointer}
+/* 9 dic 2026: foto de un punto, a pantalla del recuadro */
+#fo{position:absolute;inset:0;z-index:3000;background:rgba(15,20,17,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;color:#fff;cursor:pointer}
+#fo[hidden]{display:none}
+#fo img{max-width:100%;max-height:calc(100% - 40px);border-radius:10px;object-fit:contain;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#fo b{margin-top:8px;font-size:14px;text-align:center}
+#fo small{position:absolute;top:8px;right:12px;font-size:20px;opacity:.85}
+.wp3{font-size:20px;line-height:20px;text-shadow:0 0 3px #fff,0 0 3px #fff;cursor:pointer}
 /* 9 dic 2026: pestañas «Mapa y perfil» y «Vuelo 3D» */
 #tabs{display:flex;border-bottom:1px solid var(--edge)}
 #tabs button{flex:1;border:0;background:none;padding:8px 6px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
@@ -49,7 +56,7 @@ footer{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--edge);al
 #l3{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none;z-index:1}
 .maplibregl-ctrl-attrib{font-size:9px}
 </style></head><body>
-<div id="w">
+<div id="w" style="position:relative"><div id="fo" hidden><small>✕</small><img alt=""><b></b></div>
   <header><img src="icons/icon-192.png" alt="">
     <div class="tt"><b id="t">Cargando…</b><span id="s"></span></div></header>
   <nav id="tabs" hidden><button id="tb1" class="on">🗺️ Mapa y perfil</button><button id="tb2">🏔️ Vuelo 3D</button></nav>
@@ -82,8 +89,12 @@ async function cargar(){const h=decodeURIComponent(location.hash||"");
     const [ap,fs]=await Promise.all([import(G+"firebase-app.js"),import(G+"firebase-firestore.js")]);
     const app=ap.initializeApp({apiKey:"AIzaSyBzYlxsZhJVPJpCk0_EgxaplD7zWMOOg1I",authDomain:"losdelasclaras-rutas.firebaseapp.com",projectId:"losdelasclaras-rutas",appId:"1:115151504481:web:9338dae56b04b4d2989620"});
     const d=await fs.getDoc(fs.doc(fs.getFirestore(app),"enlaces",h.slice(3)));if(!d.exists())throw 0;
-    const v=d.data();if(v.tipo==="puntos")throw 0;let w=[];try{w=v.w?JSON.parse(v.w):[]}catch(e){}
-    return{n:v.n||"Track",gpxn:v.n||"Track",trk:JSON.parse(v.d),w,up:v.up,km:v.km,app:APP+h}}
+    const v=d.data();if(v.tipo==="puntos"||v.tipo==="foto")throw 0;let w=[];try{w=v.w?JSON.parse(v.w):[]}catch(e){}
+    // 9 dic 2026: fuera puntos repetidos; las fotos de los puntos están en enlaces/{código}f{n} (w[k][5])
+    const vis=new Set();w=w.filter(q=>{const k=q[0]+"|"+q[1]+"|"+q[2];if(vis.has(k))return false;vis.add(k);return true});
+    const db=fs.getFirestore(app),FM={};
+    const foto=fid=>FM[fid]||(FM[fid]=fs.getDoc(fs.doc(db,"enlaces",fid)).then(x=>x.exists()&&/^data:image\//.test(x.data().d||"")?x.data().d:null).catch(()=>null));
+    return{n:v.n||"Track",gpxn:v.n||"Track",trk:JSON.parse(v.d),w,foto,up:v.up,km:v.km,app:APP+h}}
   if(h.startsWith("#t3=")){const p=h.slice(4).split("!"),n=p[1]||"Track";
     return{n,gpxn:n,trk:dec(p[0],3),w:[],app:APP+location.hash}}
   throw 0}
@@ -109,6 +120,12 @@ $("gpx").addEventListener("click",e=>{e.preventDefault();
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([g],{type:"application/gpx+xml"}));
   a.download=R.gpxn.replace(/[\\/:*?"<>|]+/g," ").slice(0,80)+".gpx";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000)});
 
+/* foto de un punto encima del recuadro; se cierra tocándola (o sola, si la abre el vuelo 3D) */
+let foT=null,foCierra=null;
+async function verFoto(q,ms,alCerrar){const f=$("fo");f.querySelector("b").textContent=q[0]+(q[3]!=null?" · "+nf(q[3])+" m":"");const im=f.querySelector("img");im.removeAttribute("src");f.hidden=false;
+  foCierra=alCerrar||null;clearTimeout(foT);const j=await R.foto(q[5]);if(f.hidden)return;if(!j){cierraFoto();return}im.src=j;if(ms)foT=setTimeout(cierraFoto,ms)}
+function cierraFoto(){clearTimeout(foT);$("fo").hidden=true;const c=foCierra;foCierra=null;if(c)c()}
+$("fo").addEventListener("click",cierraFoto);
 const map=L.map("map",{scrollWheelZoom:false,dragging:!L.Browser.mobile,tap:false,zoomSnap:0.1,zoomDelta:1});
 L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxNativeZoom:17,maxZoom:18,
   attribution:'© <a href="https://opentopomap.org" target="_blank">OpenTopoMap</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank">OSM</a> · <a href="'+APP+'" target="_blank">Los de las Claras</a>'}).addTo(map);
@@ -118,8 +135,11 @@ L.circleMarker(ll[0],{radius:7,color:"#fff",weight:2,fillColor:"#3d6b4f",fillOpa
 if(conAlt){let c=0;R.trk.forEach((p,i)=>{if(p[2]>R.trk[c][2])c=i});
   L.marker(ll[c],{icon:L.divIcon({className:"",html:'<div class="wp">▲</div>',iconSize:[18,18],iconAnchor:[9,13]})})
     .bindTooltip((R.cima||"Punto más alto")+" · "+nf(R.trk[c][2])+" m").addTo(map)}
-for(const q of R.w)L.marker([q[1],q[2]],{icon:L.divIcon({className:"",html:'<div class="wp">'+(/^\p{Extended_Pictographic}/u.test(q[4]||"")?q[4]:"📍")+'</div>',iconSize:[18,18],iconAnchor:[9,16]})})
+const emo=q=>q[5]?"📷":/^\p{Extended_Pictographic}/u.test(q[4]||"")?q[4]:"📍";
+for(const q of R.w){const m=L.marker([q[1],q[2]],{icon:L.divIcon({className:"",html:'<div class="wp">'+emo(q)+'</div>',iconSize:[18,18],iconAnchor:[9,16]})})
   .bindTooltip(xe(q[0])+(q[3]!=null?" · "+nf(q[3])+" m":"")).addTo(map);
+  /* 9 dic 2026: los puntos con foto la enseñan al tocarlos */
+  if(q[5]&&R.foto)m.on("click",()=>verFoto(q))}
 /* 3 dic 2026: el track llena el mapa (zoom fraccionario) y se vuelve a encuadrar si cambia el tamaño del marco,
    p. ej. cuando el blog carga el iframe más tarde o lo hace más alto en el PC; deja de hacerlo en cuanto alguien mueve el mapa */
 let tocado=false;const encuadra=()=>{if(!tocado)map.fitBounds(line.getBounds(),{padding:[14,14]})};
@@ -150,9 +170,9 @@ if(conAlt){$("pf").hidden=false;map.invalidateSize();encuadra();
 /* ===== Pestaña «Vuelo 3D»: relieve con ortofoto PNOA y una cámara que recorre el track.
    La librería (MapLibre) y el relieve solo se descargan al abrir la pestaña; si el navegador no tiene WebGL, no aparece. */
 const gl=(()=>{try{const c=document.createElement("canvas");return !!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){return false}})();
-if(gl){$("tabs").hidden=false;
+if(gl){$("tabs").hidden=false;map.invalidateSize();encuadra();
   const ver=t=>{$("tb1").classList.toggle("on",!t);$("tb2").classList.toggle("on",t);$("vmap").hidden=t;$("v3d").hidden=!t;
-    if(t)abre3d();else{para();map.invalidateSize()}};
+    if(t)abre3d();else{para();map.invalidateSize();encuadra()}};
   $("tb1").onclick=()=>ver(false);$("tb2").onclick=()=>ver(true)}
 
 const LIB="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/";
@@ -188,7 +208,11 @@ async function abre3d(){if(M3){M3.resize();return}
       terrain:{source:"dem",exaggeration:1.25},
       sky:{"sky-color":"#9cc3e4","horizon-color":"#e8eef2","fog-color":"#ffffff","sky-horizon-blend":.6,"horizon-fog-blend":.6,"fog-ground-blend":.85}}});
   M3.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"top-right");
-  M3.on("load",()=>{$("l3").remove();pon(0)});
+  M3.on("load",()=>{M3.__ok=1;$("l3").remove();pon(0)});   // ▶ funciona aunque aún se estén cargando trozos del mapa
+  /* 9 dic 2026: los puntos del track también en 3D; los que tienen foto la enseñan al tocarlos y, en el vuelo, al pasar por ellos */
+  for(const q of R.w){const el=document.createElement("div");el.className="wp3";el.textContent=emo(q);el.title=q[0];
+    if(q[5]&&R.foto)el.addEventListener("click",e=>{e.stopPropagation();para();verFoto(q)});
+    new maplibregl.Marker({element:el,anchor:"bottom"}).setLngLat([q[2],q[1]]).addTo(M3)}
   M3.on("dragstart",e=>{if(e.originalEvent)para()});
   if(window.ResizeObserver)new ResizeObserver(()=>M3.resize()).observe($("m3"))}
 
@@ -203,12 +227,18 @@ function camara(p,suave){const[x,y,d]=pon(p);
   const a=enD(Math.max(0,d-.25)),b=enD(Math.min(tot,d+.6)),obj=rumbo([a[0],a[1]],[b[0],b[1]]);
   if(brg==null||!suave)brg=obj;else{let df=((obj-brg+540)%360)-180;brg=(brg+df*.035+360)%360}
   M3.jumpTo({center:[x,y],bearing:brg,pitch:57,zoom:13.4})}
+/* paradas del vuelo: puntos con foto a menos de 150 m del track, en el orden en que se pasa por ellos */
+const PARADAS=(R.foto?R.w.filter(q=>q[5]):[]).map(q=>{let bi=0,bd=1e9;for(let i=0;i<ll.length;i++){const d=hv(ll[i],[q[1],q[2]]);if(d<bd){bd=d;bi=i}}return{q,d:D[bi],cerca:bd<.15}}).filter(p=>p.cerca).sort((a,b)=>a.d-b.d);
+let PI=0;
 function bucle(t){if(!t0)t0=t-prog*DUR;prog=Math.min(1,(t-t0)/DUR);camara(prog,true);
+  if(PI<PARADAS.length&&prog*tot>=PARADAS[PI].d){const q=PARADAS[PI++].q;raf=null;
+    verFoto(q,3800,()=>{if($("p3").textContent==="❚❚"){t0=0;raf=requestAnimationFrame(bucle)}});return}
   if(prog<1)raf=requestAnimationFrame(bucle);else{raf=null;$("p3").textContent="↺";
     M3.fitBounds(caja(),{padding:40,pitch:55,bearing:brg,duration:2500})}}
-function juega(){if(!M3||!M3.loaded())return;if(prog>=1)prog=0;t0=0;brg=null;$("p3").textContent="❚❚";
+function juega(){if(!M3||!M3.__ok)return;if(prog>=1)prog=0;t0=0;brg=null;PI=PARADAS.findIndex(p=>p.d>=prog*tot-.001);if(PI<0)PI=PARADAS.length;
+  PARADAS.forEach(p=>R.foto(p.q[5]));/* las fotos se piden ya, para que estén al llegar */$("p3").textContent="❚❚";
   const[x,y]=enD(prog*tot);M3.easeTo({center:[x,y],zoom:14.1,pitch:64,duration:1800});M3.once("moveend",()=>{if($("p3").textContent==="❚❚")raf=requestAnimationFrame(bucle)})}
-function para(){if(raf)cancelAnimationFrame(raf);raf=null;if($("p3").textContent==="❚❚")$("p3").textContent="▶"}
+function para(){if(raf)cancelAnimationFrame(raf);raf=null;if($("p3").textContent==="❚❚")$("p3").textContent="▶";if(!$("fo").hidden&&foCierra){foCierra=null;cierraFoto()}}
 $("p3").onclick=()=>{if($("p3").textContent==="❚❚")para();else juega()};
 $("r3").addEventListener("input",e=>{if(!M3)return;para();prog=e.target.value/1000;camara(prog,false)});
 </script>
