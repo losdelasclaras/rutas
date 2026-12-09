@@ -22,6 +22,10 @@ const base=()=>(typeof APPURL!=="undefined"?APPURL:location.origin+location.path
 /* enlace corto: el track se guarda en la nube (enlaces/{id}) y el enlace solo lleva el código: …/rutas/#c=Ab3kP9xq */
 const EK="ldc-enlaces";
 const r5=v=>Math.round(v*1e5)/1e5;
+/* 9 dic 2026: las fotos grandes (p. ej. las de la grabadora del móvil) se achican antes de ir al enlace; antes, las de más de ~900 KB se quedaban fuera */
+function achica(j,max=1100,q=.72){return new Promise(ok=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);let r=c.toDataURL("image/jpeg",q);
+  if(r.length>600000)r=c.toDataURL("image/jpeg",.55);ok(r)}catch(e){ok(null)}};im.onerror=()=>ok(null);im.src=j})}
 async function corto(t){const u=window.LDCFB&&LDCFB.user();if(!u||!navigator.onLine)return null;
   let mem={};try{mem=JSON.parse(localStorage.getItem(EK)||"{}")}catch(e){}
   const huella=t.n+"|"+t.pts.length+"|"+t.pts[0][0]+"|"+t.pts[t.pts.length-1][1]+"|w"+(t.w||[]).length+"|u"+t.up+"|f"+(t.w||[]).filter(w=>w&&w.fo).length+"|v3";   // 9 dic: con las fotos   // 15 nov: si cambia el desnivel, enlace nuevo   // 10 nov: con los puntos
@@ -40,8 +44,8 @@ async function corto(t){const u=window.LDCFB&&LDCFB.user();if(!u||!navigator.onL
     // Las fotos de Mis cosas son privadas (usuarios/{uid}/fotos): solo se copian las de este track al compartirlo. Si la nube no deja, va sin fotos.
     let nf=0;const MPI=window.MISPUNTOS;
     if(MPI&&MPI.fotoGet)for(let k=0;k<WS.length&&nf<20;k++){const w=WS[k];if(!w.fo||!w.id)continue;
-      try{const j=await MPI.fotoGet(w.id);if(!j||!/^data:image\//.test(j)||j.length>900000)continue;const fid=c+"f"+k;
-        await conT(fs.setDoc(fs.doc(a.db,"enlaces",fid),{uid:u.uid,tipo:"foto",n:String(w.n||"").slice(0,60),t:Date.now(),d:j}),15000);W[k][5]=fid;nf++}catch(e){console.warn("foto del enlace",e)}}
+      try{let j=await MPI.fotoGet(w.id);if(!j||!/^data:image\//.test(j))continue;if(j.length>350000)j=await achica(j);if(!j||j.length>900000)continue;const fid=c+"f"+k;
+        await conT(fs.setDoc(fs.doc(a.db,"enlaces",fid),{uid:u.uid,tipo:"foto",n:String(w.n||"").slice(0,60),t:Date.now(),d:j}),30000);W[k][5]=fid;nf++}catch(e){console.warn("foto del enlace",e)}}
     if(nf)toast("📷 "+nf+(nf>1?" fotos":" foto")+" en el enlace");
     const pon=d=>conT(fs.setDoc(fs.doc(a.db,"enlaces",c),d),8000);
     if(W.length){try{await pon(Object.assign({w:JSON.stringify(W)},doc))}catch(e){await pon(doc)}}else await pon(doc);
