@@ -153,9 +153,18 @@ def _pasan(lim=0.25,lim_n=0.5):
     # simplificado o el punto de la cumbre pueden quedar algo desviados)
     _fd=_fd_sin_alpes(json.load(open(A+'final_data.json')))
     cums=[('g%d'%i,q['lat'],q['lon'],q['c']) for i,q in enumerate(_fd['pts']) if q.get('t')=='cumbre']
+    # 9 dic 2026 (Rocío): cumbre con el mismo criterio que la app (pwa/colab.js, catCo): icono que el colaborador marcó como cumbre,
+    # capa CUMBRES, capa de MONTAña (si el nombre no es «Ruta…/Senda…») o el icono 1634. Antes solo CUMBRES o 1634, y las cumbres de
+    # Al filo de lo improbable (capa «Montaña») no recogían las rutas de los demás: en San Millán no salía la de Gata con Botas.
+    def _es_cumbre(_c,q):
+        if len(q)<8:return False
+        ic=(_c.get('ic') or {}).get(q[6]) if len(q)>6 else None
+        if ic:return ic=='cumbre'
+        f=(q[7] or '').upper()
+        return f=='CUMBRES' or ('MONTA' in f and not re.match(r'(ruta|senda|camino|circular)\b',q[0] or '',re.I)) or (len(q)>6 and q[6]=='1634')
     for _c in _CO:
         for i,q in enumerate(_c['p']):
-            if len(q)>7 and (q[7]=='CUMBRES' or (len(q)>6 and q[6]=='1634')):cums.append(('%s:%d'%(_c['id'],i),q[1],q[2],q[0]))
+            if _es_cumbre(_c,q):cums.append(('%s:%d'%(_c['id'],i),q[1],q[2],q[0]))
     nk=lambda x:re.sub(r'[^a-z0-9 ]',' ',_ud.normalize('NFD',x or '').encode('ascii','ignore').decode().lower())
     GEN=set('pico pena picu cueto torre alto sierra de del la el los las monte cima techo collado mayor pequena grande'.split())
     cl={k:[w for w in nk(n).split() if len(w)>3 and w not in GEN] for k,_,_,n in cums}

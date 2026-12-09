@@ -801,6 +801,19 @@ def fechas_rutas(co, new):
     if pedidas: log(f'📅 Fechas de rutas de {co.get("nombre") or co["id"]}: {nuevas} nuevas ({con} de {len(rs)} con fecha)'
                     + (f'; Wikiloc no responde ({mal["w"]} fallos)' if mal['w'] and not ok['w'] else '') + (f'; su blog no responde ({mal["b"]} fallos)' if mal['b'] and not ok['b'] else '') + '.')
 
+def quitar_rutas(new, fuera):
+    """9 dic 2026: quita rutas de new['r'] y corrige los números de ruta de los puntos (p[9]). Antes se quitaban sin corregirlos
+    y los puntos quedaban apuntando a la ruta de al lado: en Peña Vieja salía «Tiatordos desde Pendones» (Caleyando con Cienfuegos)."""
+    rs = new.get('r') or []
+    if not fuera: return
+    m, k = {}, 0
+    for i in range(len(rs)):
+        if i in fuera: continue
+        m[i] = k; k += 1
+    new['r'] = [r for i, r in enumerate(rs) if i not in fuera]
+    for p in new.get('p') or []:
+        if len(p) > 9 and p[9]: p[9] = [m[i] for i in p[9] if i in m] or None
+
 def enlazar_cumbres(co, new, lim=0.25):
     """9 nov 2026: cada cumbre del colaborador queda enlazada a TODAS sus rutas cuyo track pasa a menos de 250 m de ella,
     aunque él no las haya enlazado (p. ej. Monte Pindo: 3 rutas suben a su cima, A Moa, y solo 1 estaba enlazada)."""
@@ -1281,7 +1294,7 @@ def colaboradores():
                 st = r[8] if len(r) > 8 else None
                 while isinstance(st, (list, tuple)) and st and isinstance(st[0], (list, tuple)): st = st[0]
                 return st[0] if isinstance(st, (list, tuple)) and st else None
-            if new.get('r'): new['r'] = [r for r in new['r'] if not _sur(_la(r))]
+            if new.get('r'): quitar_rutas(new, {i for i, r in enumerate(new['r']) if _sur(_la(r))})
             q = np0 - len(new.get('p') or []) + nr0 - len(new.get('r') or [])
             if q: log(f'🧭 {co["id"]}: quitados {q} puntos/rutas al sur del Sistema Central.')
         except Exception as e: log(f'⚠ Límite sur de {co["id"]}: {e}')
@@ -1419,7 +1432,7 @@ def aplicar_correcciones(co, new, T=None, calla=False):
         elif isinstance(c.get('tr'), list) and len(c['tr']) > 1:
             g = _gx_de(c['tr']); r[8] = [q[:3] for q in g['ln']]
             r[3] = f"{g['km']:.1f}".replace('.', ',') + ' km'; r[4] = f"{g['up']} m" if g['up'] else r[4]
-    if fuera: new['r'] = [r for i, r in enumerate(rs) if i not in fuera]
+    if fuera: quitar_rutas(new, fuera)
     if n and not calla: log(f'✏️ {co.get("nombre") or co["id"]}: {n} rutas con corrección a mano' + (f' ({len(fuera)} ocultas)' if fuera else ''))
 
 def correcciones_entradas(co, new, fase):
