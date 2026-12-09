@@ -24,16 +24,30 @@ const EK="ldc-enlaces";
 const r5=v=>Math.round(v*1e5)/1e5;
 async function corto(t){const u=window.LDCFB&&LDCFB.user();if(!u||!navigator.onLine)return null;
   let mem={};try{mem=JSON.parse(localStorage.getItem(EK)||"{}")}catch(e){}
-  const huella=t.n+"|"+t.pts.length+"|"+t.pts[0][0]+"|"+t.pts[t.pts.length-1][1]+"|w"+(t.w||[]).length+"|u"+t.up;   // 15 nov: si cambia el desnivel, enlace nuevo   // 10 nov: con los puntos
+  const huella=t.n+"|"+t.pts.length+"|"+t.pts[0][0]+"|"+t.pts[t.pts.length-1][1]+"|w"+(t.w||[]).length+"|u"+t.up+"|f"+(t.w||[]).filter(w=>w&&w.fo).length+"|v2";   // 9 dic: con las fotos   // 15 nov: si cambia el desnivel, enlace nuevo   // 10 nov: con los puntos
   if(mem[t.id]&&mem[t.id].h===huella)return base()+"#c="+mem[t.id].c;
-  try{const a=await LDCFB.load(),fs=a.fs;
+  try{const a=await LDCFB.load(),fs=a.fs;const viejo=mem[t.id]&&mem[t.id].c;
     const st=Math.max(1,Math.ceil(t.pts.length/3000)),pts=t.pts.filter((_,i)=>i%st===0||i===t.pts.length-1).map(p=>p[2]!=null?[r5(p[0]),r5(p[1]),Math.round(p[2])]:[r5(p[0]),r5(p[1])]);
     const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";let c="";const rnd=crypto.getRandomValues(new Uint8Array(8));for(const b of rnd)c+=A[b%A.length];
+    // 9 dic 2026: si este track ya tenía enlace, se reaprovecha el mismo código (así los mapas ya incrustados en blogs se actualizan solos)
+    let reusa=false;if(viejo&&/^[A-Za-z0-9]{4,20}$/.test(viejo)){c=viejo;reusa=true}
     // 10 nov 2026: los puntos del track (nombre, sitio, altura, icono) van también en el enlace (w); si la nube no deja guardarlos, sin ellos
     const doc={uid:u.uid,n:String(t.n).slice(0,100),km:t.km||null,up:t.up!=null?t.up:null,t:Date.now(),d:JSON.stringify(pts)};
-    const W=(t.w||[]).filter(w=>w&&isFinite(w.lat)&&isFinite(w.lon)).slice(0,60).map(w=>[String(w.n||"").slice(0,60),r5(w.lat),r5(w.lon),w.a!=null?Math.round(w.a):null,w.ic||""]);
-    const pon=d=>Promise.race([fs.setDoc(fs.doc(a.db,"enlaces",c),d),new Promise((_,no)=>setTimeout(()=>no(new Error("tarda")),8000))]);
-    if(W.length){try{await pon(Object.assign({w:JSON.stringify(W)},doc))}catch(e){await pon(doc)}}else await pon(doc);
+    // 9 dic 2026: sin puntos repetidos (mismo nombre en el mismo sitio)
+    const vistos=new Set(),WS=(t.w||[]).filter(w=>{if(!w||!isFinite(w.lat)||!isFinite(w.lon))return false;const k=String(w.n||"")+"|"+r5(w.lat)+"|"+r5(w.lon);if(vistos.has(k))return false;vistos.add(k);return true}).slice(0,60);
+    const W=WS.map(w=>[String(w.n||"").slice(0,60),r5(w.lat),r5(w.lon),w.a!=null?Math.round(w.a):null,w.ic||""]);
+    const conT=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error("tarda")),ms))]);
+    // 9 dic 2026: las fotos de los puntos, cada una en su propio enlace público (enlaces/{código}f{n}), para que el mapa del blog las enseñe.
+    // Las fotos de Mis cosas son privadas (usuarios/{uid}/fotos): solo se copian las de este track al compartirlo. Si la nube no deja, va sin fotos.
+    let nf=0;const MPI=window.MISPUNTOS;
+    if(MPI&&MPI.fotoGet)for(let k=0;k<WS.length&&nf<20;k++){const w=WS[k];if(!w.fo||!w.id)continue;
+      try{const j=await MPI.fotoGet(w.id);if(!j||!/^data:image\//.test(j)||j.length>900000)continue;const fid=c+"f"+k;
+        await conT(fs.setDoc(fs.doc(a.db,"enlaces",fid),{uid:u.uid,tipo:"foto",n:String(w.n||"").slice(0,60),t:Date.now(),d:j}),15000);W[k][5]=fid;nf++}catch(e){console.warn("foto del enlace",e)}}
+    if(nf)toast("📷 "+nf+(nf>1?" fotos":" foto")+" en el enlace");
+    const pon=d=>conT(fs.setDoc(fs.doc(a.db,"enlaces",c),d),8000);
+    const pon2=async d=>{try{await pon(d)}catch(e){if(!reusa)throw e;   // si no deja reescribir el enlace viejo, uno nuevo (sin las fotos, que van con el código viejo)
+        reusa=false;c="";for(const b of crypto.getRandomValues(new Uint8Array(8)))c+=A[b%A.length];W.forEach(x=>x.length=5);await pon(d.w?Object.assign({},d,{w:JSON.stringify(W)}):d)}};
+    if(W.length){try{await pon2(Object.assign({w:JSON.stringify(W)},doc))}catch(e){await pon(doc)}}else await pon2(doc);
     mem[t.id]={c,h:huella};try{localStorage.setItem(EK,JSON.stringify(mem))}catch(e){}
     return base()+"#c="+c}catch(e){console.warn("enlace corto",e);return null}}
 async function abrirCorto(c){if(typeof toast==="function")toast("Abriendo lo que te han compartido…");
