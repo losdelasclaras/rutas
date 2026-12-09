@@ -39,7 +39,11 @@ footer{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--edge);al
 #fo img{max-width:100%;max-height:calc(100% - 40px);border-radius:10px;object-fit:contain;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 #fo b{margin-top:8px;font-size:14px;text-align:center}
 #fo small{position:absolute;top:8px;right:12px;font-size:20px;opacity:.85}
-.wp3{font-size:20px;line-height:20px;text-shadow:0 0 3px #fff,0 0 3px #fff;cursor:pointer}
+.leaflet-tooltip.wpl{padding:1px 6px;font-size:11.5px;font-weight:700;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.leaflet-tooltip.wpl:before{display:none}
+.wp3{display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.wp3 i{font-style:normal;font-size:20px;line-height:20px;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.wp3 span{margin-top:2px;background:rgba(255,255,255,.9);color:#1f2a24;font-size:11px;font-weight:700;padding:1px 6px;border-radius:8px;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 /* 9 dic 2026: pestañas «Mapa y perfil» y «Vuelo 3D» */
 #tabs{display:flex;border-bottom:1px solid var(--edge)}
 #tabs button{flex:1;border:0;background:none;padding:8px 6px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
@@ -94,6 +98,8 @@ async function cargar(){const h=decodeURIComponent(location.hash||"");
     const vis=new Set();w=w.filter(q=>{const k=q[0]+"|"+q[1]+"|"+q[2];if(vis.has(k))return false;vis.add(k);return true});
     const db=fs.getFirestore(app),FM={};
     const foto=fid=>FM[fid]||(FM[fid]=fs.getDoc(fs.doc(db,"enlaces",fid)).then(x=>x.exists()&&/^data:image\//.test(x.data().d||"")?x.data().d:null).catch(()=>null));
+    // enlaces hechos el 9 dic antes del arreglo: las fotos se subieron como {código}f{n} pero el enlace no las apunta; se buscan ahí
+    if(w.length&&w.length<=60&&v.t>=Date.UTC(2026,11,9)&&v.t<Date.UTC(2026,11,10)&&!w.some(q=>q[5])){const c=h.slice(3);await Promise.all(w.map((q,k)=>foto(c+"f"+k).then(j=>{if(j)q[5]=c+"f"+k})))}
     return{n:v.n||"Track",gpxn:v.n||"Track",trk:JSON.parse(v.d),w,foto,up:v.up,km:v.km,app:APP+h}}
   if(h.startsWith("#t3=")){const p=h.slice(4).split("!"),n=p[1]||"Track";
     return{n,gpxn:n,trk:dec(p[0],3),w:[],app:APP+location.hash}}
@@ -137,9 +143,11 @@ if(conAlt){let c=0;R.trk.forEach((p,i)=>{if(p[2]>R.trk[c][2])c=i});
     .bindTooltip((R.cima||"Punto más alto")+" · "+nf(R.trk[c][2])+" m").addTo(map)}
 const emo=q=>q[5]?"📷":/^\p{Extended_Pictographic}/u.test(q[4]||"")?q[4]:"📍";
 for(const q of R.w){const m=L.marker([q[1],q[2]],{icon:L.divIcon({className:"",html:'<div class="wp">'+emo(q)+'</div>',iconSize:[18,18],iconAnchor:[9,16]})})
-  .bindTooltip(xe(q[0])+(q[3]!=null?" · "+nf(q[3])+" m":"")).addTo(map);
+  .bindTooltip(xe(q[0])+(q[3]!=null?" · "+nf(q[3])+" m":""),{permanent:true,direction:"right",offset:[6,-8],className:"wpl"}).addTo(map);   /* 9 dic 2026: el nombre siempre a la vista */
+  if(q[5]&&R.foto)m.on("tooltipopen",e=>{const el=e.tooltip.getElement();if(el){el.style.pointerEvents="auto";el.style.cursor="pointer";el.onclick=()=>verFoto(q)}});
   /* 9 dic 2026: los puntos con foto la enseñan al tocarlos */
-  if(q[5]&&R.foto)m.on("click",()=>verFoto(q))}
+  if(q[5]&&R.foto)m.on("click",()=>verFoto(q));
+}
 /* 3 dic 2026: el track llena el mapa (zoom fraccionario) y se vuelve a encuadrar si cambia el tamaño del marco,
    p. ej. cuando el blog carga el iframe más tarde o lo hace más alto en el PC; deja de hacerlo en cuanto alguien mueve el mapa */
 let tocado=false;const encuadra=()=>{if(!tocado)map.fitBounds(line.getBounds(),{padding:[14,14]})};
@@ -210,9 +218,9 @@ async function abre3d(){if(M3){M3.resize();return}
   M3.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"top-right");
   M3.on("load",()=>{M3.__ok=1;$("l3").remove();pon(0)});   // ▶ funciona aunque aún se estén cargando trozos del mapa
   /* 9 dic 2026: los puntos del track también en 3D; los que tienen foto la enseñan al tocarlos y, en el vuelo, al pasar por ellos */
-  for(const q of R.w){const el=document.createElement("div");el.className="wp3";el.textContent=emo(q);el.title=q[0];
+  for(const q of R.w){const el=document.createElement("div");el.className="wp3";el.innerHTML="<i>"+emo(q)+"</i><span>"+xe(q[0])+"</span>";el.title=q[0];
     if(q[5]&&R.foto)el.addEventListener("click",e=>{e.stopPropagation();para();verFoto(q)});
-    new maplibregl.Marker({element:el,anchor:"bottom"}).setLngLat([q[2],q[1]]).addTo(M3)}
+    new maplibregl.Marker({element:el,anchor:"top",offset:[0,-20]}).setLngLat([q[2],q[1]]).addTo(M3)}
   M3.on("dragstart",e=>{if(e.originalEvent)para()});
   if(window.ResizeObserver)new ResizeObserver(()=>M3.resize()).observe($("m3"))}
 
