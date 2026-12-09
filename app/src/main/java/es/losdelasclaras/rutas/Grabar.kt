@@ -423,7 +423,8 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
         val t = i?.getStringExtra("t")
         if (i?.data?.host == "seguir" && t != null) try {
             val a = JSONArray(t); if (a.length() >= 2)
-            {   // si ya se sigue otro track, este queda pendiente: la pantalla pregunta si cambiarlo o añadirlo como secundario
+            {
+                Grab.prefs(this).edit().putLong("seguir_t", System.currentTimeMillis()).apply()   // 9 dic 2026: cuándo se pidió seguir (caduca a las 12 h)   // si ya se sigue otro track, este queda pendiente: la pantalla pregunta si cambiarlo o añadirlo como secundario
                 val nuevo = JSONObject().put("n", i.getStringExtra("n") ?: "Track").put("t", a).toString()
                 val p = Grab.prefs(this); val ya = try { JSONObject(p.getString("seguir", "") ?: "") } catch (e: Exception) { null }
                 val mismo = ya != null && ya.optString("n") == (i.getStringExtra("n") ?: "Track") && (ya.optJSONArray("t")?.length() ?: 0) == a.length()
@@ -673,6 +674,7 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
         @JavascriptInterface fun abrir(u: String) = runOnUiThread { if (u.startsWith("https://")) try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) } catch (e: Exception) {} }
         // seguir
         @JavascriptInterface fun seguir(): String = Grab.prefs(c).getString("seguir", "") ?: ""
+        @JavascriptInterface fun seguirT(): Long = Grab.prefs(c).getLong("seguir_t", 0L)
         @JavascriptInterface fun version(): String = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "?" } catch (e: Exception) { "?" }
         @JavascriptInterface fun dejarSeguir() { Grab.prefs(c).edit().remove("seguir").remove("seguir_nuevo").apply() }
         // dos tracks: principal («seguir»), secundario («seguir2») y el que acaba de llegar mientras ya se seguía otro («seguir_nuevo»)

@@ -20,6 +20,7 @@ html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font:18px/1.4 sy
 @keyframes lat{from{opacity:1}to{opacity:.3}}
 #seg{flex-direction:column;align-items:stretch;background:#f2ebfa;color:#3d1466;width:100%}
 #seg .s1{display:flex;align-items:center;gap:8px}
+#segX{margin-left:2px;padding:0 6px;border-left:1px solid rgba(0,0,0,.15);opacity:.85}
 #seg.sec{background:#fdecdc;color:#6b3300}
 body.segab #top{z-index:1100}
 .tr2{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(0,0,0,.08)}.tr2 .pt{width:12px;height:12px;border-radius:50%;flex:none}.tr2 button{border:0;border-radius:9px;padding:6px 9px;font:inherit;font-size:13px;font-weight:800;background:#fff;color:#3d1466}
@@ -97,7 +98,7 @@ body.segab #segMas{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px
 <div id="map"></div>
 <div id="top">
   <div id="rec" class="chip" onclick="datos()"><span class="tx" id="recTx">Toca ● para grabar</span><span class="ic" id="recIc">📊</span></div>
-  <div id="seg" class="chip" hidden><div class="s1" onclick="abreSeg()"><span class="tx" id="segTx"></span><span class="ic" id="segIc">▾</span></div><div id="segMas" hidden></div></div>
+  <div id="seg" class="chip" hidden><div class="s1" onclick="abreSeg()"><span class="tx" id="segTx"></span><span class="ic" id="segIc">▾</span><span class="ic" id="segX" onclick="event.stopPropagation();pideDejar()" aria-label="Dejar de seguir">✕</span></div><div id="segMas" hidden></div></div>
 </div>
 <button class="rd" id="casa" onclick="Nativo.volver()" aria-label="Volver a la app">🏠</button>
 <div id="lado">
@@ -255,7 +256,17 @@ function filaPend(){const on=pendOn(),hay=TR[ACT]&&tramosPend(TR[ACT].t);if(!hay
    ${on?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:8px;font-size:14px;font-weight:700">${PNOM.map((n,i)=>`<span style="display:flex;align-items:center;gap:6px"><i style="flex:none;width:22px;height:7px;border-radius:4px;background:${PCOL[i]}"></i>${n}</span>`).join("")}</div>`:""}</div>`}
 function ponPend(v){lsS("pendcol",v?null:"0");pintaPend();pintaSeg();toast(v?"🎨 Track con colores de pendiente":"Track en morado")}
 function pintaLineas(){const ll=r=>r?r.t.map(p=>[p[0],p[1]]):[];segL.setLatLngs(ll(TR[0]));segB.setLatLngs(ll(TR[0]));seg2L.setLatLngs(ll(TR[1]));seg2B.setLatLngs(ll(TR[1]));pintaPend()}
-function cargaSeguir(){const p0=TR[0];
+/* 9 dic 2026: el track que sigues ya no se queda para siempre. Si lo cargaste hace más de 12 h y no estás grabando,
+   al abrir la pantalla se quita solo (antes salía días después, aunque estuvieras a 50 km). */
+function caduca(){try{if(!Nativo.seguirT)return;if(!Nativo.seguir()&&!(Nativo.seguir2&&Nativo.seguir2()))return;
+  if(JSON.parse(Nativo.estado()).activo)return;if(Date.now()-(+Nativo.seguirT()||0)<12*3600e3)return;
+  const n=(rdJ(Nativo.seguir())||{}).n;Nativo.ponSeguir("p","");Nativo.ponSeguir("s","");TR=[null,null];SEGOPEN=false;document.body.classList.remove("segab");
+  setTimeout(()=>toast("Ya no sigues «"+(n||"el track")+"»: lo cargaste hace más de 12 h",4500),1200)}catch(e){}}
+/* 9 dic 2026: ✕ en la propia franja de arriba para dejar de seguir, sin tener que abrir ▾ (pregunta antes, por si se toca sin querer) */
+function pideDejar(){$("sh").innerHTML=`<h2>✕ Dejar de seguir</h2><p>¿Dejas de seguir <b>${esc(TR[0]?TR[0].n:"el track")}</b>${TR[1]?` y <b>${esc(TR[1].n)}</b>`:""}? Si estás grabando, la grabación sigue.</p>
+   <button class="b2 go" onclick="cierra();dejarTodo()">✕ Sí, dejar de seguir</button><button class="b2" onclick="cierra()">Cancelar</button>`;$("sheet").hidden=false}
+function dejarTodo(){Nativo.ponSeguir("p","");Nativo.ponSeguir("s","");TR=[null,null];SEGOPEN=false;document.body.classList.remove("segab");cargaSeguir();toast("Has dejado de seguir el track")}
+function cargaSeguir(){caduca();const p0=TR[0];
   TR[0]=mkR(rdJ(Nativo.seguir()),TR[0]);TR[1]=mkR(rdJ(Nativo.seguir2?Nativo.seguir2():""),TR[1]);
   if(!TR[0]&&TR[1]){TR[0]=TR[1];TR[1]=null}
   cruces();pintaLineas();
