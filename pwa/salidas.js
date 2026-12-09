@@ -95,6 +95,7 @@ async function carga(fuerza){if(!fuerza&&Date.now()-CARGADO<60000)return pinta()
     // Con una carga así no se calculan novedades (salían todas como «borradas» y luego otra vez como «nuevas»): se reintenta en 20 s.
     FRESCO=!(qc.metadata&&qc.metadata.fromCache)&&!(qs.metadata&&qs.metadata.fromCache)&&CLUBS.length>0;
     // 21 nov 2026: salidas que el robot copia cada noche de la web del club (no hacen trabajo doble); solo de clubes aprobados
+    CADM=esAdm();   // 9 dic 2026: con qué cuenta se cargó (ver pintaNov)
     WEBOK=false;try{const W=await (await fetch("salidas-web.json?v="+(window.LDC_VER||Date.now()),{cache:"no-store"})).json(),H=hoy();WEBOK=Array.isArray(W);
       for(const w of W){if(w.adm&&!esAdm())continue;const c=CLUBS.find(x=>x.id===w.club)||(w.adm?{id:"web-"+w.cn,n:w.cn,web:w.cw||"",prueba:true}:null);if(!c||!w.fecha||w.fecha.slice(0,10)<H||SALS.some(x=>x.id===w.k))continue;   // 22 nov: sin repetir si la pestaña se carga dos veces a la vez
         SALS.push(Object.assign({},w,{id:w.k,club:c.id,cn:c.n,cc:c.contacto||"",cw:c.web||"",cig:c.ig||"",cfb:c.fb||"",cbus:c.bus||"",prueba:c.prueba,web:1,
@@ -445,7 +446,7 @@ let VISTO=(()=>{try{return JSON.parse(localStorage.getItem(NK)||"null")}catch(e)
 /* 26 nov 2026: la foto ya no se sustituye entera, se JUNTA con la anterior. Antes, si un día la carga venía incompleta
    (p. ej. no llegaba salidas-web.json al despertar el móvil), esas salidas desaparecían de la foto y al día siguiente
    volvían a salir como «nuevas». Ahora solo se quitan de la foto las pasadas y las que ya se enseñaron como borradas. */
-let WEBOK=true,FRESCO=false,REINT=0,RTIM=0;   // FRESCO: solo tras una carga completa del servidor
+let WEBOK=true,FRESCO=false,REINT=0,RTIM=0,CADM=null;   // FRESCO: solo tras una carga completa del servidor
 const foto=(quita)=>{const h=hoy(),old=(VISTO&&VISTO.m)||{},m={};
   for(const id in old){const v=old[id];if(String(v.f||"").slice(0,10)>=h&&!(quita&&quita.has(id)))m[id]=v}
   SALS.forEach(s=>m[s.id]={t:s.t||0,ti:s.ti,cn:s.cn,f:s.fecha,w:s.web?1:0});
@@ -467,6 +468,10 @@ const cuando=t=>{if(!t)return"";const d=new Date(t),a=new Date(),hh=String(d.get
 const fCorta=f=>{const d=new Date(f);return isNaN(d)?"":DS[d.getDay()].slice(0,3)+" "+d.getDate()+" "+MS[d.getMonth()].slice(0,3)};
 function pintaNov(){const box=$("sal-nov");if(!box)return;
   if(!esAdm()){box.innerHTML="";globo(0);NOVS=[];return}
+  /* 9 dic 2026 (Jonathan: «sale como nueva, luego se borra y vuelve a salir como nueva»): si la carga se hizo antes de que la app
+     supiera que eres el administrador, las salidas de prueba que solo ves tú (p. ej. «Belén de Cumbres» de la FEMPA) no venían,
+     salían como «borradas» y se quitaban de la foto; en la carga siguiente, otra vez «nuevas». Ahora esa carga no cuenta y se repite ya. */
+  if(FRESCO&&CADM!==esAdm()){box.innerHTML="";FRESCO=false;if(!RTIM){RTIM=setTimeout(()=>{RTIM=0;carga(true)},500)}return}
   if(!FRESCO){box.innerHTML="";if(CARGADO&&!RTIM&&REINT<6){REINT++;RTIM=setTimeout(()=>{RTIM=0;carga(true)},20000)}return}   // carga a medias: ni se enseña ni se guarda nada
   REINT=0;
   if(!VISTO){guardaVisto();box.innerHTML="";globo(0);return}   // primera vez en este móvil: lo que ya hay no es novedad
