@@ -1719,7 +1719,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-b42f756a.json", "ln": "colab-ln-b319c6b0.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-58f27138.json", "ln": "colab-ln-b319c6b0.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -4999,6 +4999,10 @@ const base=()=>(typeof APPURL!=="undefined"?APPURL:location.origin+location.path
 /* enlace corto: el track se guarda en la nube (enlaces/{id}) y el enlace solo lleva el código: …/rutas/#c=Ab3kP9xq */
 const EK="ldc-enlaces";
 const r5=v=>Math.round(v*1e5)/1e5;
+/* 9 dic 2026: las fotos grandes (p. ej. las de la grabadora del móvil) se achican antes de ir al enlace; antes, las de más de ~900 KB se quedaban fuera */
+function achica(j,max=1100,q=.72){return new Promise(ok=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);let r=c.toDataURL("image/jpeg",q);
+  if(r.length>600000)r=c.toDataURL("image/jpeg",.55);ok(r)}catch(e){ok(null)}};im.onerror=()=>ok(null);im.src=j})}
 async function corto(t){const u=window.LDCFB&&LDCFB.user();if(!u||!navigator.onLine)return null;
   let mem={};try{mem=JSON.parse(localStorage.getItem(EK)||"{}")}catch(e){}
   const huella=t.n+"|"+t.pts.length+"|"+t.pts[0][0]+"|"+t.pts[t.pts.length-1][1]+"|w"+(t.w||[]).length+"|u"+t.up+"|f"+(t.w||[]).filter(w=>w&&w.fo).length+"|v3";   // 9 dic: con las fotos   // 15 nov: si cambia el desnivel, enlace nuevo   // 10 nov: con los puntos
@@ -5017,8 +5021,8 @@ async function corto(t){const u=window.LDCFB&&LDCFB.user();if(!u||!navigator.onL
     // Las fotos de Mis cosas son privadas (usuarios/{uid}/fotos): solo se copian las de este track al compartirlo. Si la nube no deja, va sin fotos.
     let nf=0;const MPI=window.MISPUNTOS;
     if(MPI&&MPI.fotoGet)for(let k=0;k<WS.length&&nf<20;k++){const w=WS[k];if(!w.fo||!w.id)continue;
-      try{const j=await MPI.fotoGet(w.id);if(!j||!/^data:image\//.test(j)||j.length>900000)continue;const fid=c+"f"+k;
-        await conT(fs.setDoc(fs.doc(a.db,"enlaces",fid),{uid:u.uid,tipo:"foto",n:String(w.n||"").slice(0,60),t:Date.now(),d:j}),15000);W[k][5]=fid;nf++}catch(e){console.warn("foto del enlace",e)}}
+      try{let j=await MPI.fotoGet(w.id);if(!j||!/^data:image\//.test(j))continue;if(j.length>350000)j=await achica(j);if(!j||j.length>900000)continue;const fid=c+"f"+k;
+        await conT(fs.setDoc(fs.doc(a.db,"enlaces",fid),{uid:u.uid,tipo:"foto",n:String(w.n||"").slice(0,60),t:Date.now(),d:j}),30000);W[k][5]=fid;nf++}catch(e){console.warn("foto del enlace",e)}}
     if(nf)toast("📷 "+nf+(nf>1?" fotos":" foto")+" en el enlace");
     const pon=d=>conT(fs.setDoc(fs.doc(a.db,"enlaces",c),d),8000);
     if(W.length){try{await pon(Object.assign({w:JSON.stringify(W)},doc))}catch(e){await pon(doc)}}else await pon(doc);
@@ -8858,5 +8862,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="09/12 13:22 · 797cde";window.LDC_BUILD="797cde4775";window.LDC_FUNC="22e90f188f";(function(){const B="797cde4775";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="09/12 13:40 · 588408";window.LDC_BUILD="58840825c2";window.LDC_FUNC="ceebcc91e2";(function(){const B="58840825c2";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 </body></html>
