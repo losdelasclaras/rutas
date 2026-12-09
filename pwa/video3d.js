@@ -10,7 +10,7 @@
    Para quitarlo: borrar 'video3d' de _mods en pwa/build_pwa.py (el botón no sale si VIDEO3D no existe). */
 (function(){
 const MPI=window.MISPUNTOS;if(!MPI)return;
-const W=720,H=1280,SC=0.75,WR=540,HR=960,T_VUELO=15,T_FIN=4,ZV=13.9,PV=55,ML="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl";
+const W=720,H=1280,SC=0.75,WR=540,HR=960,T_VUELO=15,T_FIN=5,T_INI=3,ZV=13.9,PV=58,ML="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl";
 const ok=()=>{try{return!!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream&&window.WebGL2RenderingContext&&document.createElement("canvas").getContext("webgl2"))}catch(e){return false}};
 let LIB=null;
 function cargaLib(){if(window.maplibregl)return Promise.resolve();if(LIB)return LIB;
@@ -100,13 +100,14 @@ async function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");
       ext:{type:"geojson",data:{type:"FeatureCollection",features:[{type:"Feature",properties:{c:"#2a7a3b"},geometry:{type:"Point",coordinates:[S[0][0],S[0][1]]}},{type:"Feature",properties:{c:"#111"},geometry:{type:"Point",coordinates:[S[S.length-1][0],S[S.length-1][1]]}}]}}},
      layers:[{id:"fondo",type:"raster",source:"fondo"},
       {id:"hs",type:"hillshade",source:"dem2",paint:{"hillshade-exaggeration":0.2,"hillshade-shadow-color":"#000"}},
-      {id:"todo",type:"line",source:"todo",paint:{"line-color":"#fff","line-width":3,"line-opacity":0.35}},
-      {id:"rutab",type:"line",source:"ruta",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#fff","line-width":11}},
+      {id:"todo",type:"line",source:"todo",layout:{"line-cap":"round"},paint:{"line-color":"#fff","line-width":3.5,"line-opacity":0.6,"line-dasharray":[1.5,2]}},
+      {id:"rutag",type:"line",source:"ruta",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#ff4fc0","line-width":30,"line-blur":16,"line-opacity":0.6}},
+      {id:"rutab",type:"line",source:"ruta",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#fff","line-width":10,"line-opacity":0.9}},
       {id:"ruta",type:"line",source:"ruta",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#ff1aa8","line-width":7}},
       {id:"ext",type:"circle",source:"ext",paint:{"circle-radius":10,"circle-color":["get","c"],"circle-stroke-color":"#fff","circle-stroke-width":4}},
       {id:"yo",type:"circle",source:"yo",paint:{"circle-radius":11,"circle-color":"#ff1aa8","circle-stroke-color":"#fff","circle-stroke-width":4}}],
-     terrain:{source:"dem",exaggeration:1.25},sky:{"sky-color":"#8ec5f0","horizon-color":"#dbe9f4","fog-color":"#dbe9f4","sky-horizon-blend":0.6,"horizon-fog-blend":0.6,"fog-ground-blend":0.4}},
-    center:[S[0][0],S[0][1]],zoom:14,pitch:PV});
+     terrain:{source:"dem",exaggeration:1.25},sky:{"sky-color":"#6fa8dc","horizon-color":"#e3eef7","fog-color":"#e3eef7","sky-horizon-blend":0.7,"horizon-fog-blend":0.8,"fog-ground-blend":0.6,"atmosphere-blend":0.8}},
+    center:[S[0][0],S[0][1]],zoom:14,pitch:PV,maxPitch:75});
   CUR={map};
   const listo=()=>new Promise(r=>{let h=false;const f=()=>{if(!h){h=true;r()}};map.once("idle",f);map.triggerRepaint();setTimeout(f,7000)});
   try{await new Promise((ok,no)=>{map.once("load",ok);map.once("error",e=>{if(e&&e.error&&/WebGL/i.test(String(e.error.message||"")))no(e.error)});setTimeout(ok,15000)})}catch(e){mensaje("Este móvil no puede dibujar el 3D.");return}
@@ -124,47 +125,70 @@ async function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");
   for(const m of PAR)m.u=uDe(m.d);
   const SP=PAR.reduce((a,m)=>a+m.dur,0),TF=T_VUELO+SP;   // TF: final del vuelo (con paradas)
   const at=s=>{let pre=0;for(const m of PAR){const t0=m.u*T_VUELO+pre;if(s<t0)return{u:(s-pre)/T_VUELO};if(s<t0+m.dur)return{u:m.u,p:m,tp:s-t0};pre+=m.dur}return{u:Math.min(1,(s-pre)/T_VUELO)}};
-  const finCam=()=>map.cameraForBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:{top:170*SC,bottom:560*SC,left:70*SC,right:70*SC}});
+  const finCam=()=>map.cameraForBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:{top:200*SC,bottom:580*SC,left:150*SC,right:150*SC}});
+  /* 9 dic 2026 (Jonathan, «como Strava»): ENTRADA de cine (3 s): empieza alto viendo toda la ruta y baja en picado hasta la salida;
+     FINAL: se aleja a la ruta entera y gira despacio a su alrededor mientras salen el título y los datos (que cuentan hacia arriba).
+     Bruma a lo lejos, línea con brillo y lo que falta en discontinuo, punto con pulso y datos en un solo panel. */
+  const iniCam=()=>map.cameraForBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:{top:220*SC,bottom:380*SC,left:90*SC,right:90*SC},bearing:RS[0]});
   // primero se pasa por el recorrido para que se descarguen los mapas (si no, el vídeo saldría con huecos)
   for(let k=0;k<=18&&!PARA;k++){const c=cam(k/18);map.jumpTo({center:[c.q.x,c.q.y],zoom:ZV,pitch:PV,bearing:c.br});await listo();mensaje(`🎬 Cargando el mapa de la zona… ${Math.round(k/18*100)} %<small>Deja la pantalla encendida y no salgas de la app.</small>`)}
-  if(PARA)return;{const c=finCam();map.jumpTo({center:c.center,zoom:c.zoom,pitch:35,bearing:0});await listo()}
+  if(PARA)return;{const c=finCam();for(const b of[0,8,16]){map.jumpTo({center:c.center,zoom:c.zoom,pitch:45,bearing:b});await listo();if(PARA)return}}
+  let INI=null;{const c=iniCam();INI={center:c.center,zoom:Math.min(c.zoom,ZV-0.5),bearing:RS[0]};map.jumpTo({center:INI.center,zoom:INI.zoom,pitch:30,bearing:INI.bearing});await listo()}
   BR=null;if(PARA)return;
   /* 7 dic 2026 (13:00): el vídeo se monta FOTOGRAMA A FOTOGRAMA (WebCodecs + mp4-muxer) en un MP4 normal, con su duración.
      Antes se grababa en directo (MediaRecorder): el MP4 salía «troceado» y WhatsApp o Instagram solo cogían los primeros 5 s.
      Si el móvil no tiene WebCodecs con H.264, se graba en directo como antes (último recurso). */
-  const cv=document.getElementById("v3c"),cx=cv.getContext("2d"),mc=map.getCanvas(),FPS=25,TT=TF+T_FIN,NF=Math.round(TT*FPS);
+  const cv=document.getElementById("v3c"),cx=cv.getContext("2d"),mc=map.getCanvas(),FPS=25,TT=T_INI+TF+T_FIN,NF=Math.round(TT*FPS);
   let ultD=-1,finC=null;
   /* 7 dic 2026 (21:30, Dani): el punto rosa iba a saltos (se movía cada L/400 y el mapa lo recoloca cuando puede). Ahora se pinta
      encima en cada fotograma, justo donde va la cámara; el del mapa solo se ve en el final. La línea avanza a trozos más cortos. */
   try{map.setLayoutProperty("yo","visibility","none")}catch(e){}
-  const escena=s=>{if(s<TF){const v=at(s),c=cam(v.u);c.p=v.p;c.tp=v.tp;map.jumpTo({center:[c.q.x,c.q.y],zoom:ZV,pitch:PV,bearing:c.br});
+  const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+  const escena=s0=>{if(s0<T_INI){const u=ease(Math.min(1,s0/T_INI)),c0=cam(0),a=INI;
+      if(ultD!==-2){ultD=-2;map.getSource("ruta").setData({type:"Feature",geometry:{type:"LineString",coordinates:[]}})}
+      const lng0=a.center.lng!=null?a.center.lng:a.center[0],lat0=a.center.lat!=null?a.center.lat:a.center[1];
+      map.jumpTo({center:[lng0+(c0.q.x-lng0)*u,lat0+(c0.q.y-lat0)*u],zoom:a.zoom+(ZV-a.zoom)*u,pitch:30+(PV-30)*u,bearing:a.bearing+ang(c0.br-a.bearing)*u});
+      return{intro:1,u:s0/T_INI}}
+    const s=s0-T_INI;if(ultD===-2)ultD=-1;
+    if(s<TF){const v=at(s),c=cam(v.u);c.p=v.p;c.tp=v.tp;map.jumpTo({center:[c.q.x,c.q.y],zoom:ZV,pitch:PV,bearing:c.br});
       if(Math.abs(c.d-ultD)>L/1500||ultD<0){ultD=c.d;const co=[];for(let i=0;i<=c.q.i;i++)co.push([S[i][0],S[i][1]]);co.push([c.q.x,c.q.y]);
         map.getSource("ruta").setData({type:"Feature",geometry:{type:"LineString",coordinates:co}})}
       return c}
     if(!finC){finC=finCam();try{map.setLayoutProperty("yo","visibility","visible")}catch(e){}map.getSource("ruta").setData({type:"Feature",geometry:{type:"LineString",coordinates:S.map(q=>[q[0],q[1]])}});map.getSource("yo").setData({type:"Point",coordinates:[S[S.length-1][0],S[S.length-1][1]]})}
-    const u=Math.min(1,(s-TF)/1.8),e=1-Math.pow(1-u,3),q=enD(L);
-    map.jumpTo({center:[q.x+(finC.center.lng-q.x)*e,q.y+(finC.center.lat-q.y)*e],zoom:ZV+(finC.zoom-ZV)*e,pitch:PV-27*e,bearing:(BR||0)*(1-e)});return null};
+    const u=Math.min(1,(s-TF)/1.8),e=1-Math.pow(1-u,3),q=enD(L),b0=BR||0,b1=ang(b0)<0?-0:0,gir=Math.max(0,s-TF-1.2)*4;   // luego gira despacio (~4°/s)
+    map.jumpTo({center:[q.x+(finC.center.lng-q.x)*e,q.y+(finC.center.lat-q.y)*e],zoom:ZV+(finC.zoom-ZV)*e,pitch:PV-(PV-45)*e,bearing:b0+ang(b1-b0)*e+gir});return null};
   /* 7 dic 2026 (21:00, idea de Cienfuegos): perfil de la ruta abajo, que se va rellenando según avanza el vídeo */
   const PF=(()=>{if(!conAlt||S.length<3)return null;const n=S.length,z=S.map((q,i)=>{let a=0,k=0;for(let j=Math.max(0,i-3);j<=Math.min(n-1,i+3);j++){a+=S[j][2];k++}return a/k});
     let lo=Math.min(...z),hi=Math.max(...z);if(hi-lo<30){const m=(hi+lo)/2;lo=m-15;hi=m+15}
     const X0=44,X1=W-44,Y0=H-282,Y1=H-176,xs=S.map(q=>X0+(X1-X0)*q[3]/L),ys=z.map(v=>Y1-(Y1-Y0)*(v-lo)/(hi-lo));
     const ln=new Path2D();xs.forEach((x,i)=>i?ln.lineTo(x,ys[i]):ln.moveTo(x,ys[i]));const ar=new Path2D(ln);ar.lineTo(X1,Y1);ar.lineTo(X0,Y1);ar.closePath();
     return{X0,X1,Y0,Y1,xs,ys,ln,ar}})();
-  const perfil=d=>{const P=PF;if(!P)return;caja(cx,30,H-300,W-60,138,20,"rgba(0,0,0,.5)");
+  const perfil=d=>{const P=PF;if(!P)return;
     cx.fillStyle="rgba(255,255,255,.16)";cx.fill(P.ar);cx.strokeStyle="rgba(255,255,255,.6)";cx.lineWidth=3;cx.lineJoin="round";cx.stroke(P.ln);
     const xp=P.X0+(P.X1-P.X0)*Math.max(0,Math.min(1,d/L));cx.save();cx.beginPath();cx.rect(0,0,xp,H);cx.clip();
     cx.fillStyle="rgba(216,27,140,.55)";cx.fill(P.ar);cx.strokeStyle="#ff4fb3";cx.lineWidth=4;cx.stroke(P.ln);cx.restore();
     let i=1;while(i<P.xs.length-1&&P.xs[i]<xp)i++;const x0=P.xs[i-1],x1=P.xs[i],u=x1>x0?(xp-x0)/(x1-x0):0,yp=P.ys[i-1]+(P.ys[i]-P.ys[i-1])*Math.max(0,Math.min(1,u));
     cx.strokeStyle="rgba(255,255,255,.7)";cx.lineWidth=2;cx.beginPath();cx.moveTo(xp,P.Y0-6);cx.lineTo(xp,P.Y1);cx.stroke();
     cx.beginPath();cx.arc(xp,yp,10,0,7);cx.fillStyle="#fff";cx.fill();cx.beginPath();cx.arc(xp,yp,6,0,7);cx.fillStyle="#d81b8c";cx.fill()};
-  const dibuja=(s,c)=>{cx.setTransform(1,0,0,1,0,0);cx.drawImage(mc,0,0,WR,HR);cx.setTransform(SC,0,0,SC,0,0);
-    if(c){// salida, llegada, cumbres y puntos cerca de donde vas
+  const dibuja=(s0,c)=>{const s=s0-T_INI;cx.setTransform(1,0,0,1,0,0);cx.drawImage(mc,0,0,WR,HR);cx.setTransform(SC,0,0,SC,0,0);
+    {const g=cx.createLinearGradient(0,0,0,H*.38);g.addColorStop(0,"rgba(226,236,246,.55)");g.addColorStop(.55,"rgba(226,236,246,.18)");g.addColorStop(1,"rgba(226,236,246,0)");cx.fillStyle=g;cx.fillRect(0,0,W,H*.38)}   // bruma a lo lejos
+    if(c&&c.intro){const a=Math.min(1,c.u/0.15,(1-c.u)/0.25);cx.globalAlpha=Math.max(0,a);
+      const g=cx.createLinearGradient(0,H*.55,0,H);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.6)");cx.fillStyle=g;cx.fillRect(0,H*.55,W,H*.45);
+      cx.fillStyle="#fff";cx.textAlign="left";cx.textBaseline="alphabetic";cx.font="800 50px system-ui";cx.shadowColor="rgba(0,0,0,.5)";cx.shadowBlur=12;
+      const pal=nombre.split(/\s+/);let ln="";const lns=[];for(const w of pal){const p2=ln?ln+" "+w:w;if(cx.measureText(p2).width>W-80&&ln){lns.push(ln);ln=w}else ln=p2}lns.push(ln);
+      lns.slice(-2).forEach((l,i,ar)=>cx.fillText(l,40,H-190-(ar.length-1-i)*58));cx.font="600 30px system-ui";cx.fillText(fecha,40,H-140);cx.shadowBlur=0;cx.globalAlpha=1}
+    else if(c){// salida, llegada, cumbres y puntos cerca de donde vas
       const mk=[{t:"Salida",lon:S[0][0],lat:S[0][1],d:0,bg:"#2a7a3b"},...MARC,{t:"Llegada",lon:S[S.length-1][0],lat:S[S.length-1][1],d:L,bg:"#111"}];
-      for(const m of mk){if(m.d<c.d-250||m.d>c.d+1200)continue;try{const p0=map.project([m.lon,m.lat]),pt={x:p0.x/SC,y:p0.y/SC};if(pt.x>-50&&pt.x<W+50&&pt.y>120&&pt.y<H-(PF?320:200))etiqueta(cx,m.t,pt.x,pt.y,m.bg)}catch(e){}}
-      try{const p0=map.project([c.q.x,c.q.y]),x=p0.x/SC,y=p0.y/SC;cx.beginPath();cx.arc(x,y,15/SC,0,7);cx.fillStyle="#fff";cx.fill();cx.beginPath();cx.arc(x,y,11/SC,0,7);cx.fillStyle="#ff1aa8";cx.fill()}catch(e){}
-      const bx=[[fmtKm(c.d*KM/L),"km"],[c.q.z!=null?nf(c.q.z):"–","altura (m)"],[conAlt?"+"+nf(c.q.up):"–","subida (m)"]];
-      bx.forEach((b,i)=>{const w=(W-60-28)/3,x=30+i*(w+14);caja(cx,x,H-150,w,106,20,"rgba(0,0,0,.62)");cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="alphabetic";
-        cx.font="800 44px system-ui";cx.fillText(b[0],x+w/2,H-150+56);cx.font="500 22px system-ui";cx.globalAlpha=.85;cx.fillText(b[1],x+w/2,H-150+90);cx.globalAlpha=1});
+      for(const m of mk){if(m.d<c.d-250||m.d>c.d+1200)continue;try{const p0=map.project([m.lon,m.lat]),pt={x:p0.x/SC,y:p0.y/SC};if(pt.x>-50&&pt.x<W+50&&pt.y>120&&pt.y<H-(PF?330:190))etiqueta(cx,m.t,pt.x,pt.y,m.bg)}catch(e){}}
+      try{const p0=map.project([c.q.x,c.q.y]),x=p0.x/SC,y=p0.y/SC,ph=(s*1.6)%1;   // punto con pulso
+        cx.beginPath();cx.arc(x,y,(15+22*ph)/SC,0,7);cx.strokeStyle=`rgba(255,79,192,${(1-ph)*.85})`;cx.lineWidth=5;cx.stroke();
+        cx.beginPath();cx.arc(x,y,15/SC,0,7);cx.fillStyle="#fff";cx.fill();cx.beginPath();cx.arc(x,y,11/SC,0,7);cx.fillStyle="#ff1aa8";cx.fill()}catch(e){}
+      // un solo panel abajo: perfil arriba y los tres datos debajo, separados por rayitas
+      const py=PF?H-312:H-170;caja(cx,30,py,W-60,H-36-py,26,"rgba(12,16,14,.55)");
+      const bx=[[fmtKm(c.d*KM/L),"km"],[c.q.z!=null?nf(c.q.z):"–","altura (m)"],[conAlt?"+"+nf(c.q.up):"–","subida (m)"]],w3=(W-60)/3;
+      bx.forEach((b,i)=>{const x=30+i*w3;cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="alphabetic";
+        cx.font="800 46px system-ui";cx.fillText(b[0],x+w3/2,H-82);cx.font="600 20px system-ui";cx.globalAlpha=.75;cx.fillText(b[1].toUpperCase(),x+w3/2,H-52);cx.globalAlpha=1;
+        if(i){cx.fillStyle="rgba(255,255,255,.25)";cx.fillRect(x,H-130,2,82)}});
       cx.textAlign="left";perfil(c.d);
       const im=c.p&&c.p.w&&FOTO[c.p.w.id];
       if(im){const a=Math.min(1,c.tp/0.3,(c.p.dur-c.tp)/0.3);cx.globalAlpha=Math.max(0,a);cx.fillStyle="rgba(0,0,0,.35)";cx.fillRect(0,0,W,H);
@@ -176,7 +200,8 @@ async function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");
       cx.globalAlpha=Math.min(1,(s-TF)/0.8);cx.fillStyle="#fff";cx.textAlign="left";cx.textBaseline="alphabetic";
       cx.font="800 54px system-ui";const y=H-330,pal=nombre.split(/\s+/);let ln="";const lns=[];for(const w of pal){const p2=ln?ln+" "+w:w;if(cx.measureText(p2).width>W-80&&ln){lns.push(ln);ln=w}else ln=p2}lns.push(ln);
       lns.slice(-2).forEach((l,i,a)=>cx.fillText(l,40,y-(a.length-1-i)*62));
-      cx.font="600 34px system-ui";cx.fillText(`${fmtKm(KM).replace(/,0$/,"")} km${UPT!=null?" · +"+nf(UPT)+" m":""}${mx!=null?" · "+nf(mx)+" m máx.":""}`,40,y+60);
+      {const k=ease(Math.max(0,Math.min(1,(s-TF-0.5)/1.5)));cx.font="600 34px system-ui";
+        cx.fillText(`${fmtKm(KM*k).replace(/,0$/,"")} km${UPT!=null?" · +"+nf(UPT*k)+" m":""}${mx!=null?" · "+nf(mx)+" m máx.":""}`,40,y+60)}
       cx.font="500 26px system-ui";cx.globalAlpha*=.9;cx.fillText(fecha,40,y+108);cx.fillText("Grabado con Andariega · rutas de montaña",40,y+150);cx.globalAlpha=1}
     caja(cx,W-214,34,184,52,14,"#c3262e");cx.fillStyle="#fff";cx.font="800 26px system-ui";cx.textBaseline="middle";cx.textAlign="left";cx.fillText("⛰ Andariega",W-200,61);
     cx.font="500 15px system-ui";cx.globalAlpha=.75;cx.textBaseline="alphabetic";cx.fillText(enEsp?"Relieve: AWS Terrain Tiles · Ortofoto PNOA © IGN":"Relieve: AWS Terrain Tiles · © OpenTopoMap",12,H-12);cx.globalAlpha=1};
