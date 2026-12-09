@@ -116,9 +116,12 @@ async function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");
      dirección de la ruta en un tramo largo (de 1,2 km atrás a 1,8 km adelante: las curvas y zetas no cuentan), promediada
      unos ±2,3 s de vídeo (dos pasadas) y como mucho 8°/s. Así solo gira cuando la dirección general cambia de verdad. */
   const NB=400,ub=k=>{const u=k/NB;return u*u*(3-2*u)},RB=[];
-  for(let k=0;k<=NB;k++){const d=L*(0.01+0.98*ub(k)),a=enD(Math.min(L,d+1800)),b=enD(Math.max(0,d-1200));let r=rumbo([b.x,b.y],[a.x,a.y]);if(k)r=RB[k-1]+ang(r-RB[k-1]);RB.push(r)}
+  for(let k=0;k<=NB;k++){const d=L*(0.01+0.98*ub(k)),a=enD(Math.min(L,d+700)),b=enD(Math.max(0,d-300));let r=rumbo([b.x,b.y],[a.x,a.y]);if(k)r=RB[k-1]+ang(r-RB[k-1]);RB.push(r)}
   const media=(A,w)=>A.map((_,i)=>{let s=0,n=0;for(let j=Math.max(0,i-w);j<=Math.min(A.length-1,i+w);j++){s+=A[j];n++}return s/n});
-  let RS=media(media(RB,60),60);const MX=8*(T_VUELO/NB);for(let k=1;k<RS.length;k++){const dd=RS[k]-RS[k-1];if(Math.abs(dd)>MX)RS[k]=RS[k-1]+Math.sign(dd)*MX}
+  /* 9 dic 2026 (Jonathan: «baja al sur y vuelve al norte y no gira»): con 8°/s y una ventana de 3 km, en 15 s de vuelo la cámara no
+     llegaba a dar la vuelta (~90° de 180°). Ahora mira de 300 m atrás a 700 m adelante (las zetas siguen sin contar), promedia ±1,1 s
+     y gira como mucho 25°/s: una media vuelta tarda unos 7 s, suave pero completa. */
+  let RS=media(media(RB,30),30);const MX=25*(T_VUELO/NB);for(let k=1;k<RS.length;k++){const dd=RS[k]-RS[k-1];if(Math.abs(dd)>MX)RS[k]=RS[k-1]+Math.sign(dd)*MX}
   let BR=null;const cam=u=>{const e=u*u*(3-2*u),d=L*(0.01+0.98*e),q=enD(d),x=Math.max(0,Math.min(NB,u*NB)),i=Math.min(NB-1,Math.floor(x)),br=RS[i]+(RS[i+1]-RS[i])*(x-i);
     BR=br;return{q,d,br}};
   const uDe=d=>{const x=Math.max(0,Math.min(1,(d/L-0.01)/0.98));let a=0,b=1;for(let k=0;k<30;k++){const m=(a+b)/2;if(m*m*(3-2*m)<x)a=m;else b=m}return(a+b)/2};
