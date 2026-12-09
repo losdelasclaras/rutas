@@ -1719,7 +1719,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-e04fb002.json", "ln": "colab-ln-0ff0d9c2.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-747a06d0.json", "ln": "colab-ln-0ff0d9c2.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -4178,6 +4178,7 @@ async function carga(fuerza){if(!fuerza&&Date.now()-CARGADO<60000)return pinta()
     // Con una carga así no se calculan novedades (salían todas como «borradas» y luego otra vez como «nuevas»): se reintenta en 20 s.
     FRESCO=!(qc.metadata&&qc.metadata.fromCache)&&!(qs.metadata&&qs.metadata.fromCache)&&CLUBS.length>0;
     // 21 nov 2026: salidas que el robot copia cada noche de la web del club (no hacen trabajo doble); solo de clubes aprobados
+    CADM=esAdm();   // 9 dic 2026: con qué cuenta se cargó (ver pintaNov)
     WEBOK=false;try{const W=await (await fetch("salidas-web.json?v="+(window.LDC_VER||Date.now()),{cache:"no-store"})).json(),H=hoy();WEBOK=Array.isArray(W);
       for(const w of W){if(w.adm&&!esAdm())continue;const c=CLUBS.find(x=>x.id===w.club)||(w.adm?{id:"web-"+w.cn,n:w.cn,web:w.cw||"",prueba:true}:null);if(!c||!w.fecha||w.fecha.slice(0,10)<H||SALS.some(x=>x.id===w.k))continue;   // 22 nov: sin repetir si la pestaña se carga dos veces a la vez
         SALS.push(Object.assign({},w,{id:w.k,club:c.id,cn:c.n,cc:c.contacto||"",cw:c.web||"",cig:c.ig||"",cfb:c.fb||"",cbus:c.bus||"",prueba:c.prueba,web:1,
@@ -4528,7 +4529,7 @@ let VISTO=(()=>{try{return JSON.parse(localStorage.getItem(NK)||"null")}catch(e)
 /* 26 nov 2026: la foto ya no se sustituye entera, se JUNTA con la anterior. Antes, si un día la carga venía incompleta
    (p. ej. no llegaba salidas-web.json al despertar el móvil), esas salidas desaparecían de la foto y al día siguiente
    volvían a salir como «nuevas». Ahora solo se quitan de la foto las pasadas y las que ya se enseñaron como borradas. */
-let WEBOK=true,FRESCO=false,REINT=0,RTIM=0;   // FRESCO: solo tras una carga completa del servidor
+let WEBOK=true,FRESCO=false,REINT=0,RTIM=0,CADM=null;   // FRESCO: solo tras una carga completa del servidor
 const foto=(quita)=>{const h=hoy(),old=(VISTO&&VISTO.m)||{},m={};
   for(const id in old){const v=old[id];if(String(v.f||"").slice(0,10)>=h&&!(quita&&quita.has(id)))m[id]=v}
   SALS.forEach(s=>m[s.id]={t:s.t||0,ti:s.ti,cn:s.cn,f:s.fecha,w:s.web?1:0});
@@ -4550,6 +4551,10 @@ const cuando=t=>{if(!t)return"";const d=new Date(t),a=new Date(),hh=String(d.get
 const fCorta=f=>{const d=new Date(f);return isNaN(d)?"":DS[d.getDay()].slice(0,3)+" "+d.getDate()+" "+MS[d.getMonth()].slice(0,3)};
 function pintaNov(){const box=$("sal-nov");if(!box)return;
   if(!esAdm()){box.innerHTML="";globo(0);NOVS=[];return}
+  /* 9 dic 2026 (Jonathan: «sale como nueva, luego se borra y vuelve a salir como nueva»): si la carga se hizo antes de que la app
+     supiera que eres el administrador, las salidas de prueba que solo ves tú (p. ej. «Belén de Cumbres» de la FEMPA) no venían,
+     salían como «borradas» y se quitaban de la foto; en la carga siguiente, otra vez «nuevas». Ahora esa carga no cuenta y se repite ya. */
+  if(FRESCO&&CADM!==esAdm()){box.innerHTML="";FRESCO=false;if(!RTIM){RTIM=setTimeout(()=>{RTIM=0;carga(true)},500)}return}
   if(!FRESCO){box.innerHTML="";if(CARGADO&&!RTIM&&REINT<6){REINT++;RTIM=setTimeout(()=>{RTIM=0;carga(true)},20000)}return}   // carga a medias: ni se enseña ni se guarda nada
   REINT=0;
   if(!VISTO){guardaVisto();box.innerHTML="";globo(0);return}   // primera vez en este móvil: lo que ya hay no es novedad
@@ -8886,5 +8891,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="09/12 18:16 · 490b50";window.LDC_BUILD="490b50c4ff";window.LDC_FUNC="a512afa6db";(function(){const B="490b50c4ff";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="09/12 18:51 · d98756";window.LDC_BUILD="d987567fc7";window.LDC_FUNC="a371f54871";(function(){const B="d987567fc7";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 </body></html>
