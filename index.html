@@ -1435,7 +1435,7 @@ function toGPX(L0,TS,NM){const LL=L0||MP;return `<?xml version="1.0" encoding="U
   LL.map(p=>`<wpt lat="${p.lat}" lon="${p.lon}"><name>${xe(p.n)}</name>${p.nota?`<desc>${xe(p.nota)}</desc>`:""}<type>${xe(ICO(p.ic)[2])}</type>${p.f?`<time>${p.f}</time>`:""}</wpt>`).join("\n")+(TS||[]).map(t=>{const q=ptsOf(t)||[];return q.length?`\n<trk><name>${xe(t.n)}</name><trkseg>${q.map((x,i)=>`<trkpt lat="${x[0]}" lon="${x[1]}">${x[2]!=null?`<ele>${x[2]}</ele>`:""}${hora(t,i)}</trkpt>`).join("")}</trkseg></trk>`:""}).join("")+`\n</gpx>\n`}
 function toKML(){return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Mis puntos · Los de las Claras</name>\n`+
   MP.map(p=>`<Placemark><name>${xe(p.n)}</name><description>${xe((ICO(p.ic)[2])+(p.nota?" – "+p.nota:""))}</description><Point><coordinates>${p.lon},${p.lat},0</coordinates></Point></Placemark>`).join("\n")+`\n</Document></kml>\n`}
-function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();if(/\.(gpx|kml)$/i.test(name))toast("Descargado «"+name+"» en la carpeta Descargas del móvil");setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000)}
+function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();if(/\.(gpx|kml)$/i.test(name)&&!(window.GPX_CARPETA&&GPX_CARPETA()))toast("Descargado «"+name+"» en la carpeta Descargas del móvil");setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000)}
 function dist(a,b){const R=6371000,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 // 4 dic 2026: antes se dejaba un punto cada 15 m y, al ampliar, el track importado (de Wikiloc, por ejemplo) se veía a tramos rectos
 // comparado con OruxMaps o el IGN. Ahora Douglas-Peucker a 1,5 m: solo se quitan los puntos que sobran en las rectas; las curvas quedan todas (máx. ~12.000 puntos)
@@ -1657,7 +1657,7 @@ sheet.addEventListener("click",async e=>{const d=sheet._fsh,b=e.target.closest("
     try{const f=new File([txt],nm,{type:"application/gpx+xml"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:d.n,text});return}}catch(er){if(er&&er.name==="AbortError")return}
     // Android no deja mandar archivos .gpx: se manda un enlace que descarga el GPX al abrirlo (sirve para Wikiloc, OruxMaps…)
     if(d.gpx&&navigator.share){try{await navigator.share({title:d.n+" (GPX)",text:`🗂 GPX de «${d.n}»: toca el enlace para descargarlo`,url:d.gpx});return}catch(er){if(er&&er.name==="AbortError")return}}
-    dl(nm,txt,"application/gpx+xml");setTimeout(()=>toast("El móvil no deja enviar archivos GPX directamente: se ha guardado en Descargas. En WhatsApp: 📎 › Documento › Descargas"),2500)}});
+    dl(nm,txt,"application/gpx+xml");setTimeout(()=>toast("El móvil no deja enviar archivos GPX directamente: se ha guardado en "+(window.GPX_CARPETA&&GPX_CARPETA()?"Descargas › Andariega":"Descargas")+". En WhatsApp: 📎 › Documento › "+(window.GPX_CARPETA&&GPX_CARPETA()?"Descargas › Andariega":"Descargas")),2500)}});
 // abrir una carpeta que te han compartido
 let TMPC=null;
 function verCompartidos(o){if(o.ps&&!Array.isArray(o.ps)){o={n:o.n,ps:o.ps.ps||[],ts:o.ps.ts||[]}}
@@ -1719,7 +1719,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-1bac51ca.json", "ln": "colab-ln-b319c6b0.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-0d1d6dd1.json", "ln": "colab-ln-b319c6b0.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -4405,7 +4405,7 @@ async function bajaDoc(s,d,que){toast(`Bajando la ${que}…`,20000);
     descarga(new Blob([u8],{type:d.ty||"application/pdf"}),d.nm||(que==="MIDE"?"mide.pdf":"hoja-de-ruta.pdf"))}
   catch(er){toast(er&&er.message==="falta"?`La ${que} no se subió entera: el club tiene que volver a subirla`:`No se ha podido bajar la ${que}. Mira la cobertura`,6000)}}
 function descarga(blob,nm){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},8000);setTimeout(()=>toast("Guardado en Descargas: "+nm,5000),900)}
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},8000);setTimeout(()=>toast("Guardado en "+(/\.(gpx|kml)$/i.test(nm)?(window.GPX_CARPETA&&GPX_CARPETA()?"Descargas › Andariega":"Descargas"):"Descargas")+": "+nm,5000),900)}
 
 // 15 nov 2026 · paradas del autobús: texto, una por línea
 const limpiaBus=v=>String(v||"").split(/\n/).map(l=>l.trim()).filter(Boolean).slice(0,10).join("\n").slice(0,600);
@@ -5061,6 +5061,17 @@ async function abrirCorto(c){if(typeof toast==="function")toast("Abriendo lo que
 function cache(t){try{const m=JSON.parse(localStorage.getItem(EK)||"{}")[t.id],h=t.n+"|"+t.pts.length+"|"+t.pts[0][0]+"|"+t.pts[t.pts.length-1][1];return m&&m.h===h?base()+"#c="+m.c:null}catch(e){return null}}
 /* 📤 Compartir un track: primero se elige cómo. Archivo GPX (lo que él prefiere: vale para WhatsApp, Wikiloc, OruxMaps…) o enlace a la app */
 const enApk=()=>{try{return sessionStorage.getItem("ldc-apk")==="1"}catch(e){return false}};
+/* 9 dic 2026 (Jonathan): en la app de Android (APK 79 o más), los GPX y KML que se descargan («⬇ GPX» de una ruta del blog, de un
+   colaborador, de Mis cosas, de una salida…) los guarda la propia app en Descargas › Andariega, junto a lo que grabas.
+   Se engancha a la descarga normal (<a download>), así vale para todos los botones. Muy grandes (más de ~350 KB): como siempre, a Descargas. */
+const apkV=()=>{try{return parseInt(sessionStorage.getItem("ldc-apkv")||"0",10)||0}catch(e){return 0}};
+const aCarpeta=()=>enApk()&&apkV()>=79;
+{const clk=HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click=function(){const n=this.download||"";
+    if(!aCarpeta()||!/\.(gpx|kml)$/i.test(n)||!/^blob:/.test(this.href||""))return clk.call(this);
+    const a=this;fetch(a.href).then(r=>r.text()).then(txt=>{if(txt.length>350000){clk.call(a);return}
+      location.href="intent://guardar#Intent;scheme=ldcgpx;package=es.losdelasclaras.rutas;S.n="+encodeURIComponent(n)+";S.g="+encodeURIComponent(txt)+";end"}).catch(()=>clk.call(a))}}
+window.GPX_CARPETA=aCarpeta;
 const xe=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function gpxTxt(n,pts,wps){return`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Los de las Claras" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${xe(n)}</name></metadata>\n`+
   (wps||[]).map(w=>`<wpt lat="${w.lat}" lon="${w.lon}">${w.a!=null?`<ele>${Math.round(w.a)}</ele>`:""}${w.t?`<time>${new Date(w.t).toISOString()}</time>`:""}<name>${xe(w.n||"Punto")}</name>${w.nota?`<desc>${xe(w.nota)}</desc>`:""}</wpt>`).join("\n")+(wps&&wps.length?"\n":"")+
@@ -8547,7 +8558,7 @@ return [
   "Al acabar, toca ■, ponle nombre y toca «✓ Terminar y guardar».",
   "Queda en Mis cosas › Guardado, con sus puntos dentro. Desde ahí puedes mandar el GPX por WhatsApp o subirlo a Wikiloc.",
   "Si has pasado por cumbres de los blogs, la app te pregunta si las marcas como subidas. Quita la que no pisaste y toca «✓ Marcar». Los km, la subida y las cumbres se suman a Mis cosas › 📊 Mis números."],
-  "Si la app se cierra o se apaga el móvil, lo grabado no se pierde. Si terminas sin cobertura, pasa solo a Mis cosas cuando vuelvas a tener datos. También se guarda una copia GPX en Descargas. En iPhone y en la versión web no se puede grabar.",ANDR],
+  "Si la app se cierra o se apaga el móvil, lo grabado no se pierde. Si terminas sin cobertura, pasa solo a Mis cosas cuando vuelvas a tener datos. También se guarda una copia GPX en Descargas › Andariega (ahí van también los GPX que descargas desde la app). En iPhone y en la versión web no se puede grabar.",ANDR],
 ["📍","Guarda puntos dentro de tu recorrido",[
   "Mientras grabas, toca 📍.",
   "Ponle nombre y elige un icono: fuente, aparcamiento, refugio, cabaña, cumbre, collado, mirador, peligro, poza…",
@@ -8875,5 +8886,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="09/12 14:48 · 7ba8fc";window.LDC_BUILD="7ba8fc78b4";window.LDC_FUNC="902badda5d";(function(){const B="7ba8fc78b4";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="09/12 14:55 · b445ea";window.LDC_BUILD="b445ea0e48";window.LDC_FUNC="0561ca2352";(function(){const B="b445ea0e48";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 </body></html>
