@@ -71,6 +71,17 @@ async function abrirCorto(c){if(typeof toast==="function")toast("Abriendo lo que
 function cache(t){try{const m=JSON.parse(localStorage.getItem(EK)||"{}")[t.id],h=t.n+"|"+t.pts.length+"|"+t.pts[0][0]+"|"+t.pts[t.pts.length-1][1];return m&&m.h===h?base()+"#c="+m.c:null}catch(e){return null}}
 /* 📤 Compartir un track: primero se elige cómo. Archivo GPX (lo que él prefiere: vale para WhatsApp, Wikiloc, OruxMaps…) o enlace a la app */
 const enApk=()=>{try{return sessionStorage.getItem("ldc-apk")==="1"}catch(e){return false}};
+/* 9 dic 2026 (Jonathan): en la app de Android (APK 79 o más), los GPX y KML que se descargan («⬇ GPX» de una ruta del blog, de un
+   colaborador, de Mis cosas, de una salida…) los guarda la propia app en Descargas › Andariega, junto a lo que grabas.
+   Se engancha a la descarga normal (<a download>), así vale para todos los botones. Muy grandes (más de ~350 KB): como siempre, a Descargas. */
+const apkV=()=>{try{return parseInt(sessionStorage.getItem("ldc-apkv")||"0",10)||0}catch(e){return 0}};
+const aCarpeta=()=>enApk()&&apkV()>=79;
+{const clk=HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click=function(){const n=this.download||"";
+    if(!aCarpeta()||!/\.(gpx|kml)$/i.test(n)||!/^blob:/.test(this.href||""))return clk.call(this);
+    const a=this;fetch(a.href).then(r=>r.text()).then(txt=>{if(txt.length>350000){clk.call(a);return}
+      location.href="intent://guardar#Intent;scheme=ldcgpx;package=es.losdelasclaras.rutas;S.n="+encodeURIComponent(n)+";S.g="+encodeURIComponent(txt)+";end"}).catch(()=>clk.call(a))}}
+window.GPX_CARPETA=aCarpeta;
 const xe=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function gpxTxt(n,pts,wps){return`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Los de las Claras" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${xe(n)}</name></metadata>\n`+
   (wps||[]).map(w=>`<wpt lat="${w.lat}" lon="${w.lon}">${w.a!=null?`<ele>${Math.round(w.a)}</ele>`:""}${w.t?`<time>${new Date(w.t).toISOString()}</time>`:""}<name>${xe(w.n||"Punto")}</name>${w.nota?`<desc>${xe(w.nota)}</desc>`:""}</wpt>`).join("\n")+(wps&&wps.length?"\n":"")+

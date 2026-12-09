@@ -272,7 +272,7 @@ function toGPX(L0,TS,NM){const LL=L0||MP;return `<?xml version="1.0" encoding="U
   LL.map(p=>`<wpt lat="${p.lat}" lon="${p.lon}"><name>${xe(p.n)}</name>${p.nota?`<desc>${xe(p.nota)}</desc>`:""}<type>${xe(ICO(p.ic)[2])}</type>${p.f?`<time>${p.f}</time>`:""}</wpt>`).join("\n")+(TS||[]).map(t=>{const q=ptsOf(t)||[];return q.length?`\n<trk><name>${xe(t.n)}</name><trkseg>${q.map((x,i)=>`<trkpt lat="${x[0]}" lon="${x[1]}">${x[2]!=null?`<ele>${x[2]}</ele>`:""}${hora(t,i)}</trkpt>`).join("")}</trkseg></trk>`:""}).join("")+`\n</gpx>\n`}
 function toKML(){return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Mis puntos · Los de las Claras</name>\n`+
   MP.map(p=>`<Placemark><name>${xe(p.n)}</name><description>${xe((ICO(p.ic)[2])+(p.nota?" – "+p.nota:""))}</description><Point><coordinates>${p.lon},${p.lat},0</coordinates></Point></Placemark>`).join("\n")+`\n</Document></kml>\n`}
-function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();if(/\.(gpx|kml)$/i.test(name))toast("Descargado «"+name+"» en la carpeta Descargas del móvil");setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000)}
+function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();if(/\.(gpx|kml)$/i.test(name)&&!(window.GPX_CARPETA&&GPX_CARPETA()))toast("Descargado «"+name+"» en la carpeta Descargas del móvil");setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000)}
 function dist(a,b){const R=6371000,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 // 4 dic 2026: antes se dejaba un punto cada 15 m y, al ampliar, el track importado (de Wikiloc, por ejemplo) se veía a tramos rectos
 // comparado con OruxMaps o el IGN. Ahora Douglas-Peucker a 1,5 m: solo se quitan los puntos que sobran en las rectas; las curvas quedan todas (máx. ~12.000 puntos)
@@ -494,7 +494,7 @@ sheet.addEventListener("click",async e=>{const d=sheet._fsh,b=e.target.closest("
     try{const f=new File([txt],nm,{type:"application/gpx+xml"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:d.n,text});return}}catch(er){if(er&&er.name==="AbortError")return}
     // Android no deja mandar archivos .gpx: se manda un enlace que descarga el GPX al abrirlo (sirve para Wikiloc, OruxMaps…)
     if(d.gpx&&navigator.share){try{await navigator.share({title:d.n+" (GPX)",text:`🗂 GPX de «${d.n}»: toca el enlace para descargarlo`,url:d.gpx});return}catch(er){if(er&&er.name==="AbortError")return}}
-    dl(nm,txt,"application/gpx+xml");setTimeout(()=>toast("El móvil no deja enviar archivos GPX directamente: se ha guardado en Descargas. En WhatsApp: 📎 › Documento › Descargas"),2500)}});
+    dl(nm,txt,"application/gpx+xml");setTimeout(()=>toast("El móvil no deja enviar archivos GPX directamente: se ha guardado en "+(window.GPX_CARPETA&&GPX_CARPETA()?"Descargas › Andariega":"Descargas")+". En WhatsApp: 📎 › Documento › "+(window.GPX_CARPETA&&GPX_CARPETA()?"Descargas › Andariega":"Descargas")),2500)}});
 // abrir una carpeta que te han compartido
 let TMPC=null;
 function verCompartidos(o){if(o.ps&&!Array.isArray(o.ps)){o={n:o.n,ps:o.ps.ps||[],ts:o.ps.ts||[]}}

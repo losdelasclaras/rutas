@@ -322,7 +322,7 @@ async function bajaDoc(s,d,que){toast(`Bajando la ${que}…`,20000);
     descarga(new Blob([u8],{type:d.ty||"application/pdf"}),d.nm||(que==="MIDE"?"mide.pdf":"hoja-de-ruta.pdf"))}
   catch(er){toast(er&&er.message==="falta"?`La ${que} no se subió entera: el club tiene que volver a subirla`:`No se ha podido bajar la ${que}. Mira la cobertura`,6000)}}
 function descarga(blob,nm){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},8000);setTimeout(()=>toast("Guardado en Descargas: "+nm,5000),900)}
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},8000);setTimeout(()=>toast("Guardado en "+(/\.(gpx|kml)$/i.test(nm)?(window.GPX_CARPETA&&GPX_CARPETA()?"Descargas › Andariega":"Descargas"):"Descargas")+": "+nm,5000),900)}
 
 // 15 nov 2026 · paradas del autobús: texto, una por línea
 const limpiaBus=v=>String(v||"").split(/\n/).map(l=>l.trim()).filter(Boolean).slice(0,10).join("\n").slice(0,600);

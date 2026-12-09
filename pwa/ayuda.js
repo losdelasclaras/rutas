@@ -145,7 +145,7 @@ return [
   "Al acabar, toca ■, ponle nombre y toca «✓ Terminar y guardar».",
   "Queda en Mis cosas › Guardado, con sus puntos dentro. Desde ahí puedes mandar el GPX por WhatsApp o subirlo a Wikiloc.",
   "Si has pasado por cumbres de los blogs, la app te pregunta si las marcas como subidas. Quita la que no pisaste y toca «✓ Marcar». Los km, la subida y las cumbres se suman a Mis cosas › 📊 Mis números."],
-  "Si la app se cierra o se apaga el móvil, lo grabado no se pierde. Si terminas sin cobertura, pasa solo a Mis cosas cuando vuelvas a tener datos. También se guarda una copia GPX en Descargas. En iPhone y en la versión web no se puede grabar.",ANDR],
+  "Si la app se cierra o se apaga el móvil, lo grabado no se pierde. Si terminas sin cobertura, pasa solo a Mis cosas cuando vuelvas a tener datos. También se guarda una copia GPX en Descargas › Andariega (ahí van también los GPX que descargas desde la app). En iPhone y en la versión web no se puede grabar.",ANDR],
 ["📍","Guarda puntos dentro de tu recorrido",[
   "Mientras grabas, toca 📍.",
   "Ponle nombre y elige un icono: fuente, aparcamiento, refugio, cabaña, cumbre, collado, mirador, peligro, poza…",
