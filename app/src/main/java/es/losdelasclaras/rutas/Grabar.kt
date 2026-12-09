@@ -68,7 +68,7 @@ object Puntos {
     fun borrar(c: Context) { f(c).delete() }
 }
 
-/** Copia en Descargas › Los de las Claras (GPX), para no perder nunca un recorrido. */
+/** Copia en Descargas › Andariega (GPX), para no perder nunca un recorrido. */
 fun guardarGpx(c: Context, pts: List<DoubleArray>, nombre: String, wps: JSONArray = JSONArray()): Pair<String, Uri>? {
     if (pts.size < 2) return null
     fun x(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
@@ -81,16 +81,23 @@ fun guardarGpx(c: Context, pts: List<DoubleArray>, nombre: String, wps: JSONArra
     for (q in pts) { sb.append("<trkpt lat=\"${q[0]}\" lon=\"${q[1]}\">"); if (!q[2].isNaN()) sb.append("<ele>${Math.round(q[2])}</ele>"); if (q[3] > 0) sb.append("<time>${iso.format(java.util.Date(q[3].toLong()))}</time>"); sb.append("</trkpt>\n") }
     sb.append("</trkseg></trk>\n</gpx>\n")
     val arch = nombre.replace(Regex("[^\\p{L}\\p{N} _-]"), "").trim().replace(Regex("\\s+"), "-").ifEmpty { "recorrido" } + ".gpx"
+    return guardarEnAndariega(c, arch, sb.toString())
+}
+
+/** 9 dic 2026: todos los GPX y KML (lo que grabas y lo que descargas desde la app) van a Descargas › Andariega
+ *  (antes, lo grabado iba a Descargas › Los de las Claras y lo descargado, suelto en Descargas). */
+fun guardarEnAndariega(c: Context, arch: String, txt: String): Pair<String, Uri>? {
+    val mime = if (arch.endsWith(".kml", true)) "application/vnd.google-earth.kml+xml" else "application/gpx+xml"
     return try {
         if (Build.VERSION.SDK_INT >= 29) {
             val v = android.content.ContentValues().apply {
                 put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, arch)
-                put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/gpx+xml")
-                put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Download/Los de las Claras") }
+                put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime)
+                put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Download/Andariega") }
             val u = c.contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return null
-            c.contentResolver.openOutputStream(u)?.use { it.write(sb.toString().toByteArray()) }; Pair("Descargas › Los de las Claras › $arch", u)
+            c.contentResolver.openOutputStream(u)?.use { it.write(txt.toByteArray()) }; Pair("Descargas › Andariega › $arch", u)
         } else {
-            val d = File(c.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS), arch); d.writeText(sb.toString())
+            val d = File(c.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS), arch); d.writeText(txt)
             Pair(d.absolutePath, androidx.core.content.FileProvider.getUriForFile(c, "es.losdelasclaras.rutas.fileprovider", d)) }
     } catch (e: Exception) { null }
 }
@@ -805,6 +812,13 @@ class CompartirActivity : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         val g = intent?.getStringExtra("g"); var n = intent?.getStringExtra("n") ?: "track.gpx"
+        // 9 dic 2026: «⬇ GPX» de la app (intent://guardar…): se guarda en Descargas › Andariega, sin abrir nada
+        if (intent?.data?.host == "guardar") {
+            if (g != null && (g.contains("<gpx") || g.contains("<kml"))) {
+                n = n.replace(Regex("[\\\\/:*?\"<>|]"), " ").trim().take(80).ifEmpty { "track.gpx" }; if (!n.endsWith(".gpx", true) && !n.endsWith(".kml", true)) n += ".gpx"
+                val r = guardarEnAndariega(this, n, g)
+                android.widget.Toast.makeText(this, if (r != null) "⬇ Guardado en Descargas › Andariega" else "No he podido guardar el archivo", android.widget.Toast.LENGTH_LONG).show() }
+            finish(); return }
         if (g == null || !g.contains("<gpx")) { finish(); return }
         n = n.replace(Regex("[^\\w.-]"), "-").take(70); if (!n.endsWith(".gpx")) n += ".gpx"
         try {
