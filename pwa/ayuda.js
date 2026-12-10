@@ -103,7 +103,7 @@ return [
   "Toca «··· Otras opciones».",
   "«Guardar track»: queda una copia en Mis cosas › Guardado, para usarla sin cobertura.",
   "«📤 Compartir» › «📄 Enviar el archivo GPX»: para tenerlo como archivo o mandarlo a otra app."],
-  "",["Ir a Explorar","explorar"]],
+  "En la app de Android, los GPX que descargas se guardan en el móvil en Descargas › Andariega, junto a lo que grabas. En el navegador van a Descargas.",["Ir a Explorar","explorar"]],
 ["📎","Abre un GPX que te mandan por WhatsApp",[
   "En WhatsApp, toca el archivo GPX. Si no se abre, mantenlo pulsado y toca «Compartir».",
   "En la lista de apps, elige «Andariega».",
@@ -126,7 +126,7 @@ return [
 ["📱","La pantalla de grabar: qué es cada botón",[
   soloA+"Se abre con «⏺ Grabar» (abajo en el mapa) o con «▶ Seguir» en una ruta.",
   "Arriba, el recuadro de la grabación: antes de empezar dice «Toca ● para grabar»; grabando, el tiempo, los km y la subida. Tócalo para ver todos los datos.",
-  "Si sigues un track, debajo sale otro recuadro con lo que te falta. Toca ▾ para desplegarlo.",
+  "Si sigues un track, debajo sale otro recuadro con lo que te falta. Toca ▾ para desplegarlo, o ✕ para dejar de seguirlo.",
   "🏠 (arriba): vuelves a la app. La grabación sigue.",
   "Botones redondos de la derecha: ⚙️ preparar el móvil para grabar (con un punto rojo, falta algo) · 🔋 quitar el límite de batería (solo sale si hace falta) · 📍 guardar un punto aquí (solo grabando) · 🗺 elegir el mapa y guardarlo para sin cobertura · 🧭 norte arriba, o que el mapa gire hacia donde miras · ◎ volver a centrar el mapa en ti.",
   "Abajo: ● empieza a grabar. Grabando: ❚❚ pausa (▶ para seguir) y ■ terminar."],
@@ -151,7 +151,7 @@ return [
   "Ponle nombre y elige un icono: fuente, aparcamiento, refugio, cabaña, cumbre, collado, mirador, peligro, poza…",
   "Si quieres, añade una foto y una nota («agua todo el año», «sitio para 5 coches»…).",
   "Toca «✓ Guardar punto»."],
-  "El punto va dentro del track, como en Wikiloc: lo verás en el mapa, en el perfil y en la ficha del track. Solo se puede mientras grabas.",ANDR],
+  "El punto va dentro del track, como en Wikiloc: lo verás en el mapa, en el perfil y en la ficha del track. Las fotos salen también en el vídeo 3D y en el mapa que pongas en tu blog. Mientras grabas se hace con 📍; después, en la ficha del track, «📍 Añadir un punto al track».",ANDR],
 ["📊","Los datos mientras grabas (y el coche)",[
   "Toca el recuadro de arriba de la pantalla de grabar.",
   "Verás el tiempo total, en movimiento y parado, el tiempo en pausa, la distancia, la subida y la bajada, la velocidad media, el ritmo (min/km), a qué hora empezaste y cuántos puntos llevas.",
@@ -161,7 +161,7 @@ return [
 ["▶️","Sigue un track en el monte",[
   "En la ficha de una ruta o de un track tuyo, toca «▶ Seguir».",
   "En la app de Android se abre la pantalla de grabar, con el track en morado. La primera vez te pregunta si guardas el mapa de la zona para sin cobertura: dile que sí, mejor con wifi.",
-  "Arriba ves lo que te falta: km y subida. Si estás lejos, a cuántos km estás de la salida.",
+  "Arriba ves lo que te falta: km y subida. Si estás lejos, a cuántos km estás de la salida. Para dejar de seguirlo, toca la ✕ de esa misma franja.",
   "Toca ▾ para ver más: km hechos y que faltan, subida y bajada que faltan, y los botones «🚗 Cómo llegar a la salida», «⇄ Al revés» (si lo haces en sentido contrario), «🗺 Ver el track» y «✕ Dejar de seguir».",
   "Ahí eliges también qué hace si te sales del track (más de 100 m): «🔊 Vibrar y sonar», «📳 Solo vibrar» o «🔕 Nada»."],
   "Seguir no es grabar: si quieres guardar tu recorrido, toca también ●. Si grabas, el aviso de salirte funciona con la pantalla apagada. En iPhone y en la web solo ves la línea y tu posición, con la pantalla encendida.",["Ir a Explorar","explorar"]],
@@ -208,6 +208,23 @@ return [
   "La grabación no aparece en Mis cosas: pasará sola al abrir la app con datos. Si no, en ⚙️ toca «📤 Pasar otra vez la última grabación a la app».",
   "El mapa sale en gris sin cobertura: esa zona no estaba guardada (mira «Mapas sin cobertura»)."],
   "",ANDR],
+
+"Compartir tus rutas",
+["🎬","Haz un vídeo 3D de tu ruta para redes",[
+  "Ve a Mis cosas › Guardado y abre el track (una grabación tuya o un track guardado).",
+  "Toca «··· Más opciones» › «🎬 Vídeo 3D para redes».",
+  "Elige el formato: «📱 Vertical» para estados, Instagram, Reels o TikTok, o «🖥 Apaisado» para YouTube, el blog o verlo en la tele.",
+  "Debajo, «👤 Tu nombre en el vídeo»: sale al principio, durante el vuelo y al final. Pon el tuyo o el de tu grupo, o déjalo en blanco.",
+  "La app hace un vuelo sobre el relieve siguiendo tu track, con el perfil, los km y la altura. Al pasar por un punto con foto, la foto sale del mapa, se ve en grande unos segundos y vuelve a su sitio.",
+  "Al acabar: «📤 Compartir» para mandarlo por WhatsApp, Instagram… o «⬇ Guardar» para tenerlo en el móvil."],
+  "Tarda un poco: deja la pantalla encendida mientras lo hace. Mejor con datos o wifi, porque necesita el mapa y el relieve de la zona. En móviles muy antiguos el botón no sale.",["Ir a Guardado","guardado"]],
+["🧩","Pon el mapa de una ruta en tu blog o web",[
+  "Abre la ruta (de cualquier blog) o un track tuyo de Mis cosas.",
+  "Toca «··· Otras opciones» (en un track tuyo, «··· Más opciones») › «🧩 Incrustar en un blog o web» y copia el código.",
+  "En tu entrada de Blogger, WordPress…, pasa a la vista HTML y pega el código donde quieras el mapa.",
+  "Tiene dos pestañas: «🗺️ Mapa y perfil» (el track, el perfil de altura y tus puntos con su nombre) y «🏔️ Vuelo 3D» (el relieve sobre la foto aérea, con ▶ para recorrer la ruta).",
+  "Los puntos con foto se ven como 📷: al tocarlos, o al pasar por ellos en el vuelo 3D, la foto se abre en grande."],
+  "Si cambias el track o le pones fotos nuevas, vuelve a tocar «🧩 Incrustar» y cambia el código de la entrada por el nuevo. Los mapas de las rutas de los blogs se ponen al día solos.",["Ir a Guardado","guardado"]],
 
 "Retos y salidas",
 ["👥","Apúntate a una salida de un grupo de montaña",[

@@ -4,7 +4,13 @@
 const K="ldc-vistas";let vistas=null;try{vistas=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}
 const todas=R.map(r=>r.u).filter(Boolean);
 if(!Array.isArray(vistas)){try{localStorage.setItem(K,JSON.stringify(todas))}catch(e){}return}
-const vs=new Set(vistas),NUEVAS=R.filter(r=>r.u&&!vs.has(r.u)).sort((a,b)=>(b.d||"").localeCompare(a.d||""));
+/* 10 dic 2026 (Jonathan, para la presentación): solo es novedad lo RECIENTE. Alex, Berto y los demás aún van a meter muchas
+   rutas antiguas, y esas no deben salir como nuevas. Cuenta la fecha de la ruta (la de Wikiloc o la de la entrada del blog):
+   tiene que ser de este mes o de los dos anteriores (Berto: las entradas se escriben un mes o dos después). Sin fecha (o solo con el año), no es novedad. */
+const _h=new Date(),_mm=_h.getFullYear()*12+_h.getMonth(),MINM=_mm-2;   // (Berto) margen de 3 meses: este y los 2 anteriores, que las entradas se escriben tarde
+const reciente=(y,m)=>!!(y&&m)&&(y*12+m-1)>=MINM;
+const recienteD=d=>{const x=/^(\d{4})-(\d{2})/.exec(d||"");return!!x&&reciente(+x[1],+x[2])};
+const vs=new Set(vistas),NUEVAS=R.filter(r=>r.u&&!vs.has(r.u)&&recienteD(r.d)).sort((a,b)=>(b.d||"").localeCompare(a.d||""));
 // 10 nov 2026: también las rutas nuevas de los colaboradores (sus datos llegan un poco después de arrancar)
 const KC="ldc-vistas-co";let CN=[],todasCo=null;
 // 26 nov 2026: se espera a que TODOS los colaboradores hayan cargado (antes bastaba con el primero: se guardaba
@@ -17,7 +23,7 @@ const junta=(k,nuevas)=>{let v=[];try{v=JSON.parse(localStorage.getItem(k)||"[]"
 colabListo(ok=>{
   if(ok){const RU=COLX.rut();todasCo=RU.map(x=>COLX.rKey(x));let vc=null;try{vc=JSON.parse(localStorage.getItem(KC)||"null")}catch(e){}
     if(!Array.isArray(vc)){try{localStorage.setItem(KC,JSON.stringify(todasCo))}catch(e){}}   // primera vez: lo que hay ya no es novedad
-    else{const s=new Set(vc);const hoy=new Date(),mm=hoy.getFullYear()*12+hoy.getMonth();CN=RU.filter(x=>!s.has(COLX.rKey(x))&&!((x.blogco||(x.co&&x.co.fy))&&(x.y*12+(x.m||1)-1)<mm-1)).sort((a,b)=>((b.y||0)*100+(b.m||0))-((a.y||0)*100+(a.m||0)))}}
+    else{const s=new Set(vc);const hoy=new Date(),mm=hoy.getFullYear()*12+hoy.getMonth();CN=RU.filter(x=>!s.has(COLX.rKey(x))&&reciente(x.y,x.m)).sort((a,b)=>((b.y||0)*100+(b.m||0))-((a.y||0)*100+(a.m||0)))}}
   pinta()});
 function pinta(){const tot=NUEVAS.length+CN.length;if(!tot)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
