@@ -1,4 +1,4 @@
-# Informe del robot · 11/12/2026 00:13
+# Informe del robot · 11/12/2026 00:30
 
 **Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Al filo de lo improbable; colaborador Caleyando con Cienfuegos
 
@@ -25,7 +25,7 @@
 - 📝 Blog de Camudando'l camín: 2 rutas emparejadas con su entrada (138 de 139 con enlace al blog; índice con 810 entradas).
 - Colaborador «Camudando'l camín»: sin cambios.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.5 min)
+-    (72 peticiones a su web en 2.3 min)
 - 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
@@ -33,11 +33,10 @@
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 235 en total, 4 sin foto
 - Colaborador «Gata con botas»: sin cambios.
 - ⚠ Alturas de los tracks de Al filo de lo improbable: HTTP Error 429: Too Many Requests (se sigue en la próxima pasada)
-- ⛰ Tracks de Al filo de lo improbable sin altura en el GPX: 6 completados con el modelo del terreno; quedan 296 para la próxima pasada
+- ⛰ Tracks de Al filo de lo improbable sin altura en el GPX: 84 completados con el modelo del terreno; quedan 212 para la próxima pasada
 - 🧵 Tracks de Al filo de lo improbable: 369 puestos en su ruta
 - 🤝 Colaborador «Al filo de lo improbable»: 843 puntos, 369 tracks.
 -    (quitados 477 puntos de publicidad: capas o nombres que no queremos)
-- ⛰ Tracks de Caleyando con Cienfuegos sin altura en el GPX: 2 completados con el modelo del terreno
 - 🔗 Tracks de Drive de Caleyando con Cienfuegos sin entrada de blog (1): sierras-del-naranco-y-llubrio-de-puente-vieyu-a-puente-galle
 - ⛰ Caleyando con Cienfuegos: 628 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 20 rutas con corrección a mano
