@@ -1,6 +1,6 @@
-# Informe del robot · 09/12/2026 20:26
+# Informe del robot · 10/12/2026 07:50
 
-**Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
+**Cambios:** mapa: 0 puntos nuevos o cambiados; fotos del mapa: 14 nuevas, 0 cambiadas, 0 quitadas; correcciones a mano; colaborador Rutinas Varias; colaborador Caleyando con Cienfuegos
 
 - 🔎 «Tabayón de Mongayu y Remelendes desde Tarna»: sin distancia ni dificultad. Texto del cuadro: «TARNA - TABAYON DE MONGAYU - PICO REMELENDE (1.889 M) DESNIVEL APROXIMADO : 1.100 M. DURACION: 7 HORAS MAPA DE LA RUTA REALIZADA Una vez más, debido a nuestros turnos, solo realizamos la ruta mi padre y yo, a pesar de que la prevision meteorológica no era muy alagüeña, nos arriesgamos y la verdad con gran suerte ya que solos nos cayeros unas gotinas cerca del picu. Comenzamos la ruta desde el bonito p»
 - 🔎 «Cantu l' Osu por la Ablanosa y Cerreu»: sin dificultad. Texto del cuadro: «AS-17 - ABLANOSA - CERREU - CANTU L'OSU - SIERRA DE PRIES - POCIELLU - ABLANOSA DISTANCIA RECORRIDA: 17,5 KM DESNIVEL ACUMULADO: 1.150 METROS MAPA 3D TRAMO 1: CARRETERA AS-17 - CANTU'L OSU Dejamos el vehiculo en la carretera que comunica Campo de Caso con el puerto de Tarna, un poco después de salir del desfiladero de La Canaleya y un poco antes de llegar al pueblo de Tarna. En este punto que vemos en la foto conocido como La Armadiella (a 2km del pueblo »
@@ -8,16 +8,29 @@
 - 🔎 «Pico Maoñu, Monte Moñacos y Foz de los Cubilones»: sin dificultad. Texto del cuadro: «orcada Traslasenda a Braña Nueva y bajamos por la foz de los Cubilones , un rincón sombrío y apenas pisado en el que hay que bajar por el propio cauce del arroyo. La vuelta, por la pista junto al río Infierno y sus pozas. 📏 19 km Distancia 📈 1.300 m Desnivel acumulado 🏔️ 1.429 m Maoñu ⚡ Muy Difícil Tramos sin sendero y maleza y bajada por el cauce de la foz 🔄 Circular Desde La Pesanca (405 m) 📅 2012 Publicada en noviembre ⚠️ Antes de ir Monte privado: el monte que va del Maoñu hasta pasar la cresta de Los Tornos, en la vertiente que cae hacia el río Infierno, es de uso privado y está prohibido»
 - Blog: sin entradas nuevas.
 - 🗺️ Mapa: 715 puntos (0 nuevos o movidos, 0 quitados).
-- Fotos de tu mapa: 357, sin cambios.
+- 📷 Foto nueva en tu mapa: «Cuetu Sellón (1.027 m.)»
+- 📷 Foto nueva en tu mapa: «Pico Pienzu (1165 m.) Techo de Colunga»
+- 📷 Foto nueva en tu mapa: «Pico Mirueño (1137 m.)»
+- 📷 Foto nueva en tu mapa: «Mayada de Espineres»
+- 📷 Foto nueva en tu mapa: «Cueva del Tinganón»
+- 📷 Foto nueva en tu mapa: «Pico Jorovitaya (743 m.)»
+- 📷 Foto nueva en tu mapa: «Pico Remelende (1.888 m)»
+- 📷 Foto nueva en tu mapa: «Pico Moneo (1831 m.) Asturias»
+- 📷 Foto nueva en tu mapa: «Pico Fontanilla (1.060 m.)»
+- 📷 Foto nueva en tu mapa: «La Tejeda del Sueve»
+- 📷 Foto nueva en tu mapa: «Braña de Bustacu»
+- 📷 Foto nueva en tu mapa: «Pico La Múa o Salgar (1021 m.)»
+- 📷 Foto nueva en tu mapa: «Mirador del Fitu»
+- 📷 Foto nueva en tu mapa: «Playa de Merón»
 - Drive: sin tracks nuevos.
-- Correcciones a mano: 197 (sin cambios).
+- ✏️ Correcciones a mano: 199 en total · 2 nuevas o cambiadas
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
-- 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
-- 📷 Fotos de rutas de Rutinas Varias (de su blog): 0 nuevas, 139 en total, 7 sin foto
-- 📅 Fechas de rutas de Rutinas Varias: 0 nuevas (146 de 406 con fecha); Wikiloc no responde (8 fallos).
+- ⚠ No he podido leer el índice del blog de Rutinas Varias (https://www.rutinasvarias.com).
+- 📷 Fotos de rutas de Rutinas Varias (de su blog): 0 nuevas, 130 en total, 5 sin foto
+- 📅 Fechas de rutas de Rutinas Varias: 0 nuevas (135 de 406 con fecha); Wikiloc no responde (8 fallos).
 - 🧭 c2: quitados 2 puntos/rutas al sur del Sistema Central.
-- Colaborador «Rutinas Varias»: sin cambios.
+- 🤝 Colaborador «Rutinas Varias»: 282 puntos, 0 tracks.
 -    (quitados 78 puntos de publicidad: capas o nombres que no queremos)
 - 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (19): altul-fitu-colunga-picu-pienzu · Arenas (Cabrales) - La Trenosa (Cabrales) · Desafío Somiedo 2022 (MDS) · ermita-santana-marabiu-cordal-de-gradura · Fayacaba (Bimenes) - Orosu - Peñamayor · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · pola-gordon-fontanan-la-miezca-barrios · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · Salgueiro_Climb · sotres-pene-main · Suarías (Valle Baju de Peñamellera) - Cantu Gamonal · TRACK-VILLA-DE-LA-SIDRA-LES-PRAERES · trail-afuegal-pitu-2023 · trail-diantre-2022 · trail-pica-torbina · trail-puerta-de-muniellos-2016 · Vegarrionda (Cangues dOnís) - Peñesanta d'Asturiesl - H.orcada - Enmediu
 - ⛰ Camudando'l camín: 169 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
@@ -44,4 +57,5 @@
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
 -    FEMPA: 4 entradas en su canal; agenda con enlaces
 - 📅 Salidas de la web de FEMPA: 1 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 2ª Prueba Copa Asturias de Escalada One Move; 3ª Prueba Copa Asturias de Escalada El Roko
-- App regenerada: 392 rutas, 207 con track.
+- 🧵 Track añadido a «HAYEDO DE LA BIESCONA - MAJADA BUSTACO - ALTO DEL FITO» (11.4 km, +510 m)
+- App regenerada: 392 rutas, 208 con track.
