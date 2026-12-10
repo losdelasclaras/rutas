@@ -16,7 +16,7 @@ const logo=()=>{const i=document.querySelector(".ayulogo img");return i?i.src:""
 const P=[
  {logo:1,t:"Varios blogs de montaña en un solo mapa",s:"Gente que sale al monte y lo cuenta.",
   ch:["Al filo de lo improbable","Caleyando con Cienfuegos","Camudando'l camín","Gata con Botas","Los de las Claras","Rutinas Varias"],
-  l:[["🥾","Más de 2.000 rutas, 1.000 cumbres y 500 lugares"],["🔄","Siempre al día: lo nuevo de los 6 blogs llega solo, cada noche"]]},
+  l:[["🥾","Más de 2.700 rutas, 1.500 cumbres y 570 lugares"],["🔄","Siempre al día: lo nuevo de los 6 blogs llega solo, cada noche"]]},
  {i:"📖",t:"Antes de salir, lee la ruta",s:"Un track es solo una línea. El reportaje del blog te cuenta el monte.",
   l:[["📷","Fotos y por dónde va el camino"],["⚠️","Dificultad, pasos delicados, terreno"],["📈","Km, desnivel y perfil"],["⬇️","Y el track, gratis"]]},
  {i:"🔎",t:"Busca por donde quieras",

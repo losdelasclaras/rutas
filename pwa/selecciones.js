@@ -131,7 +131,12 @@ function ventana(x,prev){const L=rutasDe(x.s),m=L.slice(0,3),col=x.s.col||"#1f5f
 function emergente(){if(document.querySelector(".selov"))return;const y=new Date().getFullYear(),vis=store.get(VK,{});
   const x=activas().find(x=>x.s.pop&&(x.s.desde||x.s.hasta)&&!vis[x.id+"@"+temporada(x.s)]&&rutasDe(x.s).length);if(!x)return;
   // que no tape la bienvenida, las condiciones ni otra ventana: se espera a que la app esté tranquila
-  if(document.querySelector(".sgbg,.bienv,.ovl:not([hidden]),.cimpreg,.tjov:not([hidden])")){setTimeout(emergente,4000);return}
+  if(document.querySelector(".sgbg:not([hidden]),.bienv,.ovl:not([hidden]),.cimpreg,.tjov:not([hidden])")){setTimeout(emergente,4000);return}
+  /* 10 dic 2026 (Jonathan): a quien instala la app le salía antes que la bienvenida y las condiciones (la bienvenida es .bvbg,
+     no .bienv). Ahora: nunca con una ventana abierta ni sin haber aceptado las condiciones, y a quien la abre por primera vez
+     no le sale en esa sesión, sino la próxima vez que abra la app. */
+  if(document.documentElement.classList.contains("bienvon")||document.querySelector(".cdbg:not([hidden])")){setTimeout(emergente,4000);return}
+  try{if(!localStorage.getItem("ldc-cond")){setTimeout(emergente,4000);return}if(sessionStorage.getItem("ldc-novato"))return}catch(e){}
   vis[x.id+"@"+temporada(x.s)]=Date.now();store.set(VK,vis);ventana(x)}
 // la temporada en curso (para que salga otra vez el año que viene): el año en que empezó
 function temporada(s){const h=new Date(),a=s.desde||"01-01";return md(h)>=a?h.getFullYear():h.getFullYear()-1}
@@ -205,6 +210,7 @@ async function editor(x0){if(!await puedo()){toast("Solo los administradores y e
   pintaEleg()}
 
 /* ---------- arranque ---------- */
+try{if(!localStorage.getItem("ldc-bienv")&&!localStorage.getItem("ldc-cond"))sessionStorage.setItem("ldc-novato","1")}catch(e){}   // primera vez que abre la app
 setTimeout(carga,3500);setTimeout(emergente,6000);
 setTimeout(miraAdm,5000);
 let ultU="";setInterval(()=>{const e=em();if(e!==ultU){ultU=e;miraAdm()}},4000);
