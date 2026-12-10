@@ -207,9 +207,14 @@ async function crea(t){
         if(i){cx.fillStyle="rgba(255,255,255,.25)";cx.fillRect(x,H-130,2,82)}});
       cx.textAlign="left";perfil(c.d);
       const im=c.p&&c.p.w&&FOTO[c.p.w.id];
-      if(im){const a=Math.min(1,c.tp/0.3,(c.p.dur-c.tp)/0.3);cx.globalAlpha=Math.max(0,a);cx.fillStyle="rgba(0,0,0,.35)";cx.fillRect(0,0,W,H);
-        const mw=W-90,mh=AP?H*.68:H*.52,k=Math.min(mw/im.width,mh/im.height),iw=im.width*k,ih=im.height*k,x=(W-iw)/2,y=(AP?40:200)+(mh-ih)/2;
-        caja(cx,x-12,y-12,iw+24,ih+24,18,"#fff");cx.drawImage(im,x,y,iw,ih);
+      if(im){/* 10 dic 2026 (como Relive): la foto sale del punto del mapa creciendo y al final vuelve a él encogiéndose */
+        const f=ease(Math.max(0,Math.min(1,c.tp/0.45,(c.p.dur-c.tp)/0.4)));
+        let ox=W/2,oy=H/2;try{const p0=map.project([c.q.x,c.q.y]);ox=p0.x/SC;oy=p0.y/SC}catch(e){}
+        cx.globalAlpha=f;cx.fillStyle="rgba(0,0,0,.35)";cx.fillRect(0,0,W,H);cx.globalAlpha=1;
+        const mw=W-90,mh=AP?H*.68:H*.52,k=Math.min(mw/im.width,mh/im.height),iw0=im.width*k,ih0=im.height*k,x0=(W-iw0)/2,y0=(AP?40:200)+(mh-ih0)/2;
+        const e0=Math.min(1,70/Math.max(iw0,ih0)),sc=e0+(1-e0)*f,iw=iw0*sc,ih=ih0*sc,x=ox+(x0+iw0/2-ox)*f-iw/2,y=oy+(y0+ih0/2-oy)*f-ih/2,bo=4+8*f;
+        caja(cx,x-bo,y-bo,iw+2*bo,ih+2*bo,6+12*f,"#fff");cx.drawImage(im,x,y,iw,ih);
+        cx.globalAlpha=Math.max(0,(f-.75)/.25);
         if(c.p.w.n){cx.font="800 30px system-ui";const tw=cx.measureText(c.p.w.n).width+36;caja(cx,(W-tw)/2,y+ih+28,tw,52,14,"rgba(0,0,0,.65)");cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(c.p.w.n,W/2,y+ih+55);cx.textAlign="left";cx.textBaseline="alphabetic"}
         cx.globalAlpha=1}}
     else{const g=cx.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.78)");cx.fillStyle=g;cx.fillRect(0,H*.45,W,H*.55);
