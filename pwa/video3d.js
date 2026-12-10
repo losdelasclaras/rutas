@@ -60,9 +60,15 @@ function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");return
   PARA=false;ov.hidden=false;ov.innerHTML=`<div class="v3msg">🎬 Vídeo 3D de «${String(t.n||"tu ruta").replace(/[<>&"]/g,"")}»<small>¿Cómo lo quieres?</small></div>
    <div class="v3bt" style="flex-direction:column;align-items:stretch;min-width:260px"><button class="pri" data-v3fm="v">📱 Vertical<small style="display:block;font-weight:600;opacity:.85;font-size:13px">Redes, estados, Reels, TikTok</small></button>
    <button data-v3fm="a">🖥 Apaisado<small style="display:block;font-weight:600;opacity:.75;font-size:13px">YouTube, el blog, verlo en el ordenador o la tele</small></button>
+   <label style="color:#fff;font:600 14px system-ui;margin-top:4px">👤 Tu nombre en el vídeo <small style="opacity:.7">(déjalo en blanco para que no salga)</small>
+   <input data-v3nom maxlength="40" value="${nomDef().replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}" placeholder="Tu nombre o el de tu grupo" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border-radius:10px;border:0;font:600 16px system-ui"></label>
    <button data-v3x>Cancelar</button></div>`;
   ov._t=t}
-ov.addEventListener("click",e=>{const b=e.target.closest("[data-v3fm]");if(!b||!ov._t)return;const t=ov._t;ov._t=null;formato(b.dataset.v3fm==="a");crea(t)});
+/* 9 dic 2026 (idea de Cienfuegos): el nombre de quien hizo la ruta sale en el vídeo. Por defecto, el de la cuenta; se recuerda el último */
+const nomDef=()=>{try{const v=localStorage.getItem("ldc-v3nombre");if(v!=null)return v}catch(e){}try{const u=window.LDCFB&&LDCFB.user&&LDCFB.user();return((u&&u.displayName)||"").trim()}catch(e){return""}};
+let AUTOR="";
+ov.addEventListener("click",e=>{const b=e.target.closest("[data-v3fm]");if(!b||!ov._t)return;const t=ov._t;ov._t=null;formato(b.dataset.v3fm==="a");
+  const ni=ov.querySelector("[data-v3nom]");AUTOR=((ni&&ni.value)||"").replace(/\s+/g," ").trim().slice(0,40);try{localStorage.setItem("ldc-v3nombre",AUTOR)}catch(er){}crea(t)});
 async function crea(t){
   PARA=false;ov.hidden=false;ov.innerHTML=`<div class="v3msg">🎬 Preparando el vídeo…<small>Deja la pantalla encendida y no salgas de la app.</small></div><div class="v3bt"><button data-v3x>Cancelar</button></div>`;
   try{await cargaLib()}catch(e){mensaje("No se ha podido cargar el 3D. Mira la conexión y prueba otra vez.");return}
@@ -192,7 +198,7 @@ async function crea(t){
       const g=cx.createLinearGradient(0,H*.55,0,H);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.6)");cx.fillStyle=g;cx.fillRect(0,H*.55,W,H*.45);
       cx.fillStyle="#fff";cx.textAlign="left";cx.textBaseline="alphabetic";cx.font="800 50px system-ui";cx.shadowColor="rgba(0,0,0,.5)";cx.shadowBlur=12;
       const pal=nombre.split(/\s+/);let ln="";const lns=[];for(const w of pal){const p2=ln?ln+" "+w:w;if(cx.measureText(p2).width>TW&&ln){lns.push(ln);ln=w}else ln=p2}lns.push(ln);
-      lns.slice(-2).forEach((l,i,ar)=>cx.fillText(l,40,H-190-(ar.length-1-i)*58));cx.font="600 30px system-ui";cx.fillText(fecha,40,H-140);cx.shadowBlur=0;cx.globalAlpha=1}
+      lns.slice(-2).forEach((l,i,ar)=>cx.fillText(l,40,H-190-(ar.length-1-i)*58));cx.font="600 30px system-ui";cx.fillText(fecha,40,H-140);if(AUTOR){cx.font="600 28px system-ui";cx.fillText("👤 "+AUTOR,40,H-96,W-80)}cx.shadowBlur=0;cx.globalAlpha=1}
     else if(c){// salida, llegada, cumbres y puntos cerca de donde vas
       const mk=[{t:"Salida",lon:S[0][0],lat:S[0][1],d:0,bg:"#2a7a3b"},...MARC,{t:"Llegada",lon:S[S.length-1][0],lat:S[S.length-1][1],d:L,bg:"#111"}];
       for(const m of mk){if(m.d<c.d-250||m.d>c.d+1200)continue;try{const p0=map.project([m.lon,m.lat]),pt={x:p0.x/SC,y:p0.y/SC};if(pt.x>-50&&pt.x<W+50&&pt.y>120&&pt.y<H-(PF?330:190)&&!(AP&&pt.x<PW+60&&pt.y>H-(PF?330:190)))etiqueta(cx,m.t,pt.x,pt.y,m.bg)}catch(e){}}
@@ -223,7 +229,9 @@ async function crea(t){
       lns.slice(-2).forEach((l,i,a)=>cx.fillText(l,40,y-(a.length-1-i)*62));
       {const k=ease(Math.max(0,Math.min(1,(s-TF-0.5)/1.5)));cx.font="600 34px system-ui";
         cx.fillText(`${fmtKm(KM*k).replace(/,0$/,"")} km${UPT!=null?" · +"+nf(UPT*k)+" m":""}${mx!=null?" · "+nf(mx)+" m máx.":""}`,40,y+60)}
-      cx.font="500 26px system-ui";cx.globalAlpha*=.9;cx.fillText(fecha,40,y+108);cx.fillText("Grabado con Andariega · rutas de montaña",40,y+150);cx.globalAlpha=1}
+      cx.font="500 26px system-ui";cx.globalAlpha*=.9;cx.fillText(fecha,40,y+108);if(AUTOR){cx.font="700 30px system-ui";cx.fillText("👤 "+AUTOR,40,y+152,W-80);cx.font="500 26px system-ui"}cx.fillText("Grabado con Andariega · rutas de montaña",40,AUTOR?y+196:y+150);cx.globalAlpha=1}
+    if(AUTOR&&c&&!c.intro){cx.font="700 24px system-ui";const tw=Math.min(cx.measureText("👤 "+AUTOR).width,W-300)+28;caja(cx,30,34,tw,52,14,"rgba(12,16,14,.55)");
+      cx.fillStyle="#fff";cx.textBaseline="middle";cx.textAlign="left";cx.fillText("👤 "+AUTOR,44,61,tw-28)}
     caja(cx,W-214,34,184,52,14,"#c3262e");cx.fillStyle="#fff";cx.font="800 26px system-ui";cx.textBaseline="middle";cx.textAlign="left";cx.fillText("⛰ Andariega",W-200,61);
     cx.font="500 15px system-ui";cx.globalAlpha=.75;cx.textBaseline="alphabetic";cx.fillText(enEsp?"Relieve: AWS Terrain Tiles · Ortofoto PNOA © IGN":"Relieve: AWS Terrain Tiles · © OpenTopoMap",12,H-12);cx.globalAlpha=1};
   // un fotograma: se espera a que se pinte; solo si falta algún trozo de mapa, a que termine de cargar (como mucho 1,5 s)
@@ -256,7 +264,7 @@ async function crea(t){
   if(!blob||!blob.size){mensaje("No se ha podido crear el vídeo en este móvil.");return}
   const ext=/mp4/.test(blob.type)?"mp4":"webm",nom=`andariega-${String(nombre).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w]+/g,"-").toLowerCase().slice(0,40)}-3d${AP?"-apaisado":""}.${ext}`;
   try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}try{const A=new(window.AudioContext||window.webkitAudioContext)(),o=A.createOscillator(),g=A.createGain();o.frequency.value=880;o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(.2,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+.4);o.start();o.stop(A.currentTime+.45);setTimeout(()=>A.close(),800)}catch(e){}
-  CUR={blob,u:URL.createObjectURL(blob),nombre:nom,titulo:`🏔️ ${nombre}, grabada con Andariega`};
+  CUR={blob,u:URL.createObjectURL(blob),nombre:nom,titulo:`🏔️ ${nombre}${AUTOR?", por "+AUTOR:""}, grabada con Andariega`};
   ov.innerHTML=`<video src="${CUR.u}" controls autoplay loop playsinline muted></video><div class="v3msg">¡Listo! Compártelo en WhatsApp, Instagram, Facebook…</div>
     <div class="v3bt"><button class="pri" data-v3sh>📤 Compartir</button><button data-v3dl>⬇️ Guardar</button><button data-v3x>Cerrar</button></div>`;
   if(window.DIAG)DIAG.apunta("vídeo 3D",`${nombre} · ${Math.round(blob.size/1e5)/10} MB · ${blob.type}`)}
