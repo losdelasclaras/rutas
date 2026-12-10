@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Andariega · Las rutas de seis blogs de montaña, en tu móvil</title>
-<meta name="description" content="Andariega reúne más de 1.600 rutas y 2.000 cumbres de seis blogs de montaña del norte. Mapas, tracks para seguir sin cobertura, retos y salidas de grupos. Gratis y sin publicidad.">
+<meta name="description" content="Andariega reúne más de 2.700 rutas y 1.500 cumbres de seis blogs de montaña del norte. Mapas, tracks para seguir sin cobertura, vídeos 3D de tus rutas, retos y salidas de grupos. Gratis y sin publicidad.">
 <link rel="canonical" href="https://losdelasclaras.github.io/rutas/app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Andariega · Rutas de montaña del norte, en tu móvil">
-<meta property="og:description" content="Más de 1.600 rutas de seis blogs de montaña. Síguelas sin cobertura. Gratis y sin publicidad.">
+<meta property="og:description" content="Más de 2.700 rutas de seis blogs de montaña. Síguelas sin cobertura y vuélalas en 3D. Gratis y sin publicidad.">
 <meta property="og:image" content="https://losdelasclaras.github.io/rutas/og.png">
 <meta property="og:url" content="https://losdelasclaras.github.io/rutas/app/">
 <meta name="twitter:card" content="summary_large_image">
@@ -84,6 +84,12 @@ h2{font:800 clamp(36px,4.6vw,58px)/1 var(--f-d);margin:0 0 18px;color:var(--noch
 .pantalla{width:min(250px,42vw);aspect-ratio:540/1100;border-radius:30px;padding:7px;background:#0a0f1c;box-shadow:0 22px 44px rgba(15,35,80,.25)}
 .pantalla img{width:100%;height:100%;object-fit:cover;border-radius:24px}
 .pareja .pantalla:nth-child(2){margin-top:60px}
+
+/* 10 dic 2026: el vuelo 3D de verdad (el mismo mapa que se pega en los blogs) */
+.demo3d{display:flex;flex-direction:column;align-items:center;gap:12px}
+.demo3d iframe{width:min(460px,100%);height:560px;border:0;border-radius:22px;background:#dfe6f2;box-shadow:0 22px 44px rgba(15,35,80,.25)}
+.demo3d small{font-size:15px;color:var(--niebla);text-align:center;max-width:40ch}
+.nuevo{display:inline-block;font:700 14px/1 var(--f-b);letter-spacing:.06em;text-transform:uppercase;color:#20160a;background:var(--sol);border-radius:999px;padding:6px 11px;margin:0 0 12px}
 
 /* pendiente: la leyenda de colores del track, como en la app */
 .pend{display:flex;height:8px;border-radius:4px;overflow:hidden;max-width:260px;margin:18px 0 6px}
@@ -173,6 +179,7 @@ footer{background:#0b1a3d;color:#aebbd8;padding:56px 0 64px;font-size:16px}
   .emb .pantalla img{border-radius:16px}
   .emb .pareja{gap:10px}
   .emb .pareja .pantalla:nth-child(2){margin-top:36px}
+  .emb .demo3d iframe{height:460px}
   .emb .poste{grid-template-columns:1fr 1fr;gap:6px 22px;margin-top:30px}
   .emb .placa b{font-size:22px}
   .emb .panel{grid-template-columns:1.25fr .75fr;padding:26px;gap:24px}
@@ -194,12 +201,12 @@ footer{background:#0b1a3d;color:#aebbd8;padding:56px 0 64px;font-size:16px}
   <div class="w hgrid">
     <div>
       <h1>Las rutas de seis blogs de montaña, en tu móvil</h1>
-      <p class="lead">Más de 1.600 rutas del norte, con su track para seguirlas aunque no haya cobertura. Gratis, sin publicidad y hecha por gente que sale al monte.</p>
+      <p class="lead">Más de 2.700 rutas del norte, con su track para seguirlas aunque no haya cobertura. Gratis, sin publicidad y hecha por gente que sale al monte.</p>
       <div class="cta" id="cta"></div>
       <p class="mini" id="cta-nota"></p>
       <ul class="datos">
-        <li><b>1.600+</b>rutas</li>
-        <li><b>2.000+</b>cumbres</li>
+        <li><b>2.700+</b>rutas</li>
+        <li><b>1.500+</b>cumbres</li>
         <li><b>6</b>blogs</li>
         <li><b>0 €</b>siempre</li>
       </ul>
@@ -270,6 +277,19 @@ footer{background:#0b1a3d;color:#aebbd8;padding:56px 0 64px;font-size:16px}
         </div>
         <div class="pareja"><div class="pantalla"><img src="../blog/andariega-retos.jpg" alt="Reto Techos de Asturias con medallas" loading="lazy"></div><div class="pantalla"><img src="../blog/andariega-salidas.jpg" alt="Salida de un grupo de montaña" loading="lazy"></div></div>
       </div>
+
+      <div class="fila">
+        <div class="txt">
+          <span class="nuevo">Nuevo</span>
+          <h3>Vuela tu ruta en 3D y compártela</h3>
+          <p>La app convierte tu recorrido en un vídeo 3D: la cámara vuela sobre el relieve siguiendo el track, con el perfil, los kilómetros, las fotos de tus puntos y tu nombre. Listo para mandarlo por WhatsApp o subirlo a redes.</p>
+          <ul><li>En vertical para estados, Reels y TikTok, o apaisado para YouTube</li><li>Tus fotos aparecen en el sitio donde las hiciste</li><li>¿Tienes blog o web? Pega el mapa de cualquier ruta, con su perfil y su vuelo 3D</li></ul>
+        </div>
+        <div class="demo3d">
+          <iframe src="../mapa.html#r-2010-11-pena-rueda-y-pena-arpin-desde-lindes" loading="lazy" title="Mapa de Peña Rueda con vuelo 3D" allowfullscreen></iframe>
+          <small>Pruébalo aquí, es el mapa que se pega en los blogs: toca «🏔️ Vuelo 3D» y dale a ▶.</small>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -279,12 +299,12 @@ footer{background:#0b1a3d;color:#aebbd8;padding:56px 0 64px;font-size:16px}
     <h2 id="t-blogs">Seis blogs, un mismo mapa</h2>
     <p class="intro">Andariega no inventa rutas: recoge las que llevan años contando estos blogs. Cada ruta enlaza a su crónica original.</p>
     <div class="poste">
-      <a class="placa" style="--c:#e8710a" href="https://losdelasclaras.blogspot.com/" target="_blank" rel="noopener"><span><b>Los de las Claras</b><small>Más de 360 rutas</small></span><span class="flecha" aria-hidden="true">↗</span></a>
-      <a class="placa" style="--c:#00838f" href="https://pelescaleyes.blogspot.com/" target="_blank" rel="noopener"><span><b>Caleyando con Cienfuegos</b><small>Más de 200 rutas</small></span><span class="flecha" aria-hidden="true">↗</span></a>
+      <a class="placa" style="--c:#e8710a" href="https://losdelasclaras.blogspot.com/" target="_blank" rel="noopener"><span><b>Los de las Claras</b><small>Más de 370 rutas</small></span><span class="flecha" aria-hidden="true">↗</span></a>
+      <a class="placa" style="--c:#00838f" href="https://pelescaleyes.blogspot.com/" target="_blank" rel="noopener"><span><b>Caleyando con Cienfuegos</b><small>Más de 1.200 rutas</small></span><span class="flecha" aria-hidden="true">↗</span></a>
       <a class="placa" style="--c:#1e6fd9" href="https://www.rutinasvarias.com/" target="_blank" rel="noopener"><span><b>Rutinas Varias</b><small>Más de 380 rutas</small></span><span class="flecha" aria-hidden="true">↗</span></a>
       <a class="placa" style="--c:#c2185b" href="https://www.alfilodeloimprobable.com/" target="_blank" rel="noopener"><span><b>Al filo de lo improbable</b><small>Más de 370 rutas</small></span><span class="flecha" aria-hidden="true">↗</span></a>
       <a class="placa" style="--c:#9c27b0" href="https://gataconbotas.com/" target="_blank" rel="noopener"><span><b>Gata con botas</b><small>Más de 230 rutas</small></span><span class="flecha" aria-hidden="true">↗</span></a>
-      <a class="placa" style="--c:#1e8e3e" href="https://camudandolcamin.blogspot.com/" target="_blank" rel="noopener"><span><b>Camudando'l camín</b><small>Más de 80 rutas</small></span><span class="flecha" aria-hidden="true">↗</span></a>
+      <a class="placa" style="--c:#1e8e3e" href="https://camudandolcamin.blogspot.com/" target="_blank" rel="noopener"><span><b>Camudando'l camín</b><small>Más de 130 rutas</small></span><span class="flecha" aria-hidden="true">↗</span></a>
     </div>
   </div>
 </section>
