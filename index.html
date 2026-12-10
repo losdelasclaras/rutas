@@ -1719,7 +1719,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-b2b4aa4c.json", "ln": "colab-ln-0ff0d9c2.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-297b010d.json", "ln": "colab-ln-00f3c4bf.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -4909,7 +4909,13 @@ try{
 const K="ldc-vistas";let vistas=null;try{vistas=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}
 const todas=R.map(r=>r.u).filter(Boolean);
 if(!Array.isArray(vistas)){try{localStorage.setItem(K,JSON.stringify(todas))}catch(e){}return}
-const vs=new Set(vistas),NUEVAS=R.filter(r=>r.u&&!vs.has(r.u)).sort((a,b)=>(b.d||"").localeCompare(a.d||""));
+/* 10 dic 2026 (Jonathan, para la presentación): solo es novedad lo RECIENTE. Alex, Berto y los demás aún van a meter muchas
+   rutas antiguas, y esas no deben salir como nuevas. Cuenta la fecha de la ruta (la de Wikiloc o la de la entrada del blog):
+   tiene que ser de este mes o de los dos anteriores (Berto: las entradas se escriben un mes o dos después). Sin fecha (o solo con el año), no es novedad. */
+const _h=new Date(),_mm=_h.getFullYear()*12+_h.getMonth(),MINM=_mm-2;   // (Berto) margen de 3 meses: este y los 2 anteriores, que las entradas se escriben tarde
+const reciente=(y,m)=>!!(y&&m)&&(y*12+m-1)>=MINM;
+const recienteD=d=>{const x=/^(\d{4})-(\d{2})/.exec(d||"");return!!x&&reciente(+x[1],+x[2])};
+const vs=new Set(vistas),NUEVAS=R.filter(r=>r.u&&!vs.has(r.u)&&recienteD(r.d)).sort((a,b)=>(b.d||"").localeCompare(a.d||""));
 // 10 nov 2026: también las rutas nuevas de los colaboradores (sus datos llegan un poco después de arrancar)
 const KC="ldc-vistas-co";let CN=[],todasCo=null;
 // 26 nov 2026: se espera a que TODOS los colaboradores hayan cargado (antes bastaba con el primero: se guardaba
@@ -4922,7 +4928,7 @@ const junta=(k,nuevas)=>{let v=[];try{v=JSON.parse(localStorage.getItem(k)||"[]"
 colabListo(ok=>{
   if(ok){const RU=COLX.rut();todasCo=RU.map(x=>COLX.rKey(x));let vc=null;try{vc=JSON.parse(localStorage.getItem(KC)||"null")}catch(e){}
     if(!Array.isArray(vc)){try{localStorage.setItem(KC,JSON.stringify(todasCo))}catch(e){}}   // primera vez: lo que hay ya no es novedad
-    else{const s=new Set(vc);const hoy=new Date(),mm=hoy.getFullYear()*12+hoy.getMonth();CN=RU.filter(x=>!s.has(COLX.rKey(x))&&!((x.blogco||(x.co&&x.co.fy))&&(x.y*12+(x.m||1)-1)<mm-1)).sort((a,b)=>((b.y||0)*100+(b.m||0))-((a.y||0)*100+(a.m||0)))}}
+    else{const s=new Set(vc);const hoy=new Date(),mm=hoy.getFullYear()*12+hoy.getMonth();CN=RU.filter(x=>!s.has(COLX.rKey(x))&&reciente(x.y,x.m)).sort((a,b)=>((b.y||0)*100+(b.m||0))-((a.y||0)*100+(a.m||0)))}}
   pinta()});
 function pinta(){const tot=NUEVAS.length+CN.length;if(!tot)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
@@ -5626,7 +5632,7 @@ for(const k of ["cumbres","lugares"]){const v=document.getElementById("v-"+k);if
 
 /* Rutas: estado propio de los filtros sencillos */
 const RF={z:"",ep:"",iv:"",tk:"",df:""},CUT=new Date().getFullYear()-1; // nov 2026: «últimos 2 años» (antes: desde hace 5 años / antes)
-window.RFOK=r=>(!RF.z||zoneOf(r.r)===RF.z)&&(!RF.ep||(RF.ep==="new"?(r.y||0)>=CUT:(r.y||0)<CUT))&&(!RF.iv||(RF.iv==="si"?!!r.iv:!r.iv))&&(!RF.tk||!!r.gx)&&(!RF.df||nivelR(r)===RF.df);
+window.RFOK=r=>(!RF.z||zoneOf(r.r)===RF.z)&&(!RF.ep||(RF.ep==="new"?(r.y||0)>=CUT:(r.y||0)<CUT))&&(!RF.iv||(RF.iv==="si"?!!r.iv:!r.iv))&&(!RF.tk||!!r.gx)&&(!RF.df||(RF.df==="0"?!nivelR(r):nivelR(r)===RF.df));   // 10 dic 2026 (BertoXuan): «Sin dificultad», para ir poniéndosela
 // 16 nov 2026: filtro de dificultad. Blog: la de los listados (dl); colaboradores: nv (colab.js)
 function nivelR(r){if(r.nivd!=null)return r.nivd;const d=String(r.dl||"").toLowerCase();return d==="baja"?"b":d==="moderada"?"m":d==="alta"?"a":d==="muy-alta"?"x":""}   // 18 nov: «Muy alta» aparte
 const rsrc=()=>window.COLX?COLX.rsrc:"todas";
@@ -5634,7 +5640,7 @@ const RG=()=>[["z","Zona",[["","Todas"],["cant","Norte"],["pir","Pirineos"]]],
   ...(window.COLX?[["rs","De quién",[["todas","Todas"],["grupo","Los de las Claras"],...CO_LIST()]]]:[]),
   ["ep","Época",[["","Todas"],["new","Recientes (últimos 2 años)"]]],
   ["iv","Invierno",[["","Todas"],["si","Solo invernales"],["no","Sin invernales"]]],
-  ["df","Dificultad",[["","Todas"],["b","🟢 Baja (fácil)"],["m","🟡 Moderada"],["a","🔴 Alta"],["x","⚫ Muy alta"]]],
+  ["df","Dificultad",[["","Todas"],["b","🟢 Baja (fácil)"],["m","🟡 Moderada"],["a","🔴 Alta"],["x","⚫ Muy alta"],["0","⚪ Sin dificultad"]]],
   ["tk","Track",[["","Todas"],["si","Con track en el mapa"]]]];
 const CO_LIST=()=>{const s=document.querySelectorAll("#list .rsrc [data-rsrc]");return [...s].filter(b=>/^co_/.test(b.dataset.rsrc)).map(b=>[b.dataset.rsrc,b.textContent.trim()])};
 let RFO=false;
@@ -8534,7 +8540,7 @@ return [
   "Toca «··· Otras opciones».",
   "«Guardar track»: queda una copia en Mis cosas › Guardado, para usarla sin cobertura.",
   "«📤 Compartir» › «📄 Enviar el archivo GPX»: para tenerlo como archivo o mandarlo a otra app."],
-  "",["Ir a Explorar","explorar"]],
+  "En la app de Android, los GPX que descargas se guardan en el móvil en Descargas › Andariega, junto a lo que grabas. En el navegador van a Descargas.",["Ir a Explorar","explorar"]],
 ["📎","Abre un GPX que te mandan por WhatsApp",[
   "En WhatsApp, toca el archivo GPX. Si no se abre, mantenlo pulsado y toca «Compartir».",
   "En la lista de apps, elige «Andariega».",
@@ -8557,7 +8563,7 @@ return [
 ["📱","La pantalla de grabar: qué es cada botón",[
   soloA+"Se abre con «⏺ Grabar» (abajo en el mapa) o con «▶ Seguir» en una ruta.",
   "Arriba, el recuadro de la grabación: antes de empezar dice «Toca ● para grabar»; grabando, el tiempo, los km y la subida. Tócalo para ver todos los datos.",
-  "Si sigues un track, debajo sale otro recuadro con lo que te falta. Toca ▾ para desplegarlo.",
+  "Si sigues un track, debajo sale otro recuadro con lo que te falta. Toca ▾ para desplegarlo, o ✕ para dejar de seguirlo.",
   "🏠 (arriba): vuelves a la app. La grabación sigue.",
   "Botones redondos de la derecha: ⚙️ preparar el móvil para grabar (con un punto rojo, falta algo) · 🔋 quitar el límite de batería (solo sale si hace falta) · 📍 guardar un punto aquí (solo grabando) · 🗺 elegir el mapa y guardarlo para sin cobertura · 🧭 norte arriba, o que el mapa gire hacia donde miras · ◎ volver a centrar el mapa en ti.",
   "Abajo: ● empieza a grabar. Grabando: ❚❚ pausa (▶ para seguir) y ■ terminar."],
@@ -8582,7 +8588,7 @@ return [
   "Ponle nombre y elige un icono: fuente, aparcamiento, refugio, cabaña, cumbre, collado, mirador, peligro, poza…",
   "Si quieres, añade una foto y una nota («agua todo el año», «sitio para 5 coches»…).",
   "Toca «✓ Guardar punto»."],
-  "El punto va dentro del track, como en Wikiloc: lo verás en el mapa, en el perfil y en la ficha del track. Solo se puede mientras grabas.",ANDR],
+  "El punto va dentro del track, como en Wikiloc: lo verás en el mapa, en el perfil y en la ficha del track. Las fotos salen también en el vídeo 3D y en el mapa que pongas en tu blog. Mientras grabas se hace con 📍; después, en la ficha del track, «📍 Añadir un punto al track».",ANDR],
 ["📊","Los datos mientras grabas (y el coche)",[
   "Toca el recuadro de arriba de la pantalla de grabar.",
   "Verás el tiempo total, en movimiento y parado, el tiempo en pausa, la distancia, la subida y la bajada, la velocidad media, el ritmo (min/km), a qué hora empezaste y cuántos puntos llevas.",
@@ -8592,7 +8598,7 @@ return [
 ["▶️","Sigue un track en el monte",[
   "En la ficha de una ruta o de un track tuyo, toca «▶ Seguir».",
   "En la app de Android se abre la pantalla de grabar, con el track en morado. La primera vez te pregunta si guardas el mapa de la zona para sin cobertura: dile que sí, mejor con wifi.",
-  "Arriba ves lo que te falta: km y subida. Si estás lejos, a cuántos km estás de la salida.",
+  "Arriba ves lo que te falta: km y subida. Si estás lejos, a cuántos km estás de la salida. Para dejar de seguirlo, toca la ✕ de esa misma franja.",
   "Toca ▾ para ver más: km hechos y que faltan, subida y bajada que faltan, y los botones «🚗 Cómo llegar a la salida», «⇄ Al revés» (si lo haces en sentido contrario), «🗺 Ver el track» y «✕ Dejar de seguir».",
   "Ahí eliges también qué hace si te sales del track (más de 100 m): «🔊 Vibrar y sonar», «📳 Solo vibrar» o «🔕 Nada»."],
   "Seguir no es grabar: si quieres guardar tu recorrido, toca también ●. Si grabas, el aviso de salirte funciona con la pantalla apagada. En iPhone y en la web solo ves la línea y tu posición, con la pantalla encendida.",["Ir a Explorar","explorar"]],
@@ -8639,6 +8645,23 @@ return [
   "La grabación no aparece en Mis cosas: pasará sola al abrir la app con datos. Si no, en ⚙️ toca «📤 Pasar otra vez la última grabación a la app».",
   "El mapa sale en gris sin cobertura: esa zona no estaba guardada (mira «Mapas sin cobertura»)."],
   "",ANDR],
+
+"Compartir tus rutas",
+["🎬","Haz un vídeo 3D de tu ruta para redes",[
+  "Ve a Mis cosas › Guardado y abre el track (una grabación tuya o un track guardado).",
+  "Toca «··· Más opciones» › «🎬 Vídeo 3D para redes».",
+  "Elige el formato: «📱 Vertical» para estados, Instagram, Reels o TikTok, o «🖥 Apaisado» para YouTube, el blog o verlo en la tele.",
+  "Debajo, «👤 Tu nombre en el vídeo»: sale al principio, durante el vuelo y al final. Pon el tuyo o el de tu grupo, o déjalo en blanco.",
+  "La app hace un vuelo sobre el relieve siguiendo tu track, con el perfil, los km y la altura. Al pasar por un punto con foto, la foto sale del mapa, se ve en grande unos segundos y vuelve a su sitio.",
+  "Al acabar: «📤 Compartir» para mandarlo por WhatsApp, Instagram… o «⬇ Guardar» para tenerlo en el móvil."],
+  "Tarda un poco: deja la pantalla encendida mientras lo hace. Mejor con datos o wifi, porque necesita el mapa y el relieve de la zona. En móviles muy antiguos el botón no sale.",["Ir a Guardado","guardado"]],
+["🧩","Pon el mapa de una ruta en tu blog o web",[
+  "Abre la ruta (de cualquier blog) o un track tuyo de Mis cosas.",
+  "Toca «··· Otras opciones» (en un track tuyo, «··· Más opciones») › «🧩 Incrustar en un blog o web» y copia el código.",
+  "En tu entrada de Blogger, WordPress…, pasa a la vista HTML y pega el código donde quieras el mapa.",
+  "Tiene dos pestañas: «🗺️ Mapa y perfil» (el track, el perfil de altura y tus puntos con su nombre) y «🏔️ Vuelo 3D» (el relieve sobre la foto aérea, con ▶ para recorrer la ruta).",
+  "Los puntos con foto se ven como 📷: al tocarlos, o al pasar por ellos en el vuelo 3D, la foto se abre en grande."],
+  "Si cambias el track o le pones fotos nuevas, vuelve a tocar «🧩 Incrustar» y cambia el código de la entrada por el nuevo. Los mapas de las rutas de los blogs se ponen al día solos.",["Ir a Guardado","guardado"]],
 
 "Retos y salidas",
 ["👥","Apúntate a una salida de un grupo de montaña",[
@@ -8904,5 +8927,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="10/12 08:57 · 1f357a";window.LDC_BUILD="1f357a2769";window.LDC_FUNC="51e7b6034c";(function(){const B="1f357a2769";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="10/12 10:08 · 5491f8";window.LDC_BUILD="5491f8221c";window.LDC_FUNC="e6c519794b";(function(){const B="5491f8221c";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 </body></html>
