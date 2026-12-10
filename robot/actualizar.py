@@ -496,12 +496,19 @@ def alturas_tracks(dd, nombre, tope=400):
     for x in falta[:tope]:
         ll = x[2]; dist = [0.0]
         for a, b in zip(ll, ll[1:]): dist.append(dist[-1] + math.hypot(b[0] - a[0], (b[1] - a[1]) * math.cos(math.radians(a[0]))) * 111.2)
-        n = len(ll); idx = sorted(set([round(i * (n - 1) / 99) for i in range(100)])) if n > 100 else list(range(n))
-        try:
-            j = json.loads(get('https://api.open-meteo.com/v1/elevation?latitude=' + ','.join(str(ll[i][0]) for i in idx) + '&longitude=' + ','.join(str(ll[i][1]) for i in idx)))
-            el = j.get('elevation') or []
-        except Exception as e:
-            log(f'⚠ Alturas de los tracks de {nombre}: {e} (se sigue en la próxima pasada)'); break
+        # 11 dic: 60 puntos (Open-Meteo cuenta cada 10 puntos como una consulta: 600 por minuto); pausa entre tracks y, si dice
+        # «Too Many Requests», espera un minuto y vuelve a probar (hasta 3 veces)
+        n = len(ll); idx = sorted(set([round(i * (n - 1) / 59) for i in range(60)])) if n > 60 else list(range(n))
+        el = None
+        for intento in range(4):
+            try:
+                j = json.loads(get('https://api.open-meteo.com/v1/elevation?latitude=' + ','.join(str(ll[i][0]) for i in idx) + '&longitude=' + ','.join(str(ll[i][1]) for i in idx)))
+                el = j.get('elevation') or []; break
+            except Exception as e:
+                if '429' in str(e) and intento < 3: time.sleep(65); continue
+                log(f'⚠ Alturas de los tracks de {nombre}: {e} (se sigue en la próxima pasada)'); break
+        if el is None: break
+        time.sleep(0.8)
         if len(el) != len(idx) or any(v is None for v in el): continue
         k = 0
         for i in range(n):
