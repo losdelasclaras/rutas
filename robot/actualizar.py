@@ -485,6 +485,34 @@ def _gpx_linea3(b):
     if len(ll) > 1500: ll = ll[::len(ll) // 1500 + 1]
     return ll
 
+def alturas_tracks(dd, nombre, tope=400):
+    """11 dic 2026 (Jonathan: las fichas de Al filo de lo improbable salían sin perfil): muchos de sus GPX no traen altura.
+    A esos tracks se les pone la del modelo del terreno (Open-Meteo, como alturas_colab): ~100 puntos repartidos por el
+    recorrido en una sola consulta y el resto interpolado por distancia. Se guarda en la línea del track (app/colab/<id>.json › d),
+    así no se vuelve a pedir. Como mucho «tope» tracks por pasada (para no abusar del servicio): el resto, en la siguiente."""
+    falta = [x for x in dd if len(x) > 2 and isinstance(x[2], list) and len(x[2]) > 1 and sum(1 for q in x[2] if len(q) >= 3) < len(x[2]) * 0.8]
+    if not falta: return
+    hechos = 0
+    for x in falta[:tope]:
+        ll = x[2]; dist = [0.0]
+        for a, b in zip(ll, ll[1:]): dist.append(dist[-1] + math.hypot(b[0] - a[0], (b[1] - a[1]) * math.cos(math.radians(a[0]))) * 111.2)
+        n = len(ll); idx = sorted(set([round(i * (n - 1) / 99) for i in range(100)])) if n > 100 else list(range(n))
+        try:
+            j = json.loads(get('https://api.open-meteo.com/v1/elevation?latitude=' + ','.join(str(ll[i][0]) for i in idx) + '&longitude=' + ','.join(str(ll[i][1]) for i in idx)))
+            el = j.get('elevation') or []
+        except Exception as e:
+            log(f'⚠ Alturas de los tracks de {nombre}: {e} (se sigue en la próxima pasada)'); break
+        if len(el) != len(idx) or any(v is None for v in el): continue
+        k = 0
+        for i in range(n):
+            while k < len(idx) - 1 and idx[k + 1] < i: k += 1
+            i0, i1 = idx[k], idx[min(k + 1, len(idx) - 1)]
+            if i1 == i0 or dist[i1] == dist[i0]: e = el[k]
+            else: f = (dist[i] - dist[i0]) / (dist[i1] - dist[i0]); e = el[k] + (el[min(k + 1, len(el) - 1)] - el[k]) * max(0, min(1, f))
+            ll[i] = ll[i][:2] + [round(e)]
+        hechos += 1
+    log(f'⛰ Tracks de {nombre} sin altura en el GPX: {hechos} completados con el modelo del terreno' + (f'; quedan {len(falta) - hechos} para la próxima pasada' if len(falta) > hechos else ''))
+
 def _sin_saltos(ll, lim=0.8):
     """16 nov 2026: quita puntos sueltos de un track que saltan lejos (>800 m del anterior y del siguiente, o al principio/final),
     p. ej. un punto que grabó el GPS en otro sitio al acabar: en la app salía como una línea recta larga."""
@@ -1232,7 +1260,8 @@ def colaboradores():
                     if nombre.lower().endswith('.kml'): b = kml2gpx(b, nombre[:-4]) or ''
                     ll = _gpx_linea3(b)
                     if len(ll) >= 2: dd.append([fid, nom, ll, 1])
-                if ent or 'flip-list' in h or 'flip-entries' in h: new['d'] = dd
+                if ent or 'flip-list' in h or 'flip-entries' in h:
+                    alturas_tracks(dd, co.get('nombre') or co['id']); new['d'] = dd
                 else: log(f'⚠ No he podido leer la carpeta de Drive del colaborador {co["id"]} (¿compartida con «Cualquier persona con el enlace»?).')
             except Exception as e:
                 log(f'⚠ Drive del colaborador {co["id"]}: {e}')
