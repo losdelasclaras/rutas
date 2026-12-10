@@ -1,4 +1,4 @@
-# Informe del robot · 10/12/2026 19:35
+# Informe del robot · 10/12/2026 20:26
 
 **Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
 
@@ -25,7 +25,7 @@
 - 📝 Blog de Camudando'l camín: 2 rutas emparejadas con su entrada (138 de 139 con enlace al blog; índice con 810 entradas).
 - Colaborador «Camudando'l camín»: sin cambios.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.0 min)
+-    (72 peticiones a su web en 2.1 min)
 - 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
@@ -37,11 +37,7 @@
 - 🔗 Tracks de Drive de Caleyando con Cienfuegos sin entrada de blog (1): sierras-del-naranco-y-llubrio-de-puente-vieyu-a-puente-galle
 - ⛰ Caleyando con Cienfuegos: 628 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 20 rutas con corrección a mano
-- 📷 Fotos del colaborador c6: 39 nuevas, 802 en total
-- 📷 Fotos de rutas de Caleyando con Cienfuegos (de su blog): 5 nuevas, 422 en total
-- 📷 Fotos de Caleyando con Cienfuegos (de su blog): 1 nuevas
-- 📊 Datos de las rutas de Caleyando con Cienfuegos: 674 de 721 puntos con datos de su entrada (3 entradas leídas hoy), 1 no han respondido
-- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (421 de 422 con fecha); su blog no responde (1 fallos).
+- 📊 Datos de las rutas de Caleyando con Cienfuegos: 674 de 721 puntos con datos de su entrada, 1 no han respondido
 - ✏️ Caleyando con Cienfuegos: 1 entradas sin track con corrección a mano
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 820 puntos, 422 tracks.
