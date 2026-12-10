@@ -13,6 +13,11 @@ let FB=null,A=null,USER=null,READY=false,BUSY=false,ERR="",unsub=[];
 /* 8 dic 2026 (Jonathan): si la conexión con la cuenta fallaba (o se colgaba), se quedaba para siempre en «Hay cambios sin subir».
    Ahora se avisa, se apunta en el informe de fallos, hay botón de Reintentar y se reintenta solo al volver a la app o recuperar conexión. */
 let FALLO="",TKO=null;
+/* 10 dic 2026 (Jonathan: «me saca de la cuenta en el PC y en el móvil»): si la sesión se pierde SIN pulsar Salir, se avisa
+   y se apunta en el informe de fallos (con lo que se sepa), en vez de quedarse fuera sin decir nada. */
+let SALIENDO=false;
+function sesionPerdida(){try{window.DIAG&&DIAG.apunta("cuenta",`sesión perdida sin pulsar Salir · ${navigator.onLine?"con":"sin"} conexión · ${document.visibilityState}`)}catch(_){}
+  setTimeout(()=>{try{toast("Se ha cerrado tu sesión de Google en la app. Vuelve a entrar desde el botón de tu cuenta (arriba a la derecha). Lo tuyo sigue guardado.",9000)}catch(_){}},1500)}
 function falloCuenta(e){FALLO=String((e&&(e.code||e.message))||e||"?").slice(0,120);try{window.DIAG&&DIAG.apunta("cuenta","no conecta: "+FALLO)}catch(_){}BUSY=false;repaint()}
 function reconectar(){if(!A||!FALLO)return;const u=A.auth.currentUser;FALLO="";if(!u){USER=null;repaint();return}onUser(u).catch(falloCuenta)}
 addEventListener("online",()=>{if(FALLO)reconectar()});
@@ -122,10 +127,10 @@ function load(){if(FB)return FB;
 async function entrar(){ERR="";
   try{const a=await load();const pr=new a.au.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});
     try{await a.au.signInWithPopup(a.auth,pr)}
-    catch(e){if(e&&(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment")){store.set(SK,"1");await a.au.signInWithRedirect(a.auth,pr);return}
+    catch(e){if(e&&(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment")){store.set(SK,"1");store.set("ldc-redir",Date.now());await a.au.signInWithRedirect(a.auth,pr);return}
       if(e&&(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request"))return;throw e}}
   catch(e){console.warn("entrar",e);ERR=navigator.onLine?"No se ha podido entrar. Prueba otra vez dentro de un rato.":"Sin conexión: hace falta internet para entrar.";repaint()}}
-async function salir(){if(!A)return;for(const f of unsub)f();unsub=[];store.set(SK,"0");store.set(PK,{});await A.au.signOut(A.auth).catch(()=>{});cerrar();toast("Has salido de tu cuenta. Lo tuyo sigue en este aparato.")}
+async function salir(){if(!A)return;SALIENDO=true;for(const f of unsub)f();unsub=[];store.set(SK,"0");store.set(PK,{});await A.au.signOut(A.auth).catch(()=>{});cerrar();toast("Has salido de tu cuenta. Lo tuyo sigue en este aparato.")}
 
 const ref=k=>A.fs.doc(A.db,"usuarios",USER.uid,"datos",k);
 const tref=id=>A.fs.doc(A.db,"usuarios",USER.uid,"tracks",String(id));
@@ -160,7 +165,7 @@ function applyMarks(m){MARKS=m;store.set("ldc-marcas",MARKS);renderCols();if(typ
 async function onUser(u){
   for(const f of unsub)f();unsub=[];READY=false;
   setTimeout(()=>dispatchEvent(new Event("ldc-user")),0);
-  if(!u){USER=null;store.set(SK,"0");repaint();return}
+  if(!u){const r0=+store.get("ldc-redir",0)||0;if(store.get(SK,"0")==="1"&&!SALIENDO&&Date.now()-r0>300000)sesionPerdida();SALIENDO=false;USER=null;store.set(SK,"0");repaint();return}
   USER=u;store.set(SK,"1");BUSY=true;repaint();
   clearTimeout(TKO);TKO=setTimeout(()=>{if(!READY&&USER===u&&!FALLO)falloCuenta("tarda más de 40 s")},40000);
   const fs=A.fs,first=store.get(UK,null)!==u.uid;
