@@ -201,7 +201,10 @@ const gl=(()=>{try{const c=document.createElement("canvas");return !!(c.getConte
 if(gl){$("tabs").hidden=false;map.invalidateSize();encuadra();
   const ver=t=>{$("tb1").classList.toggle("on",!t);$("tb2").classList.toggle("on",t);$("vmap").hidden=t;$("v3d").hidden=!t;
     if(t)abre3d();else{para();map.invalidateSize();encuadra()}};
-  $("tb1").onclick=()=>ver(false);$("tb2").onclick=()=>ver(true)}
+  $("tb1").onclick=()=>ver(false);$("tb2").onclick=()=>ver(true);
+  /* 10 dic 2026: ?v=3d abre directamente en el vuelo 3D (página de presentación) y arranca solo una vez cuando se ve */
+  if(/[?&]v=3d\b/.test(location.search))setTimeout(()=>{ver(true);const auto=()=>{if(M3&&M3.__ok){juega()}else setTimeout(auto,400)};
+    try{const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();setTimeout(auto,600)}},{threshold:.5});io.observe(document.body)}catch(e){setTimeout(auto,1500)}},0)}
 
 const LIB="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/";
 const PNOA="https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&format=image/jpeg&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&tilematrix={z}&tilerow={y}&tilecol={x}";
