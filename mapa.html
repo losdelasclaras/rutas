@@ -36,6 +36,9 @@ footer{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--edge);al
 /* 9 dic 2026: foto de un punto, a pantalla del recuadro */
 #fo{position:absolute;inset:0;z-index:3000;background:rgba(15,20,17,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;color:#fff;cursor:pointer}
 #fo[hidden]{display:none}
+#fo{transition:background-color .35s}#fo.ini{background-color:rgba(15,20,17,0)}
+.fob{display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:100%;height:100%;transition:transform .55s cubic-bezier(.25,.7,.3,1),opacity .2s}
+#fo.ini .fob{opacity:.9}
 #fo img{max-width:100%;max-height:calc(100% - 40px);border-radius:10px;object-fit:contain;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 #fo b{margin-top:8px;font-size:14px;text-align:center}
 #fo small{position:absolute;top:8px;right:12px;font-size:20px;opacity:.85}
@@ -60,7 +63,7 @@ footer{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--edge);al
 #l3{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none;z-index:1}
 .maplibregl-ctrl-attrib{font-size:9px}
 </style></head><body>
-<div id="w" style="position:relative"><div id="fo" hidden><small>✕</small><img alt=""><b></b></div>
+<div id="w" style="position:relative"><div id="fo" hidden><small>✕</small><div class="fob"><img alt=""><b></b></div></div>
   <header><img src="icons/icon-192.png" alt="">
     <div class="tt"><b id="t">Cargando…</b><span id="s"></span></div></header>
   <nav id="tabs" hidden><button id="tb1" class="on">🗺️ Mapa y perfil</button><button id="tb2">🏔️ Vuelo 3D</button></nav>
@@ -128,9 +131,22 @@ $("gpx").addEventListener("click",e=>{e.preventDefault();
 
 /* foto de un punto encima del recuadro; se cierra tocándola (o sola, si la abre el vuelo 3D) */
 let foT=null,foCierra=null;
-async function verFoto(q,ms,alCerrar){const f=$("fo");f.querySelector("b").textContent=q[0]+(q[3]!=null?" · "+nf(q[3])+" m":"");const im=f.querySelector("img");im.removeAttribute("src");f.hidden=false;
-  foCierra=alCerrar||null;clearTimeout(foT);const j=await R.foto(q[5]);if(f.hidden)return;if(!j){cierraFoto();return}im.src=j;if(ms)foT=setTimeout(cierraFoto,ms)}
-function cierraFoto(){clearTimeout(foT);$("fo").hidden=true;const c=foCierra;foCierra=null;if(c)c()}
+/* 10 dic 2026 (como Relive): la foto sale creciendo desde su punto del mapa y al cerrarse vuelve a él */
+let foOrg=null;
+function origen(q){try{const w=$("w").getBoundingClientRect();
+  if(!$("v3d").hidden&&M3){const r=$("m3").getBoundingClientRect(),p=M3.project([q[2],q[1]]);return{x:r.left-w.left+p.x,y:r.top-w.top+p.y}}
+  const r=$("map").getBoundingClientRect(),p=map.latLngToContainerPoint([q[1],q[2]]);return{x:r.left-w.left+p.x,y:r.top-w.top+p.y}}catch(e){return null}}
+function encoge(){const f=$("fo"),b=f.querySelector(".fob");if(!foOrg)return false;const r=b.getBoundingClientRect(),w=$("w").getBoundingClientRect();
+  b.style.transformOrigin=(foOrg.x-(r.left-w.left))+"px "+(foOrg.y-(r.top-w.top))+"px";b.style.transform="scale(.06)";f.classList.add("ini");return true}
+async function verFoto(q,ms,alCerrar){const f=$("fo"),b=f.querySelector(".fob");f.querySelector("b").textContent=q[0]+(q[3]!=null?" · "+nf(q[3])+" m":"");const im=f.querySelector("img");im.removeAttribute("src");
+  foOrg=origen(q);b.style.transition="none";b.style.transform="";f.classList.remove("ini");
+  foCierra=alCerrar||null;clearTimeout(foT);const j=await R.foto(q[5]);if(!j){foOrg=null;cierraFoto();return}
+  im.src=j;try{await im.decode()}catch(e){}
+  f.hidden=false;if(encoge()){void b.offsetWidth;b.style.transition="";requestAnimationFrame(()=>{b.style.transform="scale(1)";f.classList.remove("ini")})}
+  if(ms)foT=setTimeout(cierraFoto,ms)}
+function cierraFoto(){clearTimeout(foT);const f=$("fo");if(f.hidden&&!foCierra)return;const c=foCierra;foCierra=null;
+  const fin=()=>{f.hidden=true;f.classList.remove("ini");f.querySelector(".fob").style.transform="";if(c)c()};
+  if(!f.hidden&&encoge())foT=setTimeout(fin,420);else fin()}
 $("fo").addEventListener("click",cierraFoto);
 const map=L.map("map",{scrollWheelZoom:false,dragging:!L.Browser.mobile,tap:false,zoomSnap:0.1,zoomDelta:1});
 L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxNativeZoom:17,maxZoom:18,
