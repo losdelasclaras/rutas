@@ -1620,6 +1620,13 @@ def salidas_web():
             dias = {}
             for x in res_c: dias.setdefault(x['fecha'][:10], []).append(x)
             res_c = [x for x in res_c if not (re.search(c['unir'], x['ti'], re.I) and any(not re.search(c['unir'], y['ti'], re.I) for y in dias[x['fecha'][:10]]))]
+        # 10 dic 2026 (Jonathan: «Belén de Cumbres» salía como borrada y luego otra vez como nueva): a veces la web del club
+        # contesta vacía (0 entradas en el canal, agenda sin enlaces). Eso no es que haya quitado sus salidas: se dejan las de la
+        # última vez que sigan siendo futuras, como cuando la web no responde.
+        if not its:
+            prev = [x for x in old if x.get('feed') == c['feed'] and str(x.get('fecha', ''))[:10] >= hoy.isoformat()]
+            if prev:
+                log(f'⚠ Salidas de {c.get("nombre")}: su web ha contestado vacía; se dejan las {len(prev)} de la última vez'); res += prev; continue
         res += res_c; n_ok = len(res_c)
         log(f'📅 Salidas de la web de {c.get("nombre")}: {n_ok} próximas' + ('' if club or c.get('solo_admin') else ' (el club aún no está dado de alta y aprobado en Salidas: no salen en la app)') + (' (de prueba: solo las ven los administradores)' if c.get('solo_admin') else '') + (f' · dejadas fuera: {"; ".join(fuera[:4])}' if fuera else '') + (f' · sin fecha clara (no se ponen): {"; ".join(sin_f[:3])}' if sin_f else '') + (f' · ya pasadas: {len(pasadas)}' if pasadas else '') + (f' · no están en su agenda: {"; ".join(no_ag[:3])}' if no_ag else ''))
     res.sort(key=lambda x: x['fecha'])

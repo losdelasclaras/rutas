@@ -177,11 +177,24 @@ function hecho(R,it){if(R.tipo!=="fechas")return hechoMk(it);const L=LOC[R.id];r
 function prog(R){let n=0;for(const it of R.items)if(hecho(R,it))n+=it.peso;return Math.min(n,R.tot)}
 
 /* ---------- los que se han apuntado (Firestore) ---------- */
+/* 10 dic 2026 (Jonathan: el reto de Javi no le salía): si la base de datos no contesta (o se cuelga), antes se quedaba sin retos
+   y no se volvía a intentar. Ahora: espera como mucho 20 s, lo apunta en el informe de fallos, reintenta (a los 10 s, al volver
+   a la app o al recuperar conexión) y mientras tanto enseña la copia que deja el robot cada noche (retos-web.json). */
+const ponRetos=v=>{v.sort((x,y)=>(x.ord||0)-(y.ord||0)||String(x.n).localeCompare(String(y.n),"es"));
+  if(JSON.stringify(v)!==JSON.stringify(RETOS)){RETOS=v;store.set(RC,v);pinta();TGI=null;try{renderCols()}catch(e){}}};
+let FALLOR=0,WEBR=false;
+async function retosWeb(){if(WEBR)return;WEBR=true;try{const r=await fetch("retos-web.json",{cache:"no-cache"});if(!r.ok)return;const w=await r.json();
+  if(!Array.isArray(w)||!w.length)return;const ids=new Set(RETOS.map(x=>x.id));const add=w.filter(x=>!ids.has(x.id));if(add.length)ponRetos(RETOS.concat(add))}catch(e){}}
 async function cargaRetos(){if(CARGA)return;CARGA=true;
-  try{const a=await fb(),fs=a.fs,s=await fs.getDocs(fs.collection(a.db,"retos"));const v=[];s.forEach(d=>v.push(Object.assign({id:d.id},d.data())));
-    v.sort((x,y)=>(x.ord||0)-(y.ord||0)||String(x.n).localeCompare(String(y.n),"es"));
-    if(JSON.stringify(v)!==JSON.stringify(RETOS)){RETOS=v;store.set(RC,v);pinta();TGI=null;try{renderCols()}catch(e){}}}
-  catch(e){console.warn("retos",e)}finally{CARGA=false}}
+  try{const tope=new Promise((_,no)=>setTimeout(()=>no(new Error("sin respuesta en 20 s")),20000));
+    const s=await Promise.race([(async()=>{const a=await fb(),fs=a.fs;return fs.getDocs(fs.collection(a.db,"retos"))})(),tope]);
+    const v=[];s.forEach(d=>v.push(Object.assign({id:d.id},d.data())));ponRetos(v);FALLOR=0}
+  catch(e){console.warn("retos",e);FALLOR++;try{window.DIAG&&DIAG.apunta("retos",`no cargan (${FALLOR}ª vez): ${String((e&&(e.code||e.message))||e).slice(0,100)} · ${navigator.onLine?"con":"sin"} conexión`)}catch(_){}
+    retosWeb();if(FALLOR<4)setTimeout(cargaRetos,10000*FALLOR)}
+  finally{CARGA=false}}
+addEventListener("online",()=>{if(FALLOR)cargaRetos()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&FALLOR)cargaRetos()});
+if(!RETOS.length)retosWeb();
 async function cargaPart(id,forzar){const c=PART[id];if(c&&!forzar&&Date.now()-c.t<120000)return c.l;
   try{const a=await fb(),fs=a.fs,s=await fs.getDocs(fs.query(fs.collection(a.db,"retosu"),fs.where("r","==",id)));let l=[];s.forEach(d=>l.push(d.data()));
     // 25 nov 2026: la misma persona apuntada con varias cuentas (mismo nombre y exactamente las mismas cumbres) sale una sola vez: la más reciente.

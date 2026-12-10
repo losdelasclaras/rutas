@@ -396,6 +396,29 @@ t=t.replace('__DATA__',json.dumps(d,ensure_ascii=False,separators=(',',':'))).re
 # 21 nov 2026: salidas leídas de la web de algunos clubes (robot › salidas_web) → salidas-web.json (la pestaña Salidas las junta)
 _sw=A+'salidas_web.json'
 open(O+'salidas-web.json','w').write(open(_sw).read() if os.path.exists(_sw) else '[]')
+# 10 dic 2026 (Jonathan: el reto de Javi no le cargaba): copia de los retos de Firestore en retos-web.json, para que la app
+# los enseñe aunque falle la conexión con la base de datos (como mucho, con el retraso de la última pasada del robot)
+def _retos_web():
+    import urllib.request
+    def val(v):
+        if 'stringValue' in v: return v['stringValue']
+        if 'booleanValue' in v: return v['booleanValue']
+        if 'integerValue' in v: return int(v['integerValue'])
+        if 'doubleValue' in v: return v['doubleValue']
+        if 'arrayValue' in v: return [val(x) for x in v['arrayValue'].get('values',[])]
+        if 'mapValue' in v: return {k:val(x) for k,x in v['mapValue'].get('fields',{}).items()}
+        if 'timestampValue' in v: return v['timestampValue']
+        return None
+    u="https://firestore.googleapis.com/v1/projects/losdelasclaras-rutas/databases/(default)/documents/retos?pageSize=300&key=AIzaSyBzYlxsZhJVPJpCk0_EgxaplD7zWMOOg1I"
+    try:
+        j=json.load(urllib.request.urlopen(u,timeout=30))
+        out=[dict({k:val(x) for k,x in d.get('fields',{}).items()},id=d['name'].split('/')[-1]) for d in j.get('documents',[])]
+        out=[r for r in out if r.get('activo') is not False]
+        open(O+'retos-web.json','w').write(json.dumps(out,ensure_ascii=False,separators=(',',':')))
+        print('retos-web.json:',len(out),'retos')
+    except Exception as e:
+        print('retos-web.json: no se pudo leer Firestore',e)
+_retos_web()
 open(O+'version.txt','w').write("")
 # actualización silenciosa: si vuelves a la app tras un rato y hay versión nueva, se recarga sola (sin avisos)
 import hashlib
