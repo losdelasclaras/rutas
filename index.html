@@ -1096,12 +1096,18 @@ addEventListener("resume",()=>apunta("despierta",""));
 addEventListener("pageshow",e=>{if(e.persisted)apunta("restaurada","desde la memoria del navegador")});
 addEventListener("pagehide",e=>apunta("pagehide",e.persisted?"se queda en memoria":"se descarta"));
 // errores y tareas largas (más de medio segundo sin responder)
-addEventListener("error",e=>{if(!e.message)return;apunta("ERROR",`${e.message} · ${(e.filename||"").split("/").pop()}:${e.lineno||""}`);envia("error",e.message,`${(e.filename||"").split("/").pop()}:${e.lineno||""}:${e.colno||""}`,e.error&&e.error.stack)});   // solo errores de código (no imágenes o mapas que no cargan)
+/* 12 dic 2026: errores que no son nuestros y no se mandan: «_AutofillCallbackHandler» lo mete el navegador interno de
+   Instagram/Facebook en iPhone (salía decenas de veces el día de la presentación) */
+const AJENO=/_AutofillCallbackHandler/;
+addEventListener("error",e=>{if(!e.message||AJENO.test(e.message))return;apunta("ERROR",`${e.message} · ${(e.filename||"").split("/").pop()}:${e.lineno||""}`);envia("error",e.message,`${(e.filename||"").split("/").pop()}:${e.lineno||""}:${e.colno||""}`,e.error&&e.error.stack)});   // solo errores de código (no imágenes o mapas que no cargan)
 addEventListener("unhandledrejection",e=>{const r=e.reason,m=String((r&&(r.message||r))||"?");apunta("ERROR",`promesa: ${m}`);envia("promesa",m,"",r&&r.stack)});
 try{new PerformanceObserver(l=>{for(const x of l.getEntries()){if(x.duration>500)apunta("ATASCO",`${Math.round(x.duration)} ms sin responder (${document.visibilityState}) · ${estado()}`);
   // 30 nov 2026: más de 30 s no es la app atascada sino el móvil que se ha dormido (pantalla apagada) en mitad de una tarea: no se manda
-  if(x.duration>4000&&x.duration<30000&&document.visibilityState==="visible")envia("atasco",`${Math.round(x.duration/1000)} s sin responder`,"",estado())}}).observe({type:"longtask",buffered:true})}catch(e){}
-setTimeout(()=>{for(const x of window.__ERRS||[]){apunta("MÓDULO",x);envia("módulo",String(x),"","")}},5000);   // módulos que fallaron al cargar
+  // 12 dic 2026: con más contexto (dos Android 10 con atascos de ~20 s al arrancar): cuándo empezó respecto al arranque, si la
+  // página había terminado de cargar y si había una versión nueva bajándose
+  if(x.duration>4000&&x.duration<30000&&document.visibilityState==="visible"){let sw="";try{const c=navigator.serviceWorker;sw=!c?"sin SW":c.controller?"SW activo":"SW instalándose"}catch(_){}
+    envia("atasco",`${Math.round(x.duration/1000)} s sin responder`,"",`${estado()} · empezó a los ${Math.round(x.startTime/1000)} s de abrir · página ${document.readyState} · ${sw}`)}}}).observe({type:"longtask",buffered:true})}catch(e){}
+setTimeout(()=>{for(const x of window.__ERRS||[]){if(AJENO.test(String(x)))continue;apunta("MÓDULO",x);envia("módulo",String(x),"","")}},5000);   // módulos que fallaron al cargar
 /* 24 nov 2026: 🐞 aviso de fallos. Los errores de código (y los atascos de más de 4 s y los módulos que no cargan) se mandan, sin datos personales,
    a Firestore › fallos: qué pasó, en qué parte del código, versión de la app, tipo de móvil/navegador y la pantalla abierta. Como mucho 5 por sesión,
    sin repetir el mismo. Sin conexión no se manda (queda en el informe local de siempre). Los lee solo el administrador, en «Tu cuenta».
@@ -1719,7 +1725,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-30367228.json", "ln": "colab-ln-6627e98e.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-eae39b5a.json", "ln": "colab-ln-6627e98e.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -1925,7 +1931,7 @@ function abrirR(c,i,nofit){coPill(null);const keep=!!(nofit&&TRCO&&TRCO.__i===c.
   if(window.FRUTA){const fe=/^(\d{4})(?:-(\d{2}))?/.exec(r[10]||"");
     sheet.innerHTML=FRUTA.pinta({grab:"",foto:fo,quien:c.n,y:fe?+fe[1]:null,m:fe&&fe[2]?+fe[2]:null,titulo:String(n).split("|").pop().trim(),mk:rmkH,
       de:deN?"+"+deN+" m":"",km:km||"",dif:dif?cap1(dif):"",blog:blog||"",seguir:r[12]===0?"":"data-cofol",trk:r[12]!==0,
-      gRuta:"data-frgrc",gRutaOn:FRUTA.coGuardada(c,n),gTrack:"data-cosave",share:"data-coshare",emb:`data-fremc="${esc(slugCo(c,i))}" data-n="${esc(n)}"`,llegar:ini||null,
+      gRuta:"data-frgrc",gRutaOn:FRUTA.coGuardada(c,n),gTrack:"data-cosave",gpx:"data-cogpx",share:"data-coshare",emb:`data-fremc="${esc(slugCo(c,i))}" data-n="${esc(n)}"`,llegar:ini||null,
       cumbres:(c.p||[]).filter(q=>q[9]&&q[9].includes(i)&&catCo(q)==="cumbre").map(q=>({n:q[0],a:altCo(q[0],q[3]),k:coKey(c,q[0],"cumbre")})),
       otras:ini?(FRUTA.otras.yo=n,FRUTA.otras(ini[0],ini[1],null,COLX.rutaItem?COLX.rutaItem(c,i):null)):"",close:" data-trcox"})}
   else sheet.innerHTML=`<div class="grab"></div>${fo?`<div class="photo"><img src="${esc(fo)}" alt="" onerror="this.parentNode.remove()"></div>`:""}${tipoHTML("ruta",c.n)}<div class="sheet-head"><h2>${esc(n)}</h2><button class="x" aria-label="Cerrar" data-close data-trcox>×</button></div>
@@ -1977,9 +1983,13 @@ function extraR(c,i,ll){const r=c.r[i],g=gxDe(ll);GXR={c,i,g};
   <div class="actions" style="margin-top:0"><button class="btn primary" data-cogpx>⬇ Descargar GPX</button><a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=${ll[0][0]},${ll[0][1]}" target="_blank" rel="noopener">🚗 Cómo llegar al inicio</a></div></div>
   ${cum.length?`<div class="sec"><h3>${cum.length===1?"Cumbre":"Cumbres"} de esta ruta</h3><div class="rows">${cum.map(x=>COLX.rrow(x)).join("")}</div></div>`:""}
   ${(ng.length||nc.length)?`<div class="near"><h3>Otras rutas por la zona</h3><div class="rows">${ng.map(x=>rowHTML(x.r,x.d.toFixed(0)+" km")).join("")}${nc.map(x=>COLX.rrow(x.r,x.d.toFixed(0)+" km")).join("")}</div></div>`:""}`)}
-sheet.addEventListener("click",e=>{if(!e.target.closest("[data-cogpx]")||!GXR)return;const{c,i,g}=GXR,n=c.r[i][0],x=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
-  const gpx=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="${x(c.n)}" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${x(n)}</name></metadata><trk><name>${x(n)}</name><trkseg>\n${g.ln.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[2]!=null?`<ele>${p[2]}</ele>`:""}</trkpt>`).join("\n")}\n</trkseg></trk></gpx>`;
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([gpx],{type:"application/gpx+xml"}));a.download=norm(n).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)+".gpx";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)});
+/* 11 dic 2026: también desde «Otras opciones» de la ficha nueva (ahí no siempre hay GXR: se coge la ruta abierta, sheet._cor) */
+sheet.addEventListener("click",e=>{if(!e.target.closest("[data-cogpx]"))return;const k=GXR||sheet._cor;if(!k)return;const{c,i}=k;
+  COLX.ln(c,i).then(ll=>{if(!ll||ll.length<2){toast("No tengo el track de esta ruta");return}dlCo(c,i,ll)})});
+function dlCo(c,i,ll){const n=c.r[i][0],x=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const gpx=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="${x(c.n)}" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${x(n)}</name></metadata><trk><name>${x(n)}</name><trkseg>\n${ll.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[2]!=null?`<ele>${p[2]}</ele>`:""}</trkpt>`).join("\n")}\n</trkseg></trk></gpx>`;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([gpx],{type:"application/gpx+xml"}));a.download=(String(n).replace(/^[^|]*\|\s*/,"").replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim().slice(0,80)||"track")+".gpx";document.body.appendChild(a);a.click();
+  if(!(window.GPX_CARPETA&&GPX_CARPETA()))toast("Descargado «"+a.download+"» en la carpeta Descargas del móvil");setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000)}
 sheet.addEventListener("click",e=>{if(e.target.closest("[data-trcox]"))sheet._cor=null});   // el track se queda en el mapa hasta tocar otro punto, como en las del grupo
 // ▶ Seguir y ☆ Guardar en Mis tracks, como con las rutas del grupo
 sheet.addEventListener("click",e=>{const k=sheet._cor;if(!k)return;
@@ -3702,7 +3712,7 @@ async function crea(t){
       ext:{type:"geojson",data:{type:"FeatureCollection",features:[{type:"Feature",properties:{c:"#2a7a3b"},geometry:{type:"Point",coordinates:[S[0][0],S[0][1]]}},{type:"Feature",properties:{c:"#111"},geometry:{type:"Point",coordinates:[S[S.length-1][0],S[S.length-1][1]]}}]}}},
      layers:[{id:"fondo",type:"raster",source:"fondo"},
       {id:"hs",type:"hillshade",source:"dem2",paint:{"hillshade-exaggeration":0.2,"hillshade-shadow-color":"#000"}},
-      {id:"todo",type:"line",source:"todo",layout:{"line-cap":"round"},paint:{"line-color":"#fff","line-width":3.5,"line-opacity":0.6,"line-dasharray":[1.5,2]}},
+      {id:"todo",type:"line",source:"todo",layout:{"line-cap":"round",visibility:"none"/* 12 dic (Jonathan): sin el recorrido entero de antemano: la línea se dibuja según se pasa */},paint:{"line-color":"#fff","line-width":3.5,"line-opacity":0.6,"line-dasharray":[1.5,2]}},
       {id:"rutag",type:"line",source:"ruta",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#ff4fc0","line-width":30,"line-blur":16,"line-opacity":0.6}},
       {id:"rutab",type:"line",source:"ruta",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#fff","line-width":10,"line-opacity":0.9}},
       {id:"ruta",type:"line",source:"ruta",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#ff1aa8","line-width":7}},
@@ -3825,7 +3835,7 @@ async function crea(t){
   let cfg=null;try{if(window.VideoEncoder&&window.VideoFrame)for(const codec of["avc1.640028","avc1.4d0028","avc1.42001f"]){const c0={codec,width:WR,height:HR,bitrate:3e6,framerate:FPS};
     const r=await VideoEncoder.isConfigSupported(c0);if(r&&r.supported){cfg=c0;break}}}catch(e){cfg=null}
   if(cfg){try{await cargaMux();
-      const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:"avc",width:WR,height:HR,frameRate:FPS},fastStart:"in-memory"});
+      const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:"avc",width:WR,height:HR,frameRate:FPS},fastStart:"in-memory",firstTimestampBehavior:"offset"});  /* 12 dic: Firefox saca el primer trozo con marca 0,04 s y el muxer lo rechazaba; «offset» lo corre a 0 */
       let fallo=null;const enc=new VideoEncoder({output:(ch,meta)=>mux.addVideoChunk(ch,meta),error:e=>{fallo=e}});enc.configure(cfg);CUR.enc=enc;
       const T0=Date.now();for(let f=0;f<NF;f++){if(PARA)return;if(fallo)throw fallo;const s=f/FPS,c=escena(s);await pintado();dibuja(s,c);
         const fr=new VideoFrame(cv,{timestamp:Math.round(f*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(fr,{keyFrame:f%(FPS*2)===0});fr.close();
@@ -6598,7 +6608,7 @@ const mk2=(k,L)=>{const s=MARKS[k]||"";return`<span class="mk" data-key="${esc(k
 function anos(y,m){if(!y)return 0;const n=new Date();return (n.getFullYear()+n.getMonth()/12)-(y+((m||6)-1)/12)}
 function aviso(y,m){const a=anos(y,m);if(a<=5)return"";const o=a>10;
   return`<details class="frav ${o?"o":"y"}"><summary>${o?`⛔ Ruta de ${y}: información antigua, comprueba el estado antes de ir.`:`⚠️ Ruta de ${y}: el camino puede haber cambiado.`}</summary><p>No garantizamos el estado actual de caminos, pasos y señales: pueden haber cambiado desde que se hizo la ruta (argayos, cierres, vegetación…). Infórmate antes de ir.</p></details>`}
-/* d = {dib (track dibujado: aviso naranja), grab, foto, quien, y, m, titulo, mk, de, km, dif, blog, seguir, trk, gRuta, gRutaOn, gTrack, share, llegar, perfil, cumbres:[{n,a,k}], otras, close} */
+/* d = {dib (track dibujado: aviso naranja), grab, foto, quien, y, m, titulo, mk, de, km, dif, blog, seguir, trk, gRuta, gRutaOn, gTrack, gpx (11 dic: «⬇️ Descargar GPX» en Otras opciones, lo pidió Jonathan), share, llegar, perfil, cumbres:[{n,a,k}], otras, close} */
 function pinta(d){
   const dat=[["Desnivel",d.de],["Distancia",d.km],["Dificultad",d.dif]].filter(x=>x[1]);
   const t=d.trk?"":" hidden";   // lo que depende del track (colaboradores: se enseña al llegar su track)
@@ -6613,6 +6623,7 @@ function pinta(d){
   <div class="frvel" data-frx hidden></div><div class="frmas" hidden><div class="ag"></div><div class="frmh"><h3>Otras opciones</h3><button class="frmx" data-frx aria-label="Cerrar">×</button></div>
     ${d.gRuta?`<button class="btn ghost" ${d.gRuta}>${gRL(d.gRutaOn)}</button>`:""}
     ${d.gTrack?`<button class="btn ghost frtrk frgtm" ${d.gTrack}${t}>〰️ <span>Guardar track<small>Copia en Mis cosas, para usar sin cobertura</small></span></button>`:""}
+    ${d.gpx?`<button class="btn ghost frtrk" ${d.gpx}${t}>⬇️ <span>Descargar GPX<small>El archivo del track, para otra app, el GPS o el reloj</small></span></button>`:""}
     ${d.share?`<button class="btn ghost" ${d.share}>📤 Compartir</button>`:""}
     ${d.emb?`<button class="btn ghost frtrk" ${d.emb}${t}>🧩 <span>Incrustar en un blog o web<small>El mapa con el track, para pegarlo en una entrada</small></span></button>`:""}
     <a class="btn ghost frtrk frlleg"${d.llegar?` href="https://www.google.com/maps/dir/?api=1&destination=${d.llegar[0]},${d.llegar[1]}"`:""} target="_blank" rel="noopener"${d.llegar?"":" hidden"}>🚗 Cómo llegar al inicio</a>
@@ -6649,7 +6660,7 @@ routeBody=function(r){
   return pinta({foto:r.f!=null?`fotos/${r.f}.jpg`:"",quien:"Los de las Claras",y:r.y,m:r.m,titulo:routeTitle(r),
     mk:window.rMk?rMk(r):"",de:r.de?"+"+r.de.toLocaleString("es-ES")+" m":"",km:r.km?fmtKm(r.km):"",dif:r.dl?DIFN[r.dl]:(r.dif||""),
     blog:r.u||"",seguir:r.gx?`data-follow="${r.id}"`:"",trk:!!r.gx,dib:!!(r.gx&&r.gx.dib),
-    gRuta:r.u?`data-frgr="${r.id}"`:"",gRutaOn:!!(window.MTRUTA&&MTRUTA.es(r)),gTrack:r.gx?`data-frgt="${r.id}"`:"",share:r.u?`data-share="${r.id}"`:"",emb:r.gx?`data-fremb="${r.id}"`:"",
+    gRuta:r.u?`data-frgr="${r.id}"`:"",gRutaOn:!!(window.MTRUTA&&MTRUTA.es(r)),gTrack:r.gx?`data-frgt="${r.id}"`:"",gpx:r.gx?`data-gpx="${r.id}"`:"",share:r.u?`data-share="${r.id}"`:"",emb:r.gx?`data-fremb="${r.id}"`:"",
     llegar:r.gx&&r.gx.st?r.gx.st:null,perfil:r.gx?perfilHTML(r.gx)+puntosG(r.gx,r.id):"",
     cumbres:pts.filter(p=>p.a&&!p.x).sort((a,b)=>b.a-a.a).map(p=>({n:p.c,a:p.a,k:mkKey(p)})),
     otras:(otras.yo=routeTitle(r),otras(st[0],st[1],r.id,null))})};
@@ -8229,9 +8240,11 @@ function cuenta(){
   const o=lee();if(o.yo)return;   // el administrador
   const d=hoyES();if(o.d===d)return;
   const s=semana(d),m=d.slice(0,7),t=tipo();
-  const docs=[["d-"+d,["n",t].concat(ios?["ip"]:[]).concat(o.d?[]:["nv"])]];
-  if(o.s!==s)docs.push(["s-"+s,["n",t].concat(ios?["ip"]:[])]);
-  if(o.m!==m)docs.push(["m-"+m,["n",t].concat(ios?["ip"]:[])]);
+  /* 12 dic 2026: «Navegador» se separa en móvil (wm) y ordenador (wp): cuántos la usan en el móvil sin instalarla */
+  const ex=(ios?["ip"]:[]).concat(t==="w"?[(ios||/Android|Mobile/i.test(navigator.userAgent))?"wm":"wp"]:[]);
+  const docs=[["d-"+d,["n",t].concat(ex).concat(o.d?[]:["nv"])]];
+  if(o.s!==s)docs.push(["s-"+s,["n",t].concat(ex)]);
+  if(o.m!==m)docs.push(["m-"+m,["n",t].concat(ex)]);
   const base=`projects/${PID}/databases/(default)/documents/uso/`;
   const writes=docs.map(([id,cs])=>({update:{name:base+id,fields:{}},updateMask:{fieldPaths:[]},
     updateTransforms:cs.map(c=>({fieldPath:c,increment:{integerValue:"1"}}))}));
@@ -8252,9 +8265,10 @@ engancha();
 
 const INI="2026-11-11";   // desde cuándo se cuenta
 const NOM={a:"APK",i:"Instalada",w:"Navegador",ip:"iPhone"};
+const nav=x=>x.wm||x.wp?` (móvil ${x.wm||0} · ordenador ${x.wp||0})`:"";   // desde el 12 dic
 const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 function fila(et,x,max){const n=x.n||0,w=max?Math.round(n/max*100):0;
-  const det=["a","i","w","ip"].map(k=>x[k]?NOM[k]+" "+x[k]:"").filter(Boolean).concat(x.nv?["nuevas "+x.nv]:[]).join(" · ");
+  const det=["a","i","w","ip"].map(k=>x[k]?NOM[k]+" "+x[k]+(k==="w"?nav(x):""):"").filter(Boolean).concat(x.nv?["nuevas "+x.nv]:[]).join(" · ");
   return`<div style="padding:5px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.2))"><div style="display:flex;align-items:center;gap:8px"><span style="width:86px;flex:none">${et}</span><span style="flex:1;min-width:0"><span style="display:block;background:#2e7d32;height:12px;border-radius:3px;width:${Math.max(w,n?3:0)}%"></span></span><b style="width:34px;text-align:right;flex:none">${n}</b></div>${det?`<div style="font-size:12px;opacity:.75;margin-left:94px">${det}</div>`:""}</div>`}
 function tabla(tit,rows){const max=Math.max(1,...rows.map(r=>r[1].n||0));
   return`<h4 style="margin:14px 0 4px">${tit}</h4>${rows.map(r=>fila(r[0],r[1],max)).join("")||`<p class="note">Sin datos todavía</p>`}`}
@@ -9000,5 +9014,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="11/12 23:35 · 885f4f";window.LDC_BUILD="885f4ff482";window.LDC_FUNC="4c1a67977d";(function(){const B="885f4ff482";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="12/12 05:14 · 77dcd4";window.LDC_BUILD="77dcd477e6";window.LDC_FUNC="3caa3d0551";(function(){const B="77dcd477e6";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 </body></html>
