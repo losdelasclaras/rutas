@@ -35,9 +35,16 @@ function tilesTrack(ln,zmax){const set=new Set(),B=1000;
   for(let z=13;z<=zmax;z++){for(const p of pts){const dl=B/111e3,dn=B/(111e3*Math.cos(p[0]*Math.PI/180));
     tilesBox(L.latLngBounds([p[0]-dl,p[1]-dn],[p[0]+dl,p[1]+dn]),z,set)}}
   return set}
-function tilesZone(b){let zmax=ZMAX,set;const z0=Math.max(8,Math.floor(map.getZoom())-3);
-  do{set=new Set();for(let z=z0;z<=zmax;z++)tilesBox(b,z,set);if(set.size<=LIM)break;zmax--}while(zmax>=14);
-  return{set,zmax,z0}}
+/* 12 dic 2026: antes se hacía la lista entera de trozos para cada nivel de detalle aunque la zona fuera enorme: con el mapa
+   muy alejado (zoom 5-8) eran millones y la app se quedaba colgada 5-20 s (o «Set maximum size exceeded»), cada vez que se
+   movía el mapa con «Descargar esta zona» abierto. Ahora primero se CUENTAN (una multiplicación por nivel) y la lista solo
+   se hace si cabe; para el texto «≈ X MB» basta con contar (solo=true). */
+const cuentaBox=(b,z)=>(tx(b.getEast(),z)-tx(b.getWest(),z)+1)*(ty(b.getSouth(),z)-ty(b.getNorth(),z)+1);
+function tilesZone(b,solo){const z0=Math.max(8,Math.floor(map.getZoom())-3);let zmax=ZMAX;
+  const n=zm=>{let s=0;for(let z=z0;z<=zm;z++)s+=cuentaBox(b,z);return s};
+  while(zmax>=14&&n(zmax)>LIM)zmax--;
+  if(solo||zmax<14)return{set:null,n:n(Math.max(zmax,14)),zmax,z0};
+  const set=new Set();for(let z=z0;z<=zmax;z++)tilesBox(b,z,set);return{set,n:set.size,zmax,z0}}
 
 /* descarga con barra de progreso */
 let RUN=null;
@@ -91,12 +98,12 @@ function zona(){if(typeof showView==="function")showView("mapa");sheet.hidden=tr
   const m=document.getElementById("map"),fr=document.createElement("div");fr.className="offzone";m.appendChild(fr);
   const b=document.createElement("div");b.className="mpbar";b.style.top="60px";m.appendChild(b);L.DomEvent.disableClickPropagation(b);
   const upd=()=>{const bb=map.getBounds();if(!ESPB.intersects(bb)){b.querySelector("[data-oz]").disabled=true;b.querySelector("span").textContent="El mapa descargable (IGN) solo cubre España";return}
-    const{set,zmax}=tilesZone(bb);const ok=zmax>=14;b.querySelector("[data-oz]").disabled=!ok;
-    b.querySelector("span").textContent=ok?`Encuadra la zona: ≈ ${fmtMB(set.size*KB*1000)}${zmax<ZMAX?" (con menos detalle: es grande)":""}`:"Zona demasiado grande: acerca el mapa"};
+    const{n,zmax}=tilesZone(bb,true);const ok=zmax>=14;b.querySelector("[data-oz]").disabled=!ok;
+    b.querySelector("span").textContent=ok?`Encuadra la zona: ≈ ${fmtMB(n*KB*1000)}${zmax<ZMAX?" (con menos detalle: es grande)":""}`:"Zona demasiado grande: acerca el mapa"};
   b.innerHTML=`<span></span><button class="mpb pri" data-oz>📥 Descargar esta zona</button><button class="mpb" data-ozc>Cancelar</button>`;
   const fin=()=>{map.off("moveend",upd);fr.remove();b.remove();ZB=null};ZB=fin;map.on("moveend",upd);upd();
   b.addEventListener("click",e=>{if(e.target.closest("[data-ozc]")){fin();return}
-    if(e.target.closest("[data-oz]")){const bb=map.getBounds(),c=bb.getCenter();const{set,zmax,z0}=tilesZone(bb);fin();
+    if(e.target.closest("[data-oz]")){const bb=map.getBounds(),c=bb.getCenter();const{set,zmax,z0}=tilesZone(bb);if(!set){toast("Zona demasiado grande: acerca el mapa");return}fin();
       // en el APK: la zona se guarda para la pantalla de grabar (que es donde se usa sin cobertura), con el mapa que se elija allí
       if(document.documentElement.classList.contains("apk")){let nm="la zona",bd2=1e9;for(const p of PLACES){const d=(p[2]-c.lat)**2+((p[3]-c.lng)*Math.cos(c.lat*Math.PI/180))**2;if(d<bd2){bd2=d;nm=p[0]}}
         let bz=null;try{bz=localStorage.getItem("ldc-buzon")}catch(x){}
