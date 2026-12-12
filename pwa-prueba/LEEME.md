@@ -12,3 +12,8 @@ En prueba ahora (12 dic 2026):
 - `resumen.js` · `mistracks.js`: cumbres subidas automáticas (idea de Alex). Al guardar un track traído de otra app con horas
   (Wikiloc, Strava, reloj…) pregunta «¿Las subiste tú?»; botón «🏔️ Buscar cumbres subidas» en cada track; al marcar
   «Lo he hecho» también pregunta; las cumbres marcadas quedan como puntos ⛰️ dentro del track.
+
+En prueba en el APK (12 dic 2026), publicado como LdC-Rutas-prueba.apk (commit con «[prueba]» en la rama android):
+- «📡 Compartir en directo» al grabar (idea de Rocío): Grabar.kt (objeto Directo) + assets/grabar.html (botón 📡).
+  Se ve en https://losdelasclaras.github.io/rutas/directo.html#<código>. ⚠ Ya está en la rama android: el próximo APK
+  normal (commit sin «[prueba]») lo llevará a todos. Si aún no está probado, no publicar APK normal o quitarlo antes.
