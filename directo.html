@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>📡 Ruta en directo · Andariega</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<!-- 12 dic 2026 (PRUEBA · idea de Rocío): ver en directo a quien graba una ruta con «📡 Compartir en directo» (APK de Android).
+     Lee buzon/<código> de Firestore (lo escribe el móvil cada 5 min, o cada 15 con poca batería) y lo vuelve a mirar cada 30 s.
+     El documento: {p:[[lat,lon,segundos]…], b: batería, b0: batería al empezar, ts: último envío (s), t0: inicio, fin, pz: en pausa,
+     sn: nombre del track que sigue, sg: [[lat,lon]…] ese track}. -->
+<style>
+:root{--ink:#1d2433;--muted:#5d6675;--red:#c3262e}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#eef1ef}
+#map{position:absolute;inset:0}
+#panel{position:absolute;left:10px;right:10px;top:10px;z-index:1000;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.22);padding:12px 14px;max-width:520px;margin:0 auto}
+#panel h1{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+#panel h1 img{width:26px;height:26px;border-radius:7px}
+#est{font-size:15px;line-height:1.4}
+#est b{white-space:nowrap}
+.mal{color:var(--red);font-weight:700}
+.ok{color:#1e7a3c;font-weight:700}
+#datos{font-size:13.5px;color:var(--muted);margin-top:4px}
+#bot{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#bot button,#bot a{border:1px solid #d5dbd7;background:#f6f8f7;border-radius:11px;padding:8px 11px;font:600 14px system-ui,sans-serif;color:var(--ink);text-decoration:none;cursor:pointer}
+#pie{position:absolute;left:0;right:0;bottom:22px;z-index:1000;text-align:center;font-size:12.5px}
+#pie a{background:rgba(255,255,255,.92);padding:5px 10px;border-radius:10px;color:var(--ink);text-decoration:none}
+.yo{width:18px;height:18px;border-radius:50%;background:var(--red);border:3px solid #fff;box-shadow:0 0 0 2px var(--red),0 2px 8px rgba(0,0,0,.4)}
+.yo.viejo{background:#8a8f99;box-shadow:0 0 0 2px #8a8f99}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <h1><img src="icons/icon-192.png" alt="">📡 Ruta en directo</h1>
+  <div id="est">Cargando…</div>
+  <div id="datos"></div>
+  <div id="bot" hidden>
+    <button id="centrar">◎ Ver dónde está</button>
+    <a id="gmaps" target="_blank" rel="noopener">📍 Abrir en Google Maps</a>
+    <button id="coords">📋 Copiar coordenadas</button>
+  </div>
+</div>
+<div id="pie"><a href="app/" target="_blank" rel="noopener">Hecho con <b>Andariega</b> · la app gratis de rutas de montaña</a></div>
+<script src="vendor/leaflet.js"></script>
+<script>
+const COD=(location.hash||"").slice(1).replace(/[^a-z0-9]/gi,"");
+const URL0="https://firestore.googleapis.com/v1/projects/losdelasclaras-rutas/databases/(default)/documents/buzon/",KEY="AIzaSyBzYlxsZhJVPJpCk0_EgxaplD7zWMOOg1I";
+const $=id=>document.getElementById(id);
+const map=L.map("map",{zoomControl:false,attributionControl:true}).setView([43.2,-5.8],8);
+L.control.zoom({position:"bottomright"}).addTo(map);
+L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,attribution:'Mapa © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA) · datos © OpenStreetMap'}).addTo(map);
+let capa=L.layerGroup().addTo(map),encuadrado=false,D=null,ultTs=0;
+const hora=s=>new Date(s*1000).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+const dia=s=>{const d=new Date(s*1000),h=new Date();return d.toDateString()===h.toDateString()?"":" del "+d.toLocaleDateString("es-ES",{day:"numeric",month:"short"})};
+const haceMin=s=>Math.max(0,Math.round((Date.now()/1000-s)/60));
+const haceTx=m=>m<1?"hace menos de un minuto":m===1?"hace 1 minuto":m<90?`hace ${m} minutos`:`hace ${Math.floor(m/60)} h ${m%60} min`;
+function km(p){let d=0;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],k=Math.cos(a[0]*Math.PI/180);d+=Math.hypot((b[0]-a[0])*110.54,(b[1]-a[1])*111.32*k)}return d}
+function pinta(){if(!D)return;const p=D.p||[],u=p[p.length-1];capa.clearLayers();
+  if(D.sg&&D.sg.length>1)L.polyline(D.sg,{color:"#5b3fa8",weight:4,opacity:.55,dashArray:"6 8"}).addTo(capa);
+  if(p.length>1){L.polyline(p.map(q=>[q[0],q[1]]),{color:"#fff",weight:8,opacity:.9}).addTo(capa);L.polyline(p.map(q=>[q[0],q[1]]),{color:"#c3262e",weight:4.5}).addTo(capa)}
+  if(p.length)L.circleMarker([p[0][0],p[0][1]],{radius:6,color:"#fff",weight:2,fillColor:"#1e7a3c",fillOpacity:1}).bindTooltip("Salida").addTo(capa);
+  const m=haceMin(D.ts),lim=(D.b>=0&&D.b<20)?20:12,viejo=!D.fin&&m>lim;
+  if(u)L.marker([u[0],u[1]],{icon:L.divIcon({className:"",html:`<div class="yo${viejo||D.fin?" viejo":""}"></div>`,iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:1000}).addTo(capa);
+  if(!encuadrado&&(p.length||(D.sg&&D.sg.length))){const b=L.latLngBounds((p.length?p:D.sg).map(q=>[q[0],q[1]]));if(D.sg&&D.sg.length)D.sg.forEach(q=>b.extend(q));map.fitBounds(b,{paddingTopLeft:[30,230],paddingBottomRight:[30,50],maxZoom:15});encuadrado=true}
+  let e;
+  if(D.fin)e=`<span class="ok">✅ Ruta terminada</span> a las <b>${hora(D.ts)}</b>${dia(D.ts)}.`;
+  else if(viejo)e=`<span class="mal">⚠️ Sin noticias desde las ${hora(D.ts)}${dia(D.ts)}</span> (${haceTx(m)}). Puede que no tenga cobertura: en cuanto la tenga, se actualiza solo.`;
+  else e=`${D.pz?"❚❚ <b>En pausa</b> · ":""}Última posición <b>${haceTx(m)}</b> (${hora(D.ts)}).`;
+  $("est").innerHTML=e+(D.sn?`<br>Siguiendo <b>${esc(D.sn)}</b>.`:"");
+  const dur=D.t0?Math.max(0,Math.round(((D.fin?D.ts:Date.now()/1000)-D.t0)/60)):null;
+  $("datos").textContent=[p.length>1?km(p).toFixed(1).replace(".",",")+" km":"",dur!=null?`${Math.floor(dur/60)} h ${dur%60} min desde que empezó`:"",
+    D.b>=0?`🔋 ${D.b} %${D.b0>=0?` (empezó con ${D.b0} %)`:""}${D.b<20?" · batería baja: manda la posición cada 15 min":""}`:""].filter(Boolean).join(" · ");
+  if(u){$("bot").hidden=false;$("gmaps").href=`https://www.google.com/maps/search/?api=1&query=${u[0]},${u[1]}`;$("coords").dataset.c=`${u[0].toFixed(5)}, ${u[1].toFixed(5)}`}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function lee(){if(!COD){$("est").innerHTML='<span class="mal">Falta el código del directo en el enlace.</span>';return}
+  try{const r=await fetch(URL0+COD+"?key="+KEY,{cache:"no-store"});
+    if(r.status===404){$("est").innerHTML=D?$("est").innerHTML:'<span class="mal">Este directo no existe o ya se ha borrado</span> (se borran a los 2 días de terminar).';return}
+    if(!r.ok)return;const j=await r.json(),v=JSON.parse(j.fields.j.stringValue);
+    if(!D||v.ts!==D.ts||v.fin!==D.fin){D=v;pinta()}else pinta()}catch(e){if(!D)$("est").textContent="No se puede cargar ahora (¿sin conexión?). Se vuelve a intentar solo."}}
+$("centrar").onclick=()=>{const p=D&&D.p;if(p&&p.length){const u=p[p.length-1];map.setView([u[0],u[1]],15)}};
+$("coords").onclick=async()=>{const c=$("coords").dataset.c;try{await navigator.clipboard.writeText(c);$("coords").textContent="✓ Copiadas: "+c}catch(e){prompt("Coordenadas de la última posición:",c)}};
+lee();setInterval(lee,30000);setInterval(()=>{if(D)pinta()},60000);
+</script>
+</body>
+</html>
