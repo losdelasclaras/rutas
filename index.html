@@ -1725,7 +1725,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-7c644637.json", "ln": "colab-ln-6627e98e.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-f52e7e7b.json", "ln": "colab-ln-6627e98e.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -3095,9 +3095,16 @@ function tilesTrack(ln,zmax){const set=new Set(),B=1000;
   for(let z=13;z<=zmax;z++){for(const p of pts){const dl=B/111e3,dn=B/(111e3*Math.cos(p[0]*Math.PI/180));
     tilesBox(L.latLngBounds([p[0]-dl,p[1]-dn],[p[0]+dl,p[1]+dn]),z,set)}}
   return set}
-function tilesZone(b){let zmax=ZMAX,set;const z0=Math.max(8,Math.floor(map.getZoom())-3);
-  do{set=new Set();for(let z=z0;z<=zmax;z++)tilesBox(b,z,set);if(set.size<=LIM)break;zmax--}while(zmax>=14);
-  return{set,zmax,z0}}
+/* 12 dic 2026: antes se hacía la lista entera de trozos para cada nivel de detalle aunque la zona fuera enorme: con el mapa
+   muy alejado (zoom 5-8) eran millones y la app se quedaba colgada 5-20 s (o «Set maximum size exceeded»), cada vez que se
+   movía el mapa con «Descargar esta zona» abierto. Ahora primero se CUENTAN (una multiplicación por nivel) y la lista solo
+   se hace si cabe; para el texto «≈ X MB» basta con contar (solo=true). */
+const cuentaBox=(b,z)=>(tx(b.getEast(),z)-tx(b.getWest(),z)+1)*(ty(b.getSouth(),z)-ty(b.getNorth(),z)+1);
+function tilesZone(b,solo){const z0=Math.max(8,Math.floor(map.getZoom())-3);let zmax=ZMAX;
+  const n=zm=>{let s=0;for(let z=z0;z<=zm;z++)s+=cuentaBox(b,z);return s};
+  while(zmax>=14&&n(zmax)>LIM)zmax--;
+  if(solo||zmax<14)return{set:null,n:n(Math.max(zmax,14)),zmax,z0};
+  const set=new Set();for(let z=z0;z<=zmax;z++)tilesBox(b,z,set);return{set,n:set.size,zmax,z0}}
 
 /* descarga con barra de progreso */
 let RUN=null;
@@ -3151,12 +3158,12 @@ function zona(){if(typeof showView==="function")showView("mapa");sheet.hidden=tr
   const m=document.getElementById("map"),fr=document.createElement("div");fr.className="offzone";m.appendChild(fr);
   const b=document.createElement("div");b.className="mpbar";b.style.top="60px";m.appendChild(b);L.DomEvent.disableClickPropagation(b);
   const upd=()=>{const bb=map.getBounds();if(!ESPB.intersects(bb)){b.querySelector("[data-oz]").disabled=true;b.querySelector("span").textContent="El mapa descargable (IGN) solo cubre España";return}
-    const{set,zmax}=tilesZone(bb);const ok=zmax>=14;b.querySelector("[data-oz]").disabled=!ok;
-    b.querySelector("span").textContent=ok?`Encuadra la zona: ≈ ${fmtMB(set.size*KB*1000)}${zmax<ZMAX?" (con menos detalle: es grande)":""}`:"Zona demasiado grande: acerca el mapa"};
+    const{n,zmax}=tilesZone(bb,true);const ok=zmax>=14;b.querySelector("[data-oz]").disabled=!ok;
+    b.querySelector("span").textContent=ok?`Encuadra la zona: ≈ ${fmtMB(n*KB*1000)}${zmax<ZMAX?" (con menos detalle: es grande)":""}`:"Zona demasiado grande: acerca el mapa"};
   b.innerHTML=`<span></span><button class="mpb pri" data-oz>📥 Descargar esta zona</button><button class="mpb" data-ozc>Cancelar</button>`;
   const fin=()=>{map.off("moveend",upd);fr.remove();b.remove();ZB=null};ZB=fin;map.on("moveend",upd);upd();
   b.addEventListener("click",e=>{if(e.target.closest("[data-ozc]")){fin();return}
-    if(e.target.closest("[data-oz]")){const bb=map.getBounds(),c=bb.getCenter();const{set,zmax,z0}=tilesZone(bb);fin();
+    if(e.target.closest("[data-oz]")){const bb=map.getBounds(),c=bb.getCenter();const{set,zmax,z0}=tilesZone(bb);if(!set){toast("Zona demasiado grande: acerca el mapa");return}fin();
       // en el APK: la zona se guarda para la pantalla de grabar (que es donde se usa sin cobertura), con el mapa que se elija allí
       if(document.documentElement.classList.contains("apk")){let nm="la zona",bd2=1e9;for(const p of PLACES){const d=(p[2]-c.lat)**2+((p[3]-c.lng)*Math.cos(c.lat*Math.PI/180))**2;if(d<bd2){bd2=d;nm=p[0]}}
         let bz=null;try{bz=localStorage.getItem("ldc-buzon")}catch(x){}
@@ -9058,5 +9065,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="12/12 22:18 · f9a4b1";window.LDC_BUILD="f9a4b15cb8";window.LDC_FUNC="aa986e826a";(function(){const B="f9a4b15cb8";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="12/12 23:41 · 9dc8ee";window.LDC_BUILD="9dc8ee6c7e";window.LDC_FUNC="bdb08b4b9b";(function(){const B="9dc8ee6c7e";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 </body></html>
