@@ -234,6 +234,7 @@ async function abre3d(){if(M3){M3.resize();return}
       layers:[{id:"orto",type:"raster",source:"orto"},
         {id:"tr0",type:"line",source:"tr",paint:{"line-color":"#fff","line-width":6,"line-opacity":.85},layout:{"line-join":"round","line-cap":"round"}},
         {id:"tr1",type:"line",source:"tr",paint:{"line-color":"#c3262e","line-width":3,"line-opacity":.55},layout:{"line-join":"round","line-cap":"round"}},
+        {id:"hechob",type:"line",source:"hecho",paint:{"line-color":"#fff","line-width":7,"line-opacity":.9},layout:{"line-join":"round","line-cap":"round"}},
         {id:"hecho",type:"line",source:"hecho",paint:{"line-color":"#c3262e","line-width":4},layout:{"line-join":"round","line-cap":"round"}},
         {id:"yo",type:"circle",source:"yo",paint:{"circle-radius":7,"circle-color":"#1f2a24","circle-stroke-color":"#fff","circle-stroke-width":2.5}}],
       terrain:{source:"dem",exaggeration:1.25},
@@ -264,9 +265,11 @@ let PI=0;
 function bucle(t){if(!t0)t0=t-prog*DUR;prog=Math.min(1,(t-t0)/DUR);camara(prog,true);
   if(PI<PARADAS.length&&prog*tot>=PARADAS[PI].d){const q=PARADAS[PI++].q;raf=null;
     verFoto(q,2500,()=>{if($("p3").textContent==="❚❚"){t0=0;raf=requestAnimationFrame(bucle)}});return}
-  if(prog<1)raf=requestAnimationFrame(bucle);else{raf=null;$("p3").textContent="↺";
+  if(prog<1)raf=requestAnimationFrame(bucle);else{raf=null;$("p3").textContent="↺";todo(true);
     M3.fitBounds(caja(),{padding:40,pitch:55,bearing:brg,duration:2500})}}
-function juega(){if(!M3||!M3.__ok)return;if(prog>=1)prog=0;t0=0;brg=null;PI=PARADAS.findIndex(p=>p.d>=prog*tot-.001);if(PI<0)PI=PARADAS.length;
+/* 12 dic 2026 (Jonathan): mientras vuela no se ve el recorrido entero, solo lo ya andado; al acabar vuelve a verse todo */
+function todo(v){for(const l of["tr0","tr1"])try{M3.setLayoutProperty(l,"visibility",v?"visible":"none")}catch(e){}}
+function juega(){if(!M3||!M3.__ok)return;if(prog>=1)prog=0;todo(false);t0=0;brg=null;PI=PARADAS.findIndex(p=>p.d>=prog*tot-.001);if(PI<0)PI=PARADAS.length;
   PARADAS.forEach(p=>R.foto(p.q[5]));/* las fotos se piden ya, para que estén al llegar */$("p3").textContent="❚❚";
   const[x,y]=enD(prog*tot);M3.easeTo({center:[x,y],zoom:14.1,pitch:64,duration:1800});M3.once("moveend",()=>{if($("p3").textContent==="❚❚")raf=requestAnimationFrame(bucle)})}
 function para(){if(raf)cancelAnimationFrame(raf);raf=null;if($("p3").textContent==="❚❚")$("p3").textContent="▶";if(!$("fo").hidden&&foCierra){foCierra=null;cierraFoto()}}
