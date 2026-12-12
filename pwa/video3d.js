@@ -118,7 +118,7 @@ async function crea(t){
       ext:{type:"geojson",data:{type:"FeatureCollection",features:[{type:"Feature",properties:{c:"#2a7a3b"},geometry:{type:"Point",coordinates:[S[0][0],S[0][1]]}},{type:"Feature",properties:{c:"#111"},geometry:{type:"Point",coordinates:[S[S.length-1][0],S[S.length-1][1]]}}]}}},
      layers:[{id:"fondo",type:"raster",source:"fondo"},
       {id:"hs",type:"hillshade",source:"dem2",paint:{"hillshade-exaggeration":0.2,"hillshade-shadow-color":"#000"}},
-      {id:"todo",type:"line",source:"todo",layout:{"line-cap":"round"},paint:{"line-color":"#fff","line-width":3.5,"line-opacity":0.6,"line-dasharray":[1.5,2]}},
+      {id:"todo",type:"line",source:"todo",layout:{"line-cap":"round",visibility:"none"/* 12 dic (Jonathan): sin el recorrido entero de antemano: la línea se dibuja según se pasa */},paint:{"line-color":"#fff","line-width":3.5,"line-opacity":0.6,"line-dasharray":[1.5,2]}},
       {id:"rutag",type:"line",source:"ruta",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#ff4fc0","line-width":30,"line-blur":16,"line-opacity":0.6}},
       {id:"rutab",type:"line",source:"ruta",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#fff","line-width":10,"line-opacity":0.9}},
       {id:"ruta",type:"line",source:"ruta",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#ff1aa8","line-width":7}},
@@ -241,7 +241,7 @@ async function crea(t){
   let cfg=null;try{if(window.VideoEncoder&&window.VideoFrame)for(const codec of["avc1.640028","avc1.4d0028","avc1.42001f"]){const c0={codec,width:WR,height:HR,bitrate:3e6,framerate:FPS};
     const r=await VideoEncoder.isConfigSupported(c0);if(r&&r.supported){cfg=c0;break}}}catch(e){cfg=null}
   if(cfg){try{await cargaMux();
-      const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:"avc",width:WR,height:HR,frameRate:FPS},fastStart:"in-memory"});
+      const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:"avc",width:WR,height:HR,frameRate:FPS},fastStart:"in-memory",firstTimestampBehavior:"offset"});  /* 12 dic: Firefox saca el primer trozo con marca 0,04 s y el muxer lo rechazaba; «offset» lo corre a 0 */
       let fallo=null;const enc=new VideoEncoder({output:(ch,meta)=>mux.addVideoChunk(ch,meta),error:e=>{fallo=e}});enc.configure(cfg);CUR.enc=enc;
       const T0=Date.now();for(let f=0;f<NF;f++){if(PARA)return;if(fallo)throw fallo;const s=f/FPS,c=escena(s);await pintado();dibuja(s,c);
         const fr=new VideoFrame(cv,{timestamp:Math.round(f*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(fr,{keyFrame:f%(FPS*2)===0});fr.close();

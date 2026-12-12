@@ -56,12 +56,18 @@ addEventListener("resume",()=>apunta("despierta",""));
 addEventListener("pageshow",e=>{if(e.persisted)apunta("restaurada","desde la memoria del navegador")});
 addEventListener("pagehide",e=>apunta("pagehide",e.persisted?"se queda en memoria":"se descarta"));
 // errores y tareas largas (más de medio segundo sin responder)
-addEventListener("error",e=>{if(!e.message)return;apunta("ERROR",`${e.message} · ${(e.filename||"").split("/").pop()}:${e.lineno||""}`);envia("error",e.message,`${(e.filename||"").split("/").pop()}:${e.lineno||""}:${e.colno||""}`,e.error&&e.error.stack)});   // solo errores de código (no imágenes o mapas que no cargan)
+/* 12 dic 2026: errores que no son nuestros y no se mandan: «_AutofillCallbackHandler» lo mete el navegador interno de
+   Instagram/Facebook en iPhone (salía decenas de veces el día de la presentación) */
+const AJENO=/_AutofillCallbackHandler/;
+addEventListener("error",e=>{if(!e.message||AJENO.test(e.message))return;apunta("ERROR",`${e.message} · ${(e.filename||"").split("/").pop()}:${e.lineno||""}`);envia("error",e.message,`${(e.filename||"").split("/").pop()}:${e.lineno||""}:${e.colno||""}`,e.error&&e.error.stack)});   // solo errores de código (no imágenes o mapas que no cargan)
 addEventListener("unhandledrejection",e=>{const r=e.reason,m=String((r&&(r.message||r))||"?");apunta("ERROR",`promesa: ${m}`);envia("promesa",m,"",r&&r.stack)});
 try{new PerformanceObserver(l=>{for(const x of l.getEntries()){if(x.duration>500)apunta("ATASCO",`${Math.round(x.duration)} ms sin responder (${document.visibilityState}) · ${estado()}`);
   // 30 nov 2026: más de 30 s no es la app atascada sino el móvil que se ha dormido (pantalla apagada) en mitad de una tarea: no se manda
-  if(x.duration>4000&&x.duration<30000&&document.visibilityState==="visible")envia("atasco",`${Math.round(x.duration/1000)} s sin responder`,"",estado())}}).observe({type:"longtask",buffered:true})}catch(e){}
-setTimeout(()=>{for(const x of window.__ERRS||[]){apunta("MÓDULO",x);envia("módulo",String(x),"","")}},5000);   // módulos que fallaron al cargar
+  // 12 dic 2026: con más contexto (dos Android 10 con atascos de ~20 s al arrancar): cuándo empezó respecto al arranque, si la
+  // página había terminado de cargar y si había una versión nueva bajándose
+  if(x.duration>4000&&x.duration<30000&&document.visibilityState==="visible"){let sw="";try{const c=navigator.serviceWorker;sw=!c?"sin SW":c.controller?"SW activo":"SW instalándose"}catch(_){}
+    envia("atasco",`${Math.round(x.duration/1000)} s sin responder`,"",`${estado()} · empezó a los ${Math.round(x.startTime/1000)} s de abrir · página ${document.readyState} · ${sw}`)}}}).observe({type:"longtask",buffered:true})}catch(e){}
+setTimeout(()=>{for(const x of window.__ERRS||[]){if(AJENO.test(String(x)))continue;apunta("MÓDULO",x);envia("módulo",String(x),"","")}},5000);   // módulos que fallaron al cargar
 /* 24 nov 2026: 🐞 aviso de fallos. Los errores de código (y los atascos de más de 4 s y los módulos que no cargan) se mandan, sin datos personales,
    a Firestore › fallos: qué pasó, en qué parte del código, versión de la app, tipo de móvil/navegador y la pantalla abierta. Como mucho 5 por sesión,
    sin repetir el mismo. Sin conexión no se manda (queda en el informe local de siempre). Los lee solo el administrador, en «Tu cuenta».

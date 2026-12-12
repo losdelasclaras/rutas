@@ -76,7 +76,7 @@ const mk2=(k,L)=>{const s=MARKS[k]||"";return`<span class="mk" data-key="${esc(k
 function anos(y,m){if(!y)return 0;const n=new Date();return (n.getFullYear()+n.getMonth()/12)-(y+((m||6)-1)/12)}
 function aviso(y,m){const a=anos(y,m);if(a<=5)return"";const o=a>10;
   return`<details class="frav ${o?"o":"y"}"><summary>${o?`⛔ Ruta de ${y}: información antigua, comprueba el estado antes de ir.`:`⚠️ Ruta de ${y}: el camino puede haber cambiado.`}</summary><p>No garantizamos el estado actual de caminos, pasos y señales: pueden haber cambiado desde que se hizo la ruta (argayos, cierres, vegetación…). Infórmate antes de ir.</p></details>`}
-/* d = {dib (track dibujado: aviso naranja), grab, foto, quien, y, m, titulo, mk, de, km, dif, blog, seguir, trk, gRuta, gRutaOn, gTrack, share, llegar, perfil, cumbres:[{n,a,k}], otras, close} */
+/* d = {dib (track dibujado: aviso naranja), grab, foto, quien, y, m, titulo, mk, de, km, dif, blog, seguir, trk, gRuta, gRutaOn, gTrack, gpx (11 dic: «⬇️ Descargar GPX» en Otras opciones, lo pidió Jonathan), share, llegar, perfil, cumbres:[{n,a,k}], otras, close} */
 function pinta(d){
   const dat=[["Desnivel",d.de],["Distancia",d.km],["Dificultad",d.dif]].filter(x=>x[1]);
   const t=d.trk?"":" hidden";   // lo que depende del track (colaboradores: se enseña al llegar su track)
@@ -91,6 +91,7 @@ function pinta(d){
   <div class="frvel" data-frx hidden></div><div class="frmas" hidden><div class="ag"></div><div class="frmh"><h3>Otras opciones</h3><button class="frmx" data-frx aria-label="Cerrar">×</button></div>
     ${d.gRuta?`<button class="btn ghost" ${d.gRuta}>${gRL(d.gRutaOn)}</button>`:""}
     ${d.gTrack?`<button class="btn ghost frtrk frgtm" ${d.gTrack}${t}>〰️ <span>Guardar track<small>Copia en Mis cosas, para usar sin cobertura</small></span></button>`:""}
+    ${d.gpx?`<button class="btn ghost frtrk" ${d.gpx}${t}>⬇️ <span>Descargar GPX<small>El archivo del track, para otra app, el GPS o el reloj</small></span></button>`:""}
     ${d.share?`<button class="btn ghost" ${d.share}>📤 Compartir</button>`:""}
     ${d.emb?`<button class="btn ghost frtrk" ${d.emb}${t}>🧩 <span>Incrustar en un blog o web<small>El mapa con el track, para pegarlo en una entrada</small></span></button>`:""}
     <a class="btn ghost frtrk frlleg"${d.llegar?` href="https://www.google.com/maps/dir/?api=1&destination=${d.llegar[0]},${d.llegar[1]}"`:""} target="_blank" rel="noopener"${d.llegar?"":" hidden"}>🚗 Cómo llegar al inicio</a>
@@ -127,7 +128,7 @@ routeBody=function(r){
   return pinta({foto:r.f!=null?`fotos/${r.f}.jpg`:"",quien:"Los de las Claras",y:r.y,m:r.m,titulo:routeTitle(r),
     mk:window.rMk?rMk(r):"",de:r.de?"+"+r.de.toLocaleString("es-ES")+" m":"",km:r.km?fmtKm(r.km):"",dif:r.dl?DIFN[r.dl]:(r.dif||""),
     blog:r.u||"",seguir:r.gx?`data-follow="${r.id}"`:"",trk:!!r.gx,dib:!!(r.gx&&r.gx.dib),
-    gRuta:r.u?`data-frgr="${r.id}"`:"",gRutaOn:!!(window.MTRUTA&&MTRUTA.es(r)),gTrack:r.gx?`data-frgt="${r.id}"`:"",share:r.u?`data-share="${r.id}"`:"",emb:r.gx?`data-fremb="${r.id}"`:"",
+    gRuta:r.u?`data-frgr="${r.id}"`:"",gRutaOn:!!(window.MTRUTA&&MTRUTA.es(r)),gTrack:r.gx?`data-frgt="${r.id}"`:"",gpx:r.gx?`data-gpx="${r.id}"`:"",share:r.u?`data-share="${r.id}"`:"",emb:r.gx?`data-fremb="${r.id}"`:"",
     llegar:r.gx&&r.gx.st?r.gx.st:null,perfil:r.gx?perfilHTML(r.gx)+puntosG(r.gx,r.id):"",
     cumbres:pts.filter(p=>p.a&&!p.x).sort((a,b)=>b.a-a.a).map(p=>({n:p.c,a:p.a,k:mkKey(p)})),
     otras:(otras.yo=routeTitle(r),otras(st[0],st[1],r.id,null))})};

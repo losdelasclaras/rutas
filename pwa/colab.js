@@ -207,7 +207,7 @@ function abrirR(c,i,nofit){coPill(null);const keep=!!(nofit&&TRCO&&TRCO.__i===c.
   if(window.FRUTA){const fe=/^(\d{4})(?:-(\d{2}))?/.exec(r[10]||"");
     sheet.innerHTML=FRUTA.pinta({grab:"",foto:fo,quien:c.n,y:fe?+fe[1]:null,m:fe&&fe[2]?+fe[2]:null,titulo:String(n).split("|").pop().trim(),mk:rmkH,
       de:deN?"+"+deN+" m":"",km:km||"",dif:dif?cap1(dif):"",blog:blog||"",seguir:r[12]===0?"":"data-cofol",trk:r[12]!==0,
-      gRuta:"data-frgrc",gRutaOn:FRUTA.coGuardada(c,n),gTrack:"data-cosave",share:"data-coshare",emb:`data-fremc="${esc(slugCo(c,i))}" data-n="${esc(n)}"`,llegar:ini||null,
+      gRuta:"data-frgrc",gRutaOn:FRUTA.coGuardada(c,n),gTrack:"data-cosave",gpx:"data-cogpx",share:"data-coshare",emb:`data-fremc="${esc(slugCo(c,i))}" data-n="${esc(n)}"`,llegar:ini||null,
       cumbres:(c.p||[]).filter(q=>q[9]&&q[9].includes(i)&&catCo(q)==="cumbre").map(q=>({n:q[0],a:altCo(q[0],q[3]),k:coKey(c,q[0],"cumbre")})),
       otras:ini?(FRUTA.otras.yo=n,FRUTA.otras(ini[0],ini[1],null,COLX.rutaItem?COLX.rutaItem(c,i):null)):"",close:" data-trcox"})}
   else sheet.innerHTML=`<div class="grab"></div>${fo?`<div class="photo"><img src="${esc(fo)}" alt="" onerror="this.parentNode.remove()"></div>`:""}${tipoHTML("ruta",c.n)}<div class="sheet-head"><h2>${esc(n)}</h2><button class="x" aria-label="Cerrar" data-close data-trcox>×</button></div>
@@ -259,9 +259,13 @@ function extraR(c,i,ll){const r=c.r[i],g=gxDe(ll);GXR={c,i,g};
   <div class="actions" style="margin-top:0"><button class="btn primary" data-cogpx>⬇ Descargar GPX</button><a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=${ll[0][0]},${ll[0][1]}" target="_blank" rel="noopener">🚗 Cómo llegar al inicio</a></div></div>
   ${cum.length?`<div class="sec"><h3>${cum.length===1?"Cumbre":"Cumbres"} de esta ruta</h3><div class="rows">${cum.map(x=>COLX.rrow(x)).join("")}</div></div>`:""}
   ${(ng.length||nc.length)?`<div class="near"><h3>Otras rutas por la zona</h3><div class="rows">${ng.map(x=>rowHTML(x.r,x.d.toFixed(0)+" km")).join("")}${nc.map(x=>COLX.rrow(x.r,x.d.toFixed(0)+" km")).join("")}</div></div>`:""}`)}
-sheet.addEventListener("click",e=>{if(!e.target.closest("[data-cogpx]")||!GXR)return;const{c,i,g}=GXR,n=c.r[i][0],x=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
-  const gpx=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="${x(c.n)}" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${x(n)}</name></metadata><trk><name>${x(n)}</name><trkseg>\n${g.ln.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[2]!=null?`<ele>${p[2]}</ele>`:""}</trkpt>`).join("\n")}\n</trkseg></trk></gpx>`;
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([gpx],{type:"application/gpx+xml"}));a.download=norm(n).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)+".gpx";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)});
+/* 11 dic 2026: también desde «Otras opciones» de la ficha nueva (ahí no siempre hay GXR: se coge la ruta abierta, sheet._cor) */
+sheet.addEventListener("click",e=>{if(!e.target.closest("[data-cogpx]"))return;const k=GXR||sheet._cor;if(!k)return;const{c,i}=k;
+  COLX.ln(c,i).then(ll=>{if(!ll||ll.length<2){toast("No tengo el track de esta ruta");return}dlCo(c,i,ll)})});
+function dlCo(c,i,ll){const n=c.r[i][0],x=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const gpx=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="${x(c.n)}" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${x(n)}</name></metadata><trk><name>${x(n)}</name><trkseg>\n${ll.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[2]!=null?`<ele>${p[2]}</ele>`:""}</trkpt>`).join("\n")}\n</trkseg></trk></gpx>`;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([gpx],{type:"application/gpx+xml"}));a.download=(String(n).replace(/^[^|]*\|\s*/,"").replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim().slice(0,80)||"track")+".gpx";document.body.appendChild(a);a.click();
+  if(!(window.GPX_CARPETA&&GPX_CARPETA()))toast("Descargado «"+a.download+"» en la carpeta Descargas del móvil");setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000)}
 sheet.addEventListener("click",e=>{if(e.target.closest("[data-trcox]"))sheet._cor=null});   // el track se queda en el mapa hasta tocar otro punto, como en las del grupo
 // ▶ Seguir y ☆ Guardar en Mis tracks, como con las rutas del grupo
 sheet.addEventListener("click",e=>{const k=sheet._cor;if(!k)return;

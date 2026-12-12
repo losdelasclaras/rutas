@@ -23,9 +23,11 @@ function cuenta(){
   const o=lee();if(o.yo)return;   // el administrador
   const d=hoyES();if(o.d===d)return;
   const s=semana(d),m=d.slice(0,7),t=tipo();
-  const docs=[["d-"+d,["n",t].concat(ios?["ip"]:[]).concat(o.d?[]:["nv"])]];
-  if(o.s!==s)docs.push(["s-"+s,["n",t].concat(ios?["ip"]:[])]);
-  if(o.m!==m)docs.push(["m-"+m,["n",t].concat(ios?["ip"]:[])]);
+  /* 12 dic 2026: «Navegador» se separa en móvil (wm) y ordenador (wp): cuántos la usan en el móvil sin instalarla */
+  const ex=(ios?["ip"]:[]).concat(t==="w"?[(ios||/Android|Mobile/i.test(navigator.userAgent))?"wm":"wp"]:[]);
+  const docs=[["d-"+d,["n",t].concat(ex).concat(o.d?[]:["nv"])]];
+  if(o.s!==s)docs.push(["s-"+s,["n",t].concat(ex)]);
+  if(o.m!==m)docs.push(["m-"+m,["n",t].concat(ex)]);
   const base=`projects/${PID}/databases/(default)/documents/uso/`;
   const writes=docs.map(([id,cs])=>({update:{name:base+id,fields:{}},updateMask:{fieldPaths:[]},
     updateTransforms:cs.map(c=>({fieldPath:c,increment:{integerValue:"1"}}))}));
@@ -46,9 +48,10 @@ engancha();
 
 const INI="2026-11-11";   // desde cuándo se cuenta
 const NOM={a:"APK",i:"Instalada",w:"Navegador",ip:"iPhone"};
+const nav=x=>x.wm||x.wp?` (móvil ${x.wm||0} · ordenador ${x.wp||0})`:"";   // desde el 12 dic
 const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 function fila(et,x,max){const n=x.n||0,w=max?Math.round(n/max*100):0;
-  const det=["a","i","w","ip"].map(k=>x[k]?NOM[k]+" "+x[k]:"").filter(Boolean).concat(x.nv?["nuevas "+x.nv]:[]).join(" · ");
+  const det=["a","i","w","ip"].map(k=>x[k]?NOM[k]+" "+x[k]+(k==="w"?nav(x):""):"").filter(Boolean).concat(x.nv?["nuevas "+x.nv]:[]).join(" · ");
   return`<div style="padding:5px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.2))"><div style="display:flex;align-items:center;gap:8px"><span style="width:86px;flex:none">${et}</span><span style="flex:1;min-width:0"><span style="display:block;background:#2e7d32;height:12px;border-radius:3px;width:${Math.max(w,n?3:0)}%"></span></span><b style="width:34px;text-align:right;flex:none">${n}</b></div>${det?`<div style="font-size:12px;opacity:.75;margin-left:94px">${det}</div>`:""}</div>`}
 function tabla(tit,rows){const max=Math.max(1,...rows.map(r=>r[1].n||0));
   return`<h4 style="margin:14px 0 4px">${tit}</h4>${rows.map(r=>fila(r[0],r[1],max)).join("")||`<p class="note">Sin datos todavía</p>`}`}
