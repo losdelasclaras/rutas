@@ -167,7 +167,7 @@ function capas(){PANEL="capas";$("sh").classList.add("cmp");const ga=guardadoAqu
   $("sh").innerHTML=`<h2>🗺 Mapa</h2>`+sel3(k=>`ponCapa('${k}')`,k=>ga.includes(k)?"💾 Guardado aquí":"")+
   (ya?`<p style="margin:2px 0 8px;font-size:15px;color:#1f6b32;font-weight:700">💾 Este mapa de aquí está guardado: se ve sin cobertura.</p>`
      :`<button class="b2 go" onclick="cierra();${T.length?"ofreceZona(1)":"bajarVista()"}">⬇ Guardar ${T.length?"la zona del track":"lo que se ve"} para sin cobertura</button>`)+
-  `<button class="b2" onclick="misMapas()">💾 Tus mapas sin cobertura${nz?" ("+nz+")":""} ›</button><button class="b2" onclick="cierra()">Cerrar</button><p style="font-size:12px;color:#8a958e;text-align:center;margin:6px 0 0">Versión ${(()=>{try{return Nativo.version()}catch(e){return"?"}})()}</p>`;$("sheet").hidden=false}
+  (T.length?`<button class="b2" onclick="cambiaPK()">📍 Puntos kilométricos en el track: <b>${PKON?"Sí":"No"}</b></button>`:"")+`<button class="b2" onclick="misMapas()">💾 Tus mapas sin cobertura${nz?" ("+nz+")":""} ›</button><button class="b2" onclick="cierra()">Cerrar</button><p style="font-size:12px;color:#8a958e;text-align:center;margin:6px 0 0">Versión ${(()=>{try{return Nativo.version()}catch(e){return"?"}})()}</p>`;$("sheet").hidden=false}
 const seg2B=L.polyline([],{color:"#fff",weight:7,opacity:.8}).addTo(map),seg2L=L.polyline([],{color:"#e8711a",weight:4,opacity:.95,dashArray:"8 6"}).addTo(map);
 const segB=L.polyline([],{color:"#fff",weight:9,opacity:.85}).addTo(map),segL=L.polyline([],{color:"#7b2cbf",weight:5,opacity:.95,dashArray:"10 7"}).addTo(map);
 /* 6 dic 2026 (Berto): lo grabado en fucsia y siempre por encima del track que sigues (pendiente, morado o naranja). Antes rojo #c3262e */
@@ -256,7 +256,18 @@ function filaPend(){const on=pendOn(),hay=TR[ACT]&&tramosPend(TR[ACT].t);if(!hay
   return`<div class="avf"><b>Colores del track según la pendiente:</b><div style="grid-template-columns:1fr 1fr"><button class="avb${on?" on":""}" onclick="event.stopPropagation();ponPend(1)">🎨 Sí</button><button class="avb${on?"":" on"}" onclick="event.stopPropagation();ponPend(0)">Morado</button></div>
    ${on?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:8px;font-size:14px;font-weight:700">${PNOM.map((n,i)=>`<span style="display:flex;align-items:center;gap:6px"><i style="flex:none;width:22px;height:7px;border-radius:4px;background:${PCOL[i]}"></i>${n}</span>`).join("")}</div>`:""}</div>`}
 function ponPend(v){lsS("pendcol",v?null:"0");pintaPend();pintaSeg();toast(v?"🎨 Track con colores de pendiente":"Track en morado")}
-function pintaLineas(){const ll=r=>r?r.t.map(p=>[p[0],p[1]]):[];segL.setLatLngs(ll(TR[0]));segB.setLatLngs(ll(TR[0]));seg2L.setLatLngs(ll(TR[1]));seg2B.setLatLngs(ll(TR[1]));pintaPend()}
+function pintaLineas(){const ll=r=>r?r.t.map(p=>[p[0],p[1]]):[];segL.setLatLngs(ll(TR[0]));segB.setLatLngs(ll(TR[0]));seg2L.setLatLngs(ll(TR[1]));seg2B.setLatLngs(ll(TR[1]));pintaPend();pintaPK()}
+/* 12 dic 2026 (Rocío y Javi): puntos kilométricos (PK) sobre el track que sigues, como en la app del IGN. Se quitan y ponen en 🗺 Mapa.
+   Cada 1 km (cada 2 o 5 km con el mapa alejado); el 0 es la salida en el sentido en que lo sigues. */
+let PKON=(()=>{try{return localStorage.getItem("pk")!=="0"}catch(e){return true}})(),PKL=null;
+function pintaPK(){if(PKL){PKL.remove();PKL=null}const r=TR[0];if(!PKON||!r||!r.t||r.t.length<2)return;
+  const z=map.getZoom(),paso=z>=14?1:z>=12?2:5,t=r.t,out=[];let acc=0,sig=paso;
+  for(let i=1;i<t.length;i++){const a=t[i-1],b=t[i],d=map.distance([a[0],a[1]],[b[0],b[1]])/1000;
+    while(acc+d>=sig&&d>0){const f=(sig-acc)/d;out.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,sig]);sig+=paso}acc+=d}
+  PKL=L.layerGroup(out.map(q=>L.marker([q[0],q[1]],{interactive:false,keyboard:false,icon:L.divIcon({className:"pkm",html:`<span>${q[2]}</span>`,iconSize:[26,26],iconAnchor:[13,13]})}))).addTo(map)}
+map.on("zoomend",()=>{if(PKON&&TR[0])pintaPK()});
+function cambiaPK(){PKON=!PKON;try{localStorage.setItem("pk",PKON?"1":"0")}catch(e){}pintaPK();capas();toast(PKON?"Puntos kilométricos a la vista":"Puntos kilométricos ocultos")}
+document.head.insertAdjacentHTML("beforeend","<style>.pkm span{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#4a1d7a;border:2.5px solid #7b2cbf;font:800 12.5px/1 system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35)}</style>");
 /* 9 dic 2026: se probó quitar solo el track a las 12 h, pero hay quien lo carga la víspera para el día siguiente: se quita.
    Para dejar de seguir, la ✕ de la franja (o ▾ › «✕ Dejar de seguir»). */
 /* 9 dic 2026: ✕ en la propia franja de arriba para dejar de seguir, sin tener que abrir ▾ (pregunta antes, por si se toca sin querer) */
