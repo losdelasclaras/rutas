@@ -244,6 +244,14 @@ let ANT=new Set(Object.keys(MARKS).filter(k=>MARKS[k]==="hecha"));
     saveLoc()}catch(e){}
   cambio();return r}}
 
+/* 13 dic 2026: cumbres marcadas desde un track (Mis cosas o al grabar): en los retos con fechas que sigues, cuentan si el track
+   se hizo dentro de las fechas del reto, aunque se marquen después. Devuelve los nombres de los retos donde se apuntó algo. */
+function deTrack(keys,f){const out=[];if(!f||!keys||!keys.length)return out;
+  for(const R of todos()){if(R.tipo!=="fechas"||(R.ini&&f<R.ini)||(R.fin&&f>R.fin))continue;const L=LOC[R.id];if(!L||!(L.sig||L.pub))continue;let n=0;
+    for(const it of R.items)if(!(L.h&&L.h[it.id])&&it.keys.some(k=>keys.includes(k))){(L.h||(L.h={}))[it.id]=Date.now();n++}
+    if(n)out.push(R.n)}
+  if(out.length){saveLoc();cambio()}return out}
+
 /* ---------- pintar ---------- */
 function pinta(){if(CUR){const R=reto(CUR);if(R){pintaReto(R);return}CUR=null}pintaLista()}
 function tarjeta(R){const n=prog(R),st=estado(R);
@@ -305,7 +313,7 @@ function pintaReto(R){const n=prog(R),st=estado(R),H=hitos(R.tot),L=lo(R.id),u=u
   ${R.activo===false?`<div class="rtjoin" style="border:2px dashed #e8a317"><p>📝 <b>Borrador:</b> ${esAdm()?"solo lo veis los administradores":"solo lo ves tú (y los administradores)"}. Cuando esté listo, publícalo.</p><div class="rw"><button class="rtb pri sm" data-rtpub>✅ Publicar el reto</button><button class="rtb sm" data-rtedit>✏️ Seguir editando</button></div></div>`:""}
   <div class="rtcab"><div class="rte">${esc(R.e)}</div><h2>${esc(R.n)}</h2><p><span class="rtst ${st.k}">${esc(st.t)}</span>${fechas&&R.ini?` ${esc(fecha(R.ini))} – ${esc(fecha(R.fin))}`:""}</p>
     ${R.d?`<p>${esc(R.d)}</p>`:""}${R.org?`<p>Reto de ${R.orgu?`<a href="${esc(R.orgu)}" target="_blank" rel="noopener">${esc(R.org)}</a>`:esc(R.org)}</p>`:""}
-    ${fechas?`<p style="font-size:14px">Solo cuenta lo que marques ✓ mientras el reto está en marcha.</p>`:""}</div>
+    ${fechas?`<p style="font-size:14px">Cuenta lo que marques ✓ mientras el reto está en marcha, y las cumbres de tus tracks hechos dentro de las fechas.</p>`:""}</div>
   ${!R.items.length?`<p class="rtvacio">Todavía no tiene cumbres. Toca ✏️ Editar para añadirlas.</p>`:`<div class="rtpr"><div class="tt">Llevas <b>${n}</b> de ${R.tot} ${esc(R.u)}</div><div class="prog"><i style="width:${(R.tot?n/R.tot*100:0).toFixed(1)}%"></i></div>
     <div class="rtmeds">${H.map((x,i)=>`<span class="md">${medalla(x,i,i===H.length-1,n>=x,44)}${i===H.length-1?"Completo":["Bronce","Plata","Oro","Platino"][Math.min(i,3)]}</span>`).join("")}</div>
     <p class="nx">${sig==null?"🏆 ¡Reto completado!":sig===R.tot?`Te faltan <b>${R.tot-n}</b> para completarlo`:`Te faltan <b>${sig-n}</b> para la medalla de ${sig}`}</p></div>
@@ -578,7 +586,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-rtap]");if
 // 24 nov 2026: los nombres de los retos en los que está (para el buscador del mapa)
 window.RETOSDE=function(p,kind){try{return retosK(p,kind).map(R=>R.n)}catch(e){return[]}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-rtag]");if(!b)return;e.stopPropagation();e.preventDefault();abrir(b.dataset.rtag)},true);
-window.RETOS={abrir,pinta};
+window.RETOS={abrir,pinta,deTrack};
 // cada vez que se enseña la pestaña, se repinta y se miran retos nuevos
 new MutationObserver(()=>{if(!sec.hidden){miEditor();pinta();cargaRetos();if(CUR)cargaPart(CUR)}}).observe(sec,{attributes:true,attributeFilter:["hidden"]});
 function deEnlace(){const h=location.hash||"";if(h==="#retos"||h.startsWith("#reto=")){const id=h.startsWith("#reto=")?decodeURIComponent(h.slice(6)):null;

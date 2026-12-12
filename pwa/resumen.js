@@ -40,7 +40,7 @@ function pisa(t,cs,rad){const p=ptsDe(t);if(!p||p.length<2)return[];const ck=t.i
   // la misma cima en dos blogs (a menos de 150 m) cuenta una vez; gana el nombre del grupo
   const o=[];for(const s of out.sort((x,y)=>(!!x.co-!!y.co)||((y.a||0)-(x.a||0))))if(!o.some(q=>{const dy=(q.lat-s.lat)*111320,dx=(q.lon-s.lon)*111320*Math.cos(s.lat*Math.PI/180);return dx*dx+dy*dy<22500}))o.push(s);
   TC.set(ck,o);return o}
-window.CIMAS={pts:t=>ptsDe(t),de:t=>pisa(t,PEAKS,RC)};   // para la imagen de la salida (tarjeta.js)
+window.CIMAS={pts:t=>ptsDe(t),de:t=>pisa(t,PEAKS,RC),pregunta:t=>pregunta(t,true)};   // para la imagen de la salida (tarjeta.js)
 let LASTA=null;
 const CK="ldc-cont";let CT=store.get(CK,null),CSY=null;   // {e:{id:{y,km,up,mx,c:[claves],v}}}
 const esG=t=>t&&t.src==="grab"&&(t.fh||t.f);
@@ -59,7 +59,9 @@ function repasa(nuevas){if(!CT)return;let c=0;const preg=[];
     const m=techo(t,e.c);if((t.up!=null&&Math.round(t.up)!==e.up)||(m!=null&&m!==e.mx)||(+t.km||0)!==e.km||e.m==null||(t.n&&t.n!==e.n)){CT.e[t.id]=entrada(t);c++}}
   if(c){guardaC();if(!box.hidden)render()}
   if(preg.length)setTimeout(()=>pregunta(preg[preg.length-1]),900)}
-function pregunta(t){const cs=pisa(t,PEAKS,RC);if(!cs.length)return;
+/* 13 dic 2026: la fecha en que se hizo el track (para los retos con fechas): la hora del GPX, la de «Lo he hecho» o la de la grabación */
+function fechaDe(t){try{if(t.tm&&t.tm.a)return new Date(t.tm.a).toISOString().slice(0,10);if(t.fh)return String(t.fh).slice(0,10);if(t.src==="grab"&&t.f)return new Date(t.f).toISOString().slice(0,10)}catch(e){}return""}
+function pregunta(t,aMano){const cs=pisa(t,PEAKS,RC);if(!cs.length){if(aMano)toast("Este track no pasa por ninguna cumbre de la app");return}
   const d=document.createElement("div");d.className="cimpreg";
   d.innerHTML=`<div role="dialog" aria-label="Cumbres de tu grabación"><h3>🏔️ Has pasado por ${cs.length===1?"una cumbre":cs.length+" cumbres"}</h3><p>¿La${cs.length===1?"":"s"} marco como subida${cs.length===1?"":"s"}? Quita la que no pisaste.</p>
   ${cs.map((p,i)=>`<label><input type="checkbox" data-ci="${i}" checked> <span><b>${esc(p.c)}</b>${p.a?` · ${nf(p.a)} m`:""}${MARKS[key(p)]==="hecha"?` <small>(ya la tenías ✓)</small>`:""}</span></label>`).join("")}
@@ -69,8 +71,11 @@ function pregunta(t){const cs=pisa(t,PEAKS,RC);if(!cs.length)return;
   d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-cno]")){d.remove();return}
     if(!e.target.closest("[data-cok]"))return;const ok=[...d.querySelectorAll("[data-ci]")].filter(x=>x.checked).map(x=>cs[+x.dataset.ci]);
     let m=0;for(const p of ok){const k=key(p);if(MARKS[k]!=="hecha"){MARKS[k]="hecha";m++}}if(m){saveMarks();try{renderCols()}catch(e){}if(typeof refreshMarks==="function")refreshMarks()}
+    let nr=0;try{if(ok.length&&window.RETOS&&RETOS.deTrack)nr=RETOS.deTrack(ok.map(key),fechaDe(t))}catch(e){}
     if(CT&&CT.e[t.id]){CT.e[t.id].c=ok.map(key);CT.e[t.id].v=Date.now();guardaC()}
-    d.remove();if(e.target.closest("[data-csh]")&&window.TARJETA){TARJETA.salida(t,ok);if(!box.hidden)render();return}toast(ok.length?`${ok.length===1?"Cumbre marcada":ok.length+" cumbres marcadas"} ✓`:"Sin marcar");if(!box.hidden)render()})}
+    d.remove();if(e.target.closest("[data-csh]")&&window.TARJETA){TARJETA.salida(t,ok);if(!box.hidden)render();return}toast(ok.length?`${ok.length===1?"Cumbre marcada":ok.length+" cumbres marcadas"} ✓${nr?" · cuenta"+(nr.length===1?" en el reto «"+nr[0]+"»":" en "+nr.length+" retos"):""}`:"Sin marcar");if(!box.hidden)render()})}
+// 13 dic 2026: botón «🏔️ Pasa por N cumbres» en la ficha de cualquier track de Mis cosas
+document.addEventListener("click",e=>{const b=e.target.closest("[data-mtcim]");if(!b)return;const t=MISPUNTOS.tracks().find(x=>String(x.id)===b.dataset.mtcim);if(t)pregunta(t,true)});
 setTimeout(()=>{try{if(!CT)siembra();else{migra();repasa(false)}}catch(e){}},1500);
 {const st=M_.saveTracks;M_.saveTracks=function(){const r=st.apply(this,arguments);try{if(!CT)siembra();else repasa(true)}catch(e){}return r}
  const se=M_.set;if(se)M_.set=function(){const r=se.apply(this,arguments);try{if(CT)repasa(false)}catch(e){}return r}}
