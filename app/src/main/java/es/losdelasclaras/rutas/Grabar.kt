@@ -159,6 +159,72 @@ object Buzon {
     fun reintentar(c: Context) { if (pend(c).exists()) Thread { mandar(c) }.start() }
 }
 
+/** 12 dic 2026 (PRUEBA · idea de Rocío): «📡 Compartir en directo» mientras se graba.
+ *  La posición (el recorrido hecho, aclarado a un punto cada ~25 m) se manda cada 5 minutos (cada 15 con menos del 20 % de batería)
+ *  a buzon/d<código> de Firestore, el mismo sitio que usa el buzón de las grabaciones. Quien tiene el enlace
+ *  (…/rutas/directo.html#d<código>) lo ve en un mapa. Sin cobertura no se manda nada: en el siguiente intento va todo.
+ *  Al terminar se manda «fin»; a los 2 días el propio móvil borra el documento. Apunta la batería al empezar (b0) y la de cada envío. */
+object Directo {
+    private const val URL0 = "https://firestore.googleapis.com/v1/projects/losdelasclaras-rutas/databases/(default)/documents/buzon/"
+    private const val KEY = "AIzaSyBzYlxsZhJVPJpCk0_EgxaplD7zWMOOg1I"
+    fun codigo(c: Context): String? = Grab.prefs(c).getString("dir", null)
+    fun enlace(cod: String) = "https://losdelasclaras.github.io/rutas/directo.html#$cod"
+    fun bateria(c: Context): Int = try { (c.getSystemService(Context.BATTERY_SERVICE) as BatteryManager).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) } catch (e: Exception) { -1 }
+    fun empezar(c: Context): String {
+        val ab = "abcdefghijkmnpqrstuvwxyz23456789"; val r = java.security.SecureRandom()
+        val cod = "d" + (1..11).map { ab[r.nextInt(ab.length)] }.joinToString("")
+        Grab.prefs(c).edit().putString("dir", cod).putLong("dirUlt", 0).putLong("dirOk", 0).putInt("dirB0", bateria(c)).apply()
+        mandar(c, false); return cod
+    }
+    fun parar(c: Context) {
+        val cod = codigo(c) ?: return; mandar(c, true)
+        val p = Grab.prefs(c); val v = try { JSONArray(p.getString("dirViejos", "[]")) } catch (e: Exception) { JSONArray() }
+        v.put(JSONArray().put(cod).put(System.currentTimeMillis()))
+        p.edit().remove("dir").putString("dirViejos", v.toString()).apply()
+    }
+    /** desde el servicio, con cada posición del GPS: ¿toca mandar? */
+    fun tick(c: Context) {
+        val p = Grab.prefs(c); codigo(c) ?: return
+        val b = bateria(c); val iv = if (b in 0..19) 15 * 60000L else 5 * 60000L
+        if (System.currentTimeMillis() - p.getLong("dirUlt", 0) >= iv) mandar(c, false)
+    }
+    private fun aclarar(l: List<DoubleArray>, m: Double): List<DoubleArray> {
+        val o = ArrayList<DoubleArray>(); var u: DoubleArray? = null
+        for (q in l) { val a = u; if (a == null) { o.add(q); u = q; continue }
+            val k = Math.cos(Math.toRadians(q[0])) * 111320.0; val dx = (q[1] - a[1]) * k; val dy = (q[0] - a[0]) * 110540.0
+            if (dx * dx + dy * dy >= m * m) { o.add(q); u = q } }
+        if (l.isNotEmpty() && o.last() !== l.last()) o.add(l.last()); return o
+    }
+    fun mandar(c: Context, fin: Boolean) {
+        val cod = codigo(c) ?: return; val p = Grab.prefs(c); val ahora = System.currentTimeMillis()
+        p.edit().putLong("dirUlt", ahora).apply()
+        val todos = Grab.leer(Grab.archivo(c)); var m = 25.0; var pts = aclarar(todos, m)
+        while (pts.size > 2500) { m *= 1.6; pts = aclarar(todos, m) }
+        val a = JSONArray(); for (q in pts) a.put(JSONArray().put(Math.round(q[0] * 1e5) / 1e5).put(Math.round(q[1] * 1e5) / 1e5).put((q[3] / 1000).toLong()))
+        val j = JSONObject().put("v", 1).put("p", a).put("b", bateria(c)).put("b0", p.getInt("dirB0", -1)).put("ts", ahora / 1000)
+            .put("t0", p.getLong("t0", 0) / 1000).put("fin", fin).put("pz", p.getLong("pz", 0) != 0L)
+        try { val sg = JSONObject(p.getString("seguir", "") ?: ""); j.put("sn", sg.optString("n", ""))
+            val t = sg.getJSONArray("t"); val l = ArrayList<DoubleArray>(); for (i in 0 until t.length()) { val q = t.getJSONArray(i); l.add(doubleArrayOf(q.getDouble(0), q.getDouble(1))) }
+            val s = aclarar(l, 40.0); val sa = JSONArray(); for (q in s) sa.put(JSONArray().put(Math.round(q[0] * 1e5) / 1e5).put(Math.round(q[1] * 1e5) / 1e5)); j.put("sg", sa) } catch (e: Exception) {}
+        val cuerpo = JSONObject().put("fields", JSONObject().put("j", JSONObject().put("stringValue", j.toString()))
+            .put("t", JSONObject().put("integerValue", ahora.toString()))).toString()
+        Thread { try { val k = java.net.URL(URL0 + cod + "?key=" + KEY).openConnection() as java.net.HttpURLConnection
+            k.connectTimeout = 15000; k.readTimeout = 20000; k.requestMethod = "POST"; k.setRequestProperty("X-HTTP-Method-Override", "PATCH")
+            k.doOutput = true; k.setRequestProperty("Content-Type", "application/json; charset=utf-8"); k.outputStream.use { it.write(cuerpo.toByteArray()) }
+            if (k.responseCode == 200) p.edit().putLong("dirOk", System.currentTimeMillis()).apply(); k.disconnect() } catch (e: Exception) {} }.start()
+    }
+    /** los directos terminados hace más de 2 días se borran (los datos no se quedan en la nube) */
+    fun limpiar(c: Context) {
+        val p = Grab.prefs(c); val v = try { JSONArray(p.getString("dirViejos", "[]")) } catch (e: Exception) { return }; if (v.length() == 0) return
+        Thread { val queda = JSONArray()
+            for (i in 0 until v.length()) { val e = v.optJSONArray(i) ?: continue
+                if (System.currentTimeMillis() - e.optLong(1) < 2 * 86400000L) { queda.put(e); continue }
+                try { val k = java.net.URL(URL0 + e.optString(0) + "?key=" + KEY).openConnection() as java.net.HttpURLConnection
+                    k.connectTimeout = 15000; k.requestMethod = "DELETE"; val rc = k.responseCode; k.disconnect(); if (rc != 200 && rc != 404) queda.put(e) } catch (x: Exception) { queda.put(e) } }
+            p.edit().putString("dirViejos", queda.toString()).apply() }.start()
+    }
+}
+
 /** Servicio en primer plano: sigue grabando con la pantalla apagada (con la notificación «Grabando tu recorrido»). */
 class GrabarService : Service(), LocationListener {
     /** 6 dic 2026: para saber si el GPS de la grabación está en marcha (al instalar un APK nuevo Android lo cierra) */
@@ -203,9 +269,9 @@ class GrabarService : Service(), LocationListener {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            "parar" -> { quitar(); if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true); stopSelf(); return START_NOT_STICKY }
+            "parar" -> { try { Directo.parar(this) } catch (e: Exception) {}; quitar(); if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true); stopSelf(); return START_NOT_STICKY }
             "pausa" -> { quitar(); rapCero(); notificar("En pausa"); return START_STICKY }
-            else -> { rapCero(); ultimo = null; notificar("Grabando tu recorrido"); pedir() }
+            else -> { rapCero(); ultimo = null; notificar(if (Directo.codigo(this) != null) "Grabando tu recorrido · 📡 compartiendo en directo" else "Grabando tu recorrido"); pedir() }
         }
         return START_STICKY
     }
@@ -281,6 +347,7 @@ class GrabarService : Service(), LocationListener {
         try { mirarTrack(l) } catch (e: Exception) {}
         try { val b = baroAlt; if (!b.isNaN()) Grab.baro(this).appendText("${l.time},${"%.1f".format(java.util.Locale.US, b)}\n") } catch (e: Exception) {}
         try { if (rapIni == 0L) rapOff = antes; mirarCoche(l, fa) } catch (e: Exception) {}
+        try { Directo.tick(this) } catch (e: Exception) {}
     }
     @Deprecated("") override fun onStatusChanged(p: String?, s: Int, e: Bundle?) {}
     override fun onProviderEnabled(p: String) {}
@@ -331,6 +398,7 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
+        try { Directo.limpiar(this) } catch (e: Exception) {}
         web = WebView(this)
         web.settings.javaScriptEnabled = true; web.settings.domStorageEnabled = true
         web.webViewClient = object : WebViewClient() {
@@ -574,6 +642,7 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
             web.evaluateJavascript("refresca()", null) }
         /** Termina: guarda una copia, el GPX (con los puntos) en Descargas y lo pasa a la app por el buzón. */
         @JavascriptInterface fun terminar(nombre: String) = runOnUiThread {
+            try { Directo.parar(c) } catch (e: Exception) {}   // antes de borrar el archivo: el último envío lleva el recorrido entero
             servicio("parar")
             val f = Grab.archivo(c); val pts = Grab.leer(f)
             if (pts.size < 2) { Grab.prefs(c).edit().putBoolean("activo", false).remove("t0").remove("pau").remove("pz").apply(); f.delete()
@@ -707,6 +776,15 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
             if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 400, 200, 400), -1)) else @Suppress("DEPRECATION") v.vibrate(longArrayOf(0, 400, 200, 400), -1) } catch (e: Exception) {} }
         // puntos
         @JavascriptInterface fun nPuntos(): Int = Puntos.leer(c).length()
+        /* 12 dic 2026 (PRUEBA): compartir en directo */
+        @JavascriptInterface fun directo(): String { val cod = Directo.codigo(c) ?: return "{}"; val p = Grab.prefs(c)
+            return JSONObject().put("cod", cod).put("url", Directo.enlace(cod)).put("ult", p.getLong("dirUlt", 0)).put("ok", p.getLong("dirOk", 0)).put("b", Directo.bateria(c)).toString() }
+        @JavascriptInterface fun directoOn() = runOnUiThread { val cod = Directo.codigo(c) ?: Directo.empezar(c); mandarEnlace(Directo.enlace(cod)); web.evaluateJavascript("refresca()", null) }
+        @JavascriptInterface fun directoEnlace() = runOnUiThread { val cod = Directo.codigo(c) ?: return@runOnUiThread; mandarEnlace(Directo.enlace(cod)) }
+        @JavascriptInterface fun directoOff() = runOnUiThread { Directo.parar(c); web.evaluateJavascript("refresca()", null) }
+        private fun mandarEnlace(u: String) { val i = Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, "📡 Sigue mi ruta en directo con Andariega: $u")
+            try { startActivity(Intent.createChooser(i, "Mandar el enlace del directo")) } catch (e: Exception) {} }
         @JavascriptInterface fun listaPuntos(): String = Puntos.leer(c).toString()
         /** Punto con icono, nota y foto (como en la app): [nombre, lat, lon, alt, ms, icono, nota, foto (jpeg en base64)] */
         @JavascriptInterface fun punto2(j: String): Boolean {

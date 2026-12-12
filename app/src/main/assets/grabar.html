@@ -105,6 +105,7 @@ body.segab #segMas{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px
   <button class="rd" id="b-prep" onclick="prep()" aria-label="Preparar el móvil para grabar">⚙️<i class="avi" hidden></i></button>
   <button class="rd" id="b-bat" hidden onclick="Nativo.bateria()" aria-label="Sin límite de batería">🔋</button>
   <button class="rd" id="b-pt" onclick="nuevoPunto()" aria-label="Guardar un punto">📍</button>
+  <button class="rd" id="b-dir" hidden onclick="directo()" aria-label="Compartir en directo">📡</button>
   <button class="rd" id="b-capa" onclick="capas()" aria-label="Elegir el mapa">🗺</button>
   <button class="rd" id="b-nor" onclick="cambiaOri()" aria-label="Orientación del mapa"><b>🧭</b></button>
   <button class="rd" id="b-me" onclick="centrar()" aria-label="Centrar en mí">◎</button>
@@ -517,6 +518,7 @@ function pinta(){
   $("abajo").innerHTML=!S.activo?`<button class="big go" onclick="empezar()" aria-label="Grabar"><i></i></button>`:
     `<button class="big ${S.pz?"pl":"ps"}" onclick="Nativo.pausa()" aria-label="${S.pz?"Seguir grabando":"Pausa"}"><i></i></button><button class="big fn" onclick="fin()" aria-label="Terminar"><i></i></button>`;
   $("b-bat").hidden=!S.activo||Nativo.sinBateria();
+  try{const dv=typeof Nativo.directo==="function";$("b-dir").hidden=!S.activo||!dv;if(dv)$("b-dir").classList.toggle("on",!!JSON.parse(Nativo.directo()).cod)}catch(e){}
   // 19 nov 2026: ⚙️ también mientras se graba (por si se olvidó quitar el ahorro de energía, etc.); el punto rojo se mira cada 10 s
   $("b-prep").hidden=false;if(!S.activo||!pinta._t||Date.now()-pinta._t>10000){pinta._t=Date.now();const m=movil();$("b-prep").querySelector(".avi").hidden=!m||!falta(m).length}}
 /* ---------- 9 nov 2026: aviso si te sales del track (más de 100 m) ---------- */
@@ -601,6 +603,22 @@ function hecho(n,donde,est){const e=esc(n);
   <button class="b2" onclick="cierra()">Cerrar</button>
   <p style="font-size:14px;color:#5d6b62">${donde?"Copia en "+esc(donde)+".":"No se pudo hacer la copia en Descargas, pero la grabación está guardada en la app."}</p>`;$("sheet").hidden=false;refresca()}
 function aviso(t){toast(t,6000)}
+/* 12 dic 2026 (PRUEBA · idea de Rocío): 📡 compartir la posición en directo mientras grabas */
+function directo(){let d={};try{d=JSON.parse(Nativo.directo())}catch(e){}
+  const hace=ms=>{if(!ms)return"todavía no";const m=Math.round((Date.now()-ms)/60000);return m<1?"hace menos de un minuto":m===1?"hace 1 minuto":"hace "+m+" minutos"};
+  $("sh").innerHTML=!d.cod?`<h2>📡 Compartir en directo</h2>
+   <p>Quien tenga el enlace verá en un mapa <b>dónde estás</b> y el <b>recorrido que llevas</b>, aunque lleves el móvil con la pantalla apagada.</p>
+   <ul style="margin:6px 0 10px;padding-left:20px;font-size:15px;line-height:1.45">
+    <li>Tu posición se manda <b>cada 5 minutos</b> (cada 15 si te queda menos del 20 % de batería). Gasta muy poco: el GPS ya está encendido para grabar.</li>
+    <li><b>Sin cobertura no llega</b>: se manda todo junto cuando vuelva la señal. Quien te sigue verá desde cuándo no hay noticias.</li>
+    <li>Se deja de compartir al terminar la grabación, y a los 2 días se borra.</li></ul>
+   <p style="font-size:14px;opacity:.8">No es un servicio de emergencias: si te pasa algo, llama al 112 (o usa SOS en la app).</p>
+   <button class="b2 go" onclick="cierra();Nativo.directoOn()">📡 Empezar y mandar el enlace</button><button class="b2" onclick="cierra()">Ahora no</button>`
+  :`<h2>📡 Compartiendo en directo</h2>
+   <p>Último envío: <b>${hace(d.ult)}</b>${d.ok&&d.ok>=d.ult-60000?" ✓":d.ult?" · <span style='color:#b3261e'>sin cobertura, se manda en cuanto haya</span>":""}<br>Batería: ${d.b>=0?d.b+" %":"—"}</p>
+   <button class="b2 go" onclick="cierra();Nativo.directoEnlace()">📤 Mandar otra vez el enlace</button>
+   <button class="b2" onclick="cierra();Nativo.directoOff();toast('Ya no compartes tu posición')">✕ Dejar de compartir</button><button class="b2" onclick="cierra()">Cerrar</button>`;
+  $("sheet").hidden=false}
 // 29 nov 2026 (Rocío): botón «atrás» de Android: cierra lo que esté abierto (datos, panel del track…); si no hay nada, como 🏠.
 // Antes cerraba esta pantalla y se volvía al mapa de la app, donde no se ve el track que sigues (parecía que se había perdido).
 function atras(){const o2=$("of2");if(o2&&!o2.hidden&&o2.innerHTML){o2.hidden=true;return true}
