@@ -149,6 +149,9 @@ object Buzon {
         for (i in 0 until l.length()) if ((l.optJSONObject(i)?.optJSONArray("p")?.length() ?: 0) >= 2) k++; k } catch (e: Exception) { 0 }
     fun enviar(c: Context, pts: List<DoubleArray>, nombre: String, fin: (Boolean) -> Unit) = enviar(c, pts, nombre, JSONArray(), fin)
     fun enviar(c: Context, pts: List<DoubleArray>, nombre: String, wps: JSONArray, fin: (Boolean) -> Unit) {
+        if (pts.isEmpty()) try { val v = (p.getString("dirFix", "") ?: "").split(",")
+            if (v.size == 3) pts = listOf(doubleArrayOf(v[0].toDouble(), v[1].toDouble(), Double.NaN, v[2].toDouble())) } catch (e: Exception) {}
+        p.edit().putBoolean("dirVacio", pts.isEmpty()).apply()
         val a = JSONArray(); for (q in pts) a.put(JSONArray().put(q[0]).put(q[1]).put(q[3].toLong()).put(if (q[2].isNaN()) JSONObject.NULL else Math.round(q[2])))   // [lat, lon, ms, altura GPS]
         val item = JSONObject().put("n", nombre).put("t0", if (pts.isNotEmpty()) pts[0][3].toLong() else System.currentTimeMillis()).put("p", a)
         if (wps.length() > 0) item.put("w", wps)
@@ -184,7 +187,7 @@ object Directo {
     fun empezar(c: Context): String {
         val ab = "abcdefghijkmnpqrstuvwxyz23456789"; val r = java.security.SecureRandom()
         val cod = "d" + (1..11).map { ab[r.nextInt(ab.length)] }.joinToString("")
-        Grab.prefs(c).edit().putString("dir", cod).putLong("dirUlt", 0).putLong("dirOk", 0).putInt("dirB0", bateria(c)).apply()
+        Grab.prefs(c).edit().remove("dirFix").putString("dir", cod).putLong("dirUlt", 0).putLong("dirOk", 0).putInt("dirB0", bateria(c)).apply()
         mandar(c, false); return cod
     }
     fun parar(c: Context) {
@@ -193,11 +196,15 @@ object Directo {
         v.put(JSONArray().put(cod).put(System.currentTimeMillis()))
         p.edit().remove("dir").putString("dirViejos", v.toString()).apply()
     }
-    /** desde el servicio, con cada posición del GPS: ¿toca mandar? */
+    /** 13 dic 2026: la última posición que da el GPS (aunque no se guarde en el recorrido) */
+    fun fix(c: Context, l: android.location.Location) { codigo(c) ?: return
+        Grab.prefs(c).edit().putString("dirFix", "${l.latitude},${l.longitude},${l.time}").apply() }
+    /** desde el servicio, con cada posición del GPS: ¿toca mandar? (si aún no se había mandado ninguna posición, en cuanto la haya) */
     fun tick(c: Context) {
         val p = Grab.prefs(c); codigo(c) ?: return
         val b = bateria(c); val iv = if (b in 0..19) 15 * 60000L else 5 * 60000L
-        if (System.currentTimeMillis() - p.getLong("dirUlt", 0) >= iv) mandar(c, false)
+        val desde = System.currentTimeMillis() - p.getLong("dirUlt", 0)
+        if (desde >= iv || (p.getBoolean("dirVacio", false) && desde >= 20000)) mandar(c, false)
     }
     private fun aclarar(l: List<DoubleArray>, m: Double): List<DoubleArray> {
         val o = ArrayList<DoubleArray>(); var u: DoubleArray? = null
@@ -347,6 +354,9 @@ class GrabarService : Service(), LocationListener {
     }
 
     override fun onLocationChanged(l: Location) {
+        // 13 dic 2026: 📡 el directo se manda con cualquier posición que llegue (antes solo con puntos guardados: parado, en casa
+        // o con poca precisión no salía nada y quien seguía no veía ninguna posición)
+        try { Directo.fix(this, l); Directo.tick(this) } catch (e: Exception) {}
         if (l.hasAccuracy() && l.accuracy > 40f) return
         if (Grab.prefs(this).getLong("pz", 0) != 0L) return
         val u = ultimo
@@ -358,7 +368,6 @@ class GrabarService : Service(), LocationListener {
         try { mirarTrack(l) } catch (e: Exception) {}
         try { val b = baroAlt; if (!b.isNaN()) Grab.baro(this).appendText("${l.time},${"%.1f".format(java.util.Locale.US, b)}\n") } catch (e: Exception) {}
         try { if (rapIni == 0L) rapOff = antes; mirarCoche(l, fa) } catch (e: Exception) {}
-        try { Directo.tick(this) } catch (e: Exception) {}
     }
     @Deprecated("") override fun onStatusChanged(p: String?, s: Int, e: Bundle?) {}
     override fun onProviderEnabled(p: String) {}
