@@ -122,7 +122,12 @@ async function recoger(){let b=null;try{b=localStorage.getItem("ldc-buzon")}catc
       // 8 nov 2026: los puntos de una grabación van DENTRO de su track (o.w), con su foto aparte (como los de Mis puntos)
       const pto=w=>{const[n,la,lo,al,t,ic,nt,fo]=w;if(!isFinite(la)||!isFinite(lo))return null;
         const p={id:nid(),n:n||"Punto",ic:ic||"otro",nota:nt||"",lat:r5(la),lon:r5(lo),t:t||Date.now()};if(al!=null&&isFinite(al))p.a=Math.round(al);
-        if(fo&&/^data:image\//.test(fo)&&MPI.fotoPut){p.fo=1;MPI.fotoPut(p.id,fo)}return p};
+        if(fo&&/^data:image\//.test(fo)&&MPI.fotoPut){p.fo=1;MPI.fotoPut(p.id,fo)}
+        // 13 dic 2026: desde la APK 83 cada foto viaja en su propio documento (buzon/<código>f…) y el punto lleva «@id»: antes, con
+        // muchas fotos la grabación pasaba de 0,9 MB y la APK quitaba TODAS las fotos para que el track pudiera pasar (Dani, 13 dic)
+        else if(fo&&/^@[A-Za-z0-9]{10,80}$/.test(fo)&&MPI.fotoPut){p.fo=1;const fr=fs.doc(a.db,"buzon",fo.slice(1));
+          fs.getDoc(fr).then(fd=>{const j=fd.exists()&&fd.data().j;if(j&&/^data:image\//.test(j)){MPI.fotoPut(p.id,j);fs.deleteDoc(fr).catch(()=>{});try{MPI.guarda&&MPI.saveTracks&&MPI.saveTracks(MPI.tracks().slice())}catch(e){}}}).catch(e=>{try{DIAG.apunta("ERROR","foto del buzón: "+(e.message||e))}catch(_){}})}
+        return p};
       const meter=(o,ws)=>{o.w=o.w||[];let k=0;for(const w of ws){if(o.w.some(q=>Math.abs(q.lat-w[1])<1e-5&&Math.abs(q.lon-w[2])<1e-5&&q.n===(w[0]||"Punto")))continue;const p=pto(w);if(p){o.w.push(p);k++}}o.w.sort((x,y)=>x.t-y.t);return k};
       for(const it of l){const ws=it.w||[],pts=(it.p||[]).map(q=>[q[0],q[1]]);
         if(pts.length<2){   // puntos sueltos (APK antiguos, guardados sin grabar): como antes, a Mis puntos
