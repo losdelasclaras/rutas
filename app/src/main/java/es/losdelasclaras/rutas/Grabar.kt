@@ -149,9 +149,6 @@ object Buzon {
         for (i in 0 until l.length()) if ((l.optJSONObject(i)?.optJSONArray("p")?.length() ?: 0) >= 2) k++; k } catch (e: Exception) { 0 }
     fun enviar(c: Context, pts: List<DoubleArray>, nombre: String, fin: (Boolean) -> Unit) = enviar(c, pts, nombre, JSONArray(), fin)
     fun enviar(c: Context, pts: List<DoubleArray>, nombre: String, wps: JSONArray, fin: (Boolean) -> Unit) {
-        if (pts.isEmpty()) try { val v = (p.getString("dirFix", "") ?: "").split(",")
-            if (v.size == 3) pts = listOf(doubleArrayOf(v[0].toDouble(), v[1].toDouble(), Double.NaN, v[2].toDouble())) } catch (e: Exception) {}
-        p.edit().putBoolean("dirVacio", pts.isEmpty()).apply()
         val a = JSONArray(); for (q in pts) a.put(JSONArray().put(q[0]).put(q[1]).put(q[3].toLong()).put(if (q[2].isNaN()) JSONObject.NULL else Math.round(q[2])))   // [lat, lon, ms, altura GPS]
         val item = JSONObject().put("n", nombre).put("t0", if (pts.isNotEmpty()) pts[0][3].toLong() else System.currentTimeMillis()).put("p", a)
         if (wps.length() > 0) item.put("w", wps)
@@ -218,6 +215,9 @@ object Directo {
         p.edit().putLong("dirUlt", ahora).apply()
         val todos = Grab.leer(Grab.archivo(c)); var m = 25.0; var pts = aclarar(todos, m)
         while (pts.size > 2500) { m *= 1.6; pts = aclarar(todos, m) }
+        if (pts.isEmpty()) try { val v = (p.getString("dirFix", "") ?: "").split(",")
+            if (v.size == 3) pts = listOf(doubleArrayOf(v[0].toDouble(), v[1].toDouble(), Double.NaN, v[2].toDouble())) } catch (e: Exception) {}
+        p.edit().putBoolean("dirVacio", pts.isEmpty()).apply()
         val a = JSONArray(); for (q in pts) a.put(JSONArray().put(Math.round(q[0] * 1e5) / 1e5).put(Math.round(q[1] * 1e5) / 1e5).put((q[3] / 1000).toLong()))
         val j = JSONObject().put("v", 1).put("p", a).put("b", bateria(c)).put("b0", p.getInt("dirB0", -1)).put("ts", ahora / 1000)
             .put("t0", p.getLong("t0", 0) / 1000).put("fin", fin).put("pz", p.getLong("pz", 0) != 0L)
