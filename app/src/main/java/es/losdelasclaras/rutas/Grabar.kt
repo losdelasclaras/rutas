@@ -123,6 +123,17 @@ object Buzon {
         val todos = JSONArray()
         if (c0 == 200) try { val prev = JSONArray(JSONObject(t0).getJSONObject("fields").getJSONObject("j").getString("stringValue")); for (i in 0 until prev.length()) todos.put(prev.get(i)) } catch (e: Exception) {}
         else if (c0 != 404) return false
+        // 13 dic 2026: cada foto de un punto va en su propio documento (buzon/<código>f<hora><n>) y el punto se queda con «@id».
+        // Antes iban todas dentro del recorrido y, si pasaba de 0,9 MB, se quitaban TODAS (a Dani no le llegó ninguna).
+        for (i in 0 until nuevos.length()) { val w = nuevos.optJSONObject(i)?.optJSONArray("w") ?: continue
+            for (k in 0 until w.length()) { val q = w.optJSONArray(k) ?: continue
+                val fo = if (q.length() > 7) q.optString(7) else ""
+                if (!fo.startsWith("data:image")) continue
+                val id = b + "f" + q.optLong(4, System.currentTimeMillis()) + k
+                val cf = JSONObject().put("fields", JSONObject().put("j", JSONObject().put("stringValue", fo))
+                    .put("t", JSONObject().put("integerValue", System.currentTimeMillis().toString()))).toString()
+                if (pedir(URL0 + id + "?key=" + KEY, "PATCH", cf).first != 200) return false   // sin cobertura: se reintenta todo luego
+                q.put(7, "@" + id) } }
         for (i in 0 until nuevos.length()) todos.put(nuevos.get(i))
         var i0 = 0
         while (todos.toString().length > 900_000 && i0 < todos.length()) {
