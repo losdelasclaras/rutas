@@ -1,6 +1,6 @@
-# Informe del robot · 13/12/2026 12:05
+# Informe del robot · 13/12/2026 13:10
 
-**Cambios:** foto recuperada; mapa: 2 puntos nuevos o cambiados; fotos del mapa: 6 nuevas, 0 cambiadas, 0 quitadas; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos; regeneración forzada
+**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos; regeneración forzada
 
 - 📷 «Andariega, La APP con todas las rutas de seis blog de montaña.»: foto recuperada
 - 🔎 «Tabayón de Mongayu y Remelendes desde Tarna»: sin distancia ni dificultad. Texto del cuadro: «TARNA - TABAYON DE MONGAYU - PICO REMELENDE (1.889 M) DESNIVEL APROXIMADO : 1.100 M. DURACION: 7 HORAS MAPA DE LA RUTA REALIZADA Una vez más, debido a nuestros turnos, solo realizamos la ruta mi padre y yo, a pesar de que la prevision meteorológica no era muy alagüeña, nos arriesgamos y la verdad con gran suerte ya que solos nos cayeros unas gotinas cerca del picu. Comenzamos la ruta desde el bonito p»
@@ -8,17 +8,10 @@
 - 🔎 «LOS PROFUNDOS VALLES DEL RAIGOSU (Raigosu, Cuadrazales, Forno y L'Gallu)»: sin dificultad. Texto del cuadro: «collados de la Piedriquina, cruzamos el valle de Cuadrazu, bajamos como pudimos al del Forno y volvimos por el valle de L’Gallu. Una ruta muy dura, con senderos desaparecidos y una bajada al Forno bastante comprometida. 📏 13,8 km Distancia 📈 1.150 m Desnivel acumulado 🏔️ 1.040 m Horcada sobre el valle del Forno ⚡ Muy difícil Sin sendero en varios tramos 🔄 Circular Desde Les Mestres (Laviana) 📅 Abril 2017 Fecha ⚠️ Antes de ir Buena parte del recorrido va por zonas ya poco transitadas, con senderos desaparecidos o que nunca existieron. Sin el track y experiencia en orientación, mejor no meterse.»
 - 🔎 «Pico Maoñu, Monte Moñacos y Foz de los Cubilones»: sin dificultad. Texto del cuadro: «orcada Traslasenda a Braña Nueva y bajamos por la foz de los Cubilones , un rincón sombrío y apenas pisado en el que hay que bajar por el propio cauce del arroyo. La vuelta, por la pista junto al río Infierno y sus pozas. 📏 19 km Distancia 📈 1.300 m Desnivel acumulado 🏔️ 1.429 m Maoñu ⚡ Muy Difícil Tramos sin sendero y maleza y bajada por el cauce de la foz 🔄 Circular Desde La Pesanca (405 m) 📅 2012 Publicada en noviembre ⚠️ Antes de ir Monte privado: el monte que va del Maoñu hasta pasar la cresta de Los Tornos, en la vertiente que cae hacia el río Infierno, es de uso privado y está prohibido»
 - Blog: sin entradas nuevas.
-- 🗺️ Mapa: 715 puntos (2 nuevos o movidos, 2 quitados).
--    + Cascada del Corralón
--    + Pico Los Poyos (1927 m.)
-- 📷 Foto nueva en tu mapa: «Pico Cornón, techo de Somiedo (2188 m.)»
-- 📷 Foto nueva en tu mapa: «Braña La Pornacal»
-- 📷 Foto nueva en tu mapa: «Picu El Cornin o Peña Negra (2059 m.) Asturias»
-- 📷 Foto nueva en tu mapa: «Pico Sierra Pelada (2038 m.)»
-- 📷 Foto nueva en tu mapa: «Braña Viecha o de los Cuartos»
-- 📷 Foto nueva en tu mapa: «Cascada del Corralón»
+- 🗺️ Mapa: 715 puntos (0 nuevos o movidos, 0 quitados).
+- Fotos de tu mapa: 392, sin cambios.
 - Drive: sin tracks nuevos.
-- ✏️ Correcciones a mano: 232 en total · 8 nuevas o cambiadas
+- Correcciones a mano: 232 (sin cambios).
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 316 entradas).
@@ -31,11 +24,9 @@
 - ⛰ Camudando'l camín: 188 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Camudando'l camín: 146 rutas con corrección a mano
 - 📝 Blog de Camudando'l camín: 2 rutas emparejadas con su entrada (145 de 146 con enlace al blog; índice con 811 entradas).
-- 📷 Fotos de rutas de Camudando'l camín (de su blog): 3 nuevas, 145 en total
-- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (143 de 146 con fecha).
-- 🤝 Colaborador «Camudando'l camín»: 152 puntos, 146 tracks.
+- Colaborador «Camudando'l camín»: sin cambios.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.4 min)
+-    (72 peticiones a su web en 2.7 min)
 - 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
@@ -49,11 +40,10 @@
 - ⛰ Caleyando con Cienfuegos: 628 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 20 rutas con corrección a mano
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 674 de 721 puntos con datos de su entrada, 1 no han respondido
-- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (421 de 422 con fecha); su blog no responde (1 fallos).
 - ✏️ Caleyando con Cienfuegos: 1 entradas sin track con corrección a mano
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 820 puntos, 422 tracks.
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
--    FEMPA: 3 entradas en su canal; agenda con enlaces
-- 📅 Salidas de la web de FEMPA: 1 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 3ª Prueba Copa Asturias de Escalada El Roko
+-    FEMPA: 0 entradas en su canal; agenda sin enlaces (se usan las fechas del texto)
+- ⚠ Salidas de FEMPA: su web ha contestado vacía; se dejan las 1 de la última vez
 - App regenerada: 392 rutas, 213 con track.
