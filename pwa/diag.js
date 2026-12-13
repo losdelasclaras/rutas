@@ -65,10 +65,14 @@ try{new PerformanceObserver(l=>{for(const x of l.getEntries()){if(x.duration>500
   // 30 nov 2026: más de 30 s no es la app atascada sino el móvil que se ha dormido (pantalla apagada) en mitad de una tarea: no se manda
   // 12 dic 2026: con más contexto (dos Android 10 con atascos de ~20 s al arrancar): cuándo empezó respecto al arranque, si la
   // página había terminado de cargar y si había una versión nueva bajándose
-  if(x.duration>4000&&x.duration<30000&&document.visibilityState==="visible"){let sw="";try{const c=navigator.serviceWorker;sw=!c?"sin SW":c.controller?"SW activo":"SW instalándose"}catch(_){}
+  if(x.duration>4000&&x.duration<30000&&document.visibilityState==="visible"&&!DLG.some(([a,b])=>a<x.startTime+x.duration&&b>x.startTime)){let sw="";try{const c=navigator.serviceWorker;sw=!c?"sin SW":c.controller?"SW activo":"SW instalándose"}catch(_){}
     // 13 dic 2026: qué código se estaba ejecutando (Long Animation Frames de Chrome) y lo último que se tocó
     const est=estado(),t0=x.startTime,du=x.duration;setTimeout(()=>{const q=culpable(t0,du),u=ULT?` · último toque «${ULT.t}» ${Math.round((t0-ULT.p)/1000)} s antes`:"";
       envia("atasco",`${Math.round(du/1000)} s sin responder`,q?q.slice(0,170):"",`${est} · empezó a los ${Math.round(t0/1000)} s de abrir · página ${document.readyState} · ${sw}${u}${q?"\ncódigo: "+q:""}`)},800)}}}).observe({type:"longtask",buffered:true})}catch(e){}
+/* 13 dic 2026: mientras está abierto un cuadro del navegador (prompt/confirm/alert) la página «no responde» porque espera a la
+   persona: no es un atasco (salía 7-9 s al cambiar el nombre de un punto) */
+var DLG=[];for(const f of["prompt","confirm","alert"]){const o=window[f];if(typeof o!=="function")continue;
+  window[f]=function(){const a=performance.now();try{return o.apply(window,arguments)}finally{DLG.push([a,performance.now()]);if(DLG.length>20)DLG.shift()}}}
 const LOAF=[];try{new PerformanceObserver(l=>{for(const f of l.getEntries())if(f.duration>1500){LOAF.push(f);if(LOAF.length>10)LOAF.shift()}}).observe({type:"long-animation-frame",buffered:true})}catch(e){}
 function culpable(t0,du){try{const f=LOAF.filter(f=>f.startTime<=t0+100&&f.startTime+f.duration>=t0+du-100).pop()||LOAF.filter(f=>Math.abs(f.startTime-t0)<1000).pop();if(!f||!f.scripts)return"";
   return[...f.scripts].sort((a,b)=>b.duration-a.duration).slice(0,3).map(s=>`${Math.round(s.duration)} ms ${s.invoker||"?"}${s.sourceFunctionName?" "+s.sourceFunctionName:""} @${(s.sourceURL||"").split("/").pop().split("?")[0]||"página"}:${s.sourceCharPosition}`).join(" | ")}catch(e){return""}}
