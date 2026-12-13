@@ -66,7 +66,13 @@ try{new PerformanceObserver(l=>{for(const x of l.getEntries()){if(x.duration>500
   // 12 dic 2026: con más contexto (dos Android 10 con atascos de ~20 s al arrancar): cuándo empezó respecto al arranque, si la
   // página había terminado de cargar y si había una versión nueva bajándose
   if(x.duration>4000&&x.duration<30000&&document.visibilityState==="visible"){let sw="";try{const c=navigator.serviceWorker;sw=!c?"sin SW":c.controller?"SW activo":"SW instalándose"}catch(_){}
-    envia("atasco",`${Math.round(x.duration/1000)} s sin responder`,"",`${estado()} · empezó a los ${Math.round(x.startTime/1000)} s de abrir · página ${document.readyState} · ${sw}`)}}}).observe({type:"longtask",buffered:true})}catch(e){}
+    // 13 dic 2026: qué código se estaba ejecutando (Long Animation Frames de Chrome) y lo último que se tocó
+    const est=estado(),t0=x.startTime,du=x.duration;setTimeout(()=>{const q=culpable(t0,du),u=ULT?` · último toque «${ULT.t}» ${Math.round((t0-ULT.p)/1000)} s antes`:"";
+      envia("atasco",`${Math.round(du/1000)} s sin responder`,q?q.slice(0,170):"",`${est} · empezó a los ${Math.round(t0/1000)} s de abrir · página ${document.readyState} · ${sw}${u}${q?"\ncódigo: "+q:""}`)},800)}}}).observe({type:"longtask",buffered:true})}catch(e){}
+const LOAF=[];try{new PerformanceObserver(l=>{for(const f of l.getEntries())if(f.duration>1500){LOAF.push(f);if(LOAF.length>10)LOAF.shift()}}).observe({type:"long-animation-frame",buffered:true})}catch(e){}
+function culpable(t0,du){try{const f=LOAF.filter(f=>f.startTime<=t0+100&&f.startTime+f.duration>=t0+du-100).pop()||LOAF.filter(f=>Math.abs(f.startTime-t0)<1000).pop();if(!f||!f.scripts)return"";
+  return[...f.scripts].sort((a,b)=>b.duration-a.duration).slice(0,3).map(s=>`${Math.round(s.duration)} ms ${s.invoker||"?"}${s.sourceFunctionName?" "+s.sourceFunctionName:""} @${(s.sourceURL||"").split("/").pop().split("?")[0]||"página"}:${s.sourceCharPosition}`).join(" | ")}catch(e){return""}}
+let ULT=null;addEventListener("pointerdown",e=>{try{const el=e.target.closest("button,a,[data-lay],label,summary,.leaflet-marker-icon")||e.target;ULT={t:((el.getAttribute&&(el.getAttribute("aria-label")||el.getAttribute("title")))||el.textContent||el.className||el.tagName||"").toString().trim().replace(/\s+/g," ").slice(0,40),p:performance.now()}}catch(_){}},{capture:true,passive:true});
 setTimeout(()=>{for(const x of window.__ERRS||[]){if(AJENO.test(String(x)))continue;apunta("MÓDULO",x);envia("módulo",String(x),"","")}},5000);   // módulos que fallaron al cargar
 /* 24 nov 2026: 🐞 aviso de fallos. Los errores de código (y los atascos de más de 4 s y los módulos que no cargan) se mandan, sin datos personales,
    a Firestore › fallos: qué pasó, en qué parte del código, versión de la app, tipo de móvil/navegador y la pantalla abierta. Como mucho 5 por sesión,
