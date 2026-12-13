@@ -1691,10 +1691,36 @@ def regenerar():
         if l.startswith('SIN EMPAREJAR drive__'): log('⚠ ' + l.replace('SIN EMPAREJAR', 'Track de Drive sin ruta:'))
     log(f'App regenerada: {len(D)} rutas, {sum(1 for r in D if r.get("gx"))} con track.')
 
+def anclas():
+    """13 dic 2026 (Jonathan: al abrir un blog desde la app se veía toda la cabecera y los menús): el número de cada entrada de Blogger
+    (viene en su índice), para que la app abra la entrada con «#<número>»: Blogger pone justo encima del título <a name="<número>">.
+    app/anclas.json = {dirección sin http(s) ni ?…: número}. La primera vez se leen todas; luego, solo las 150 últimas de cada blog."""
+    f = APP + 'anclas.json'
+    try: A = json.load(open(f))
+    except Exception: A = {}
+    n0 = dict(A); todo = not A
+    webs = [CFG['blog']] + [c['blog_web'] for c in (json.load(open(APP + 'colaboradores.json')) if os.path.exists(APP + 'colaboradores.json') else []) if c.get('blog_web')]
+    for web in webs:
+        web = web.rstrip('/'); ini = 1
+        while ini < 3001:
+            try: j = json.loads(get(f'{web}/feeds/posts/summary?alt=json&max-results=150&start-index={ini}', tries=1))
+            except Exception: break   # no es Blogger (WordPress…) o no responde
+            es = j.get('feed', {}).get('entry', [])
+            if not es: break
+            ini += len(es)
+            for e in es:
+                li = next((l['href'] for l in e.get('link', []) if l.get('rel') == 'alternate'), None)
+                m = re.search(r'post-(\d+)$', e.get('id', {}).get('$t', ''))
+                if li and m: A[re.sub(r'^https?://|[?#].*$', '', li).lower()] = m.group(1)
+            if not todo: break
+    if A != n0:
+        json.dump(A, open(f, 'w'), separators=(',', ':')); CAMBIOS.append(f'anclas de las entradas ({len(A)})')
+        log(f'⚓ Anclas de las entradas de los blogs: {len(A)} ({len(A) - len(n0)} nuevas)')
+
 if __name__ == '__main__':
     hoy = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1))).strftime('%d/%m/%Y %H:%M')
     err = None
-    for paso in (blog, mapa, fotos_mapa, enlaces_app, drive, correcciones, colaboradores, salidas_web):
+    for paso in (blog, mapa, fotos_mapa, enlaces_app, drive, correcciones, colaboradores, salidas_web, anclas):
         try: paso()
         except Exception as e:
             log(f'⚠ Error en {paso.__name__}: {e}'); err = e

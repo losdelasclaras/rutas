@@ -29,7 +29,16 @@ const BG=document.createElement("div");BG.className="vbg cdbg";BG.hidden=true;
 BG.innerHTML=`<div class="vbar"><button data-close>← Volver a la ruta</button><div class="vt"><b>La entrada del blog</b><span>Al volver, tu track queda listo</span></div><a target="_blank" rel="noopener">Abrir fuera ↗</a></div><iframe title="Entrada del blog" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
 document.body.appendChild(BG);
 let PEND=null;
-function abre(u,b){marca(u);PEND=b;const f=BG.querySelector("iframe");f.src=u;BG.querySelector("a").href=u;
+/* 13 dic 2026 (Jonathan: «se ve mucha cabecera, el desplegable y los menús, y eso echa para atrás»): las entradas de Blogger se
+   abren con «#<número de la entrada>» (anclas.json, lo saca el robot del índice de cada blog); Blogger tiene ese ancla justo
+   encima del título, así que la página arranca en el título. Blogs que no son de Blogger o entradas sin número: como antes. */
+let AN=null;const anN=u=>String(u||"").replace(/^https?:\/\//,"").replace(/\.blogspot\.com\.es\//,".blogspot.com/").replace(/[?#].*$/,"").toLowerCase();
+function cargaAN(){if(AN)return;AN={};fetch("anclas.json").then(r=>r.ok?r.json():{}).then(j=>{AN=j||{}}).catch(()=>{AN=null})}
+setTimeout(cargaAN,6000);
+function conAncla(u){try{if(!AN||/#/.test(u))return u;const n=AN[anN(u)];return n?u+"#"+n:u}catch(e){return u}}
+// cualquier otro enlace a una entrada (p. ej. «📖 Leer en …» de las fichas de los colaboradores)
+addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href^='http']");if(a&&!/#/.test(a.getAttribute("href")))a.href=conAncla(a.href)},true);
+function abre(u,b){u=String(u).replace(/#.*$/,"");marca(u);PEND=b;const f=BG.querySelector("iframe"),u2=conAncla(u);f.src=u2;BG.querySelector("a").href=u2;
   try{BG.querySelector(".vt b").textContent=new URL(u).hostname.replace(/^www\./,"")}catch(e){}
   BG.hidden=false}
 function vuelve(){if(BG.hidden)return;BG.hidden=true;BG.querySelector("iframe").src="about:blank";const b=PEND;PEND=null;
