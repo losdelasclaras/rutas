@@ -196,6 +196,10 @@ object Directo {
     /** 13 dic 2026: la última posición que da el GPS (aunque no se guarde en el recorrido) */
     fun fix(c: Context, l: android.location.Location) { codigo(c) ?: return
         Grab.prefs(c).edit().putString("dirFix", "${l.latitude},${l.longitude},${l.time}").apply() }
+    /** 14 dic 2026: vuelven los datos; si el último envío falló (sin cobertura), se manda ya */
+    fun hayRed(c: Context) { val p = Grab.prefs(c); codigo(c) ?: return
+        val ult = p.getLong("dirUlt", 0)
+        if (ult > 0 && p.getLong("dirOk", 0) < ult && System.currentTimeMillis() - ult > 15000) mandar(c, false) }
     /** desde el servicio, con cada posición del GPS: ¿toca mandar? (si aún no se había mandado ninguna posición, en cuanto la haya) */
     fun tick(c: Context) {
         val p = Grab.prefs(c); codigo(c) ?: return
@@ -247,7 +251,15 @@ object Directo {
 class GrabarService : Service(), LocationListener {
     /** 6 dic 2026: para saber si el GPS de la grabación está en marcha (al instalar un APK nuevo Android lo cierra) */
     companion object { @Volatile var vivo = false }
-    override fun onCreate() { super.onCreate(); vivo = true }
+    // 14 dic 2026: 📡 en cuanto vuelven los datos (p. ej. un rato de cobertura en una cumbre), se manda el directo sin esperar a los 5 min
+    private var redCb: android.net.ConnectivityManager.NetworkCallback? = null
+    override fun onCreate() { super.onCreate(); vivo = true
+        if (Build.VERSION.SDK_INT >= 24) try {
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+            val cb = object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onCapabilitiesChanged(n: android.net.Network, k: android.net.NetworkCapabilities) {
+                    if (k.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)) try { Directo.hayRed(this@GrabarService) } catch (e: Exception) {} } }
+            cm.registerDefaultNetworkCallback(cb); redCb = cb } catch (e: Exception) {} }
     private var lm: LocationManager? = null
     private var ultimo: Location? = null
     /* 9 nov 2026: aviso fuera del track aquí, en el servicio, para que funcione con la pantalla apagada */
@@ -372,7 +384,9 @@ class GrabarService : Service(), LocationListener {
     @Deprecated("") override fun onStatusChanged(p: String?, s: Int, e: Bundle?) {}
     override fun onProviderEnabled(p: String) {}
     override fun onProviderDisabled(p: String) {}
-    override fun onDestroy() { vivo = false; quitar(); super.onDestroy() }
+    override fun onDestroy() { vivo = false; quitar()
+        try { redCb?.let { (getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).unregisterNetworkCallback(it) } } catch (e: Exception) {}
+        super.onDestroy() }
 }
 
 /**
