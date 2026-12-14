@@ -73,7 +73,7 @@ function pregunta(t,aMano){const cs=pisa(t,PEAKS,RC);if(!cs.length){if(aMano)toa
     let m=0;for(const p of ok){const k=key(p);if(MARKS[k]!=="hecha"){MARKS[k]="hecha";m++}}if(m){saveMarks();try{renderCols()}catch(e){}if(typeof refreshMarks==="function")refreshMarks()}
     let nr=0;try{if(ok.length&&window.RETOS&&RETOS.deTrack)nr=RETOS.deTrack(ok.map(key),fechaDe(t))}catch(e){}
     if(CT&&CT.e[t.id]){CT.e[t.id].c=ok.map(key);CT.e[t.id].v=Date.now();guardaC()}
-    d.remove();if(e.target.closest("[data-csh]")&&window.TARJETA){TARJETA.salida(t,ok);if(!box.hidden)render();return}toast(ok.length?`${ok.length===1?"Cumbre marcada":ok.length+" cumbres marcadas"} ✓${nr?" · cuenta"+(nr.length===1?" en el reto «"+nr[0]+"»":" en "+nr.length+" retos"):""}`:"Sin marcar");if(!box.hidden)render()})}
+    d.remove();if(e.target.closest("[data-csh]")&&window.TARJETA){TARJETA.salida(t,ok);if(!box.hidden)render();return}toast(ok.length?`${ok.length===1?"Cumbre marcada":ok.length+" cumbres marcadas"} ✓${nr&&nr.length?" · cuenta"+(nr.length===1?" en el reto «"+nr[0]+"»":" en "+nr.length+" retos"):""}`:"Sin marcar");if(!box.hidden)render()})}
 // 13 dic 2026: botón «🏔️ Pasa por N cumbres» en la ficha de cualquier track de Mis cosas
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mtcim]");if(!b)return;const t=MISPUNTOS.tracks().find(x=>String(x.id)===b.dataset.mtcim);if(t)pregunta(t,true)});
 setTimeout(()=>{try{if(!CT)siembra();else{migra();repasa(false)}}catch(e){}},1500);
