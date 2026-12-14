@@ -529,7 +529,7 @@ function pinta(){
   $("abajo").innerHTML=!S.activo?`<button class="big go" onclick="empezar()" aria-label="Grabar"><i></i></button>`:
     `<button class="big ${S.pz?"pl":"ps"}" onclick="Nativo.pausa()" aria-label="${S.pz?"Seguir grabando":"Pausa"}"><i></i></button><button class="big fn" onclick="fin()" aria-label="Terminar"><i></i></button>`;
   $("b-bat").hidden=!S.activo||Nativo.sinBateria();
-  try{const dv=typeof Nativo.directo==="function"&&typeof Nativo.probador==="function"&&Nativo.probador();$("b-dir").hidden=!S.activo||!dv;if(dv)$("b-dir").classList.toggle("on",!!JSON.parse(Nativo.directo()).cod)}catch(e){}
+  try{const dv=typeof Nativo.directo==="function";   // 14 dic 2026: abierto a todos (probado por Jonathan en el coche)$("b-dir").hidden=!S.activo||!dv;if(dv)$("b-dir").classList.toggle("on",!!JSON.parse(Nativo.directo()).cod)}catch(e){}
   // 19 nov 2026: ⚙️ también mientras se graba (por si se olvidó quitar el ahorro de energía, etc.); el punto rojo se mira cada 10 s
   $("b-prep").hidden=false;if(!S.activo||!pinta._t||Date.now()-pinta._t>10000){pinta._t=Date.now();const m=movil();$("b-prep").querySelector(".avi").hidden=!m||!falta(m).length}}
 /* ---------- 9 nov 2026: aviso si te sales del track (más de 100 m) ---------- */
