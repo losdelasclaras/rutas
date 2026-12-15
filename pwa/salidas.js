@@ -225,14 +225,15 @@ function formSalida(ed){const adm=esAdm(),cl=adm?CLUBS:[MIO];GPX=null;GPXA=null;
     if($("ss-c"))$("ss-c").disabled=true}
   if(!ed){const ult=()=>{const c=$("ss-c")?$("ss-c").value:MIO.id;const p=SALS.find(x=>x.club===c&&x.sd)||{};$("ss-sd").value=p.sd||(CLUBS.find(x=>x.id===c)||MIO||{}).sd||""};ult();if($("ss-c"))$("ss-c").addEventListener("change",ult)}
   $("ss-g").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();GPX=leeTrack(t);
-    $("ss-gi").textContent=GPX?`✓ ${kmF(GPX.km)} · +${Math.round(GPX.up).toLocaleString("es-ES")} m`:"No he encontrado ningún recorrido en ese archivo";
+    $("ss-gi").textContent=GPX?`✓ ${kmF(GPX.km)} · +${Math.round(GPX.up).toLocaleString("es-ES")} m${GPX.dn?" · −"+GPX.dn.toLocaleString("es-ES")+" m":""}`:"No he encontrado ningún recorrido en ese archivo";
     if(GPX&&!$("ss-t").value&&GPX.n)$("ss-t").value=GPX.n});
   $("ss-ag").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;GPXA=leeTrack(await f.text());
-    $("ss-agi").textContent=GPXA?`✓ ${kmF(GPXA.km)} · +${Math.round(GPXA.up).toLocaleString("es-ES")} m`:"No he encontrado ningún recorrido en ese archivo"});
+    $("ss-agi").textContent=GPXA?`✓ ${kmF(GPXA.km)} · +${Math.round(GPXA.up).toLocaleString("es-ES")} m${GPXA.dn?" · −"+GPXA.dn.toLocaleString("es-ES")+" m":""}`:"No he encontrado ningún recorrido en ese archivo"});
   $("sal-form").scrollIntoView({block:"start",behavior:"smooth"})}
 
 /* --- leer el GPX/KML: puntos, km, subida, altura máxima --- */
 const dmt=(a,b)=>{const r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,h=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 12742000*Math.asin(Math.min(1,Math.sqrt(h)))};
+function bajaDe(pts){let dn=0,ref=null;for(const p of pts||[]){const e=p[2];if(e==null)continue;if(ref==null){ref=e;continue}if(e-ref>=4)ref=e;else if(ref-e>=4){dn+=ref-e;ref=e}}return dn?Math.round(dn/10)*10:null}   // 15 dic 2026: bajada (BertoXuan), sin guardar campos nuevos
 function leeTrack(t){try{const x=new DOMParser().parseFromString(t,"application/xml");let P0=[];
     x.querySelectorAll("trkpt,rtept").forEach(p=>{const e=p.querySelector("ele");P0.push([+p.getAttribute("lat"),+p.getAttribute("lon"),e?+e.textContent:null])});
     if(P0.length<2)x.querySelectorAll("LineString coordinates, coordinates").forEach(c=>{for(const s of c.textContent.trim().split(/\s+/)){const v=s.split(",");if(v.length>=2)P0.push([+v[1],+v[0],v[2]!=null&&v[2]!==""?+v[2]:null])}});
@@ -242,7 +243,7 @@ function leeTrack(t){try{const x=new DOMParser().parseFromString(t,"application/
     let pts=P0;if(pts.length>1200&&window.COMPARTIR&&COMPARTIR.simple)pts=COMPARTIR.simple(pts,4);if(pts.length>1500)pts=pts.filter((_,i)=>i%Math.ceil(pts.length/1500)===0||i===pts.length-1);
     pts=pts.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)].concat(p[2]!=null?[Math.round(p[2])]:[]));
     const n=(x.querySelector("trk>name,Document>name,Placemark>name,metadata>name")||{}).textContent||"";
-    return{pts,km:Math.round(km/100)/10,up:Math.round(up/10)*10,mx:mx!=null?Math.round(mx):null,n:n.trim().slice(0,100)}}catch(e){return null}}
+    return{pts,km:Math.round(km/100)/10,up:Math.round(up/10)*10,dn:bajaDe(P0),mx:mx!=null?Math.round(mx):null,n:n.trim().slice(0,100)}}catch(e){return null}}
 
 /* --- guardar --- */
 async function guardaClub(adm){const n=$("sc-n").value.trim();if(n.length<3){toast("Pon el nombre del club");return}
@@ -359,7 +360,7 @@ async function abre(id){const s=SALS.find(x=>x.id===id);if(!s)return;
   sheet.innerHTML=`<div class="grab"></div>${tipoHTML("salida",s.cn||"")}<div class="sheet-head"><h2>${esc(s.ti)}</h2><button class="x" aria-label="Cerrar" data-close data-salx>×</button></div>
   <div class="meta"><span class="tag" style="background:#1e8e3e;color:#fff;border-color:#1e8e3e">📅 ${esc(fFecha(s.fecha))}</span><span class="tag">${esc(s.cn)}</span>${s.prueba?`<span class="tag">Prueba</span>`:""}</div>
   ${s.cart?`<div class="salcart" data-salcart><span>Cargando el cartel…</span></div>`:""}${s.web&&s.foto?`<img src="${esc(s.foto)}" alt="" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin:6px 0">`:""}
-  <div class="ficha"${[s.km,s.up,s.hr,s.dif].filter(Boolean).length===4?' style="grid-template-columns:1fr 1fr"':""}>${s.km?`<div><b>${kmF(s.km)}</b><span>Distancia</span></div>`:""}${s.up?`<div><b>+${Math.round(s.up).toLocaleString("es-ES")} m</b><span>Desnivel</span></div>`:""}${s.hr?`<div><b>${esc(s.hr)}</b><span>Duración</span></div>`:""}${s.dif?`<div><b>${esc(s.dif)}</b><span>Dificultad</span></div>`:""}</div>
+  <div class="ficha"${[s.km,s.up,s.up&&pts&&bajaDe(pts),s.hr,s.dif].filter(Boolean).length>=4?' style="grid-template-columns:1fr 1fr"':""}>${s.km?`<div><b>${kmF(s.km)}</b><span>Distancia</span></div>`:""}${s.up?`<div><b>+${Math.round(s.up).toLocaleString("es-ES")} m</b><span>Desnivel</span></div>`:""}${s.up&&pts&&bajaDe(pts)?`<div><b>−${bajaDe(pts).toLocaleString("es-ES")} m</b><span>Bajada</span></div>`:""}${s.hr?`<div><b>${esc(s.hr)}</b><span>Duración</span></div>`:""}${s.dif?`<div><b>${esc(s.dif)}</b><span>Dificultad</span></div>`:""}</div>
   ${s.enc?`<p class="salida">📍 Punto de encuentro: <b>${esc(s.enc)}</b></p>`:""}
   ${(()=>{const b=busDe(s);if(!b.length)return"";   // 15 nov 2026 · paradas del autobús (datos del club); al tocar, Google Maps
     return`<div class="salbus"><b>🚌 Paradas del autobús</b>${b.map(l=>{const m=l.match(/^(\d{1,2}[:.h]\d{2}\s*h?)\s*[-·,]?\s*(.*)$/i),h=m?m[1]:"",lu=m?m[2]:l;

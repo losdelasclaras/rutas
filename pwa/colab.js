@@ -237,9 +237,10 @@ function verR(c,i){const r=c.r[i];sheet.hidden=true;sheet.classList.remove("full
 function gxDe(ll){const cum=[0];for(let j=1;j<ll.length;j++)cum.push(cum[j-1]+map.distance([ll[j-1][0],ll[j-1][1]],[ll[j][0],ll[j][1]]));
   const E=ll.map(q=>q[2]),has=E.filter(e=>e!=null).length>=.8*E.length;const g={km:Math.round(cum[cum.length-1]/100)/10,up:0,pf:[],mx:null,mn:null,st:[ll[0][0],ll[0][1]],ln:ll};
   if(!has)return g;let last=E.find(e=>e!=null);for(let j=0;j<E.length;j++){if(E[j]==null)E[j]=last;else last=E[j]}
-  const sm=E.map((e,j)=>{const w=E.slice(Math.max(0,j-2),j+3);return w.reduce((a,b)=>a+b,0)/w.length});let ref=sm[0],up=0;
-  for(const e of sm){if(e-ref>=4){up+=e-ref;ref=e}else if(ref-e>=4)ref=e}
-  g.up=Math.round(up/10)*10;g.mx=Math.round(Math.max(...E));g.mn=Math.round(Math.min(...E));
+  const sm=E.map((e,j)=>{const w=E.slice(Math.max(0,j-2),j+3);return w.reduce((a,b)=>a+b,0)/w.length});let ref=sm[0],up=0,dn=0;
+  for(const e of sm){if(e-ref>=4){up+=e-ref;ref=e}else if(ref-e>=4){dn+=ref-e;ref=e}}
+  g.up=Math.round(up/10)*10;g.dn=Math.round(dn/10)*10;   // 15 dic 2026: también la bajada (BertoXuan)
+g.mx=Math.round(Math.max(...E));g.mn=Math.round(Math.min(...E));
   const T=cum[cum.length-1];let j=0;for(let k=0;k<=100;k++){const t=T*k/100;while(j<cum.length-1&&Math.abs(cum[j+1]-t)<=Math.abs(cum[j]-t))j++;g.pf.push([Math.round(cum[j]/10)/100,Math.round(E[j])])}
   return g}
 let GXR=null;   // 4 dic 2026: antes GXC, que chocaba con la lista GXC de más abajo: el perfil de las rutas de colaboradores no movía el punto en el mapa
@@ -255,7 +256,7 @@ function extraR(c,i,ll){const r=c.r[i],g=gxDe(ll);GXR={c,i,g};
   sheet.insertAdjacentHTML("beforeend",`
   <div class="sec"><h3>El tiempo</h3><p class="note" style="margin-bottom:6px">Previsión para el punto más alto del track${alt?" ("+fmt(alt)+" m)":""}.</p>
   <div class="actions" style="margin-top:0"><a class="btn ghost" href="https://www.meteoblue.com/es/tiempo/semana/${hi[0].toFixed(3)}N${hi[1].toFixed(3)}E${alt}_Europe%2FMadrid" target="_blank" rel="noopener">☁ Previsión en el punto (Meteoblue)</a>${az?`<a class="btn ghost" href="https://www.aemet.es/es/eltiempo/prediccion/montana?w=&p=${az[0]}" target="_blank" rel="noopener">AEMET montaña · ${az[1]}</a>`:""}</div></div>
-  <div class="sec"><h3>Perfil del recorrido</h3>${g.pf.length&&typeof profSVG==="function"?profSVG(g):""}<p class="note" style="margin:4px 0 8px">Según su track: ${fmtKm(g.km)}${g.pf.length?" · +"+fmt(g.up)+" m de subida · punto más alto "+fmt(g.mx)+" m":""}.</p>
+  <div class="sec"><h3>Perfil del recorrido</h3>${g.pf.length&&typeof profSVG==="function"?profSVG(g):""}<p class="note" style="margin:4px 0 8px">Según su track: ${fmtKm(g.km)}${g.pf.length?" · +"+fmt(g.up)+" m de subida"+(g.dn!=null?" · −"+fmt(g.dn)+" m de bajada":"")+" · punto más alto "+fmt(g.mx)+" m":""}.</p>
   <div class="actions" style="margin-top:0"><button class="btn primary" data-cogpx>⬇ Descargar GPX</button><a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=${ll[0][0]},${ll[0][1]}" target="_blank" rel="noopener">🚗 Cómo llegar al inicio</a></div></div>
   ${cum.length?`<div class="sec"><h3>${cum.length===1?"Cumbre":"Cumbres"} de esta ruta</h3><div class="rows">${cum.map(x=>COLX.rrow(x)).join("")}</div></div>`:""}
   ${(ng.length||nc.length)?`<div class="near"><h3>Otras rutas por la zona</h3><div class="rows">${ng.map(x=>rowHTML(x.r,x.d.toFixed(0)+" km")).join("")}${nc.map(x=>COLX.rrow(x.r,x.d.toFixed(0)+" km")).join("")}</div></div>`:""}`)}

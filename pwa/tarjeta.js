@@ -21,7 +21,7 @@ async function pie(x){x.fillStyle="#f7fcf6";x.fillRect(0,1180,W,H-1180);x.fillSt
   x.fillStyle="#14361f";x.textAlign="left";x.textBaseline="alphabetic";x.font=`800 60px ${FD}`;x.fillText("Andariega",196,1268);
   x.fillStyle="#3d5a45";x.font=`500 31px ${FB}`;x.fillText("Rutas de montaña · "+URL_APP,198,1312)}
 function caja(x,cx,y,w,h,num,lab){x.fillStyle="rgba(255,255,255,.12)";rr(x,cx,y,w,h,28);x.fill();x.fillStyle="#fff";x.textAlign="center";
-  ajusta(x,num,w-40,96,{f:FD,w:800});x.fillText(num,cx+w/2,y+h*.58);x.fillStyle="#cfe8d4";x.font=`600 34px ${FB}`;x.fillText(lab,cx+w/2,y+h*.84)}
+  ajusta(x,num,w-40,96,{f:FD,w:800});x.fillText(num,cx+w/2,y+h*.58);x.fillStyle="#cfe8d4";x.font=`600 ${w<260?28:34}px ${FB}`;x.fillText(lab,cx+w/2,y+h*.84,w-20)}
 function cabecera(x,a,b){x.textAlign="left";x.fillStyle="#9fd6ab";x.font=`700 38px ${FB}`;x.fillText(a.toUpperCase().split("").join(String.fromCharCode(8202)),70,118);
   if(b){x.fillStyle="#fff";ajusta(x,b,W-140,150,{f:FD,w:800});x.fillText(b,62,262)}}
 async function hazAnio(d){const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");fondo(x);
@@ -58,6 +58,7 @@ async function hazSalida(t,cs){const c=document.createElement("canvas");c.width=
   const tm=t.tm&&t.tm.b>t.tm.a?t.tm.b-t.tm.a:null,hm=tm?`${Math.floor(tm/36e5)} h ${String(Math.round(tm%36e5/6e4)).padStart(2,"0")}`:null;
   const mx=t.mx!=null?Math.round(t.mx):(cs&&cs.length?Math.max(...cs.map(s=>s.a||0)):null);
   const D=[[String(t.km!=null?String(Math.round(t.km*10)/10).replace(".",","):"—"),"km"],[t.up!=null?nf(t.up):"—","m de desnivel +"]];
+  if(t.dn!=null)D.push([nf(t.dn),"m de desnivel −"]);   // 15 dic 2026: también la bajada
   if(hm)D.push([hm,"de ruta"]);else if(mx)D.push([nf(mx),"m de altura máx."]);
   const y0=by+bh+30,n=D.length,g=24,w=(W-140-g*(n-1))/n;D.forEach((q,i)=>caja(x,70+i*(w+g),y0,w,190,q[0],q[1]));
   let y=y0+190+70;

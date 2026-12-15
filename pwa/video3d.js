@@ -79,13 +79,14 @@ async function crea(t){
   const st=Math.max(1,Math.ceil(p.length/700)),S=[];let dd=0;
   for(let i=0;i<p.length;i+=st){const q=[p[i][1],p[i][0],p[i][2]];if(S.length)dd+=dist(S[S.length-1],q);q[3]=dd;S.push(q)}
   {const q=[p[p.length-1][1],p[p.length-1][0],p[p.length-1][2]];if(S[S.length-1][0]!==q[0]||S[S.length-1][1]!==q[1]){dd+=dist(S[S.length-1],q);q[3]=dd;S.push(q)}}
-  const L=dd||1,conAlt=S.every(q=>q[2]!=null&&isFinite(q[2])),KM=+t.km>0?+t.km*1000:L,UPT=t.up!=null?+t.up:null;   // km y desnivel: los del track (los de la app)
+  const L=dd||1,conAlt=S.every(q=>q[2]!=null&&isFinite(q[2])),KM=+t.km>0?+t.km*1000:L,UPT=t.up!=null?+t.up:null,DNT=t.dn!=null?+t.dn:null;   // km y desnivel: los del track (los de la app)
   // subida acumulada (mismo cálculo que la app: tramos de 60 m, repechos de 4 m), escalada al desnivel del track
-  const UP=new Array(S.length).fill(0);if(conAlt){let U=0,ref=null,j0=0,sum=0;
-    for(let i=0;i<S.length;i++){sum+=S[i][2];while(S[i][3]-S[j0][3]>60){sum-=S[j0][2];j0++}const e=sum/(i-j0+1);if(ref==null)ref=e;else if(e-ref>=4){U+=e-ref;ref=e}else if(ref-e>=4)ref=e;UP[i]=U}
-    const k=UPT&&UP[S.length-1]?UPT/UP[S.length-1]:1;for(let i=0;i<UP.length;i++)UP[i]*=k}
+  const UP=new Array(S.length).fill(0),DN=new Array(S.length).fill(0);if(conAlt){let U=0,D=0,ref=null,j0=0,sum=0;   // 15 dic 2026: también la bajada
+    for(let i=0;i<S.length;i++){sum+=S[i][2];while(S[i][3]-S[j0][3]>60){sum-=S[j0][2];j0++}const e=sum/(i-j0+1);if(ref==null)ref=e;else if(e-ref>=4){U+=e-ref;ref=e}else if(ref-e>=4){D+=ref-e;ref=e}UP[i]=U;DN[i]=D}
+    const k=UPT&&UP[S.length-1]?UPT/UP[S.length-1]:1;for(let i=0;i<UP.length;i++)UP[i]*=k;
+    const kd=DNT&&DN[S.length-1]?DNT/DN[S.length-1]:1;for(let i=0;i<DN.length;i++)DN[i]*=kd}
   const enD=d=>{let lo=0,hi=S.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(S[m][3]<d)lo=m;else hi=m}const a=S[lo],b=S[hi],u=b[3]>a[3]?(d-a[3])/(b[3]-a[3]):0;
-    return{x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,z:a[2]!=null?a[2]+(b[2]-a[2])*u:null,i:lo,up:UP[lo]+(UP[hi]-UP[lo])*u}};
+    return{x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,z:a[2]!=null?a[2]+(b[2]-a[2])*u:null,i:lo,up:UP[lo]+(UP[hi]-UP[lo])*u,dn:DN[lo]+(DN[hi]-DN[lo])*u}};
   const dDe=(la,lo)=>{let b=1e18,bd=0;for(const q of S){const k=dist(q,[lo,la]);if(k<b){b=k;bd=q[3]}}return{d:bd,m:b}};
   // cumbres por las que pasas y tus puntos 📍
   const MARC=[];
@@ -207,9 +208,9 @@ async function crea(t){
         cx.beginPath();cx.arc(x,y,15/SC,0,7);cx.fillStyle="#fff";cx.fill();cx.beginPath();cx.arc(x,y,11/SC,0,7);cx.fillStyle="#ff1aa8";cx.fill()}catch(e){}
       // un solo panel abajo: perfil arriba y los tres datos debajo, separados por rayitas
       const py=PF?H-312:H-170;caja(cx,30,py,PW,H-36-py,26,"rgba(12,16,14,.55)");
-      const bx=[[fmtKm(c.d*KM/L),"km"],[c.q.z!=null?nf(c.q.z):"–","altura (m)"],[conAlt?"+"+nf(c.q.up):"–","subida (m)"]],w3=PW/3;
+      const bx=[[fmtKm(c.d*KM/L),"km"],[c.q.z!=null?nf(c.q.z):"–","altura (m)"],[conAlt?"+"+nf(c.q.up):"–","subida (m)"],[conAlt?"−"+nf(c.q.dn):"–","bajada (m)"]],w3=PW/4;
       bx.forEach((b,i)=>{const x=30+i*w3;cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="alphabetic";
-        cx.font="800 46px system-ui";cx.fillText(b[0],x+w3/2,H-82);cx.font="600 20px system-ui";cx.globalAlpha=.75;cx.fillText(b[1].toUpperCase(),x+w3/2,H-52);cx.globalAlpha=1;
+        cx.font="800 40px system-ui";cx.fillText(b[0],x+w3/2,H-82,w3-12);cx.font="600 18px system-ui";cx.globalAlpha=.75;cx.fillText(b[1].toUpperCase(),x+w3/2,H-52,w3-8);cx.globalAlpha=1;
         if(i){cx.fillStyle="rgba(255,255,255,.25)";cx.fillRect(x,H-130,2,82)}});
       cx.textAlign="left";perfil(c.d);
       const im=c.p&&c.p.w&&FOTO[c.p.w.id];
@@ -228,7 +229,7 @@ async function crea(t){
       cx.font="800 54px system-ui";const y=H-330,pal=nombre.split(/\s+/);let ln="";const lns=[];for(const w of pal){const p2=ln?ln+" "+w:w;if(cx.measureText(p2).width>TW&&ln){lns.push(ln);ln=w}else ln=p2}lns.push(ln);
       lns.slice(-2).forEach((l,i,a)=>cx.fillText(l,40,y-(a.length-1-i)*62));
       {const k=ease(Math.max(0,Math.min(1,(s-TF-0.5)/1.5)));cx.font="600 34px system-ui";
-        cx.fillText(`${fmtKm(KM*k).replace(/,0$/,"")} km${UPT!=null?" · +"+nf(UPT*k)+" m":""}${mx!=null?" · "+nf(mx)+" m máx.":""}`,40,y+60)}
+        cx.fillText(`${fmtKm(KM*k).replace(/,0$/,"")} km${UPT!=null?" · +"+nf(UPT*k)+" m":""}${DNT!=null?" · −"+nf(DNT*k)+" m":""}${mx!=null?" · "+nf(mx)+" m máx.":""}`,40,y+60,W-80)}
       cx.font="500 26px system-ui";cx.globalAlpha*=.9;cx.fillText(fecha,40,y+108);if(AUTOR){cx.font="700 30px system-ui";cx.fillText("👤 "+AUTOR,40,y+152,W-80);cx.font="500 26px system-ui"}cx.fillText("Grabado con Andariega · rutas de montaña",40,AUTOR?y+196:y+150);cx.globalAlpha=1}
     if(AUTOR&&c&&!c.intro){cx.font="700 24px system-ui";const tw=Math.min(cx.measureText("👤 "+AUTOR).width,W-300)+28;caja(cx,30,34,tw,52,14,"rgba(12,16,14,.55)");
       cx.fillStyle="#fff";cx.textBaseline="middle";cx.textAlign="left";cx.fillText("👤 "+AUTOR,44,61,tw-28)}

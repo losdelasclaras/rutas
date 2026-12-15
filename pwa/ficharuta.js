@@ -78,7 +78,7 @@ function aviso(y,m){const a=anos(y,m);if(a<=5)return"";const o=a>10;
   return`<details class="frav ${o?"o":"y"}"><summary>${o?`⛔ Ruta de ${y}: información antigua, comprueba el estado antes de ir.`:`⚠️ Ruta de ${y}: el camino puede haber cambiado.`}</summary><p>No garantizamos el estado actual de caminos, pasos y señales: pueden haber cambiado desde que se hizo la ruta (argayos, cierres, vegetación…). Infórmate antes de ir.</p></details>`}
 /* d = {dib (track dibujado: aviso naranja), grab, foto, quien, y, m, titulo, mk, de, km, dif, blog, seguir, trk, gRuta, gRutaOn, gTrack, gpx (11 dic: «⬇️ Descargar GPX» en Otras opciones, lo pidió Jonathan), share, llegar, perfil, cumbres:[{n,a,k}], otras, close} */
 function pinta(d){
-  const dat=[["Desnivel",d.de],["Distancia",d.km],["Dificultad",d.dif]].filter(x=>x[1]);
+  const dat=[["Desnivel",d.de],["Bajada",d.ba],["Distancia",d.km],["Dificultad",d.dif]].filter(x=>x[1]);   // 15 dic 2026: «Bajada» del track (BertoXuan)
   const t=d.trk?"":" hidden";   // lo que depende del track (colaboradores: se enseña al llegar su track)
   return`${d.grab!=null?`<div class="grab"${d.grab}></div>`:""}${d.foto?`<div class="photo"><img src="${esc(d.foto)}" alt="" onerror="this.parentNode.remove()"></div>`:""}
   <div class="fru">
@@ -108,7 +108,7 @@ function conPuntos(g){let sv=profSVG(g);const w=g.w||[];if(!w.length)return sv;
   const c=w.map((q,i)=>{const cx=x(q[3]),cy=y(alt(q[3]));return`<g><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="9" fill="#e8711a" stroke="#fff" stroke-width="2"/><text x="${cx.toFixed(1)}" y="${(cy+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${i+1}</text></g>`}).join("");
   const k=sv.lastIndexOf("</svg>");return sv.slice(0,k)+c+sv.slice(k)}
 const puntosG=(g,id)=>g&&g.w&&g.w.length?`<div class="sec frwp" data-frw="${id}"><h3>Puntos del track (${g.w.length})</h3>${g.w.map((q,i)=>`<button class="frwr" data-frwi="${i}"><b>${i+1}</b><span>${esc(q[0])}<small>km ${String(q[3]).replace(".",",")}${q[4]!=null?" · "+Number(q[4]).toLocaleString("es-ES")+" m":""}</small></span></button>`).join("")}</div>`:"";
-const perfilHTML=(g,suyo)=>g&&g.pf&&g.pf.length?`<div class="sec"><h3>Perfil</h3>${conPuntos(g)}${window.PEND?PEND.leyenda():""}<p class="note" style="margin:4px 0 8px">${g.dib?`<span class="frdibn">✏️ Track dibujado, orientativo.</span> `:""}Según ${suyo?"su":"el"} track: ${fmtKm(g.km)} · +${Number(g.up).toLocaleString("es-ES")} m de subida${g.mx?" · punto más alto "+Number(g.mx).toLocaleString("es-ES")+" m":""}.</p></div>`:"";
+const perfilHTML=(g,suyo)=>g&&g.pf&&g.pf.length?`<div class="sec"><h3>Perfil</h3>${conPuntos(g)}${window.PEND?PEND.leyenda():""}<p class="note" style="margin:4px 0 8px">${g.dib?`<span class="frdibn">✏️ Track dibujado, orientativo.</span> `:""}Según ${suyo?"su":"el"} track: ${fmtKm(g.km)} · +${Number(g.up).toLocaleString("es-ES")} m de subida${g.dn!=null?" · −"+Number(g.dn).toLocaleString("es-ES")+" m de bajada":""}${g.mx?" · punto más alto "+Number(g.mx).toLocaleString("es-ES")+" m":""}.</p></div>`:"";
 // otras rutas por la zona: del grupo y de los colaboradores, a menos de 25 km de la salida
 function otras(lat,lon,sinR,sinCo){const dk=(a,b,c,e)=>Math.hypot((a-c)*111.2,(b-e)*111.2*Math.cos(a*Math.PI/180));
   const ng=(typeof nearestRoutes==="function"?sortNear(nearestRoutes(lat,lon,3,sinR==null?-1:sinR)):[]).filter(x=>x.d<25);
@@ -126,7 +126,7 @@ const nrm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLow
 routeBody=function(r){
   const pts=r.p.map(i=>P[i]);const st=r.gx&&r.gx.st?r.gx.st:[r.lat,r.lon];
   return pinta({foto:r.f!=null?`fotos/${r.f}.jpg`:"",quien:"Los de las Claras",y:r.y,m:r.m,titulo:routeTitle(r),
-    mk:window.rMk?rMk(r):"",de:r.de?"+"+r.de.toLocaleString("es-ES")+" m":"",km:r.km?fmtKm(r.km):"",dif:r.dl?DIFN[r.dl]:(r.dif||""),
+    mk:window.rMk?rMk(r):"",de:r.de?"+"+r.de.toLocaleString("es-ES")+" m":"",ba:r.gx&&r.gx.dn?"−"+r.gx.dn.toLocaleString("es-ES")+" m":"",km:r.km?fmtKm(r.km):"",dif:r.dl?DIFN[r.dl]:(r.dif||""),
     blog:r.u||"",seguir:r.gx?`data-follow="${r.id}"`:"",trk:!!r.gx,dib:!!(r.gx&&r.gx.dib),
     gRuta:r.u?`data-frgr="${r.id}"`:"",gRutaOn:!!(window.MTRUTA&&MTRUTA.es(r)),gTrack:r.gx?`data-frgt="${r.id}"`:"",gpx:r.gx?`data-gpx="${r.id}"`:"",share:r.u?`data-share="${r.id}"`:"",emb:r.gx?`data-fremb="${r.id}"`:"",
     llegar:r.gx&&r.gx.st?r.gx.st:null,perfil:r.gx?perfilHTML(r.gx)+puntosG(r.gx,r.id):"",
@@ -141,6 +141,7 @@ window.FRUTA={pinta,perfilHTML,otras,coGuardada:(c,n)=>!!(MPI&&MPI.tracks().some
     s.querySelectorAll(".frtrk").forEach(x=>x.hidden=false);
     const a=s.querySelector(".frlleg");if(a&&ll&&ll.length)a.href=`https://www.google.com/maps/dir/?api=1&destination=${ll[0][0]},${ll[0][1]}`;
     const pf=s.querySelector(".frperf");if(pf&&!pf.children.length)pf.innerHTML=perfilHTML(g,true);
+    try{const fi=s.querySelector(".fru .ficha");if(fi&&g&&g.dn&&!fi.querySelector("[data-fba]")){const n=fi.children.length,dv=document.createElement("div");dv.dataset.fba="";dv.innerHTML=`<b>−${g.dn.toLocaleString("es-ES")} m</b><span>Bajada</span>`;const de=[...fi.children].find(x=>/Desnivel/.test(x.textContent));de?de.after(dv):fi.prepend(dv);fi.style.gridTemplateColumns=`repeat(${n+1},1fr)`}}catch(e){}
     const o=s.querySelector(".frotr");if(o&&ll&&ll.length){otras.yo=c.r[i][0];const h=otras(ll[0][0],ll[0][1],null,window.COLX&&COLX.rutaItem?COLX.rutaItem(c,i):null);o.innerHTML=h?`<div class="sec"><h3>Otras rutas por la zona</h3>${h}</div>`:""}}};
 
 // el menú se abre en su sitio (dentro de la ficha), para que sus botones funcionen igual que los de la ficha

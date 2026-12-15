@@ -11,8 +11,8 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .grb .gh i{width:12px;height:12px;border-radius:50%;background:#fff;animation:grbp 1s ease-in-out infinite alternate;flex:none}
 .grb.pau .gh i{animation:none;opacity:.5}
 @keyframes grbp{from{opacity:1}to{opacity:.25}}
-.grb .gg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;margin:6px 0 8px}
-.grb .gg b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.grb .gg small{font-size:12px;opacity:.85;font-weight:600}
+.grb .gg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;margin:6px 0 8px}
+.grb .gg b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.grb .gg small{font-size:12px;opacity:.85;font-weight:600}
 .grb .gn{font-size:12.5px;opacity:.9;margin:0 0 8px;line-height:1.3}
 .grb .gb{display:flex;gap:6px}.grb .gb button{flex:1;border:0;border-radius:10px;padding:10px 6px;font-weight:800;font-size:15px;cursor:pointer;background:rgba(255,255,255,.18);color:#fff}
 .grb .gb button.fin{background:#fff;color:#b3261e}
@@ -26,6 +26,7 @@ let W=null,WL=null,EL=null,LINE=null,ME=null,TICK=null;
 const toR=Math.PI/180,dm=(a,b)=>{const dl=(b[0]-a[0])*toR,dn=(b[1]-a[1])*toR;const h=Math.sin(dl/2)**2+Math.cos(a[0]*toR)*Math.cos(b[0]*toR)*Math.sin(dn/2)**2;return 12742000*Math.asin(Math.min(1,Math.sqrt(h)))};
 const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(G))}catch(e){}};
 const km=()=>{let d=0;for(let i=1;i<G.pts.length;i++)d+=dm(G.pts[i-1],G.pts[i]);return d};
+function baja(){let dn=0,ref=null;for(const p of G.pts){if(p[2]==null)continue;if(ref==null){ref=p[2];continue}if(p[2]-ref>4)ref=p[2];else if(ref-p[2]>4){dn+=ref-p[2];ref=p[2]}}return Math.round(dn)}   // 15 dic 2026
 function sube(){let up=0,ref=null;for(const p of G.pts){if(p[2]==null)continue;if(ref==null){ref=p[2];continue}if(p[2]-ref>4){up+=p[2]-ref;ref=p[2]}else if(ref-p[2]>4)ref=p[2]}return Math.round(up)}
 const dur=()=>{const now=G.pz||Date.now();return Math.max(0,now-G.t0-G.pau)};
 const hms=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(x).padStart(2,"0")};
@@ -33,7 +34,7 @@ const hms=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3
 function panel(){if(!EL){EL=document.createElement("div");EL.className="grb";vm.appendChild(EL);vm.classList.add("grb-on")}
   const d=km();EL.classList.toggle("pau",!!G.pz);
   EL.innerHTML=`<div class="gh"><i></i>${G.pz?"En pausa":"Grabando recorrido"}</div>
-  <div class="gg"><span><b>${hms(dur())}</b><small>tiempo</small></span><span><b>${(d/1000).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})}</b><small>km</small></span><span><b>+${sube().toLocaleString("es-ES")}</b><small>m de subida</small></span></div>
+  <div class="gg"><span><b>${hms(dur())}</b><small>tiempo</small></span><span><b>${(d/1000).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})}</b><small>km</small></span><span><b>+${sube().toLocaleString("es-ES")}</b><small>m de subida</small></span><span><b>−${baja().toLocaleString("es-ES")}</b><small>m de bajada</small></span></div>
   <p class="gn">${G.pts.length?"":"Esperando la señal del GPS… "}No apagues la pantalla ni cambies de app: si lo haces, la grabación se para y sigue al volver.</p>
   <div class="gb"><button data-grp>${G.pz?"▶ Seguir":"⏸ Pausa"}</button><button class="fin" data-grf>■ Terminar</button></div>`}
 function dibuja(){const ll=G.pts.map(p=>[p[0],p[1]]);
@@ -61,7 +62,7 @@ function termina(){if(!G)return;if(!G.pz){G.pz=Date.now();guarda()}panel();
   const d=km(),f=new Date(G.t0);
   const nom="Recorrido del "+f.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"}).replace(/\./g,"")+" · "+String(f.getHours()).padStart(2,"0")+":"+String(f.getMinutes()).padStart(2,"0");
   MPI.show(`<div class="sheet-head"><h2>■ Terminar la grabación</h2><button class="x" aria-label="Cerrar" data-close>×</button></div>
-  <p><b>${hms(dur())}</b> · <b>${(d/1000).toLocaleString("es-ES",{maximumFractionDigits:2})} km</b> · <b>+${sube()} m</b> · ${G.pts.length} puntos</p>
+  <p><b>${hms(dur())}</b> · <b>${(d/1000).toLocaleString("es-ES",{maximumFractionDigits:2})} km</b> · <b>+${sube()} m</b> · <b>−${baja()} m</b> · ${G.pts.length} puntos</p>
   ${G.pts.length<2?`<p class="note">No ha dado tiempo a grabar nada (el GPS no ha dado señal todavía).</p>`:`<label style="display:block;font-weight:700;margin:10px 0 4px">Nombre</label><input data-grn value="${esc(nom)}" maxlength="80" style="width:100%;box-sizing:border-box;border:1px solid var(--edge);border-radius:10px;padding:10px;font:inherit;font-size:16px;background:var(--paper);color:var(--ink)">`}
   <div class="topacts" style="margin-top:14px">${G.pts.length>=2?`<button class="btn primary" data-grs>💾 Guardar</button>`:""}<button class="btn ghost" data-grc>▶ Seguir grabando</button></div>
   <div class="mpacts"><button class="mpb dan" data-grx>🗑 Tirar la grabación</button></div>`);sheet._grb=1}
