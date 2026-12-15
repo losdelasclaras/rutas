@@ -1,6 +1,6 @@
-# Informe del robot · 15/12/2026 14:18
+# Informe del robot · 15/12/2026 22:26
 
-**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Rutinas Varias; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos
+**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos; regeneración forzada
 
 - 📷 «Andariega, La APP con todas las rutas de seis blog de montaña.»: foto recuperada
 - 🔎 «Tabayón de Mongayu y Remelendes desde Tarna»: sin distancia ni dificultad. Texto del cuadro: «TARNA - TABAYON DE MONGAYU - PICO REMELENDE (1.889 M) DESNIVEL APROXIMADO : 1.100 M. DURACION: 7 HORAS MAPA DE LA RUTA REALIZADA Una vez más, debido a nuestros turnos, solo realizamos la ruta mi padre y yo, a pesar de que la prevision meteorológica no era muy alagüeña, nos arriesgamos y la verdad con gran suerte ya que solos nos cayeros unas gotinas cerca del picu. Comenzamos la ruta desde el bonito p»
@@ -11,25 +11,26 @@
 - 🗺️ Mapa: 715 puntos (0 nuevos o movidos, 0 quitados).
 - Fotos de tu mapa: 392, sin cambios.
 - Drive: sin tracks nuevos.
-- ✏️ Correcciones a mano: 266 en total · 29 nuevas o cambiadas
+- Correcciones a mano: 266 (sin cambios).
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
 - 📷 Fotos de rutas de Rutinas Varias (de su blog): 0 nuevas, 139 en total, 7 sin foto
 - 📅 Fechas de rutas de Rutinas Varias: 0 nuevas (146 de 406 con fecha); Wikiloc no responde (8 fallos).
 - 🧭 c2: quitados 2 puntos/rutas al sur del Sistema Central.
-- 🤝 Colaborador «Rutinas Varias»: 282 puntos, 0 tracks.
+- Colaborador «Rutinas Varias»: sin cambios.
 -    (quitados 78 puntos de publicidad: capas o nombres que no queremos)
-- 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (29): altul-fitu-colunga-picu-pienzu · Arenas (Cabrales) - La Trenosa (Cabrales) · aviles-aviles-salinas-arnau-bayas-castrillon-altul-pravianu- · cresteria-pena-manteca · Desafío Somiedo 2022 (MDS) · El Restañu (Amieva) - Vega dEnol (Cangues dOnís) · ermita-santana-marabiu-cordal-de-gradura · Fayacaba (Bimenes) - Orosu - Peñamayor · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · laltu-la-farrapona-somiedu-picos-albos · pico-prieto-desde-corros · pola-gordon-fontanan-la-miezca-barrios · Poncebos (Cabrales) - Sollambriu - Vega dAriu · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · ruta-remelendi-moneo-mongayu-la-bardera · Sotres (Cabrales) - Picu Boru - Valdemingueru · sotres-pene-main · Suarías (Valle Baju de Peñamellera) - Cantu Gamonal · TRACK-VILLA-DE-LA-SIDRA-LES-PRAERES · trail-afuegal-pitu-2023 · trail-diantre-2022 · trail-pica-torbina · trail-puerta-de-muniellos-2016 · Tueya (Xixón) - Sol - Samartín - Xigal · val-le-somiedu-l-lagu-del-val-le-albos-l-lagos-de-saliencia- · vega-denol-cangues-donis-vegarredonda-requexon-h-usantu-cana · Vegarrionda (Cangues dOnís) - Peñesanta d'Asturiesl - H.orcada - Enmediu
-- ⛰ Camudando'l camín: 257 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
+- ⛰ Tracks de Camudando'l camín sin altura en el GPX: 2 completados con el modelo del terreno
+- 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (31): altul-fitu-colunga-picu-pienzu · Arenas (Cabrales) - La Trenosa (Cabrales) · aviles-aviles-salinas-arnau-bayas-castrillon-altul-pravianu- · cresteria-pena-manteca · Desafío Somiedo 2022 (MDS) · El Restañu (Amieva) - Vega dEnol (Cangues dOnís) · ermita-santana-marabiu-cordal-de-gradura · Fayacaba (Bimenes) - Orosu - Peñamayor · H.ou de los Cabrones (Cabrales) - Poncebos (Cabrales) · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · laltu-la-farrapona-somiedu-picos-albos · pico-prieto-desde-corros · pola-gordon-fontanan-la-miezca-barrios · Poncebos (Cabrales) - Sollambriu - Vega dAriu · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · ruta-remelendi-moneo-mongayu-la-bardera · Sotres (Cabrales) - Picu Boru - Valdemingueru · sotres-pene-main · Suarías (Valle Baju de Peñamellera) - Cantu Gamonal · TRACK-VILLA-DE-LA-SIDRA-LES-PRAERES · trail-afuegal-pitu-2023 · trail-diantre-2022 · trail-pica-torbina · trail-puerta-de-muniellos-2016 · Tueya (Xixón) - Sol - Samartín - Xigal · val-le-somiedu-l-lagu-del-val-le-albos-l-lagos-de-saliencia- · vega-denol-cangues-donis-vegarredonda-requexon-h-usantu-cana · Vegarrionda (Cangues dOnís) - Peñesanta d'Asturiesl - H.orcada - Enmediu
+- ⛰ Camudando'l camín: 274 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Camudando'l camín: 175 rutas con corrección a mano (1 ocultas)
-- 📝 Blog de Camudando'l camín: 4 rutas emparejadas con su entrada (174 de 175 con enlace al blog; índice con 812 entradas).
-- 📷 Fotos de rutas de Camudando'l camín (de su blog): 7 nuevas, 174 en total
+- 📝 Blog de Camudando'l camín: 4 rutas emparejadas con su entrada (184 de 187 con enlace al blog; índice con 812 entradas).
+- 📷 Fotos de rutas de Camudando'l camín (de su blog): 10 nuevas, 184 en total
 - 📷 Fotos de Camudando'l camín (de su blog): 3 nuevas
-- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (170 de 175 con fecha).
-- 🤝 Colaborador «Camudando'l camín»: 192 puntos, 176 tracks.
+- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (180 de 187 con fecha).
+- 🤝 Colaborador «Camudando'l camín»: 208 puntos, 188 tracks.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.0 min)
+-    (72 peticiones a su web en 2.2 min)
 - 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
