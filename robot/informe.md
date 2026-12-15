@@ -1,6 +1,6 @@
-# Informe del robot · 14/12/2026 20:42
+# Informe del robot · 15/12/2026 00:25
 
-**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos; anclas de las entradas (2098)
+**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; drive: 2 tracks nuevos; correcciones a mano; colaborador Rutinas Varias; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos
 
 - 📷 «Andariega, La APP con todas las rutas de seis blog de montaña.»: foto recuperada
 - 🔎 «Tabayón de Mongayu y Remelendes desde Tarna»: sin distancia ni dificultad. Texto del cuadro: «TARNA - TABAYON DE MONGAYU - PICO REMELENDE (1.889 M) DESNIVEL APROXIMADO : 1.100 M. DURACION: 7 HORAS MAPA DE LA RUTA REALIZADA Una vez más, debido a nuestros turnos, solo realizamos la ruta mi padre y yo, a pesar de que la prevision meteorológica no era muy alagüeña, nos arriesgamos y la verdad con gran suerte ya que solos nos cayeros unas gotinas cerca del picu. Comenzamos la ruta desde el bonito p»
@@ -10,31 +10,24 @@
 - Blog: sin entradas nuevas.
 - 🗺️ Mapa: 715 puntos (0 nuevos o movidos, 0 quitados).
 - Fotos de tu mapa: 392, sin cambios.
-- Drive: sin tracks nuevos.
-- Correcciones a mano: 232 (sin cambios).
+- 🧵 Track nuevo en Drive: «bigaros y muñon dede la focella.gpx»
+- 🧵 Track nuevo en Drive: «Covadonga-fana-Comeya-Priena.gpx»
+- ✏️ Correcciones a mano: 237 en total · 7 nuevas o cambiadas
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
-- 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
-- 📷 Fotos de rutas de Rutinas Varias (de su blog): 0 nuevas, 139 en total, 7 sin foto
-- 📅 Fechas de rutas de Rutinas Varias: 0 nuevas (146 de 406 con fecha); Wikiloc no responde (8 fallos).
+- ⚠ No he podido leer el índice del blog de Rutinas Varias (https://www.rutinasvarias.com).
+- 📷 Fotos de rutas de Rutinas Varias (de su blog): 0 nuevas, 130 en total, 5 sin foto
+- 📅 Fechas de rutas de Rutinas Varias: 0 nuevas (135 de 406 con fecha); Wikiloc no responde (8 fallos).
 - 🧭 c2: quitados 2 puntos/rutas al sur del Sistema Central.
-- Colaborador «Rutinas Varias»: sin cambios.
+- 🤝 Colaborador «Rutinas Varias»: 282 puntos, 0 tracks.
 -    (quitados 78 puntos de publicidad: capas o nombres que no queremos)
-- 📝 Índice del blog de Camudando'l camín: 1 entradas nuevas
 - 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (28): altul-fitu-colunga-picu-pienzu · Arenas (Cabrales) - La Trenosa (Cabrales) · aviles-aviles-salinas-arnau-bayas-castrillon-altul-pravianu- · cresteria-pena-manteca · Desafío Somiedo 2022 (MDS) · El Restañu (Amieva) - Vega dEnol (Cangues dOnís) · ermita-santana-marabiu-cordal-de-gradura · Fayacaba (Bimenes) - Orosu - Peñamayor · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · laltu-la-farrapona-somiedu-picos-albos · pico-prieto-desde-corros · pola-gordon-fontanan-la-miezca-barrios · Poncebos (Cabrales) - Sollambriu - Vega dAriu · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · ruta-remelendi-moneo-mongayu-la-bardera · sotres-pene-main · Suarías (Valle Baju de Peñamellera) - Cantu Gamonal · TRACK-VILLA-DE-LA-SIDRA-LES-PRAERES · trail-afuegal-pitu-2023 · trail-diantre-2022 · trail-pica-torbina · trail-puerta-de-muniellos-2016 · Tueya (Xixón) - Sol - Samartín - Xigal · val-le-somiedu-l-lagu-del-val-le-albos-l-lagos-de-saliencia- · vega-denol-cangues-donis-vegarredonda-requexon-h-usantu-cana · Vegarrionda (Cangues dOnís) - Peñesanta d'Asturiesl - H.orcada - Enmediu
 - ⛰ Camudando'l camín: 253 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
-- ✏️ Camudando'l camín: 146 rutas con corrección a mano
+- ✏️ Camudando'l camín: 147 rutas con corrección a mano
 - 📝 Blog de Camudando'l camín: 3 rutas emparejadas con su entrada (168 de 175 con enlace al blog; índice con 812 entradas).
-- 📷 Fotos de rutas de Camudando'l camín (de su blog): 22 nuevas, 168 en total
-- 📷 Fotos de Camudando'l camín (de su blog): 3 nuevas
-- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (165 de 175 con fecha).
 - 🤝 Colaborador «Camudando'l camín»: 185 puntos, 175 tracks.
-- 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.2 min)
-- 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
-- ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
-- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
-- ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
+- ⚠ Gata con botas: no he podido leer la lista de todas sus rutas; sigo solo con sus zonas.
+- ⚠ No he podido leer la web de Gata con botas (https://gataconbotas.com): se queda como estaba.
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 235 en total, 4 sin foto
 - Colaborador «Gata con botas»: sin cambios.
 - 🧵 Tracks de Al filo de lo improbable: 369 puestos en su ruta
@@ -48,7 +41,17 @@
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 820 puntos, 422 tracks.
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
--    FEMPA: 1 entradas en su canal; agenda con enlaces
-- 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 3ª Prueba Copa Asturias de Escalada El Roko
-- ⚓ Anclas de las entradas de los blogs: 2098 (1 nuevas)
-- App regenerada: 392 rutas, 213 con track.
+-    FEMPA: 0 entradas en su canal; agenda sin enlaces (se usan las fechas del texto)
+- 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores)
+- ✅ Ruta nueva en la app: «Brañas Cuevas» · sin track todavía · sin foto
+- 🧵 Track añadido a «Peña Rueda y Agüeria desde Lindes» (12.6 km, +1300 m)
+- 🧵 Track añadido a «EL CUETON Y LA SIERRA DE DOBROS» (21.7 km, +1810 m)
+- 🧵 Track añadido a «Por los abismos del Dobra: Cueva Macuera y Agua Timarro» (8.3 km, +1040 m)
+- 🧵 Track añadido a «LA LLAMBRIA  - FOCES DE LA SAOLLA Y LES CUERRIES» (18.7 km, +1640 m)
+- ✅ Ruta nueva en la app: «COVADONGA-LAGOS-COMEYA-PRIENA» · con track · sin foto
+- 🧵 Track añadido a «Jucantu desde Puente Vidosa» (9.4 km, +0 m)
+- ✅ Ruta nueva en la app: «Bígaros y Muñón desde La Focella» · sin track todavía · sin foto
+- ✅ Ruta nueva en la app: «Brañas Cuevas» · sin track todavía · sin foto
+- 🧵 Track añadido a «Vierru, Pico Obesón, Senda del Caoru desde Arenas» (24.3 km, +2110 m)
+- ⚠ Track de Drive sin ruta: drive__bigaros_y_muñon_dede_la_focella.gpx · mejor opción: Bígaros y Muñón desde La Focella (ya tenía track o poco segura)
+- App regenerada: 396 rutas, 220 con track.
