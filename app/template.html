@@ -522,7 +522,7 @@ const nearNote=ns=>`${ns.ins.length} ${ns.ins.length===1?"ruta":"rutas"} a menos
 function nearestRoutes(lat,lon,n,excl){return R.filter(r=>r.id!==excl&&routeOk(r)).map(r=>({r,d:km({lat,lon},r)})).sort((a,b)=>a.d-b.d).slice(0,n)}
 const fmtKm=v=>v.toLocaleString("es-ES",{maximumFractionDigits:1})+" km";
 const thumbHTML=r=>r.f!=null?`<img class="thumb" src="fotos/${r.f}.jpg" alt="" loading="lazy">`:`<span class="thumb none" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20l7-12 4 6 3-4 6 10z"/></svg></span>`;
-function rowHTML(r,extra,compact){const nums=[r.km?fmtKm(r.km):"",r.de?"+"+r.de.toLocaleString("es-ES")+" m":""].filter(Boolean).join(" · ");
+function rowHTML(r,extra,compact){const nums=[r.km?fmtKm(r.km):"",r.de?"+"+r.de.toLocaleString("es-ES")+" m":"",r.gx&&r.gx.dn?"−"+r.gx.dn.toLocaleString("es-ES")+" m":""].filter(Boolean).join(" · ");   // 15 dic 2026: bajada del track
  return `<button class="row${compact?" compact":""}" data-r="${r.id}">${compact?"":thumbHTML(r)}<div class="t"><b>${esc(routeTitle(r))}</b><span><em class="cosrc" style="font-style:normal;font-weight:800;color:#c3262e">Los de las Claras</em> · ${difTag(r)}${r.iv?`<i class="ivm" style="font-style:normal">❄ Invernal</i> · `:""}${r.y?(r.m?MESES[r.m]+" ":"")+r.y:"Sin fecha"} · ${esc(r.r)}${extra?" · "+extra:""}</span></div><span class="alt">${nums||fmtA(r.a)}</span></button>`}
 // enlace directo a una ruta: https://losdelasclaras.github.io/rutas/#r-2023-02-lago-del-valle-invernal
 const APPURL="https://losdelasclaras.github.io/rutas/";

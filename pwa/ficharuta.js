@@ -117,7 +117,7 @@ function otras(lat,lon,sinR,sinCo){const dk=(a,b,c,e)=>Math.hypot((a-c)*111.2,(b
   const sz=t=>String(t||"").split("|").pop().trim(),vis=new Set(),fila=(at,t,q,km,de,c)=>{const k=nrm(sz(t));if(vis.has(k))return"";vis.add(k);
     return`<button ${at}><span><b>${esc(sz(t))}</b><small><span style="color:${c};font-weight:700">${esc(q)}</span>${[km,de].filter(Boolean).map(x=>" · "+esc(x)).join("")}</small></span><span class="ch" aria-hidden="true">›</span></button>`};
   if(otras.yo)vis.add(nrm(sz(otras.yo)));otras.yo=null;
-  const h=ng.map(x=>fila(`data-r="${x.r.id}"`,routeTitle(x.r),"Los de las Claras",x.r.km?fmtKm(x.r.km):"",x.r.de?"+"+x.r.de.toLocaleString("es-ES")+" m":"","#c3262e")).join("")
+  const h=ng.map(x=>fila(`data-r="${x.r.id}"`,routeTitle(x.r),"Los de las Claras",x.r.km?fmtKm(x.r.km):"",(x.r.de?"+"+x.r.de.toLocaleString("es-ES")+" m":"")+(x.r.gx&&x.r.gx.dn?" · −"+x.r.gx.dn.toLocaleString("es-ES")+" m":""),"#c3262e")).join("")
     +nc.map(x=>fila(`data-frco="${x.r.ci}"`,x.r.c,x.r.co.n,x.r.km||"",x.r.de?(/^\+/.test(x.r.de)?x.r.de:"+"+x.r.de):"",x.r.co.c)).join("");
   return h?`<div class="frol">${h}</div>`:""}
 const nrm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
