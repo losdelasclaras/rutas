@@ -82,6 +82,7 @@ ov.addEventListener("click",async e=>{if(e.target===ov||e.target.closest("[data-
   baja()});
 function baja(){const a=document.createElement("a");a.href=CUR.u;a.download=CUR.nombre;document.body.appendChild(a);a.click();a.remove();toast("Imagen guardada (JPG): súbela donde quieras")}
 window.TARJETA={
+  ensena:(c,n,t)=>enseña(c,n,t),   // 15 dic 2026: lo usa el informe del recorrido (informe.js)
   async anio(d){try{toast("Preparando la imagen…");const nm=String(d.y).toLowerCase().replace(/\s+/g,"-");await enseña(await hazAnio(d),`andariega-${nm}.jpg`,d.y==="Total"?"🏔️ Todo lo andado con Andariega":`🏔️ Mi ${d.y} en el monte con Andariega`)}catch(e){toast("No se ha podido crear la imagen")}},
   async salida(t,cs){try{if(!cs&&window.CIMAS)cs=CIMAS.de(t);toast("Preparando la imagen…");const nm=String(t.n||"salida").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w]+/g,"-").toLowerCase().slice(0,40);
     await enseña(await hazSalida(t,cs),`andariega-${nm}.jpg`,`🏔️ ${t.n||"Mi salida"}, grabada con Andariega`)}catch(e){toast("No se ha podido crear la imagen")}}};
