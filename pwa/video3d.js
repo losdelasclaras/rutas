@@ -95,9 +95,10 @@ async function crea(t){
   /* 7 dic 2026 (15:05): PARADAS. El vuelo se para ~2 s en cada foto (la foto sale en grande) y 1,5 s en cada cumbre o punto 📍.
      Como mucho 4 fotos y 6 paradas en total; dos paradas a menos de 500 m cuentan como una (gana la foto). */
   const PAR=[];{const cand=MARC.map(m=>({...m,dur:m.w&&m.w.fo?2.2:1.5,pr:m.w&&m.w.fo?0:m.cu?1:2})).sort((a,b)=>a.pr-b.pr);let nf2=0;
-    for(const m of cand){if(m.w&&m.w.fo&&nf2>=4)continue;if(PAR.length>=6)break;if(m.d<150||m.d>L-150)continue;if(PAR.some(x=>Math.abs(x.d-m.d)<500))continue;if(m.w&&m.w.fo)nf2++;PAR.push(m)}
+    for(const m of cand){if(m.w&&m.w.fo&&nf2>=8)continue;if(PAR.length>=10)break;if(m.d<150||m.d>L-150)continue;if(PAR.some(x=>Math.abs(x.d-m.d)<300))continue;   /* 16 dic 2026: hasta 8 fotos y 10 paradas (antes 4 y 6, a 500 m) */
+    if(m.w&&m.w.fo)nf2++;PAR.push(m)}
     PAR.sort((a,b)=>a.d-b.d)}
-  const FOTO={};await Promise.all(PAR.filter(m=>m.w&&m.w.fo).map(async m=>{try{const j=await MPI.fotoGet(m.w.id);if(!j)return;const im=new Image();im.src=j;await im.decode();FOTO[m.w.id]=im}catch(e){}}));
+  const FOTO={};await Promise.all(PAR.filter(m=>m.w&&m.w.fo).map(async m=>{try{const j=await MPI.fotoGet(m.w.id);if(!j)return;const im=new Image();if(/^https?:/i.test(j))im.crossOrigin="anonymous";im.src=j;await im.decode();FOTO[m.w.id]=im}catch(e){}}));
   const bb=S.reduce((b,q)=>[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])],[180,90,-180,-90]);
   const nombre=t.n||"Mi ruta",fecha=(()=>{const d=new Date(t.fh||t.f||Date.now());return isNaN(d)?"":d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})})();
   const mx=conAlt?Math.max(...S.map(q=>q[2])):null;

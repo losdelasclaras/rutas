@@ -21,6 +21,8 @@ function rellena(){if(salir||cur===null||cur>=N)return;try{for(let i=cur+1;i<=N;
 for(const ev of ["pointerup","touchend","click"])addEventListener(ev,e=>{if(e.isTrusted)rellena()},{capture:true,passive:true});   // solo toques de verdad (no la ✕ que pulsa el propio gesto)
 addEventListener("keydown",rellena,{capture:true});
 function unPaso(){
+  // 16 dic 2026: añadiendo un punto a un track: «Atrás» lo cancela y vuelve a «Más opciones» del track
+  if(window.ADDWCANCEL&&ADDWCANCEL())return"añadir punto"
   // 0) venías de una lista de Explorar con «Ver en el mapa»: vuelve a esa lista (10 nov 2026)
   if(window.FRVOLVER&&FRVOLVER())return"a la lista"
   // 1) cuadros: cuenta, instalar…
