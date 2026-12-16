@@ -1,7 +1,11 @@
-# Informe del robot · 16/12/2026 18:46
+# Informe del robot · 16/12/2026 19:07
 
-**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
+**Cambios:** foto recuperada; foto recuperada; mapa: 0 puntos nuevos o cambiados; correcciones a mano; colaborador Caleyando con Cienfuegos
 
+- 📷 «Cañón del río Tera y Senda de los Monjes desde San Martín de Castañeda»: foto recuperada
+- ✏️ «Cañón del río Tera y Senda de los Monjes desde San Martín de Castañeda»: completado km = 15,5
+- ✏️ «Cañón del río Tera y Senda de los Monjes desde San Martín de Castañeda»: completado dif = Moderada
+- 🔎 «Pico Fuentes y Sierra del Ajo desde el Fielato»: sin dificultad. Texto del cuadro: «to (puerto de San Isidro, Aller) al Pico Fuentes (2.024 m), techo de la Sierra del Ajo , recorriendo su cordal por los Picos de la Verde, el Argüeyo y la crestería del Ruipinos , con vuelta por las brañas de La Capiya. 📏 15,5 km Distancia 📈 +1.000 m Desnivel ⏱️ 8 h Tiempo aproximado 🏔️ 2.024 m Pico Fuentes ⚠️ Moderada Subida dura y crestería 🔄 Circular Desde El Fielato 📍 El Fielato (Aller, Asturias) 🗺️ Sierra del Ajo · Puerto de San Isidro 📅 Finales de julio de 2026 🏔️ Los tres hitos del día Pico Fuentes 2.024 m Techo de la Sierra del Ajo y mirador de la Cordillera. Cumbrera del Ajo Picos de l»
 - 📷 «Andariega, La APP con todas las rutas de seis blog de montaña.»: foto recuperada
 - 🔎 «Tabayón de Mongayu y Remelendes desde Tarna»: sin distancia ni dificultad. Texto del cuadro: «TARNA - TABAYON DE MONGAYU - PICO REMELENDE (1.889 M) DESNIVEL APROXIMADO : 1.100 M. DURACION: 7 HORAS MAPA DE LA RUTA REALIZADA Una vez más, debido a nuestros turnos, solo realizamos la ruta mi padre y yo, a pesar de que la prevision meteorológica no era muy alagüeña, nos arriesgamos y la verdad con gran suerte ya que solos nos cayeros unas gotinas cerca del picu. Comenzamos la ruta desde el bonito p»
 - 🔎 «Cantu l' Osu por la Ablanosa y Cerreu»: sin dificultad. Texto del cuadro: «AS-17 - ABLANOSA - CERREU - CANTU L'OSU - SIERRA DE PRIES - POCIELLU - ABLANOSA DISTANCIA RECORRIDA: 17,5 KM DESNIVEL ACUMULADO: 1.150 METROS MAPA 3D TRAMO 1: CARRETERA AS-17 - CANTU'L OSU Dejamos el vehiculo en la carretera que comunica Campo de Caso con el puerto de Tarna, un poco después de salir del desfiladero de La Canaleya y un poco antes de llegar al pueblo de Tarna. En este punto que vemos en la foto conocido como La Armadiella (a 2km del pueblo »
@@ -11,7 +15,7 @@
 - 🗺️ Mapa: 717 puntos (0 nuevos o movidos, 0 quitados).
 - Fotos de tu mapa: 396, sin cambios.
 - Drive: sin tracks nuevos.
-- Correcciones a mano: 283 (sin cambios).
+- ✏️ Correcciones a mano: 285 en total · 2 nuevas o cambiadas
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -25,12 +29,8 @@
 - ✏️ Camudando'l camín: 191 rutas con corrección a mano (1 ocultas)
 - 📝 Blog de Camudando'l camín: 4 rutas emparejadas con su entrada (189 de 190 con enlace al blog; índice con 812 entradas).
 - Colaborador «Camudando'l camín»: sin cambios.
-- 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.2 min)
-- 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
-- ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
-- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
-- ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
+- ⚠ Gata con botas: no he podido leer la lista de todas sus rutas; sigo solo con sus zonas.
+- ⚠ No he podido leer la web de Gata con botas (https://gataconbotas.com): se queda como estaba.
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 235 en total, 4 sin foto
 - Colaborador «Gata con botas»: sin cambios.
 - 🧵 Tracks de Al filo de lo improbable: 369 puestos en su ruta
@@ -45,8 +45,10 @@
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 820 puntos, 422 tracks.
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
--    FEMPA: 1 entradas en su canal; agenda con enlaces
-- 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 3ª Prueba Copa Asturias de Escalada El Roko
+-    FEMPA: 0 entradas en su canal; agenda sin enlaces (se usan las fechas del texto)
+- 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores)
+- 🧵 Track añadido a «De Tarna a Pendones por el Cordal de la Bolera» (15.4 km, +740 m)
+- 🧵 Track añadido a «Travesía de Ventaniella a Sobrefoz por los cordales de La Bolera y Valloseru» (14.8 km, +920 m)
 - ⚠ Track de Drive sin ruta: drive__bigaros_y_muñon_dede_la_focella.gpx · mejor opción: Bígaros y Muñón desde La Focella (ya tenía track o poco segura)
 - ⚠ Track de Drive sin ruta: drive__travesia-de-ventaniella-a-sobrefoz-por-los-cordales-de-la-bo.gpx · mejor opción: Travesía de Ventaniella a Sobrefoz por los cordales de La Bolera y Valloseru (ya tenía track o poco segura)
-- App regenerada: 397 rutas, 220 con track.
+- App regenerada: 397 rutas, 222 con track.
