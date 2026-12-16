@@ -1,6 +1,6 @@
-# Informe del robot · 16/12/2026 02:32
+# Informe del robot · 16/12/2026 09:02
 
-**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
+**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos
 
 - 📷 «Andariega, La APP con todas las rutas de seis blog de montaña.»: foto recuperada
 - 🔎 «Tabayón de Mongayu y Remelendes desde Tarna»: sin distancia ni dificultad. Texto del cuadro: «TARNA - TABAYON DE MONGAYU - PICO REMELENDE (1.889 M) DESNIVEL APROXIMADO : 1.100 M. DURACION: 7 HORAS MAPA DE LA RUTA REALIZADA Una vez más, debido a nuestros turnos, solo realizamos la ruta mi padre y yo, a pesar de que la prevision meteorológica no era muy alagüeña, nos arriesgamos y la verdad con gran suerte ya que solos nos cayeros unas gotinas cerca del picu. Comenzamos la ruta desde el bonito p»
@@ -11,7 +11,7 @@
 - 🗺️ Mapa: 715 puntos (0 nuevos o movidos, 0 quitados).
 - Fotos de tu mapa: 393, sin cambios.
 - Drive: sin tracks nuevos.
-- Correcciones a mano: 267 (sin cambios).
+- ✏️ Correcciones a mano: 280 en total · 13 nuevas o cambiadas
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -21,15 +21,17 @@
 - Colaborador «Rutinas Varias»: sin cambios.
 -    (quitados 78 puntos de publicidad: capas o nombres que no queremos)
 - 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (31): altul-fitu-colunga-picu-pienzu · Arenas (Cabrales) - La Trenosa (Cabrales) · aviles-aviles-salinas-arnau-bayas-castrillon-altul-pravianu- · cresteria-pena-manteca · Desafío Somiedo 2022 (MDS) · El Restañu (Amieva) - Vega dEnol (Cangues dOnís) · ermita-santana-marabiu-cordal-de-gradura · Fayacaba (Bimenes) - Orosu - Peñamayor · H.ou de los Cabrones (Cabrales) - Poncebos (Cabrales) · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · laltu-la-farrapona-somiedu-picos-albos · pico-prieto-desde-corros · pola-gordon-fontanan-la-miezca-barrios · Poncebos (Cabrales) - Sollambriu - Vega dAriu · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · ruta-remelendi-moneo-mongayu-la-bardera · Sotres (Cabrales) - Picu Boru - Valdemingueru · sotres-pene-main · Suarías (Valle Baju de Peñamellera) - Cantu Gamonal · TRACK-VILLA-DE-LA-SIDRA-LES-PRAERES · trail-afuegal-pitu-2023 · trail-diantre-2022 · trail-pica-torbina · trail-puerta-de-muniellos-2016 · Tueya (Xixón) - Sol - Samartín - Xigal · val-le-somiedu-l-lagu-del-val-le-albos-l-lagos-de-saliencia- · vega-denol-cangues-donis-vegarredonda-requexon-h-usantu-cana · Vegarrionda (Cangues dOnís) - Peñesanta d'Asturiesl - H.orcada - Enmediu
-- ⛰ Camudando'l camín: 274 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
-- ✏️ Camudando'l camín: 175 rutas con corrección a mano (1 ocultas)
-- 📝 Blog de Camudando'l camín: 4 rutas emparejadas con su entrada (184 de 187 con enlace al blog; índice con 812 entradas).
-- Colaborador «Camudando'l camín»: sin cambios.
+- ⛰ Camudando'l camín: 276 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
+- ✏️ Camudando'l camín: 188 rutas con corrección a mano (1 ocultas)
+- 📝 Blog de Camudando'l camín: 4 rutas emparejadas con su entrada (189 de 190 con enlace al blog; índice con 812 entradas).
+- 📷 Fotos de rutas de Camudando'l camín (de su blog): 6 nuevas, 189 en total
+- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (185 de 190 con fecha).
+- 🤝 Colaborador «Camudando'l camín»: 210 puntos, 191 tracks.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 7.0 min)
+-    (72 peticiones a su web en 2.2 min)
 - 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
-- ⚠ OpenStreetMap no ha respondido (overpass-api.de: <urlopen error [Errno 101] Network is unreachable>; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
+- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
 - ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 235 en total, 4 sin foto
 - Colaborador «Gata con botas»: sin cambios.
@@ -44,7 +46,7 @@
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 820 puntos, 422 tracks.
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
--    FEMPA: 0 entradas en su canal; agenda sin enlaces (se usan las fechas del texto)
-- 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores)
+-    FEMPA: 1 entradas en su canal; agenda con enlaces
+- 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 3ª Prueba Copa Asturias de Escalada El Roko
 - ⚠ Track de Drive sin ruta: drive__bigaros_y_muñon_dede_la_focella.gpx · mejor opción: Bígaros y Muñón desde La Focella (ya tenía track o poco segura)
 - App regenerada: 396 rutas, 221 con track.
