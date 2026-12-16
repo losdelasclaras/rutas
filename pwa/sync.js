@@ -6,7 +6,10 @@
 setTimeout(()=>{try{window.LDCCFG={projectId:CFG.projectId,apiKey:CFG.apiKey}}catch(e){}},0);   // 24 nov 2026: para el aviso de fallos (diag.js)
 const CFG={apiKey:"AIzaSyBzYlxsZhJVPJpCk0_EgxaplD7zWMOOg1I",authDomain:"losdelasclaras-rutas.firebaseapp.com",projectId:"losdelasclaras-rutas",
   storageBucket:"losdelasclaras-rutas.firebasestorage.app",messagingSenderId:"115151504481",appId:"1:115151504481:web:9338dae56b04b4d2989620"};
-const G="https://www.gstatic.com/firebasejs/10.14.1/";
+/* 16 dic 2026: Firebase 13.4.0 (arreglos del inicio de sesión con ventana emergente: «Pending promise was never set» en Android 10).
+   Si no cargara, se usa la de antes (10.14.1) y se apunta en el informe de fallos. */
+const GV="13.4.0",GV0="10.14.1",gU=v=>`https://www.gstatic.com/firebasejs/${v}/`;
+const impFB=v=>Promise.all([import(gU(v)+"firebase-app.js"),import(gU(v)+"firebase-auth.js"),import(gU(v)+"firebase-firestore.js")]);
 const SK="ldc-sesion",PK="ldc-sync-pend",UK="ldc-sync-uid",TK="ldc-sync-hora",LK="ldc-sync-loc";   // LK (18 nov): lo cambiado SIN cuenta, para juntarlo al entrar
 const MPI=window.MISPUNTOS;
 let FB=null,A=null,USER=null,READY=false,BUSY=false,ERR="",unsub=[];
@@ -118,7 +121,7 @@ document.addEventListener("click",e=>{
 
 /* --- Firebase --- */
 function load(){if(FB)return FB;
-  FB=Promise.all([import(G+"firebase-app.js"),import(G+"firebase-auth.js"),import(G+"firebase-firestore.js")]).then(([ap,au,fs])=>{
+  FB=impFB(GV).catch(e=>{try{window.DIAG&&DIAG.apunta&&DIAG.apunta("firebase","no carga "+GV+": "+(e&&e.message||e))}catch(_){}return impFB(GV0)}).then(([ap,au,fs])=>{
     const app=ap.initializeApp(CFG);const auth=au.getAuth(app);auth.languageCode="es";
     A={au,fs,auth,db:fs.getFirestore(app)};
     au.onAuthStateChanged(auth,u=>{FALLO="";onUser(u).catch(e=>{console.warn("sync",e);falloCuenta(e)})});
