@@ -1,7 +1,11 @@
-# Informe del robot · 17/12/2026 11:09
+# Informe del robot · 17/12/2026 11:41
 
-**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
+**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; fotos del mapa: 7 nuevas, 0 cambiadas, 0 quitadas; correcciones a mano; colaborador Caleyando con Cienfuegos
 
+- ✏️ «🏔️ Cornón, Cornín y Sierra Pelada. Travesía del Puerto de Somiedo a Villar de Vildas»: completado km = 21
+- ✏️ «🏔️ Cornón, Cornín y Sierra Pelada. Travesía del Puerto de Somiedo a Villar de Vildas»: completado dif = Moderada
+- ✏️ «Cumbres Avenas desde Mogrovejo»: completado km = 20
+- ✏️ «Cumbres Avenas desde Mogrovejo»: completado dif = Alta
 - 🔎 «Pico Fuentes y Sierra del Ajo desde el Fielato»: sin dificultad. Texto del cuadro: «to (puerto de San Isidro, Aller) al Pico Fuentes (2.024 m), techo de la Sierra del Ajo , recorriendo su cordal por los Picos de la Verde, el Argüeyo y la crestería del Ruipinos , con vuelta por las brañas de La Capiya. 📏 15,5 km Distancia 📈 +1.000 m Desnivel ⏱️ 8 h Tiempo aproximado 🏔️ 2.024 m Pico Fuentes ⚠️ Moderada Subida dura y crestería 🔄 Circular Desde El Fielato 📍 El Fielato (Aller, Asturias) 🗺️ Sierra del Ajo · Puerto de San Isidro 📅 Finales de julio de 2026 🏔️ Los tres hitos del día Pico Fuentes 2.024 m Techo de la Sierra del Ajo y mirador de la Cordillera. Cumbrera del Ajo Picos de l»
 - 📷 «Andariega, La APP con todas las rutas de seis blog de montaña.»: foto recuperada
 - 🔎 «Tabayón de Mongayu y Remelendes desde Tarna»: sin distancia ni dificultad. Texto del cuadro: «TARNA - TABAYON DE MONGAYU - PICO REMELENDE (1.889 M) DESNIVEL APROXIMADO : 1.100 M. DURACION: 7 HORAS MAPA DE LA RUTA REALIZADA Una vez más, debido a nuestros turnos, solo realizamos la ruta mi padre y yo, a pesar de que la prevision meteorológica no era muy alagüeña, nos arriesgamos y la verdad con gran suerte ya que solos nos cayeros unas gotinas cerca del picu. Comenzamos la ruta desde el bonito p»
@@ -10,9 +14,15 @@
 - 🔎 «Pico Maoñu, Monte Moñacos y Foz de los Cubilones»: sin dificultad. Texto del cuadro: «orcada Traslasenda a Braña Nueva y bajamos por la foz de los Cubilones , un rincón sombrío y apenas pisado en el que hay que bajar por el propio cauce del arroyo. La vuelta, por la pista junto al río Infierno y sus pozas. 📏 19 km Distancia 📈 1.300 m Desnivel acumulado 🏔️ 1.429 m Maoñu ⚡ Muy Difícil Tramos sin sendero y maleza y bajada por el cauce de la foz 🔄 Circular Desde La Pesanca (405 m) 📅 2012 Publicada en noviembre ⚠️ Antes de ir Monte privado: el monte que va del Maoñu hasta pasar la cresta de Los Tornos, en la vertiente que cae hacia el río Infierno, es de uso privado y está prohibido»
 - Blog: sin entradas nuevas.
 - 🗺️ Mapa: 717 puntos (0 nuevos o movidos, 0 quitados).
-- Fotos de tu mapa: 396, sin cambios.
+- 📷 Foto nueva en tu mapa: «Picu Michu (1766 m.)»
+- 📷 Foto nueva en tu mapa: «Picu la Forcá (1556 m.)»
+- 📷 Foto nueva en tu mapa: «Pico Cuchu (1646 m.)»
+- 📷 Foto nueva en tu mapa: «Peña Esquina (1955 m)»
+- 📷 Foto nueva en tu mapa: «María de los Corros (1964 m)»
+- 📷 Foto nueva en tu mapa: «Braña Piedraxueves»
+- 📷 Foto nueva en tu mapa: «Mayá Pandiella»
 - Drive: sin tracks nuevos.
-- Correcciones a mano: 285 (sin cambios).
+- ✏️ Correcciones a mano: 285 en total · 1 nuevas o cambiadas
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -27,7 +37,7 @@
 - 📝 Blog de Camudando'l camín: 4 rutas emparejadas con su entrada (192 de 194 con enlace al blog; índice con 812 entradas).
 - Colaborador «Camudando'l camín»: sin cambios.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.2 min)
+-    (72 peticiones a su web en 2.0 min)
 - 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
@@ -46,8 +56,9 @@
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 820 puntos, 422 tracks.
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
--    FEMPA: 1 entradas en su canal; agenda con enlaces
-- 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores) · dejadas fuera: 3ª Prueba Copa Asturias de Escalada El Roko
+-    FEMPA: 0 entradas en su canal; agenda sin enlaces (se usan las fechas del texto)
+- 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores)
+- 🧵 Track añadido a «Peña Michu desde Pto. San Lorenzo  (invernal)» (9.7 km, +440 m)
 - ⚠ Track de Drive sin ruta: drive__bigaros_y_muñon_dede_la_focella.gpx · mejor opción: Bígaros y Muñón desde La Focella (ya tenía track o poco segura)
 - ⚠ Track de Drive sin ruta: drive__travesia-de-ventaniella-a-sobrefoz-por-los-cordales-de-la-bo.gpx · mejor opción: Travesía de Ventaniella a Sobrefoz por los cordales de La Bolera y Valloseru (ya tenía track o poco segura)
-- App regenerada: 397 rutas, 222 con track.
+- App regenerada: 397 rutas, 223 con track.
