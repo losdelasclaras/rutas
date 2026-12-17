@@ -488,7 +488,6 @@ box.addEventListener("click",e=>{const t=e.target;let b;
     fb().then(a=>a.fs.deleteDoc(a.fs.doc(a.db,"retosu",R.id+"_"+uid))).then(()=>{PART[R.id].l=PART[R.id].l.filter(x=>x.u!==uid);const u=usr();if(u&&u.uid===uid){const L=lo(R.id);L.pub=false;saveLoc();delete PUBJ[R.id]}toast("Quitado de la lista");pinta()},e=>toast("No se ha podido quitar: "+((e&&e.message)||e)));return}
   if(b=t.closest("[data-rtpe]")){const ls=b.querySelector(".ls");if(ls){ls.remove();return}const p=(PART[R.id].l.slice().sort((a,c)=>(c.n||0)-(a.n||0)||(a.t||0)-(c.t||0)))[+b.dataset.rtpe];if(!p)return;
     const nm=R.items.filter(x=>p.h&&p.h[x.id]).map(x=>x.n+(p.v&&p.v[x.id]?" ✔":""));b.insertAdjacentHTML("beforeend",`<div class="ls">${nm.length?esc(nm.join(" · ")):"Todavía nada."}</div>`);b.style.flexWrap="wrap";return}
-  if(t.closest("[data-rtfotourl]")){if(window.FOTOURL)FOTOURL.pide().then(u=>{if(u)subeFotoUrl(u)});return}
   if(t.closest("[data-rtmapa]")){mapaReto(R.id);return}
   if(t.closest("[data-rtjoin]")){apuntar(R.id);return}
   if(t.closest("[data-rtsal]")){salir(R.id);return}
@@ -499,6 +498,7 @@ box.addEventListener("click",e=>{const t=e.target;let b;
     (async()=>{try{if(navigator.share){await navigator.share({title:R.n,text,url});return}}catch(er){if(er&&er.name==="AbortError")return}
       try{await navigator.clipboard.writeText(text+"\n"+url);toast("Enlace copiado. Pégalo en WhatsApp.")}catch(er){window.open("https://wa.me/?text="+encodeURIComponent(text+"\n"+url),"_blank","noopener")}})();return}});
 dlg.addEventListener("click",e=>{const t=e.target;let b;
+  if(t.closest("[data-rtfotourl]")){if(window.FOTOURL)FOTOURL.pide().then(u=>{if(u)subeFotoUrl(u)});return}   /* 17 dic 2026: el botón está en la ficha (dlg), no en box */
   if(b=t.closest("[data-rtgo]")){cierraDlg();abrir(b.dataset.rtgo);return}
   if(t.closest("[data-rtnomok]")){const i=document.getElementById("rtnom"),v=(i&&i.value||"").trim().slice(0,30);if(v.length<2){toast("Pon un nombre (2 letras o más)");return}
     LOC._nom=v;saveLoc();for(const k in PUBJ)delete PUBJ[k];cierraDlg();const f=PIDE;PIDE=null;if(f)f();return}
