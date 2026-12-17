@@ -122,7 +122,7 @@ function kmW(t,w){const p=ptsOf(t);if(!p||p.length<2)return null;let c=0,best=1e
 function drawMT(){MTL.clearLayers();let falta=false;
   for(const t of MT){const p=ptsOf(t);if(!p){falta=true;continue}const ll=p.map(x=>[x[0],x[1]]);
     MTL.addLayer(L.polyline(ll,{color:"#fff",weight:6,opacity:.8,interactive:false}));
-    MTL.addLayer(L.polyline(ll,{color:"#e8711a",weight:3.5,opacity:.95}).bindTooltip(esc(t.n),{sticky:true}).on("click",e=>{L.DomEvent.stopPropagation(e);if(window.MISTRACKS)MISTRACKS.open(t.id)}));
+    MTL.addLayer(L.polyline(ll,{color:"#e8711a",weight:3.5,opacity:.95}).bindTooltip(esc(t.n),{sticky:true}).on("click",e=>{L.DomEvent.stopPropagation(e);if(window.ADDWCLICK&&ADDWCLICK(e))return;if(window.MISTRACKS)MISTRACKS.open(t.id)}));
     // 10 nov 2026: los puntos de la grabación ya no van en la capa (con muchos tracks llenaban el mapa): solo salen al abrir ese track (foco)
     }
   if(falta&&!MTLOAD&&!MTTRY&&window.loadTracks){MTLOAD=true;MTTRY=true;loadTracks().then(ok=>{MTLOAD=false;if(ok)drawMT();else MTTRY=false})}   // solo un intento: si aun así falta alguno, no se repite en bucle
@@ -134,7 +134,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.wpk.wpfo span{width:46px;h
 function foco(t){FOCO.clearLayers();FOCOID=null;if(!t){FOCO.remove();return}const p=ptsOf(t);if(!p||p.length<2){FOCO.remove();return}
   const ll=p.map(x=>[x[0],x[1]]);FOCOID=t.id;
   FOCO.addLayer(L.polyline(ll,{color:"#fff",weight:8,opacity:.9,interactive:false}));
-  FOCO.addLayer(L.polyline(ll,{color:"#e8711a",weight:5,opacity:1}).bindTooltip(esc(t.n),{sticky:true}).on("click",e=>{L.DomEvent.stopPropagation(e);if(window.MISTRACKS)MISTRACKS.open(t.id)}));
+  FOCO.addLayer(L.polyline(ll,{color:"#e8711a",weight:5,opacity:1}).bindTooltip(esc(t.n),{sticky:true}).on("click",e=>{L.DomEvent.stopPropagation(e);if(window.ADDWCLICK&&ADDWCLICK(e))return;if(window.MISTRACKS)MISTRACKS.open(t.id)}));
   for(const w of t.w||[]){const m=L.marker([w.lat,w.lon],{icon:L.divIcon({className:"mpk wpk"+(w.fo?" wpfo":""),html:w.fo?`<span data-mfoto="${esc(String(w.id))}">📷</span>`:`<span>${EMO(w.ic)}</span>`,iconSize:[0,0]}),title:w.n,zIndexOffset:950,riseOnHover:true});
     if(w.fo)m.on("add",()=>{const el=m.getElement&&m.getElement(),s=el&&el.querySelector("[data-mfoto]");if(s)fotoGet(w.id).then(j=>{if(j&&s.isConnected)s.innerHTML=`<img src="${j}" alt="">`})});   // 7 dic 2026: miniatura de la foto
     m.on("click",e=>{L.DomEvent.stopPropagation(e);if(window.MISTRACKS)MISTRACKS.punto(t.id,w.id)});

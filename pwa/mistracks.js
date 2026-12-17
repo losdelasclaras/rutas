@@ -100,6 +100,8 @@ function addPunto(t,p){addPuntoFin(false);
     if(MPI.foco)MPI.foco(T().find(x=>String(x.id)===String(t.id)));toast("Punto añadido. Ahora le puedes poner una foto.",5000);punto(t.id,id)};
   const nv=document.querySelector("nav.tabs");if(nv)nv.addEventListener("click",()=>addPuntoFin(false),{once:true});   // si te vas a otra pestaña, se cancela sin más
   ADDW={t,h,bar};setTimeout(()=>{if(ADDW&&ADDW.h===h)map.on("click",h)},300)}
+/* 17 dic 2026: al tocar justo encima de la línea del track, la línea se quedaba el toque (abría la ficha del track) y no se añadía el punto */
+window.ADDWCLICK=e=>{if(!ADDW||!e||!e.latlng)return false;ADDW.h(e);return true};
 function punto(tid,pid){const t=T().find(x=>String(x.id)===String(tid)),w=t&&(t.w||[]).find(x=>x.id===pid);if(!t||!w)return;
   if(typeof showView==="function")showView("mapa");const q=MPI.kmW&&MPI.kmW(t,w);
   MPI.show(`${tipoHTML("punto","de «"+t.n+"»")}<div class="sheet-head"><h2>${MPI.emo(w.ic)} ${esc(w.n)}</h2><button class="x" aria-label="Cerrar" data-close>×</button></div>
