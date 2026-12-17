@@ -7,7 +7,7 @@
 if(typeof map==="undefined")return;
 /* 16 dic 2026: en móviles justos de memoria (atascos de 4-6 s en un Android 10 con ~280 iconos a zoom 11) se agrupa hasta el zoom 12 */
 const LENTO=(()=>{try{const dm=navigator.deviceMemory,hl=performance.memory&&performance.memory.jsHeapSizeLimit;return (dm&&dm<=3)||(hl&&hl<700*1048576)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)}catch(e){return false}})();
-const KEY="ldc-agrupar",HASTA=LENTO?12:10,CELDA=58;
+const KEY="ldc-agrupar",HASTA=(LENTO||(innerWidth*innerHeight>900000))?12:10,CELDA=58;   /* 17 dic 2026: también en pantallas grandes (PC), que con zoom 10-12 llegaban a 450-550 iconos */
 const ON=true; // nov 2026: agrupar es el formato fijo de la app (antes se podía apagar en Capas)
 const mapEl=map.getContainer();
 document.head.insertAdjacentHTML("beforeend",`<style>

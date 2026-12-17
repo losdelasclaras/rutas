@@ -203,9 +203,15 @@ const BASES={topo:[OTMLO,OTM],
   none:[]};
 let BASE=store.get("ldc-base",store.get("ldc-ign","0")==="1"?"ign":"topo");if(!BASES[BASE]||BASE==="none")BASE="topo";   // 9 nov 2026: quitado «Sin mapa» de Capas
 window.__TL={};for(const k in BASES)for(const l of BASES[k]){if(l.__w)continue;l.__w=1;const h=(l._url||"").split("/")[2]||"?";l.on("tileload",()=>{(__TL[h]=__TL[h]||{ok:0,err:0}).ok++}).on("tileerror",()=>{(__TL[h]=__TL[h]||{ok:0,err:0}).err++})}
+/* 17 dic 2026: con IGN u ortofoto, el topográfico de debajo (OpenTopoMap, servidor lento) solo se pide si se ve algo fuera de España.
+   Dentro, la ortofoto/IGN lo tapa entero y bajarlo a la vez ralentizaba el alejar (el doble de imágenes). Queda el «colchón» borroso, que pide muy pocas. */
+const SINOTM=[L.latLngBounds([42.1,-7.2],[45.5,-1.8]),L.latLngBounds([38.0,-6.2],[42.1,0.0]),L.latLngBounds([36.0,-5.5],[38.0,-0.5])];
+function otmHace(){if(BASE==="topo")return true;try{const bb=map.getBounds();return !SINOTM.some(x=>x.contains(bb))}catch(e){return true}}
+function otmAjusta(){if(BASE==="topo"||BASE==="none"||!BASES[BASE].includes(OTM))return;const q=otmHace();if(q&&!map.hasLayer(OTM))OTM.addTo(map);else if(!q&&map.hasLayer(OTM))OTM.remove()}
+map.on("moveend",otmAjusta);
 function setBase(b){BASE=b;store.set("ldc-base",b);const want=new Set(BASES[b]);
   for(const k in BASES)for(const l of BASES[k])if(!want.has(l)&&map.hasLayer(l))l.remove();
-  for(const l of BASES[b])if(!map.hasLayer(l))l.addTo(map);
+  for(const l of BASES[b])if(!map.hasLayer(l)&&!(l===OTM&&!otmHace()))l.addTo(map);
   mapEl.classList.toggle("nobase",b==="none");
   document.querySelectorAll("[data-base]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.base===b))}
 setBase(BASE);
