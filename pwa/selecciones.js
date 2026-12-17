@@ -158,7 +158,7 @@ async function editor(x0){if(!await puedo()){toast("Solo los administradores y e
   const d=abre(`<div class="selcu seled"><div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0;flex:1;font-size:22px">${nueva?"➕ Nueva selección":"✏️ Editar selección"}</h2><button class="x" data-selx style="border:0;background:#f1f3f7;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer" aria-label="Cerrar">✕</button></div>
     <label for="se-t">Título</label><input id="se-t" type="text" maxlength="70" placeholder="Las mejores rutas para este otoño" value="${esc(S.tit)}">
     <label>Icono</label><div class="ics">${ICOS.map(i=>`<button type="button" data-ico="${i}" aria-pressed="${i===S.ico}">${i}</button>`).join("")}</div>
-    <label>Foto de portada</label><div class="foto"><span id="se-fv"></span><div><input id="se-f" type="file" accept="image/*"><p class="note" style="margin:4px 0 0;font-size:13px">Si no pones ninguna, se usa la de la primera ruta.</p>${FO?`<button type="button" class="lnk" data-sefq style="border:0;background:none;color:#c3262e;font-weight:700;cursor:pointer;padding:4px 0">Quitar la foto</button>`:""}</div></div>
+    <label>Foto de portada</label><div class="foto"><span id="se-fv"></span><div><input id="se-f" type="file" accept="image/*"><button type="button" class="lnk" data-sefurl style="border:0;background:none;color:#c3262e;font-weight:700;cursor:pointer;padding:6px 0;font-size:16px;display:block">🔗 Foto desde un enlace</button><p class="note" style="margin:4px 0 0;font-size:13px">Si no pones ninguna, se usa la de la primera ruta.</p>${FO?`<button type="button" class="lnk" data-sefq style="border:0;background:none;color:#c3262e;font-weight:700;cursor:pointer;padding:4px 0">Quitar la foto</button>`:""}</div></div>
     <label for="se-x">Texto corto</label><textarea id="se-x" maxlength="240" placeholder="Hayedos, robledales y castañares en su mejor momento…">${esc(S.txt)}</textarea>
     <label>Temporada <small style="font-weight:500;color:var(--muted)">(vacío = todo el año; el año no cuenta, se repite cada año)</small></label>
     <div class="dos"><input id="se-d" type="date" value="${aFecha(S.desde)}" aria-label="Desde"><input id="se-h" type="date" value="${aFecha(S.hasta)}" aria-label="Hasta"></div>
@@ -196,6 +196,7 @@ async function editor(x0){if(!await puedo()){toast("Solo los administradores y e
     const up=t.closest("[data-seup]");if(up){const i=+up.dataset.seup;[S.rutas[i-1],S.rutas[i]]=[S.rutas[i],S.rutas[i-1]];pintaEleg();return}
     const dn=t.closest("[data-sedown]");if(dn){const i=+dn.dataset.sedown;[S.rutas[i+1],S.rutas[i]]=[S.rutas[i],S.rutas[i+1]];pintaEleg();return}
     const rm=t.closest("[data-serm]");if(rm){S.rutas.splice(+rm.dataset.serm,1);pintaEleg();busca();return}
+    if(t.closest("[data-sefurl]")&&window.FOTOURL){FOTOURL.pide().then(u=>{if(u){FO=u;pintaFoto();snap();toast("Foto puesta ✓")}});return}   /* 17 dic 2026: portada por enlace */
     if(t.closest("[data-sefq]")){FO="";pintaFoto();t.closest("[data-sefq]").remove();return}
     if(t.closest("[data-seprev]")){lee();if(!S.tit){toast("Ponle un título");return}if(!S.rutas.length){toast("Añade alguna ruta");return}ventana({id,s:S,fo:FO},true);return}
     if(t.closest("[data-sedup]")){lee();d.remove();editor({id:"",s:Object.assign({},S,{tit:S.tit+" (copia)"}),fo:FO,_dup:1});return}

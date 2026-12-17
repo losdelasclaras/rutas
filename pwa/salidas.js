@@ -162,7 +162,7 @@ sec.addEventListener("change",e=>{const el=e.target;if(el.matches("[data-ssd]"))
 function misSal(cid){const L=SALS.filter(s=>s.club===cid);if(!L.length)return`<p class="note" style="margin:10px 0 0">Todavía no tenéis ninguna salida publicada.</p>`;
   const it=(ok,l)=>`<span class="${ok?"ok":"no"}">${ok?"✓":"✗"} ${l}</span>`;
   return`<div class="salmine"><p style="margin:0 0 6px"><b>Vuestras salidas (${L.length} de ${MAXS})</b></p>${L.map(s=>`<div class="salr" data-sopen="${s.id}"><div class="t"><b>${esc(s.ti)}</b><small>${esc(fFecha(s.fecha))}</small>
-    <small>${it(s.km,"Track")} · ${it(s.cart,"Cartel")} · ${it(s.pdf||s.pdfu,"Hoja de ruta")} · ${it(s.mide||s.mideu,"MIDE")}</small></div></div>`).join("")}<p class="note" style="margin:4px 0 0">Toca una para verla, editarla o borrarla.</p></div>`}
+    <small>${it(s.km,"Track")} · ${it(s.cart||s.cartu,"Cartel")} · ${it(s.pdf||s.pdfu,"Hoja de ruta")} · ${it(s.mide||s.mideu,"MIDE")}</small></div></div>`).join("")}<p class="note" style="margin:4px 0 0">Toca una para verla, editarla o borrarla.</p></div>`}
 /* --- 🔗 enlace fijo de un club (10 nov 2026): …/rutas/#club=<id> abre siempre su próxima salida publicada --- */
 const URLF=id=>"https://losdelasclaras.github.io/rutas/#club="+encodeURIComponent(id);
 const BOTON=id=>`<a href="${URLF(id)}" target="_blank" rel="noopener" style="display:inline-block;padding:12px 18px;background:#1e8e3e;color:#fff;border-radius:10px;font-family:sans-serif;font-weight:bold;text-decoration:none">📅 Próxima salida · Ver en la app</a>`;
@@ -205,8 +205,8 @@ function formSalida(ed){const adm=esAdm(),cl=adm?CLUBS:[MIO];GPX=null;GPXA=null;
   <label>Descripción (opcional)</label><textarea id="ss-x" maxlength="1500"></textarea>
   <label>Hoja de ruta en PDF (opcional)</label><input id="ss-pdf" type="file" accept="application/pdf,.pdf"><p class="note" style="margin:4px 0 0">Hasta 8 MB. También vale un enlace:</p><input id="ss-pdfu" type="url" maxlength="400" placeholder="https://… (Google Drive, web del club…)" style="margin-top:6px">
   ${ed&&ed.pdf?`<label style="font-weight:600"><input type="checkbox" id="ss-pdfx" style="width:auto"> Quitar la hoja de ruta que hay (${esc(ed.pdf.nm||"PDF")})</label>`:""}
-  <label>Cartel (opcional · imagen)</label><input id="ss-cart" type="file" accept="image/*"><p class="note" style="margin:4px 0 0">Una foto o captura del cartel: sale grande en la ficha, sin descargar nada. Si solo lo tenéis en PDF, haced una captura de pantalla.</p>
-  ${ed&&ed.cart?`<label style="font-weight:600"><input type="checkbox" id="ss-cartx" style="width:auto"> Quitar el cartel que hay</label>`:""}
+  <label>Cartel (opcional · imagen)</label><input id="ss-cart" type="file" accept="image/*"><p class="note" style="margin:4px 0 0">Una foto o captura del cartel: sale grande en la ficha, sin descargar nada. Si solo lo tenéis en PDF, haced una captura de pantalla.</p><p class="note" style="margin:4px 0 0">🔗 O pega el enlace de la imagen del cartel (la dirección de la propia foto):</p><input id="ss-cartu" type="url" maxlength="1000" placeholder="https://…/cartel.jpg" style="margin-top:6px">
+  ${ed&&(ed.cart||ed.cartu)?`<label style="font-weight:600"><input type="checkbox" id="ss-cartx" style="width:auto"> Quitar el cartel que hay</label>`:""}
   <label>Ficha MIDE (opcional)</label><input id="ss-mide" type="file" accept="application/pdf,.pdf,image/*"><p class="note" style="margin:4px 0 0">PDF hasta 8 MB, o una foto o captura (se reduce sola). También vale un enlace:</p><input id="ss-mideu" type="url" maxlength="400" placeholder="https://… (web del club…)" style="margin-top:6px">
   ${ed&&ed.mide?`<label style="font-weight:600"><input type="checkbox" id="ss-midex" style="width:auto"> Quitar la ficha MIDE que hay (${esc(ed.mide.nm||"MIDE")})</label>`:""}
   <label>Track (GPX o KML) · opcional${ed?" — solo si quieres cambiarlo":""}</label><input id="ss-g" type="file" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml">
@@ -221,7 +221,7 @@ function formSalida(ed){const adm=esAdm(),cl=adm?CLUBS:[MIO];GPX=null;GPXA=null;
   <div class="salbtns"><button class="btn ghost" data-sfx>Cancelar</button><button class="btn primary" data-sssave>${ed?"Guardar cambios":"Publicar"}</button></div></div>`;
   if(ed){const v=(i,x)=>{const el=$(i);if(el&&x!=null)el.value=x};
     v("ss-c",ed.club);v("ss-t",ed.ti);v("ss-d",(ed.fecha||"").slice(0,10));v("ss-h",(ed.fecha||"").slice(11,16)||"08:00");v("ss-e",ed.enc);v("ss-f",ed.dif);
-    v("ss-u",ed.apu||(/^https?:\/\//i.test(ed.ap||"")?ed.ap:""));v("ss-a",/^https?:\/\//i.test(ed.ap||"")?"":ed.ap);v("ss-o",ed.apo);v("ss-x",ed.txt);v("ss-pdfu",ed.pdfu);v("ss-sd",ed.sd);v("ss-mideu",ed.mideu);v("ss-hr",ed.hr);if(ed.alt){v("ss-ad",ed.alt.d);v("ss-ahr",ed.alt.hr)}
+    v("ss-u",ed.apu||(/^https?:\/\//i.test(ed.ap||"")?ed.ap:""));v("ss-a",/^https?:\/\//i.test(ed.ap||"")?"":ed.ap);v("ss-o",ed.apo);v("ss-x",ed.txt);v("ss-pdfu",ed.pdfu);v("ss-sd",ed.sd);v("ss-mideu",ed.mideu);v("ss-cartu",ed.cartu);v("ss-hr",ed.hr);if(ed.alt){v("ss-ad",ed.alt.d);v("ss-ahr",ed.alt.hr)}
     if($("ss-c"))$("ss-c").disabled=true}
   if(!ed){const ult=()=>{const c=$("ss-c")?$("ss-c").value:MIO.id;const p=SALS.find(x=>x.club===c&&x.sd)||{};$("ss-sd").value=p.sd||(CLUBS.find(x=>x.id===c)||MIO||{}).sd||""};ult();if($("ss-c"))$("ss-c").addEventListener("change",ult)}
   $("ss-g").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();GPX=leeTrack(t);
@@ -276,6 +276,10 @@ async function guardaSalida(){const adm=esAdm(),cid=adm?$("ss-c").value:MIO.id,c
   if(club.prueba)s.prueba=true;
   if(s.apu&&!/^https?:\/\//i.test(s.apu)){toast("El enlace para apuntarse tiene que empezar por https://");return}
   if(s.pdfu&&!/^https?:\/\//i.test(s.pdfu)){toast("El enlace de la hoja de ruta tiene que empezar por https://");return}
+  /* 17 dic 2026: cartel por enlace (se guarda la dirección y se comprueba que se ve) */
+  {const cu=$("ss-cartu")?$("ss-cartu").value.trim():"";if(cu){const u=window.FOTOURL?FOTOURL.limpia(cu):cu;if(!u){toast("El enlace del cartel no parece una dirección web",6000);return}
+    toast("Comprobando el cartel…",3000);if(window.FOTOURL&&!(await FOTOURL.prueba(u))){toast("El enlace del cartel no abre una imagen. Copia la dirección de la propia foto (que termine en .jpg, .png…).",7000);return}s.cartu=u}
+   else s.cartu="";if($("ss-cartx")&&$("ss-cartx").checked)s.cartu=""}
   s.mideu=$("ss-mideu").value.trim();if(s.mideu&&!/^https?:\/\//i.test(s.mideu)){toast("El enlace de la MIDE tiene que empezar por https://");return}
   // 10 nov 2026 · los documentos (hoja de ruta y MIDE) se comprueban, se guardan en trozos en la base de datos
   // (sin servicio de archivos aparte: así sigue siendo gratis) y se suben ANTES que la salida, con nombre nuevo cada vez:
@@ -359,7 +363,7 @@ async function abre(id){const s=SALS.find(x=>x.id===id);if(!s)return;
   if(s.cart)setTimeout(()=>verCartel(s),0);
   sheet.innerHTML=`<div class="grab"></div>${tipoHTML("salida",s.cn||"")}<div class="sheet-head"><h2>${esc(s.ti)}</h2><button class="x" aria-label="Cerrar" data-close data-salx>×</button></div>
   <div class="meta"><span class="tag" style="background:#1e8e3e;color:#fff;border-color:#1e8e3e">📅 ${esc(fFecha(s.fecha))}</span><span class="tag">${esc(s.cn)}</span>${s.prueba?`<span class="tag">Prueba</span>`:""}</div>
-  ${s.cart?`<div class="salcart" data-salcart><span>Cargando el cartel…</span></div>`:""}${s.web&&s.foto?`<img src="${esc(s.foto)}" alt="" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin:6px 0">`:""}
+  ${s.cart?`<div class="salcart" data-salcart><span>Cargando el cartel…</span></div>`:s.cartu?`<div class="salcart" data-salcart><img src="${esc(s.cartu)}" alt="Cartel de la salida"></div>`:""}${s.web&&s.foto?`<img src="${esc(s.foto)}" alt="" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin:6px 0">`:""}
   <div class="ficha"${[s.km,s.up,s.up&&pts&&bajaDe(pts),s.hr,s.dif].filter(Boolean).length>=4?' style="grid-template-columns:1fr 1fr"':""}>${s.km?`<div><b>${kmF(s.km)}</b><span>Distancia</span></div>`:""}${s.up?`<div><b>+${Math.round(s.up).toLocaleString("es-ES")} m</b><span>Desnivel</span></div>`:""}${s.up&&pts&&bajaDe(pts)?`<div><b>−${bajaDe(pts).toLocaleString("es-ES")} m</b><span>Bajada</span></div>`:""}${s.hr?`<div><b>${esc(s.hr)}</b><span>Duración</span></div>`:""}${s.dif?`<div><b>${esc(s.dif)}</b><span>Dificultad</span></div>`:""}</div>
   ${s.enc?`<p class="salida">📍 Punto de encuentro: <b>${esc(s.enc)}</b></p>`:""}
   ${(()=>{const b=busDe(s);if(!b.length)return"";   // 15 nov 2026 · paradas del autobús (datos del club); al tocar, Google Maps

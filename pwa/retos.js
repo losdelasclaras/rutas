@@ -337,7 +337,7 @@ async function ficha(R,it){ITEM={R,it};const c=PART[R.id]?PART[R.id].l:[];const 
     <p style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="rtb ${ok?"":"pri"}" data-rtck="${esc(it.id)}"${!st.on&&R.tipo==="fechas"?" disabled":""}>${ok?"✓ Hecha (tocar para quitar)":"✓ La he subido"}</button><button class="rtb" data-rtmap>🗺 Ver en el mapa</button></p>
     <h4>La han subido (${quien.length})</h4>${quien.length?`<div class="who">${quien.map(p=>`<span>${esc(p.nom||"?")}${p.v&&p.v[it.id]?" ✔":""}${p.fo&&p.fo[it.id]?" 📷":""}</span>`).join("")}</div><p style="font-size:13px;color:var(--muted);margin:6px 0 0">✔ = con un track guardado que pasa por la cumbre.</p>`:`<p style="color:var(--muted);margin:0">Nadie de los apuntados todavía.</p>`}
     <h4>Fotos</h4><div class="rtfotos" id="rtfotos"><p style="color:var(--muted);margin:0">Cargando…</p></div>
-    ${ok&&L.pub&&u&&(L.pub===true||L.pub===u.uid)?`<p style="margin:12px 0 0"><label class="rtb" style="display:inline-block;margin:0">📷 Subir mi foto<input type="file" accept="image/*" data-rtfoto hidden></label></p>`:ok?`<p style="font-size:14px;color:var(--muted)">Apúntate al reto para subir tu foto de la cumbre.</p>`:`<p style="font-size:14px;color:var(--muted);margin:12px 0 0">📷 Para subir tu foto, márcala como subida (✓) y apúntate al reto.</p>`}`);
+    ${ok&&L.pub&&u&&(L.pub===true||L.pub===u.uid)?`<p style="margin:12px 0 0"><label class="rtb" style="display:inline-block;margin:0">📷 Subir mi foto<input type="file" accept="image/*" data-rtfoto hidden></label> <button type="button" class="rtb" data-rtfotourl style="display:inline-block;margin:6px 0 0">🔗 Foto desde un enlace</button></p>`:ok?`<p style="font-size:14px;color:var(--muted)">Apúntate al reto para subir tu foto de la cumbre.</p>`:`<p style="font-size:14px;color:var(--muted);margin:12px 0 0">📷 Para subir tu foto, márcala como subida (✓) y apúntate al reto.</p>`}`);
   try{const a=await fb(),fs=a.fs,s=await fs.getDocs(fs.query(fs.collection(a.db,"retosf"),fs.where("r","==",R.id),fs.where("i","==",it.id)));
     const v=[];s.forEach(d=>v.push(Object.assign({id:d.id},d.data())));v.sort((x,y)=>(y.t||0)-(x.t||0));
     if(!ITEM||ITEM.it!==it)return;FOTOS=v;
@@ -356,6 +356,9 @@ function verFoto(i){const f=FOTOS[i];if(!f)return;const u=usr(),mia=u&&f.u===u.u
     if(e.target===d||e.target.closest("[data-rtcl]"))d.remove()})}
 const confirmar=t=>{try{return window.confirm(t)}catch(e){return true}};
 function reduce(file,max,q){return new Promise((ok,no)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL("image/jpeg",q))};img.onerror=()=>{URL.revokeObjectURL(url);no(new Error("imagen"))};img.src=url})}
+function subeFotoUrl(url){if(!ITEM||!url)return;const{R,it}=ITEM,u=usr();if(!u){cuentaPanel&&cuentaPanel();return}   /* 17 dic 2026: foto del reto por enlace (se guarda la dirección) */
+  (async()=>{try{toast("Guardando la foto…");const a=await fb();await a.fs.setDoc(a.fs.doc(a.db,"retosf",R.id+"_"+u.uid+"_"+it.id),{r:R.id,u:u.uid,i:it.id,nom:String(LOC._nom||"").slice(0,30),f:url,t:Date.now()});
+    try{const L=lo(R.id);(L.fo||(L.fo={}))[it.id]=url;saveLoc();publica(R,true)}catch(er){}toast("✅ Foto puesta");ficha(R,it)}catch(e){console.warn("foto reto url",e);toast(navigator.onLine?"No se ha podido guardar la foto":"Sin conexión: prueba cuando tengas datos")}})()}
 async function subeFoto(file){if(!ITEM||!file)return;const{R,it}=ITEM,u=usr();if(!u){cuentaPanel&&cuentaPanel();return}
   toast("Subiendo la foto…");
   try{let j=await reduce(file,1200,.75);if(j.length>650000)j=await reduce(file,900,.65);
@@ -485,6 +488,7 @@ box.addEventListener("click",e=>{const t=e.target;let b;
     fb().then(a=>a.fs.deleteDoc(a.fs.doc(a.db,"retosu",R.id+"_"+uid))).then(()=>{PART[R.id].l=PART[R.id].l.filter(x=>x.u!==uid);const u=usr();if(u&&u.uid===uid){const L=lo(R.id);L.pub=false;saveLoc();delete PUBJ[R.id]}toast("Quitado de la lista");pinta()},e=>toast("No se ha podido quitar: "+((e&&e.message)||e)));return}
   if(b=t.closest("[data-rtpe]")){const ls=b.querySelector(".ls");if(ls){ls.remove();return}const p=(PART[R.id].l.slice().sort((a,c)=>(c.n||0)-(a.n||0)||(a.t||0)-(c.t||0)))[+b.dataset.rtpe];if(!p)return;
     const nm=R.items.filter(x=>p.h&&p.h[x.id]).map(x=>x.n+(p.v&&p.v[x.id]?" ✔":""));b.insertAdjacentHTML("beforeend",`<div class="ls">${nm.length?esc(nm.join(" · ")):"Todavía nada."}</div>`);b.style.flexWrap="wrap";return}
+  if(t.closest("[data-rtfotourl]")){if(window.FOTOURL)FOTOURL.pide().then(u=>{if(u)subeFotoUrl(u)});return}
   if(t.closest("[data-rtmapa]")){mapaReto(R.id);return}
   if(t.closest("[data-rtjoin]")){apuntar(R.id);return}
   if(t.closest("[data-rtsal]")){salir(R.id);return}
