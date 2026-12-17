@@ -1,6 +1,6 @@
-# Informe del robot · 17/12/2026 12:55
+# Informe del robot · 17/12/2026 15:38
 
-**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos
+**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos; regeneración forzada
 
 - 🔎 «Pico Fuentes y Sierra del Ajo desde el Fielato»: sin dificultad. Texto del cuadro: «to (puerto de San Isidro, Aller) al Pico Fuentes (2.024 m), techo de la Sierra del Ajo , recorriendo su cordal por los Picos de la Verde, el Argüeyo y la crestería del Ruipinos , con vuelta por las brañas de La Capiya. 📏 15,5 km Distancia 📈 +1.000 m Desnivel ⏱️ 8 h Tiempo aproximado 🏔️ 2.024 m Pico Fuentes ⚠️ Moderada Subida dura y crestería 🔄 Circular Desde El Fielato 📍 El Fielato (Aller, Asturias) 🗺️ Sierra del Ajo · Puerto de San Isidro 📅 Finales de julio de 2026 🏔️ Los tres hitos del día Pico Fuentes 2.024 m Techo de la Sierra del Ajo y mirador de la Cordillera. Cumbrera del Ajo Picos de l»
 - 📷 «Andariega, La APP con todas las rutas de seis blog de montaña.»: foto recuperada
@@ -12,7 +12,7 @@
 - 🗺️ Mapa: 717 puntos (0 nuevos o movidos, 0 quitados).
 - Fotos de tu mapa: 403, sin cambios.
 - Drive: sin tracks nuevos.
-- Correcciones a mano: 285 (sin cambios).
+- ✏️ Correcciones a mano: 289 en total · 4 nuevas o cambiadas
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -20,14 +20,16 @@
 - 📅 Fechas de rutas de Rutinas Varias: 0 nuevas (146 de 406 con fecha); Wikiloc no responde (8 fallos).
 - 🧭 c2: quitados 2 puntos/rutas al sur del Sistema Central.
 - Colaborador «Rutinas Varias»: sin cambios.
-- ⚠ El mapa del colaborador «Andariega» ha devuelto solo 261 puntos (había 210): no lo toco.
+-    (quitados 78 puntos de publicidad: capas o nombres que no queremos)
 - 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (32): altul-fitu-colunga-picu-pienzu · Arenas (Cabrales) - La Trenosa (Cabrales) · aviles-aviles-salinas-arnau-bayas-castrillon-altul-pravianu- · cresteria-pena-manteca · Desafío Somiedo 2022 (MDS) · El Restañu (Amieva) - Vega dEnol (Cangues dOnís) · ermita-santana-marabiu-cordal-de-gradura · Fayacaba (Bimenes) - Orosu - Peñamayor · H.ou de los Cabrones (Cabrales) - Poncebos (Cabrales) · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · laltu-la-farrapona-somiedu-picos-albos · pandecarme-cangues-donis-cain · pico-prieto-desde-corros · pola-gordon-fontanan-la-miezca-barrios · Poncebos (Cabrales) - Sollambriu - Vega dAriu · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · ruta-remelendi-moneo-mongayu-la-bardera · Sotres (Cabrales) - Picu Boru - Valdemingueru · sotres-pene-main · Suarías (Valle Baju de Peñamellera) - Cantu Gamonal · TRACK-VILLA-DE-LA-SIDRA-LES-PRAERES · trail-afuegal-pitu-2023 · trail-diantre-2022 · trail-pica-torbina · trail-puerta-de-muniellos-2016 · Tueya (Xixón) - Sol - Samartín - Xigal · val-le-somiedu-l-lagu-del-val-le-albos-l-lagos-de-saliencia- · vega-denol-cangues-donis-vegarredonda-requexon-h-usantu-cana
-- ⛰ Camudando'l camín: 278 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
-- ✏️ Camudando'l camín: 191 rutas con corrección a mano (1 ocultas)
-- 📝 Blog de Camudando'l camín: 4 rutas emparejadas con su entrada (192 de 194 con enlace al blog; índice con 812 entradas).
-- 🤝 Colaborador «Camudando'l camín»: 210 puntos, 195 tracks.
+- ⛰ Camudando'l camín: 258 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
+- ✏️ Camudando'l camín: 195 rutas con corrección a mano (1 ocultas)
+- 📝 Blog de Camudando'l camín: 4 rutas emparejadas con su entrada (197 de 198 con enlace al blog; índice con 812 entradas).
+- 📷 Fotos de rutas de Camudando'l camín (de su blog): 5 nuevas, 197 en total
+- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (193 de 198 con fecha).
+- 🤝 Colaborador «Camudando'l camín»: 202 puntos, 199 tracks.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.8 min)
+-    (72 peticiones a su web en 2.2 min)
 - 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
