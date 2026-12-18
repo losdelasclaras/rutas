@@ -522,7 +522,7 @@ COLX.routes=(q,limpio)=>{const o=COLX.rsrc;
   return {c,hideG:o!=="todas"&&o!=="grupo"}};
 COLX.near=(lat,lon)=>F.reg==="todas"&&!nExtra()&&!F.wz?RUT.filter(x=>!window.RFOK||RFOK(x)).map(x=>({r:x,d:km({lat,lon},x)})):[];
 // 20 nov 2026: «🧵 Track» en la fila si la ruta no tiene entrada de blog (como en su ficha)
-COLX.rrow=(x,extra)=>{const de=x.de?(/^\+/.test(x.de)?x.de:"+"+x.de):"",nums=[x.km,de].filter(Boolean).join(" · ");
+COLX.rrow=(x,extra)=>{const de=x.de?(/^\+/.test(x.de)?x.de:"+"+x.de):"",dn=x.rr!=null&&x.co.dn&&x.co.dn[x.rr]?"−"+x.co.dn[x.rr]+" m":"",nums=[x.km,de,dn].filter(Boolean).join(" · ");   /* 18 dic 2026: bajada (la calcula build_pwa.py) */
   const fo=x.pp?x.pp[5]:(x.rr!=null?x.co.r[x.rr][9]:"");
   return `<button class="row src-co" style="--cc:${x.co.c}" data-cor="${x.ci}">${fo?`<img class="thumb" src="${esc(fo)}" alt="" loading="lazy">`:`<span style="display:grid;place-items:center;width:56px;flex:none">${COLX.ico(x)}</span>`}<div class="t"><b>${esc(x.c)}</b><span>${x.rr!=null&&!x.co.r[x.rr][7]?`<em class="trktag" style="font-style:normal;font-weight:800;font-size:.85em;color:#7b2cbf;background:#f1e8fb;border-radius:6px;padding:0 5px;margin-right:4px" title="Solo el recorrido, sin reportaje en el blog">🧵 Track</em>`:""}<em class="cosrc" style="color:${x.co.c}">${esc(x.co.n)}</em> · ${typeof difTag==="function"?difTag(x):""}${x.y?(x.m?MESES[x.m]+" ":"")+x.y:"Sin fecha"} · ${esc(x.r)}${extra?" · "+esc(extra):""}</span></div><span class="alt">${String(nums).split(" · ").map(x=>`<i>${esc(x)}</i>`).join("")}</span></button>`};
 // 2 dic 2026: las listas se repintan en otro turno, para no alargar el atasco al llegar los datos de los colaboradores

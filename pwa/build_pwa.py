@@ -203,6 +203,23 @@ def _pasan(lim=0.25,lim_n=0.5):
 if _CO:_pasan()
 if _CO:
     # los tracks de sus rutas, en otro archivo que solo se pide al ver sus tracks o abrir una de sus rutas
+    # 18 dic 2026: la bajada de cada ruta suya, calculada de su track como en la app (colab.js: media de 5 puntos, escalones de 4 m), para las listas
+    def _dnde(t):
+        try:
+            E=[q[2] if len(q)>2 else None for q in t]
+            if len(E)<2 or sum(e is not None for e in E)<.8*len(E):return 0
+            last=next(e for e in E if e is not None);F=[]
+            for e in E:
+                if e is None:e=last
+                else:last=e
+                F.append(e)
+            sm=[sum(F[max(0,j-2):j+3])/len(F[max(0,j-2):j+3]) for j in range(len(F))];ref=sm[0];dn=0
+            for e in sm:
+                if e-ref>=4:ref=e
+                elif ref-e>=4:dn+=ref-e;ref=e
+            return int(round(dn/10)*10)
+        except Exception:return 0
+    for _c in _CO:_c['dn']=[_dnde(t) if isinstance(t,list) else 0 for t in _c['_rl']]
     _RL={_c['id']:_c.pop('_rl') for _c in _CO}
     _lj=json.dumps(_RL,separators=(',',':'));_ln=f"colab-ln-{_hl.md5(_lj.encode()).hexdigest()[:8]}.json"
     _cj=json.dumps(_CO,ensure_ascii=False,separators=(',',':'));_cn=f"colab-{_hl.md5(_cj.encode()).hexdigest()[:8]}.json"
