@@ -1,6 +1,6 @@
-# Informe del robot · 18/12/2026 11:17
+# Informe del robot · 18/12/2026 12:37
 
-**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos; regeneración forzada
+**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
 
 - 🔎 «Costa Quebrada: del Pinar de Liencres a la playa de Portío»: sin dificultad. Texto del cuadro: «adenando calas, plataformas de abrasión y acantilados de la Costa Quebrada , Geoparque Mundial de la UNESCO. Un paseo fácil por uno de los litorales más espectaculares del Cantábrico, pero siempre al filo del acantilado. 📏 10,5 km Distancia 📈 +150 m Desnivel ⏱️ 3 h Duración 🥾 Fácil Ojo a los acantilados 🔁 Circular Tipo 🌊 Geoparque UNESCO · Costa Quebrada 📍 Liencres (Piélagos) 🗺️ Costa central de Cantabria 📅 Diciembre de 2025 👨‍👩‍👧 Apta para niños, con vigilancia 🌊 Los tres hitos del día Pinar de Liencres Dunas fósiles Pino marítimo sobre un antiguo sistema dunar: la puerta de entrada entre el »
 - 🔎 «Pico Cellón desde Puerto Pajares»: sin dificultad. Texto del cuadro: «ón (2.029 m) desde el Puerto de Pajares, por la Sierra de la Candanosa y la divisoria entre Asturias y León. Una montaña modesta que con nieve se transforma: perfecta para iniciarse en el monte invernal, incluso con niños. 📏 10 km Distancia 📈 +650 m Desnivel ⏱️ 4 h 30 min Duración 🏔️ 2.029 m Cota máxima ❄️ Fácil Con nieve estable ↩️ Ida y vuelta Tipo 📍 Puerto de Pajares 🗺️ Lena (Asturias) · límite con León 📅 Febrero de 2026 👨‍👩‍👧 Apta para niños ❄️ Mejor en invierno 🏔️ Los tres hitos del día Alto La Gobia Aerogenerador Final de la pista de subida desde Pajares. El aerogenerador es una referenc»
