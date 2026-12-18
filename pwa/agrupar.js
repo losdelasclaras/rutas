@@ -35,8 +35,8 @@ let ERA=false;
 function pinta(){capa.clearLayers();
   const z=map.getZoom(),activo=ON&&z<HASTA;mapEl.classList.toggle("agr-on",activo);
   if(!activo){for(const el of mapEl.querySelectorAll(".leaflet-marker-icon.agr-x,.leaflet-marker-icon.agr-1"))el.classList.remove("agr-x","agr-1");
-    if(ERA){ERA=false;if(typeof cullMarks==="function")cullMarks();if(window.COAGR)COAGR.cull()}return}
-  ERA=true;
+    if(ERA||!pinta.ya){ERA=false;pinta.ya=1;if(typeof cullMarks==="function")cullMarks();if(window.COAGR)COAGR.cull()}return}   /* 18 dic: la 1.ª vez también (al arrancar no se ponen antes) */
+  ERA=true;pinta.ya=1;
   // 24 nov 2026: los puntos del grupo y de los colaboradores se agrupan con sus datos (sin dibujarlos); solo se ponen en el mapa los que quedan sueltos.
   // Otros iconos con clase pt/cpt (mis listas, seguidores) se miran como antes, en el mapa.
   const b=map.getBounds().pad(.1),cel=new Map(),reg=new Set();

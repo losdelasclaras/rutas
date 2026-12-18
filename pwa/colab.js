@@ -295,7 +295,7 @@ function sync(){for(const c of CO)for(const[k]of KC(c)){const key=`co_${c.id}_${
     const b=document.querySelector(`[data-lay="${key}"]`);if(b)b.setAttribute("aria-pressed",!!LAY[key])}
   cull();if(window.capasSum)capasSum();salidas()}
 // como los puntos del grupo: solo se dibujan los que caen en pantalla (y un margen); el mapa va igual de fluido con más colaboradores
-function cull(){if(window.AGRUPAR&&AGRUPAR.activo&&AGRUPAR.activo()){lbls();AGRUPAR.luego();return}const b=map.getBounds().pad(.35);for(const gid in MKG){const g=G[gid];if(!map.hasLayer(g))continue;
+function cull(){if(window.AGRUPAR&&AGRUPAR.activo&&AGRUPAR.activo()){lbls();AGRUPAR.luego();return}if(!window.AGRUPAR&&map.getZoom()<12)return;   /* 18 dic 2026: igual que cullMarks */const b=map.getBounds().pad(.35);for(const gid in MKG){const g=G[gid];if(!map.hasLayer(g))continue;
   for(const m of MKG[gid]){const inb=b.contains(m.getLatLng())&&!tapado(m);if(inb&&!g.hasLayer(m))g.addLayer(m);else if(!inb&&g.hasLayer(m))g.removeLayer(m)}}lbls()}
 map.on("moveend",cull);
 // 24 nov 2026: para agrupar.js (mapa lejos): sus puntos, si se verían (como coMarks/co-off y tapado) y cómo ponerlos/quitarlos

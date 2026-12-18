@@ -60,7 +60,7 @@ const CLS={};function applyCls(i){const el=MK[i].getElement();if(!el)return;for(
 const nodes={classed(c,f){CLS[c]=f;for(const i in MK){const el=MK[i].getElement();if(el)el.classList.toggle(c,typeof f==="function"?!!f(+i):!!f)}return nodes}};
 // solo se dibujan los puntos que caen en pantalla (más un margen): el mapa va mucho más fluido
 // 24 nov 2026: con el mapa lejos (círculos con número) los pone y quita agrupar.js; aquí no se crean los ~2.000 iconos
-function cullMarks(){if(window.AGRUPAR&&AGRUPAR.activo&&AGRUPAR.activo()){AGRUPAR.luego();return}const b=map.getBounds().pad(0.35);for(const i in MK){const m=MK[i],inb=b.contains(m.getLatLng()),on=map.hasLayer(m);if(inb&&!on)m.addTo(map);else if(!inb&&on)m.remove()}}
+function cullMarks(){if(window.AGRUPAR&&AGRUPAR.activo&&AGRUPAR.activo()){AGRUPAR.luego();return}if(!window.AGRUPAR&&map.getZoom()<12)return;   /* 18 dic 2026: al arrancar alejado, antes de agrupar.js se ponían ~700 iconos de golpe (atasco de 4 s en Android 10); ahora los pone agrupar.js */const b=map.getBounds().pad(0.35);for(const i in MK){const m=MK[i],inb=b.contains(m.getLatLng()),on=map.hasLayer(m);if(inb&&!on)m.addTo(map);else if(!inb&&on)m.remove()}}
 map.on("moveend",cullMarks);
 // para agrupar.js: los puntos del grupo, si se verían (mismas reglas que el CSS: hide-peaks, hide-spots, solo-mios) y cómo ponerlos/quitarlos
 window.MKAGR=()=>{const o=[];if(mapEl.classList.contains("fol-only"))return o;
