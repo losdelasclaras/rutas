@@ -253,7 +253,7 @@ function deTrack(keys,f){const out=[];if(!f||!keys||!keys.length)return out;
   if(out.length){saveLoc();cambio()}return out}
 
 /* ---------- pintar ---------- */
-function pinta(){if(CUR){const R=reto(CUR);if(R){pintaReto(R);return}CUR=null}pintaLista()}
+function pinta(){if(sec.hidden)return;   /* 19 dic 2026: con Retos cerrado no se pinta (al abrir la pestaña se pinta solo) */if(CUR){const R=reto(CUR);if(R){pintaReto(R);return}CUR=null}pintaLista()}
 function tarjeta(R){const n=prog(R),st=estado(R);
   return `<button class="rtcard${st.k==="fi"?" fin":""}" data-rt="${esc(R.id)}"><span class="rte">${esc(R.e)}</span><span class="rtt"><b>${esc(R.n)}</b>
     <small><span class="rtst ${st.k}">${esc(st.t)}</span>${R.activo===false?`<span class="rtst pr">📝 Borrador</span>`:""} Llevas ${n} de ${R.tot}</small><span class="prog"><i style="width:${(R.tot?n/R.tot*100:0).toFixed(1)}%"></i></span></span><span class="rtm">${mejor(R,n)}</span></button>`}

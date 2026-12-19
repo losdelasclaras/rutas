@@ -2,7 +2,7 @@
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
 const CO0=__COLAB__;if(!CO0.f||typeof map==="undefined")return;
-fetch(CO0.f).then(r=>r.json()).then(CO=>{if(!CO.length)return;
+fetch(CO0.f).then(r=>r.json()).then(async CO=>{let __listo=false;const __pausa=()=>new Promise(r=>setTimeout(r,0));   /* 19 dic 2026: se trocea en partes para que el móvil no se quede congelado al arrancar; los puntos salen en el mapa al final (sync) */if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
 #map .cpt.cum svg{width:calc(var(--ms,24px)*1.02);height:calc(var(--ms,24px)*1.02)}
@@ -107,7 +107,7 @@ const setDestM=m=>{if(m.__dest)return;m.__dest=1;m.setIcon(icoC(m.__co,m.__kc,m.
 const nuevo2=store.get("ldc-capas2co","0")!=="1";store.set("ldc-capas2co","1");
 // nov 2026 (4): colaboradores visibles: cumbres, lugares y rutas encendidos, tracks apagados (una vez a todos; después, lo que deje cada uno)
 const nuevo3=store.get("ldc-capas3co","0")!=="1";store.set("ldc-capas3co","1");
-for(const c of CO){for(const[k]of KC(c))if(LAY[`co_${c.id}_${k}`]===undefined||nuevo2||nuevo3)LAY[`co_${c.id}_${k}`]=k!=="t";delete LAY["co_"+c.id];
+await __pausa();for(const c of CO){for(const[k]of KC(c))if(LAY[`co_${c.id}_${k}`]===undefined||nuevo2||nuevo3)LAY[`co_${c.id}_${k}`]=k!=="t";delete LAY["co_"+c.id];
   const g=L.layerGroup(),gc=L.layerGroup();
   for(const ln of c.l){const ll=ln[1];
     g.addLayer(L.polyline(ll,{color:"#fff",weight:6,opacity:.85,interactive:false,renderer:TRC}));
@@ -142,7 +142,7 @@ const MISMAS_N=[["Picu Cabeza Alta de Obeson","Cabecinón (Obesón)"],["Tchan de
 let MSET=null;
 const MISMA=(a,b)=>{if(!MSET){MSET=new Set();for(const[x,y]of MISMAS_N)MSET.add([nk(x),nk(y)].sort().join("|"))}return MSET.has([nk(a),nk(b)].sort().join("|"))};
 const CUMM=[];for(const c of CO)for(const m of (MKG[c.id+"_c"]||[]))CUMM.push(m);
-{const pal=n=>new Set(norm(n).replace(/[^a-z0-9 ]+/g," ").split(" ").filter(w=>w.length>=4&&!/^(pico|pena|picu|monte|alto|cueto|torre|desde)$/.test(w)));
+await __pausa();{const pal=n=>new Set(norm(n).replace(/[^a-z0-9 ]+/g," ").split(" ").filter(w=>w.length>=4&&!/^(pico|pena|picu|monte|alto|cueto|torre|desde)$/.test(w)));
  const igual=(a,b)=>{const x=a.getLatLng(),y=b.getLatLng(),d=Math.hypot(x.lat-y.lat,(x.lng-y.lng)*.73)*111;
    if(d>=3)return false;   // 23 nov 2026: lejos no hace falta mirar los nombres (todas las reglas piden menos de 3 km)
    if(d<1&&MISMA(a.__n,b.__n))return true;if(distintas(a.__n,b.__n))return false;
@@ -289,7 +289,7 @@ const quiere=(c,k)=>{const key=`co_${c.id}_${k}`;LOFF[c.id+"_"+k]=!LAY[key]&&k!=
 const enRetoC=m=>{try{if(!window.RETOSDE||!window.COLX)return false;const x=COLX.byP(m.__p);return !!(x&&RETOSDE(x,x.k==="cumbre"?"cumbres":"lugares").length)}catch(e){return false}};   // 24 nov 2026: 🏆
 function lbls(){const z=map.getZoom();for(const m of LBL){if(m.__oc){if(m.getTooltip())m.unbindTooltip();continue}const on=z>=(m.__cum?13:14)||(m.__dest&&z>=10); // nov 2026: antes 12 para todo
   if(!m._map){if(m.getTooltip())m.unbindTooltip();continue}if(on&&!m.getTooltip())m.bindTooltip((enRetoC(m)?'<span class="lrt" title="En un reto">🏆</span>':"")+esc(m.__n),{permanent:true,direction:"right",offset:[10,0],className:"lbl co"+(m.__cum?" cum":"")+(m.__dest?" dst":""),interactive:false});const te=on&&m.getTooltip()&&m.getTooltip().getElement();if(te)te.style.setProperty("--cc",m.__c);else if(!on&&m.getTooltip())m.unbindTooltip()}}
-function sync(){for(const c of CO)for(const[k]of KC(c)){const key=`co_${c.id}_${k}`,on=quiere(c,k),g=G[c.id+"_"+k];
+function sync(){if(!__listo)return;for(const c of CO)for(const[k]of KC(c)){const key=`co_${c.id}_${k}`,on=quiere(c,k),g=G[c.id+"_"+k];
     if(on&&k==="t")pintaTracks(c);
     if(on&&!map.hasLayer(g))g.addTo(map);else if(!on&&map.hasLayer(g))g.remove();
     const b=document.querySelector(`[data-lay="${key}"]`);if(b)b.setAttribute("aria-pressed",!!LAY[key])}
@@ -304,10 +304,10 @@ window.COAGR={cull};COAGR.agr=()=>{const o=[];if(window.FOLONLY)return o;for(con
     add:()=>{if(!g.hasLayer(m))g.addLayer(m)},del:()=>{if(g.hasLayer(m))g.removeLayer(m)}})}return o};
 map.on("zoomend",lbls);
 document.querySelector(".legend").addEventListener("click",()=>setTimeout(()=>{sync();for(const m of LBL)coMarks(m)},0));
-setTimeout(sync,0);
+/* 19 dic: setTimeout(sync,0) va ahora al final */
 
 /* ---------- también en las pestañas Cumbres y Lugares (y en sus buscadores) ---------- */
-if(typeof PEAKS!=="undefined"&&typeof SPOTS!=="undefined"){
+await __pausa();if(typeof PEAKS!=="undefined"&&typeof SPOTS!=="undefined"){
 document.head.insertAdjacentHTML("beforeend",`<style>
 .crow.src-g{background:rgba(195,38,46,.09);box-shadow:inset 5px 0 0 #c3262e}
 .crow.src-co{background:color-mix(in srgb,var(--cc) 20%,transparent);box-shadow:inset 5px 0 0 var(--cc)}
@@ -349,7 +349,7 @@ const mismoN=(a,b)=>{const B=nucs(b);return nucs(a).some(x=>B.includes(x))};
 const pareN=(a,b)=>{const A=nucs(a),B=nucs(b);for(const x of A)for(const y of B){if(x===y)return true;const L=Math.max(x.length,y.length);if(L>=6&&1-levN(x,y)/L>=.8)return true}return false};
 const sig=n=>new Set(nk(n).split(" ").filter(w=>w.length>=4&&!/^(pico|pena|picu|ruta|senda|desde|circular|braña|brana|playa|mirador|cascada|bosque|cueva)$/.test(w)));
 const GRC=PEAKS.filter(x=>!x.co).concat(GXC),GRS=SPOTS.filter(x=>!x.co).concat(GXS),VGC=VEC(GRC),VGS=VEC(GRS);
-for(const c of CO)for(const p of c.p){const k=catCo(p),cum=k==="cumbre";
+await __pausa();for(const c of CO)for(const p of c.p){const k=catCo(p),cum=k==="cumbre";
   const it={c:p[0],a:cum?altCo(p[0],p[3]):null,lat:p[1],lon:p[2],co:c,ci:ALL.length,pp:p,k};zonaPerezosa(it);
   if(!cum)it.cat=k;
   // ¿lo tenéis también en el grupo? mismo nombre, o muy cerca y con una palabra del nombre en común
@@ -387,7 +387,7 @@ const duenos=p=>{if(p.co){const v=[p.co];for(const m of p.mates||[])if(!v.includ
   const v=[GRPO];for(const m of PAR[p.i]||[])if(!v.some(x=>x.id===m.co.id))v.push(m.co);return conRuta(p,v)};
 PEAKS.sort((a,b)=>(b.a||0)-(a.a||0));SPOTS.sort((a,b)=>a.c.localeCompare(b.c,"es"));
 // los que coinciden, juntos: el del colaborador justo debajo del vuestro
-for(const L of [PEAKS,SPOTS]){const pares=L.filter(x=>x.par);for(const x of pares)L.splice(L.indexOf(x),1);for(const x of pares){const j=L.indexOf(x.par);L.splice(j<0?L.length:j+1,0,x)}}
+await __pausa();for(const L of [PEAKS,SPOTS]){const pares=L.filter(x=>x.par);for(const x of pares)L.splice(L.indexOf(x),1);for(const x of pares){const j=L.indexOf(x.par);L.splice(j<0?L.length:j+1,0,x)}}
 window.COLX={
   cos:()=>CO,   // 18 nov: lista de colaboradores (corregir.js)
   cats:()=>CATS.concat(EXTRA),
@@ -527,5 +527,5 @@ COLX.rrow=(x,extra)=>{const de=x.de?(/^\+/.test(x.de)?x.de:"+"+x.de):"",dn=x.rr!
   return `<button class="row src-co" style="--cc:${x.co.c}" data-cor="${x.ci}">${fo?`<img class="thumb" src="${esc(fo)}" alt="" loading="lazy">`:`<span style="display:grid;place-items:center;width:56px;flex:none">${COLX.ico(x)}</span>`}<div class="t"><b>${esc(x.c)}</b><span>${x.rr!=null&&!x.co.r[x.rr][7]?`<em class="trktag" style="font-style:normal;font-weight:800;font-size:.85em;color:#7b2cbf;background:#f1e8fb;border-radius:6px;padding:0 5px;margin-right:4px" title="Solo el recorrido, sin reportaje en el blog">🧵 Track</em>`:""}<em class="cosrc" style="color:${x.co.c}">${esc(x.co.n)}</em> · ${typeof difTag==="function"?difTag(x):""}${x.y?(x.m?MESES[x.m]+" ":"")+x.y:"Sin fecha"} · ${esc(x.r)}${extra?" · "+esc(extra):""}</span></div><span class="alt">${String(nums).split(" · ").map(x=>`<i>${esc(x)}</i>`).join("")}</span></button>`};
 // 2 dic 2026: las listas se repintan en otro turno, para no alargar el atasco al llegar los datos de los colaboradores
 setTimeout(()=>{if(typeof renderList==="function")renderList();renderCols()},0)}
-if(window.LISTAS)LISTAS.render();
+if(window.LISTAS)LISTAS.render();__listo=true;setTimeout(sync,0);   /* 19 dic: sync() al final, cuando ya está todo montado */
 }).catch(e=>console.error("colaboradores",e))})();
