@@ -1,4 +1,4 @@
-# Informe del robot · 20/12/2026 12:09
+# Informe del robot · 20/12/2026 21:34
 
 **Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
 
@@ -28,12 +28,8 @@
 - ✏️ Camudando'l camín: 233 rutas con corrección a mano (1 ocultas)
 - 📝 Blog de Camudando'l camín: 5 rutas emparejadas con su entrada (231 de 233 con enlace al blog; índice con 812 entradas).
 - Colaborador «Camudando'l camín»: sin cambios.
-- 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.7 min)
-- 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
-- ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
-- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
-- ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
+- ⚠ Gata con botas: no he podido leer la lista de todas sus rutas; sigo solo con sus zonas.
+- ⚠ No he podido leer la web de Gata con botas (https://gataconbotas.com): se queda como estaba.
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 235 en total, 4 sin foto
 - Colaborador «Gata con botas»: sin cambios.
 - 🧵 Tracks de Al filo de lo improbable: 369 puestos en su ruta
@@ -43,7 +39,6 @@
 - ⛰ Caleyando con Cienfuegos: 628 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 21 rutas con corrección a mano
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 674 de 721 puntos con datos de su entrada, 1 no han respondido
-- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (422 de 423 con fecha); su blog no responde (1 fallos).
 - ✏️ Caleyando con Cienfuegos: 1 entradas sin track con corrección a mano
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 820 puntos, 423 tracks.
