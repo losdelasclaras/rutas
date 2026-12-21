@@ -1763,7 +1763,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-12c1a518.json", "ln": "colab-ln-1a07c307.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-00f89654.json", "ln": "colab-ln-1a07c307.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(async CO=>{let __listo=false;const __pausa=()=>new Promise(r=>setTimeout(r,0));   /* 19 dic 2026: se trocea en partes para que el móvil no se quede congelado al arrancar; los puntos salen en el mapa al final (sync) */if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -3443,7 +3443,8 @@ window.ABRE_MAPAS=()=>{location.href="intent://mapas?b="+buzon()+"#Intent;scheme
 {const q=new URLSearchParams(location.search).get("pend");if(q!=null)try{if(+q>0)localStorage.setItem("ldc-pendgrab",String(+q));else localStorage.removeItem("ldc-pendgrab")}catch(e){}}
 /* buzón: la grabadora del APK deja ahí lo grabado (Firestore buzon/{código}) y aquí se recoge y se guarda en Mis tracks */
 function buzon(){let b=null;try{b=localStorage.getItem("ldc-buzon")}catch(e){}
-  if(!b||!/^[A-Za-z0-9]{20,40}$/.test(b)){const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";b="";for(const x of crypto.getRandomValues(new Uint8Array(24)))b+=A[x%A.length];try{localStorage.setItem("ldc-buzon",b)}catch(e){}}return b+"&p="+(window.__prob?1:0)}
+  if(!b||!/^[A-Za-z0-9]{20,40}$/.test(b)){const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";b="";for(const x of crypto.getRandomValues(new Uint8Array(24)))b+=A[x%A.length];try{localStorage.setItem("ldc-buzon",b)}catch(e){}}let u=0;try{u=JSON.parse(localStorage.getItem("ldc-uso")||"{}").yo?1:0}catch(e){}   // 21 dic 2026: «u=1» = móvil de administrador: la pantalla de grabar no cuenta en «Qué se usa»
+  return b+"&p="+(window.__prob?1:0)+"&u="+u}
 /* 12 dic 2026: «p=1» = administrador o editor (probador): en la pantalla de grabar ve lo que está en pruebas (📡 en directo) */
 function miraProb(){try{if(window.SELECCIONES&&SELECCIONES.puedo)SELECCIONES.puedo().then(v=>{window.__prob=!!v}).catch(()=>{})}catch(e){}}
 setTimeout(miraProb,4000);setInterval(miraProb,60000);
@@ -8595,7 +8596,17 @@ async function resumen(box){box.innerHTML=`<p class="note">Cargando…</p>`;
 /* 24 nov 2026 · «Qué se usa» (usoev.js → Firestore › usoe): hoy, 7 días y 30 días, visitas a cada blog y lo más abierto */
 const COSAS=[["ab","📱 Aperturas de la app"],["fr","📘 Fichas de rutas"],["fc","⛰️ Fichas de cumbres"],["fl","🏞️ Fichas de lugares"],["b","📖 Visitas a los blogs"],
   ["sg","▶ Seguir"],["gr","⏺ Grabar"],["gt","〰️ Guardar track"],["md","🗺 Guardar mapas sin cobertura"],["sh","📤 Compartir"],["cl","🚗 Cómo llegar"],["bs","🔎 Búsquedas"],["sos","🆘 SOS"],
-  ["t_explorar","Pestaña Explorar"],["t_salidas","Pestaña Salidas"],["t_mis_cosas","Pestaña Mis cosas"],["t_retos","Pestaña Retos"]];
+  ["t_explorar","Pestaña Explorar"],["t_salidas","Pestaña Salidas"],["t_mis_cosas","Pestaña Mis cosas"],["t_retos","Pestaña Retos"],
+  // 21 dic 2026: pantalla de grabar del APK (se apunta en el móvil y llega al volver la cobertura)
+  ["-","⏺ Pantalla de grabar (app de Android)"],["ge","● Grabaciones empezadas"],["gf","✓ Grabaciones terminadas"],["gtir","🗑 Grabaciones tiradas"],
+  ["gp","📍 Puntos guardados al grabar"],["gpf","📷 …con foto"],["gsh","📄 GPX enviado al terminar"],
+  ["s2","〰️ Segundo track añadido"],["af","⚠️ Avisos de «te has salido»"],["dr","📡 Directo encendido"],
+  ["md_s","🗺 …desde el aviso al seguir"],["md_m","🗺 …desde el menú 🗺"],["md_z","🗺 …zona elegida en la app"],["mdok","✅ Mapas guardados enteros"],
+  // 21 dic 2026: más cosas de la web
+  ["-","➕ Más cosas"],["mk","✓ Marcas de hecho"],["mp","★ Marcas de pendiente"],["rf","📷 Fotos en retos"],["top","✨ Rutas top"],
+  ["fs","📅 Fichas de salidas"],["ap","✍️ Apuntarse / contactar al club"],["inf","📄 Informes del recorrido"],["v3","🎬 Vídeos 3D"],
+  ["dib","✏️ Dibujar (abrir)"],["dibg","✏️ Tracks dibujados guardados"],["gx","📂 GPX abiertos desde fuera"],["en","🔗 Entradas por un enlace"],
+  ["aa","Aa Tamaño de letra"],["ay","❓ Ayuda (abrir)"],["ayq","❓ Preguntas de ayuda leídas"]];
 async function queSeUsa(A,F,hoy){
   const dia=k=>{const t=new Date(hoy+"T12:00:00Z");t.setUTCDate(t.getUTCDate()-k);return t.toISOString().slice(0,10)};
   const ids=[];for(let i=0;i<30;i++)ids.push("d-"+dia(i));
@@ -8604,7 +8615,7 @@ async function queSeUsa(A,F,hoy){
   const PER=[["Hoy",junta(1)],["7 días",junta(7)],["30 días",junta(30)]];
   const val=(o,k)=>k==="b"?Object.keys(o).filter(x=>x.startsWith("b_")).reduce((a,x)=>a+o[x],0):(o[k]||0);
   const th=`<tr><th></th>${PER.map(p=>`<th style="text-align:right;padding:2px 6px">${p[0]}</th>`).join("")}</tr>`;
-  const filas=COSAS.filter(([k])=>PER.some(p=>val(p[1],k))).map(([k,n])=>`<tr><td style="padding:3px 0">${n}</td>${PER.map(p=>`<td style="text-align:right;padding:2px 6px"><b>${val(p[1],k)}</b></td>`).join("")}</tr>`).join("");
+  const filas=COSAS.filter(([k],i)=>k==="-"?(()=>{const r=COSAS.slice(i+1),f=r.findIndex(([k2])=>k2==="-");return(f<0?r:r.slice(0,f)).some(([k2])=>PER.some(p=>val(p[1],k2)))})():PER.some(p=>val(p[1],k))).map(([k,n])=>k==="-"?`<tr><td colspan="${PER.length+1}" style="padding:12px 0 2px;font-weight:700">${n}</td></tr>`:`<tr><td style="padding:3px 0">${n}</td>${PER.map(p=>`<td style="text-align:right;padding:2px 6px"><b>${val(p[1],k)}</b></td>`).join("")}</tr>`).join("");
   const m30=PER[2][1];
   // nombres legibles: se rehace la clave de cada ruta, cumbre y lugar de la app y se compara
   const sl=(window.USOEV&&USOEV.sl)||(s=>s),NOMS={};
@@ -8617,7 +8628,7 @@ async function queSeUsa(A,F,hoy){
   return`<h3 style="margin:18px 0 4px">📈 Qué se usa</h3><p class="note" style="font-size:12px;margin:0">Veces, sin saber quién (desde el 24 nov 2026).</p>`+
    (filas?`<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:6px">${th}${filas}</table>`:`<p class="note">Sin datos todavía.</p>`)+
    (blogs.length?`<h4 style="margin:14px 0 4px">📖 Visitas a cada web (30 días)</h4><ol style="margin:0;padding-left:22px">${blogs.map(k=>`<li>${esc(k.slice(2).replace(/_/g,"."))} · <b>${m30[k]}</b></li>`).join("")}</ol>`:"")+
-   top("r_","📘 Rutas más abiertas")+top("c_","⛰️ Cumbres más abiertas")+top("l_","🏞️ Lugares más abiertos")}
+   top("r_","📘 Rutas más abiertas")+top("c_","⛰️ Cumbres más abiertas")+top("l_","🏞️ Lugares más abiertos")+top("y_","❓ Preguntas de ayuda más leídas")}
 const P0=()=>typeof P!=="undefined"?P:[];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 document.addEventListener("click",e=>{const b=e.target.closest("[data-uso]");if(!b)return;const box=document.querySelector("[data-usoc]");if(!box)return;
@@ -8641,6 +8652,7 @@ const hoyES=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Madrid"}).form
 const sl=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/ñ/g,"n").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40);
 window.USOEV={sl};
 const C=new Map();
+const APK=()=>{try{return sessionStorage.getItem("ldc-apk")==="1"||document.referrer.startsWith("android-app://es.losdelasclaras.rutas")}catch(e){return false}};
 function suma(k){if(!k||/_$/.test(k))return;C.set(k,(C.get(k)||0)+1);if(C.size>=60)manda()}
 function manda(){if(!C.size)return;
   const o=lee();if(o.yo){C.clear();return}
@@ -8661,6 +8673,7 @@ let ultF="",ultT=0;
 function mira(){const s=document.getElementById("sheet");if(!s||s.hidden)return;const h=s.querySelector("h2");if(!h)return;
   const t=h.textContent.trim();if(!t||(t===ultF&&Date.now()-ultT<3000))return;
   const bt=[...s.querySelectorAll("button")].map(b=>b.textContent).join("|");
+  if(s.querySelector(".salbtns")){ultF=t;ultT=Date.now();suma("fs");return}   // 21 dic 2026: ficha de una salida de club
   const k=/✓\s*Hecha/.test(bt)?"r":/✓\s*Subida/.test(bt)?"c":/✓\s*He estado/.test(bt)?"l":"";if(!k)return;
   ultF=t;ultT=Date.now();suma("f"+k);suma(k+"_"+sl(t))}
 function engancha(){const s=document.getElementById("sheet");if(!s){setTimeout(engancha,1000);return}
@@ -8671,20 +8684,38 @@ engancha();
 const FUERA=/google\.|goo\.gl|wa\.me|whatsapp|wikiloc|openstreetmap|ign\.es|meteoblue|apple\.com|github\.io$/i;
 window.addEventListener("click",e=>{try{
   const a=e.target.closest("a[href]");
+  if(a&&a.closest(".salbtns")){suma("ap");return}   // 21 dic 2026: Apuntarse / Llamar / WhatsApp de una salida
   if(a&&/^https?:/.test(a.href)){const h=new URL(a.href,location.href).hostname.replace(/^www\.|^m\./,"");
     if(h&&h!==location.hostname&&!FUERA.test(h))suma("b_"+sl(h));
     if(/google\.[a-z.]+\/maps|maps\.google|maps\.app/i.test(a.href)&&/llegar/i.test(a.textContent))suma("cl");return}
-  const b=e.target.closest("button,[role=tab],a");if(!b)return;const t=(b.textContent||"").replace(/\s+/g," ").trim().slice(0,60);
+  const b=e.target.closest("button,[role=tab],a,label");if(!b)return;const t=(b.textContent||"").replace(/\s+/g," ").trim().slice(0,60);
+  // 21 dic 2026: más cosas (ver claude/cambios-21-dic.md)
+  if(b.closest("#fsbtn"))suma("aa");
+  else if(b.closest(".ayubtn"))suma("ay");
+  else if(b.matches(".ayuq>button")){const q=b.parentNode;if(!q.classList.contains("on")){suma("ayq");const tt=b.querySelector(".t");suma("y_"+sl(tt?tt.textContent:t))}}
+  else if(b.closest("[data-sel]"))suma("top");
+  else if(b.closest("[data-mtinf]"))suma("inf");
+  else if(b.closest("[data-mtvid]"))suma("v3");
+  else if(b.closest("#b-dib,[data-dibuja]"))suma("dib");
+  else if(b.closest("[data-dib=guarda]"))suma("dibg");
+  else if(b.closest("[data-rtfotourl]"))suma("rf");
+  else if(/^✓\s*(Hecha|Subida|He estado)/.test(t))suma("mk");
+  else if(/^★\s*Quiero/.test(t))suma("mp");
   if(/^▶\s*Seguir/.test(t))suma("sg");
   else if(/Grabar$|^⏺/.test(t))suma("gr");
   else if(/Guardar track/.test(t))suma("gt");
   else if(/^📤\s*Compartir|Enviar el archivo GPX/.test(t))suma("sh");
-  else if(/Guardar la zona|Guardar lo que se ve|mapa de la zona|Guardar el mapa/i.test(t))suma("md");
+  else if(/Guardar la zona|Guardar lo que se ve|mapa de la zona|Guardar el mapa|Descargar esta zona/i.test(t)&&!APK())suma("md");
   else if(/Cómo llegar/.test(t))suma("cl");
   else if(/^SOS$/.test(t))suma("sos");
   const tab=b.closest("nav.tabs,.tabbar,.bnav");if(tab&&/^(Mapa|Explorar|Salidas|Mis cosas|Retos)$/.test(t))suma("t_"+sl(t));
 }catch(er){}},true);
 
+// 21 dic 2026: foto subida a un reto (el botón es un <input type=file>)
+document.addEventListener("change",e=>{try{if(e.target.matches("[data-rtfoto]")&&e.target.files&&e.target.files.length)suma("rf")}catch(er){}},true);
+// 21 dic 2026: la app se abre desde un enlace compartido (ruta, punto, track, salida, selección) o con un GPX/KML de fuera («Abrir con», WhatsApp)
+{const h=location.hash||"";if(/^#t3=/.test(h))suma("gx");else{const m=/^#(c|co|t|f|pt|r|sal|sel|g)=/.exec(h);if(m){suma("en");suma("en_"+m[1])}}}
+window.addEventListener("hashchange",()=>{const h=location.hash||"";if(/^#t3=/.test(h))suma("gx")});
 // búsquedas (una por búsqueda, al dejar de escribir)
 let qt=0,ultQ="";
 document.addEventListener("input",e=>{const i=e.target;if(!(i instanceof HTMLInputElement))return;if(!i.closest("#msearch,.msearch,[role=search]")&&!/busca/i.test(i.placeholder||""))return;
@@ -9328,5 +9359,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="20/12 21:58 · ea6662";window.LDC_BUILD="ea666295e6";window.LDC_FUNC="1605a13c02";(function(){const B="ea666295e6";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="21/12 11:22 · c21ec4";window.LDC_BUILD="c21ec41a0b";window.LDC_FUNC="bbf6ba5a90";(function(){const B="c21ec41a0b";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 </body></html>
