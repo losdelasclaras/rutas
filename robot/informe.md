@@ -1,7 +1,8 @@
-# Informe del robot · 21/12/2026 10:57
+# Informe del robot · 21/12/2026 11:55
 
-**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos; anclas de las entradas (2101)
+**Cambios:** foto recuperada; blog: 1 nuevas, 0 actualizadas; mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
 
+- 🆕 Entrada nueva: «Fontún y Machamedio desde Villamanín.» (2026-12-21) · 11,3 km · +874 m · Media · foto ✓
 - 🔎 «LA LLAMBRIA  - FOCES DE LA SAOLLA Y LES CUERRIES»: sin dificultad. Texto del cuadro: «os metimos en el bosque de Agüera , uno de los sitios más salvajes y bonitos que hemos pisado, y terminamos por las foces de Les Cuerries , vadeando el río una y otra vez. Una ruta larga y dura, para hacer con dos coches. 📏 19 km Distancia 📈 1.550 m Desnivel de subida (1.800 m de bajada) 🏔️ 1.749 m La Llambria o Alto los Foyos ⚡ Muy difícil Foces sin sendero, vadeos y orientación ↔️ Travesía De Taranes al puente de Les Cuerries (Ponga) 📅 Otoño 2010 Fecha ⚠️ Antes de ir Hacen falta dos coches: uno en Taranes y otro en el puente de Les Cuerries, a 7 km por carretera. Con un solo coche la ruta se»
 - 🔎 «Costa Quebrada: del Pinar de Liencres a la playa de Portío»: sin dificultad. Texto del cuadro: «adenando calas, plataformas de abrasión y acantilados de la Costa Quebrada , Geoparque Mundial de la UNESCO. Un paseo fácil por uno de los litorales más espectaculares del Cantábrico, pero siempre al filo del acantilado. 📏 10,5 km Distancia 📈 +150 m Desnivel ⏱️ 3 h Duración 🥾 Fácil Ojo a los acantilados 🔁 Circular Tipo 🌊 Geoparque UNESCO · Costa Quebrada 📍 Liencres (Piélagos) 🗺️ Costa central de Cantabria 📅 Diciembre de 2025 👨‍👩‍👧 Apta para niños, con vigilancia 🌊 Los tres hitos del día Pinar de Liencres Dunas fósiles Pino marítimo sobre un antiguo sistema dunar: la puerta de entrada entre el »
 - 🔎 «Pico Cellón desde Puerto Pajares»: sin dificultad. Texto del cuadro: «ón (2.029 m) desde el Puerto de Pajares, por la Sierra de la Candanosa y la divisoria entre Asturias y León. Una montaña modesta que con nieve se transforma: perfecta para iniciarse en el monte invernal, incluso con niños. 📏 10 km Distancia 📈 +650 m Desnivel ⏱️ 4 h 30 min Duración 🏔️ 2.029 m Cota máxima ❄️ Fácil Con nieve estable ↩️ Ida y vuelta Tipo 📍 Puerto de Pajares 🗺️ Lena (Asturias) · límite con León 📅 Febrero de 2026 👨‍👩‍👧 Apta para niños ❄️ Mejor en invierno 🏔️ Los tres hitos del día Alto La Gobia Aerogenerador Final de la pista de subida desde Pajares. El aerogenerador es una referenc»
@@ -10,11 +11,10 @@
 - 🔎 «Tabayón de Mongayu y Remelendes desde Tarna»: sin distancia ni dificultad. Texto del cuadro: «TARNA - TABAYON DE MONGAYU - PICO REMELENDE (1.889 M) DESNIVEL APROXIMADO : 1.100 M. DURACION: 7 HORAS MAPA DE LA RUTA REALIZADA Una vez más, debido a nuestros turnos, solo realizamos la ruta mi padre y yo, a pesar de que la prevision meteorológica no era muy alagüeña, nos arriesgamos y la verdad con gran suerte ya que solos nos cayeros unas gotinas cerca del picu. Comenzamos la ruta desde el bonito p»
 - 🔎 «Cantu l' Osu por la Ablanosa y Cerreu»: sin dificultad. Texto del cuadro: «AS-17 - ABLANOSA - CERREU - CANTU L'OSU - SIERRA DE PRIES - POCIELLU - ABLANOSA DISTANCIA RECORRIDA: 17,5 KM DESNIVEL ACUMULADO: 1.150 METROS MAPA 3D TRAMO 1: CARRETERA AS-17 - CANTU'L OSU Dejamos el vehiculo en la carretera que comunica Campo de Caso con el puerto de Tarna, un poco después de salir del desfiladero de La Canaleya y un poco antes de llegar al pueblo de Tarna. En este punto que vemos en la foto conocido como La Armadiella (a 2km del pueblo »
 - 🔎 «LOS PROFUNDOS VALLES DEL RAIGOSU (Raigosu, Cuadrazales, Forno y L'Gallu)»: sin dificultad. Texto del cuadro: «collados de la Piedriquina, cruzamos el valle de Cuadrazu, bajamos como pudimos al del Forno y volvimos por el valle de L’Gallu. Una ruta muy dura, con senderos desaparecidos y una bajada al Forno bastante comprometida. 📏 13,8 km Distancia 📈 1.150 m Desnivel acumulado 🏔️ 1.040 m Horcada sobre el valle del Forno ⚡ Muy difícil Sin sendero en varios tramos 🔄 Circular Desde Les Mestres (Laviana) 📅 Abril 2017 Fecha ⚠️ Antes de ir Buena parte del recorrido va por zonas ya poco transitadas, con senderos desaparecidos o que nunca existieron. Sin el track y experiencia en orientación, mejor no meterse.»
-- Blog: sin entradas nuevas.
 - 🗺️ Mapa: 717 puntos (0 nuevos o movidos, 0 quitados).
 - Fotos de tu mapa: 413, sin cambios.
 - Drive: sin tracks nuevos.
-- ✏️ Correcciones a mano: 329 en total · 1 nuevas o cambiadas
+- Correcciones a mano: 329 (sin cambios).
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -23,16 +23,17 @@
 - 🧭 c2: quitados 2 puntos/rutas al sur del Sistema Central.
 - Colaborador «Rutinas Varias»: sin cambios.
 -    (quitados 78 puntos de publicidad: capas o nombres que no queremos)
-- ⚠ Índice del blog de Camudando'l camín: HTTP Error 429: Too Many Requests
 - 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (37): altul-fitu-colunga-picu-pienzu · Arenas (Cabrales) - La Trenosa (Cabrales) · aviles-aviles-salinas-arnau-bayas-castrillon-altul-pravianu- · cresteria-pena-manteca · Desafío Somiedo 2022 (MDS) · El Restañu (Amieva) - Vega dEnol (Cangues dOnís) · ermita-santana-marabiu-cordal-de-gradura · Fayacaba (Bimenes) - Orosu - Peñamayor · H.ou de los Cabrones (Cabrales) - Poncebos (Cabrales) · La Trenosa (Cabrales) - Colláu H.ermosu · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · laltu-la-farrapona-somiedu-picos-albos · pandecarme-cangues-donis-cain · pico-prieto-desde-corros · pola-gordon-fontanan-la-miezca-barrios · Poncebos (Cabrales) - Sollambriu - Vega dAriu · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · ruta-remelendi-moneo-mongayu-la-bardera · sot-sobrescobio-original-trail · Sotres (Cabrales) - Picu Boru - Valdemingueru · sotres-cabrales-picu-boru-valdemingueru · sotres-pene-main · Suarías (Valle Baju de Peñamellera) - Cantu Gamonal · TRACK-VILLA-DE-LA-SIDRA-LES-PRAERES · trail-afuegal-pitu-2023 · trail-diantre-2022 · trail-pica-torbina · trail-puerta-de-muniellos-2016
 - ⛰ Camudando'l camín: 362 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Camudando'l camín: 234 rutas con corrección a mano (1 ocultas)
 - 📝 Blog de Camudando'l camín: 5 rutas emparejadas con su entrada (232 de 233 con enlace al blog; índice con 812 entradas).
-- 📷 Fotos de rutas de Camudando'l camín (de su blog): 1 nuevas, 232 en total
-- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (227 de 233 con fecha).
-- 🤝 Colaborador «Camudando'l camín»: 259 puntos, 234 tracks.
-- ⚠ Gata con botas: no he podido leer la lista de todas sus rutas; sigo solo con sus zonas.
-- ⚠ No he podido leer la web de Gata con botas (https://gataconbotas.com): se queda como estaba.
+- Colaborador «Camudando'l camín»: sin cambios.
+- 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
+-    (72 peticiones a su web en 2.1 min)
+- 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
+- ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
+- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
+- ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 235 en total, 4 sin foto
 - Colaborador «Gata con botas»: sin cambios.
 - 🧵 Tracks de Al filo de lo improbable: 369 puestos en su ruta
@@ -49,7 +50,6 @@
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
 -    FEMPA: 0 entradas en su canal; agenda sin enlaces (se usan las fechas del texto)
 - 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores)
-- ⚓ Anclas de las entradas de los blogs: 2101 (1 nuevas)
 - ⚠ Track de Drive sin ruta: drive__bigaros_y_muñon_dede_la_focella.gpx · mejor opción: Bígaros y Muñón desde La Focella (ya tenía track o poco segura)
 - ⚠ Track de Drive sin ruta: drive__travesia-de-ventaniella-a-sobrefoz-por-los-cordales-de-la-bo.gpx · mejor opción: Travesía de Ventaniella a Sobrefoz por los cordales de La Bolera y Valloseru (ya tenía track o poco segura)
 - App regenerada: 397 rutas, 223 con track.
