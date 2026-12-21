@@ -107,7 +107,8 @@ window.ABRE_MAPAS=()=>{location.href="intent://mapas?b="+buzon()+"#Intent;scheme
 {const q=new URLSearchParams(location.search).get("pend");if(q!=null)try{if(+q>0)localStorage.setItem("ldc-pendgrab",String(+q));else localStorage.removeItem("ldc-pendgrab")}catch(e){}}
 /* buzón: la grabadora del APK deja ahí lo grabado (Firestore buzon/{código}) y aquí se recoge y se guarda en Mis tracks */
 function buzon(){let b=null;try{b=localStorage.getItem("ldc-buzon")}catch(e){}
-  if(!b||!/^[A-Za-z0-9]{20,40}$/.test(b)){const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";b="";for(const x of crypto.getRandomValues(new Uint8Array(24)))b+=A[x%A.length];try{localStorage.setItem("ldc-buzon",b)}catch(e){}}return b+"&p="+(window.__prob?1:0)}
+  if(!b||!/^[A-Za-z0-9]{20,40}$/.test(b)){const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";b="";for(const x of crypto.getRandomValues(new Uint8Array(24)))b+=A[x%A.length];try{localStorage.setItem("ldc-buzon",b)}catch(e){}}let u=0;try{u=JSON.parse(localStorage.getItem("ldc-uso")||"{}").yo?1:0}catch(e){}   // 21 dic 2026: «u=1» = móvil de administrador: la pantalla de grabar no cuenta en «Qué se usa»
+  return b+"&p="+(window.__prob?1:0)+"&u="+u}
 /* 12 dic 2026: «p=1» = administrador o editor (probador): en la pantalla de grabar ve lo que está en pruebas (📡 en directo) */
 function miraProb(){try{if(window.SELECCIONES&&SELECCIONES.puedo)SELECCIONES.puedo().then(v=>{window.__prob=!!v}).catch(()=>{})}catch(e){}}
 setTimeout(miraProb,4000);setInterval(miraProb,60000);

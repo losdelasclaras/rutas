@@ -73,7 +73,17 @@ async function resumen(box){box.innerHTML=`<p class="note">Cargando…</p>`;
 /* 24 nov 2026 · «Qué se usa» (usoev.js → Firestore › usoe): hoy, 7 días y 30 días, visitas a cada blog y lo más abierto */
 const COSAS=[["ab","📱 Aperturas de la app"],["fr","📘 Fichas de rutas"],["fc","⛰️ Fichas de cumbres"],["fl","🏞️ Fichas de lugares"],["b","📖 Visitas a los blogs"],
   ["sg","▶ Seguir"],["gr","⏺ Grabar"],["gt","〰️ Guardar track"],["md","🗺 Guardar mapas sin cobertura"],["sh","📤 Compartir"],["cl","🚗 Cómo llegar"],["bs","🔎 Búsquedas"],["sos","🆘 SOS"],
-  ["t_explorar","Pestaña Explorar"],["t_salidas","Pestaña Salidas"],["t_mis_cosas","Pestaña Mis cosas"],["t_retos","Pestaña Retos"]];
+  ["t_explorar","Pestaña Explorar"],["t_salidas","Pestaña Salidas"],["t_mis_cosas","Pestaña Mis cosas"],["t_retos","Pestaña Retos"],
+  // 21 dic 2026: pantalla de grabar del APK (se apunta en el móvil y llega al volver la cobertura)
+  ["-","⏺ Pantalla de grabar (app de Android)"],["ge","● Grabaciones empezadas"],["gf","✓ Grabaciones terminadas"],["gtir","🗑 Grabaciones tiradas"],
+  ["gp","📍 Puntos guardados al grabar"],["gpf","📷 …con foto"],["gsh","📄 GPX enviado al terminar"],
+  ["s2","〰️ Segundo track añadido"],["af","⚠️ Avisos de «te has salido»"],["dr","📡 Directo encendido"],
+  ["md_s","🗺 …desde el aviso al seguir"],["md_m","🗺 …desde el menú 🗺"],["md_z","🗺 …zona elegida en la app"],["mdok","✅ Mapas guardados enteros"],
+  // 21 dic 2026: más cosas de la web
+  ["-","➕ Más cosas"],["mk","✓ Marcas de hecho"],["mp","★ Marcas de pendiente"],["rf","📷 Fotos en retos"],["top","✨ Rutas top"],
+  ["fs","📅 Fichas de salidas"],["ap","✍️ Apuntarse / contactar al club"],["inf","📄 Informes del recorrido"],["v3","🎬 Vídeos 3D"],
+  ["dib","✏️ Dibujar (abrir)"],["dibg","✏️ Tracks dibujados guardados"],["gx","📂 GPX abiertos desde fuera"],["en","🔗 Entradas por un enlace"],
+  ["aa","Aa Tamaño de letra"],["ay","❓ Ayuda (abrir)"],["ayq","❓ Preguntas de ayuda leídas"]];
 async function queSeUsa(A,F,hoy){
   const dia=k=>{const t=new Date(hoy+"T12:00:00Z");t.setUTCDate(t.getUTCDate()-k);return t.toISOString().slice(0,10)};
   const ids=[];for(let i=0;i<30;i++)ids.push("d-"+dia(i));
@@ -82,7 +92,7 @@ async function queSeUsa(A,F,hoy){
   const PER=[["Hoy",junta(1)],["7 días",junta(7)],["30 días",junta(30)]];
   const val=(o,k)=>k==="b"?Object.keys(o).filter(x=>x.startsWith("b_")).reduce((a,x)=>a+o[x],0):(o[k]||0);
   const th=`<tr><th></th>${PER.map(p=>`<th style="text-align:right;padding:2px 6px">${p[0]}</th>`).join("")}</tr>`;
-  const filas=COSAS.filter(([k])=>PER.some(p=>val(p[1],k))).map(([k,n])=>`<tr><td style="padding:3px 0">${n}</td>${PER.map(p=>`<td style="text-align:right;padding:2px 6px"><b>${val(p[1],k)}</b></td>`).join("")}</tr>`).join("");
+  const filas=COSAS.filter(([k],i)=>k==="-"?(()=>{const r=COSAS.slice(i+1),f=r.findIndex(([k2])=>k2==="-");return(f<0?r:r.slice(0,f)).some(([k2])=>PER.some(p=>val(p[1],k2)))})():PER.some(p=>val(p[1],k))).map(([k,n])=>k==="-"?`<tr><td colspan="${PER.length+1}" style="padding:12px 0 2px;font-weight:700">${n}</td></tr>`:`<tr><td style="padding:3px 0">${n}</td>${PER.map(p=>`<td style="text-align:right;padding:2px 6px"><b>${val(p[1],k)}</b></td>`).join("")}</tr>`).join("");
   const m30=PER[2][1];
   // nombres legibles: se rehace la clave de cada ruta, cumbre y lugar de la app y se compara
   const sl=(window.USOEV&&USOEV.sl)||(s=>s),NOMS={};
@@ -95,7 +105,7 @@ async function queSeUsa(A,F,hoy){
   return`<h3 style="margin:18px 0 4px">📈 Qué se usa</h3><p class="note" style="font-size:12px;margin:0">Veces, sin saber quién (desde el 24 nov 2026).</p>`+
    (filas?`<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:6px">${th}${filas}</table>`:`<p class="note">Sin datos todavía.</p>`)+
    (blogs.length?`<h4 style="margin:14px 0 4px">📖 Visitas a cada web (30 días)</h4><ol style="margin:0;padding-left:22px">${blogs.map(k=>`<li>${esc(k.slice(2).replace(/_/g,"."))} · <b>${m30[k]}</b></li>`).join("")}</ol>`:"")+
-   top("r_","📘 Rutas más abiertas")+top("c_","⛰️ Cumbres más abiertas")+top("l_","🏞️ Lugares más abiertos")}
+   top("r_","📘 Rutas más abiertas")+top("c_","⛰️ Cumbres más abiertas")+top("l_","🏞️ Lugares más abiertos")+top("y_","❓ Preguntas de ayuda más leídas")}
 const P0=()=>typeof P!=="undefined"?P:[];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 document.addEventListener("click",e=>{const b=e.target.closest("[data-uso]");if(!b)return;const box=document.querySelector("[data-usoc]");if(!box)return;
