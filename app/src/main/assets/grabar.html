@@ -116,6 +116,33 @@ body.segab #segMas{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px
 <script src="leaflet.js"></script>
 <script src="leaflet-rotate.js"></script>
 <script>
+/* 21 dic 2026 · 📊 contador anónimo de la pantalla de grabar (como usoev.js de la web: veces, sin saber quién).
+   Se apunta en el móvil por días (localStorage «usoq») y se manda a Firestore › usoe (d-AAAA-MM-DD y m-AAAA-MM) cuando hay datos:
+   al rato de abrir, cada 2 min, al salir de la pantalla y al volver la cobertura. Lo mandado se borra; lo de más de 40 días se tira.
+   No cuenta en los móviles de administrador (la web lo pasa con «u=1» → Nativo.noContar()). */
+const USOQ=(()=>{const K="usoq",PID="losdelasclaras-rutas",KEY="AIzaSyBzYlxsZhJVPJpCk0_EgxaplD7zWMOOg1I";
+  const hoy=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Madrid"}).format(new Date());
+  const lee=()=>{try{return JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){return{}}};
+  const pon=q=>{try{localStorage.setItem(K,JSON.stringify(q))}catch(e){}};
+  const no=()=>{try{return!!(window.Nativo&&Nativo.noContar&&Nativo.noContar())}catch(e){return false}};
+  function suma(k){if(!k||no())return;const q=lee(),d=hoy();q[d]=q[d]||{};q[d][k]=(q[d][k]||0)+1;pon(q)}
+  let va=false;
+  function manda(){if(va)return;if(no()){pon({});return}const q=lee(),lim=new Date(Date.now()-40*864e5).toISOString().slice(0,10);
+    for(const d of Object.keys(q))if(d<lim)delete q[d];pon(q);
+    const dias=Object.keys(q).filter(d=>Object.keys(q[d]).length);if(!dias.length)return;
+    const base=`projects/${PID}/databases/(default)/documents/usoe/`,writes=[];
+    for(const d of dias){const tr=Object.entries(q[d]).map(([k,n])=>({fieldPath:k,increment:{integerValue:String(n)}}));
+      for(const id of["d-"+d,"m-"+d.slice(0,7)])writes.push({update:{name:base+id,fields:{}},updateMask:{fieldPaths:[]},updateTransforms:tr})}
+    va=true;
+    fetch(`https://firestore.googleapis.com/v1/projects/${PID}/databases/(default)/documents:commit?key=${KEY}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({writes})})
+      .then(r=>{if(!r.ok)return;const a=lee();for(const d of dias){if(!a[d])continue;for(const k in q[d]){a[d][k]=(a[d][k]||0)-q[d][k];if(a[d][k]<=0)delete a[d][k]}if(!Object.keys(a[d]).length)delete a[d]}pon(a)})
+      .catch(()=>{}).finally(()=>{va=false})}
+  setTimeout(manda,8000);setInterval(manda,120000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")manda()});addEventListener("online",()=>setTimeout(manda,3000));
+  return{suma,manda}})();
+function UQ(k){try{USOQ.suma(k)}catch(e){}}
+</script>
+<script>
 const $=id=>document.getElementById(id);
 const toR=Math.PI/180,dm=(a,b)=>{const dl=(b[0]-a[0])*toR,dn=(b[1]-a[1])*toR;const h=Math.sin(dl/2)**2+Math.cos(a[0]*toR)*Math.cos(b[0]*toR)*Math.sin(dn/2)**2;return 12742000*Math.asin(Math.min(1,Math.sqrt(h)))};
 const hms=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(x).padStart(2,"0")};
@@ -146,7 +173,7 @@ const CN={topo:"Topográfico",ign:"IGN",orto:"Satélite"};
 function sel3(acc,est){return`<div class="sel3">${Object.keys(CAPAS).map(k=>`<button aria-pressed="${k===CAPA}" onclick="${acc(k)}">${k===CAPA?"✓ ":""}${CN[k]||CAPAS[k].n}${est&&est(k)?`<small>${est(k)}</small>`:""}</button>`).join("")}</div>`}
 function zonasG(){try{return JSON.parse(Nativo.zonas())}catch(e){return{z:[],total:0}}}
 function filaZ(z){return`<div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--edge);padding:10px 0"><span style="font-size:26px">🗺️</span><span style="flex:1"><b style="font-size:17px">${esc(z.n)}</b><small style="display:block;color:var(--muted);font-size:14px">${z.capa==="varios"?"Los tres mapas":(CAPAS[z.capa]||{n:z.capa}).n} · ${mbT(z.b)} · ${new Date(z.t).toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"})}</small></span><button onclick="borraZ('${z.id}')" style="border:0;background:#fde8e6;color:#b3261e;border-radius:10px;padding:9px 12px;font-weight:800;font-size:15px">🗑 Borrar</button></div>`}
-function misMapas(){PANEL="mis";$("sh").classList.add("cmp");const o=zonasG(),zs=o.z.slice().reverse();
+function misMapas(){PANEL="mis";window.__MDF="m";$("sh").classList.add("cmp");const o=zonasG(),zs=o.z.slice().reverse();
   $("sh").innerHTML=`<h2>🗺 Tus mapas sin cobertura</h2><p style="margin:0 0 6px;color:var(--muted)">Se ven aquí, al grabar o seguir una ruta, aunque no tengas datos.</p>`+
     (zs.length?zs.map(filaZ).join("")+`<p style="font-size:14px;color:var(--muted);margin:8px 0 2px">En total ocupan ${mbT(o.total)}.</p>`
       :`<p style="background:#fff4e0;color:#5b3d06;border-radius:12px;padding:10px 12px;font-size:16px">Aún no tienes ningún mapa guardado.</p>`)+
@@ -297,7 +324,7 @@ function preguntaNuevo(){const nu=rdJ(Nativo.nuevoSeguir?Nativo.nuevoSeguir():""
    <button class="b2" onclick="nuevoComo('x')">Cancelar</button>
    <p style="font-size:14px;color:#5d6b62">Con dos tracks, la app sabe por cuál vas: solo avisa si te sales de los dos, y te avisa antes de donde se separan.</p>`;$("sheet").hidden=false}
 function nuevoComo(k){const nu=window.__NU;cierra();if(!nu)return;
-  if(k==="s"){Nativo.ponSeguir("s",JSON.stringify(nu));toast("➕ «"+(nu.n||"Track")+"» añadido como secundario (en naranja)")}
+  if(k==="s"){UQ("s2");Nativo.ponSeguir("s",JSON.stringify(nu));toast("➕ «"+(nu.n||"Track")+"» añadido como secundario (en naranja)")}
   else if(k==="p"){Nativo.ponSeguir("p",JSON.stringify(nu));Nativo.ponSeguir("s","")}
   else Nativo.ponSeguir("x","");
   window.__NU=null;cargaSeguir()}
@@ -377,7 +404,7 @@ function sigueA(la,lo){if(!TR[0])return;const p=[la,lo];
   // 9 nov 2026: aviso a más de 100 m, según el ajuste (vibrar y sonar / solo vibrar / nada). Grabando lo hace el servicio
   // (funciona con la pantalla apagada); aquí solo si no se graba o en pausa
   const yoAviso=!S.activo||S.pz;
-  if(bd>100&&bd<=3000){FUERA++;if(FUERA>=2&&!AVISADO){AVISADO=true;if(yoAviso)try{Nativo.avisoFuera?Nativo.avisoFuera(true):Nativo.vibrar()}catch(e){}}}
+  if(bd>100&&bd<=3000){FUERA++;if(FUERA>=2&&!AVISADO){AVISADO=true;UQ("af");if(yoAviso)try{Nativo.avisoFuera?Nativo.avisoFuera(true):Nativo.vibrar()}catch(e){}}}
   else if(bd<=60){if(AVISADO&&yoAviso)try{Nativo.avisoFuera&&Nativo.avisoFuera(false)}catch(e){}FUERA=0;AVISADO=false}
   // aviso antes de que los dos tracks se separen (unos 150 m antes, una vez por sitio)
   const r=TR[on];if(TR[1]&&bd<=60&&r.sep)for(const k of r.sep){const falta=r.tc[k]-r.tc[r.idx],key=on+":"+k;if(falta>0&&falta<=150&&!SEPAV.has(key)){SEPAV.add(key);try{Nativo.vibrar()}catch(e){}
@@ -414,13 +441,13 @@ const TRES=["topo","ign","orto"];
 // los tres mapas de una vez (una sola zona guardada, que se borra entera)
 function bajarTres(que,nm){const b=que==="vista"?map.getBounds():que==="zr"&&ZR?ZR.getBounds():null;
   const L0=[].concat(...TRES.map(k=>b?listaVista(b,k):listaZona(k)));
-  try{Nativo.bajar(JSON.stringify(L0),(nm||(que==="track"?TN:"Zona vista el "+new Date().toLocaleDateString("es-ES",{day:"numeric",month:"short"})))+" · 3 mapas")}catch(e){}}
+  try{UQ('md');UQ('md_'+(window.__MDF||'m'));Nativo.bajar(JSON.stringify(L0),(nm||(que==="track"?TN:"Zona vista el "+new Date().toLocaleDateString("es-ES",{day:"numeric",month:"short"})))+" · 3 mapas")}catch(e){}}
 const MB3=f=>TRES.reduce((a,k)=>a+MB(f,k),0);
 // en 🗺: qué mapas hay guardados donde estás mirando
 // 29 nov 2026: «Guardado aquí» solo si el punto está dentro de un mapa GUARDADO (Tus mapas sin cobertura). Antes contaba también lo que
 // el móvil va guardando solo de lo que ves (se borra solo y no cubre la zona): parecía que tenías mapas descargados sin tenerlos.
 function guardadoAqui(){try{const c=map.getCenter();return Nativo.capasZona?JSON.parse(Nativo.capasZona(c.lat,c.lng)):[]}catch(e){return[]}}
-function bajarZona(){if(T.length)try{Nativo.bajar(JSON.stringify(listaZona()),TN)}catch(e){}}
+function bajarZona(){if(T.length)try{UQ('md');UQ('md_'+(window.__MDF||'m'));Nativo.bajar(JSON.stringify(listaZona()),TN)}catch(e){}}
 const MB=(n,k)=>Math.max(1,Math.round(n*(k==="topo"?.018:k==="orto"?.035:.03)));
 // al empezar a seguir: ¿guardar el mapa de la zona del track? (si ya está guardado, no se pregunta)
 // 19 nov 2026: más claro. Se mira cuánto hay guardado de la zona del track en los tres mapas: si ya está (≥97 %, a veces
@@ -431,7 +458,7 @@ let ZAV="";
 function abrePedido(){let p=window.__ped||"";window.__ped="";if(!p)try{p=Nativo.pedido()||""}catch(e){}
   if(p==="mapas"){window.__deMC=1;misMapas()}
   else if(p==="zona")setTimeout(()=>{if(!$("sheet").hidden&&!$("sh").innerHTML.includes("mapa de la zona"))return;ofreceZona(1)},1000)}
-function ofreceZona(forzar){if(!T.length||ZR)return;if(!forzar&&window.__ped==="mapas")return;if(!forzar&&(window.__NU||!$("sheet").hidden))return;   /* 8 nov 2026: no tapar una pregunta abierta */
+function ofreceZona(forzar){if(!T.length||ZR)return;window.__MDF="s";if(!forzar&&window.__ped==="mapas")return;if(!forzar&&(window.__NU||!$("sheet").hidden))return;   /* 8 nov 2026: no tapar una pregunta abierta */
   const E=estadoZona(),e=E[CAPA],ok=TRES.filter(k=>E[k].p>=.97);
   if(ok.length&&!forzar){const k=TN+"|"+ok.join();if(ZAV!==k){ZAV=k;toast("💾 Tienes guardado el mapa de esta zona"+(ok.includes(CAPA)?"":" ("+ok.map(c=>CAPAS[c].n).join(", ")+")")+": se verá sin cobertura",4500)}
     if(!ok.includes(CAPA))ponCapaSin(ok[0]);return}
@@ -443,7 +470,7 @@ function ofreceZona(forzar){if(!T.length||ZR)return;if(!forzar&&window.__ped==="
 function ponCapaSin(k){CAPA=k;try{localStorage.setItem("capa",k)}catch(e){}FONDO.remove();FONDO=vigila(CAPAS[k].l()).addTo(map);FONDO.bringToBack()}
 // zona elegida en el mapa de la app (Capas › Mapa de una zona para grabar sin cobertura): se enseña y se pregunta
 let ZR=null;
-function miraZona(){let o=null;try{o=JSON.parse(Nativo.zona()||"null")}catch(e){}if(!o||!o.z)return;const v=o.z.split(",").map(Number);
+function miraZona(){window.__MDF="z";let o=null;try{o=JSON.parse(Nativo.zona()||"null")}catch(e){}if(!o||!o.z)return;const v=o.z.split(",").map(Number);
   const bb=L.latLngBounds([v[0],v[1]],[v[2],v[3]]);SIGUE=false;clearTimeout(VUELTA);map.fitBounds(bb);
   if(ZR)ZR.remove();ZR=L.rectangle(bb,{color:"#2a7a3b",weight:3,fill:false,dashArray:"8 6",interactive:false}).addTo(map);ofreceVista(bb,o.n)}
 function listaVista(b,cp){cp=cp||CAPA;const z0=Math.max(8,Math.min(15,Math.round(map.getBoundsZoom(b)))),L0=[];
@@ -455,15 +482,15 @@ function listaVista(b,cp){cp=cp||CAPA;const z0=Math.max(8,Math.min(15,Math.round
 let ZN="Zona";function ofreceVista(bb,nm){ZN=nm||"Zona";$("sh").classList.add("cmp");let f=0;try{f=+Nativo.faltan(JSON.stringify(listaVista(bb)))}catch(e){}
   $("sh").innerHTML=`<h2>🗺 Mapa de ${esc(nm||"la zona")}</h2><p style="margin:0 0 6px">${f?"Para verlo aquí aunque no haya cobertura. Elige el mapa:":"Esta zona ya está guardada con este mapa. Puedes guardar también otro:"}</p>`+
     sel3(k=>`CAPA!=='${k}'&&ponCapaSin('${k}');ofreceVista(ZR.getBounds(),'${esc(nm||"la zona").replace(/'/g,"")}')`)+
-    (f?`<button class="b2 go" onclick="cierra();try{Nativo.bajar(JSON.stringify(listaVista(ZR.getBounds())),ZN)}catch(e){}">⬇ Guardar (unos ${MB(f,CAPA)} MB)</button>`:"")+`<button class="b2" onclick="cierra();bajarTres('zr',ZN)">⬇ Guardar los tres mapas</button>`+`<button class="b2" onclick="cierra()">${f?"Ahora no":"Cerrar"}</button>
+    (f?`<button class="b2 go" onclick="cierra();try{UQ('md');UQ('md_'+(window.__MDF||'m'));Nativo.bajar(JSON.stringify(listaVista(ZR.getBounds())),ZN)}catch(e){}">⬇ Guardar (unos ${MB(f,CAPA)} MB)</button>`:"")+`<button class="b2" onclick="cierra();bajarTres('zr',ZN)">⬇ Guardar los tres mapas</button>`+`<button class="b2" onclick="cierra()">${f?"Ahora no":"Cerrar"}</button>
     <p style="font-size:14px;color:#5d6b62;margin:4px 0">Mejor con wifi. El recuadro verde es la zona que se guarda.</p>`;$("sheet").hidden=false}
 function bajarVista(){const L0=listaVista(map.getBounds());
-  try{Nativo.bajar(JSON.stringify(L0),"Zona vista el "+new Date().toLocaleDateString("es-ES",{day:"numeric",month:"short"}))}catch(e){}}
+  try{UQ('md');UQ('md_'+(window.__MDF||'m'));Nativo.bajar(JSON.stringify(L0),"Zona vista el "+new Date().toLocaleDateString("es-ES",{day:"numeric",month:"short"}))}catch(e){}}
 // 19 nov 2026: barra fija arriba mientras se guarda el mapa (antes solo avisos que se iban y no se sabía si había terminado)
 function barraM(){let b=$("bajabar");if(!b){b=document.createElement("div");b.id="bajabar";document.body.appendChild(b)}return b}
 function bajando(h,t,falta,fin){const b=barraM(),p=t?Math.floor(h/t*100):100;clearTimeout(b._t);b.hidden=false;b.className="";
   if(falta&&!fin&&h<t){b.innerHTML=`🗺 Guardando el mapa para sin cobertura… <b>${p} %</b><small>Deja esta pantalla abierta hasta que termine</small><i style="width:${p}%"></i>`;return}
-  if(!falta||h/t>=.97){b.className="ok";b.innerHTML=falta?"✅ <b>Mapa guardado.</b> Ya se ve sin cobertura.":"✅ El mapa de esta zona ya estaba guardado.";b._t=setTimeout(()=>{b.hidden=true},6000);return}
+  if(!falta||h/t>=.97){b.className="ok";if(falta)UQ("mdok");b.innerHTML=falta?"✅ <b>Mapa guardado.</b> Ya se ve sin cobertura.":"✅ El mapa de esta zona ya estaba guardado.";b._t=setTimeout(()=>{b.hidden=true},6000);return}
   b.className="mal";b.innerHTML=`⚠️ Se ha guardado el ${p} % del mapa: faltan trozos. Con cobertura, vuelve a tocar ⬇ Guardar para terminarlo.`;b._t=setTimeout(()=>{b.hidden=true},12000)}
 function sinRed(){const b=barraM();clearTimeout(b._t);b.hidden=false;b.className="mal";b.innerHTML="📶 Sin cobertura: el mapa no se ha podido guardar (o se ha quedado a medias). Se verán las partes que ya hayas visto.";b._t=setTimeout(()=>{b.hidden=true},12000)}
 /* ---------- puntos ---------- */
@@ -489,7 +516,7 @@ function reduceFoto(f,max,q){return new Promise((ok,ko)=>{const u=URL.createObje
   const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",q))};im.onerror=()=>{URL.revokeObjectURL(u);ko()};im.src=u})}
 function guardaPunto(){const n=($("pn").value||"").trim()||"Punto",d=NP||{ic:"otro"},nota=($("pnota")&&$("pnota").value||"").trim();
   const la=d.la!=null?d.la:YO[0],lo=d.lo!=null?d.lo:YO[1],al=d.al!=null?d.al:YO[2];
-  if(Nativo.punto2)Nativo.punto2(JSON.stringify({n,la,lo,al:al==null?null:al,ic:d.ic||"otro",nota,fo:d.fo||""}));else Nativo.punto(n,la,lo,al==null?NaN:al);
+  UQ("gp");if(d.fo)UQ("gpf");if(Nativo.punto2)Nativo.punto2(JSON.stringify({n,la,lo,al:al==null?null:al,ic:d.ic||"otro",nota,fo:d.fo||""}));else Nativo.punto(n,la,lo,al==null?NaN:al);
   NP=null;cierra();pintaPuntos();toast("📍 «"+n+"» guardado")}
 function pintaPuntos(){WPL.clearLayers();let l=[];try{l=JSON.parse(Nativo.listaPuntos()||"[]")}catch(e){}
   for(const w of l)WPL.addLayer(L.marker([w[1],w[2]],{icon:L.divIcon({className:"wp2",html:`<span><b>${EMOP(w[5]||"otro")}</b></span>`,iconSize:[0,0]})}).bindTooltip(esc(w[0]),{direction:"top",offset:[0,-26]}))}
@@ -574,7 +601,7 @@ function prep(antes){const m=movil();if(!m){toast("Instala la última versión d
   ${fila(false,"🏭",nm?"Ajustes de "+esc(nm):"Ajustes de batería de la app",(mc&&mc[2])||"Busca la app Andariega en los ajustes de batería y quítale cualquier límite.","Abrir","Nativo.ajustesMarca()",true)}
   </ul>
   ${filaCoche()}
-  ${PREP_GRABAR?`<button class="b2 go" onclick="cierra();Nativo.empezar()">● Grabar ya</button>`:""}
+  ${PREP_GRABAR?`<button class="b2 go" onclick="cierra();(UQ('ge'),Nativo.empezar())">● Grabar ya</button>`:""}
   ${!PREP_GRABAR&&S&&S.ultima&&!S.activo&&Nativo.reenviar?`<button class="b2" onclick="Nativo.reenviar()">📤 Pasar otra vez la última grabación a la app</button>`:""}
   <button class="b2" onclick="cierra()">Cerrar</button>`;
   $("sheet").hidden=false}
@@ -582,7 +609,7 @@ function prep(antes){const m=movil();if(!m){toast("Instala la última versión d
 function movilListo(){if(!$("sheet").hidden&&$("sh").querySelector(".pml"))prep(PREP_GRABAR);try{pinta()}catch(e){}}
 // ●: la primera vez, si falta algo importante, primero la lista
 function empezar(){const m=movil();let visto=false;try{visto=localStorage.getItem("prep-visto")==="1"}catch(e){}
-  if(m&&falta(m).length&&!visto){try{localStorage.setItem("prep-visto","1")}catch(e){}prep(true);return}Nativo.empezar()}
+  if(m&&falta(m).length&&!visto){try{localStorage.setItem("prep-visto","1")}catch(e){}prep(true);return}(UQ('ge'),Nativo.empezar())}
 // ¿cortó el GPS? huecos de más de 2 min en los que te moviste (más de 250 m), descontando el tiempo en pausa
 function cortes(){let n=0,t=0;for(let i=1;i<PTS.length;i++){const a=PTS[i-1],b=PTS[i],dt=(b[3]-a[3])/1000;if(dt>120&&dm(a,b)>250){n++;t+=dt}}
   const real=t-(S.pau||0)/1000;return real>300?{n,min:Math.round(real/60)}:null}
@@ -597,9 +624,9 @@ function fin(){const d=new Date(S.t0),np=+(Nativo.nPuntos()||0);
   $("sh").innerHTML=`<h2>■ Terminar la grabación</h2><p><b>${hms(dur())}</b> · <b>${kmT(D)} km</b> · <b>+${sube()} m</b>${np?` · <b>${np}</b> punto${np>1?"s":""}`:""}</p>
   ${ct?`<div class="avgps">⚠️ <b>Tu móvil dejó de apuntar el GPS</b> ${ct.n>1?ct.n+" veces":"una vez"} (unos ${ct.min} min) con la pantalla apagada: en esos tramos el recorrido va en línea recta. Para la próxima, toca <b>⚙️ Preparar el móvil</b> en esta pantalla antes de grabar.</div>`:""}
   <label>Nombre</label><input id="nm" maxlength="80" value="Recorrido del ${d.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"})}">
-  <button class="b2 go" onclick="Nativo.terminar(document.getElementById('nm').value.trim()||'Recorrido grabado')">✓ Terminar y guardar</button>
+  <button class="b2 go" onclick="UQ('gf');Nativo.terminar(document.getElementById('nm').value.trim()||'Recorrido grabado')">✓ Terminar y guardar</button>
   <button class="b2" onclick="cierra()">● Seguir grabando</button>
-  <button class="b2" style="color:#b3261e" onclick="if(confirm('¿Tirar lo grabado? No se puede recuperar.')){cierra();Nativo.tirar()}">🗑 Tirar la grabación</button>`;
+  <button class="b2" style="color:#b3261e" onclick="if(confirm('¿Tirar lo grabado? No se puede recuperar.')){cierra();UQ('gtir');Nativo.tirar()}">🗑 Tirar la grabación</button>`;
   $("sheet").hidden=false}
 function hecho(n,donde,est){const e=esc(n);
   const msg=est==="ok"?`<p style="font-size:17px">✅ <b>Ya está en tu app</b>, en <b>Mis cosas › Guardado</b>, con sus puntos dentro.</p>`:
@@ -609,7 +636,7 @@ function hecho(n,donde,est){const e=esc(n);
   // 15 nov 2026: el móvil dio pocos puntos (Android frenó el GPS para ahorrar batería)
   const pocos=window.POCOS?`<p style="font-size:16px;background:#fff4e0;color:#5a3a00;border-radius:10px;padding:10px 12px">⚠️ <b>Tu móvil ha dado pocos puntos</b> en parte del recorrido, así que los km y el desnivel pueden salir algo cortos. Para la próxima: en <b>⚙️ Preparar el móvil</b>, quita el ahorro de batería para la app.</p>`:"";
   $("sh").innerHTML=`<h2>✓ ${e}</h2>${msg}${pocos}
-  ${donde?`<button class="b2 go" onclick="Nativo.compartir()">📄 Enviar el archivo GPX (WhatsApp, Wikiloc…)</button>`:""}
+  ${donde?`<button class="b2 go" onclick="UQ('gsh');Nativo.compartir()">📄 Enviar el archivo GPX (WhatsApp, Wikiloc…)</button>`:""}
   <button class="b2" onclick="cierra();Nativo.volver()">🏠 Volver a la app</button>
   <button class="b2" onclick="cierra()">Cerrar</button>
   <p style="font-size:14px;color:#5d6b62">${donde?"Copia en "+esc(donde)+".":"No se pudo hacer la copia en Descargas, pero la grabación está guardada en la app."}</p>`;$("sheet").hidden=false;refresca()}
@@ -624,7 +651,7 @@ function directo(){let d={};try{d=JSON.parse(Nativo.directo())}catch(e){}
     <li><b>Sin cobertura no llega</b>: se manda todo junto cuando vuelva la señal. Quien te sigue verá desde cuándo no hay noticias.</li>
     <li>Se deja de compartir al terminar la grabación, y a los 2 días se borra.</li></ul>
    <p style="font-size:14px;opacity:.8">No es un servicio de emergencias: si te pasa algo, llama al 112 (o usa SOS en la app).</p>
-   <button class="b2 go" onclick="cierra();Nativo.directoOn()">📡 Empezar y mandar el enlace</button><button class="b2" onclick="cierra()">Ahora no</button>`
+   <button class="b2 go" onclick="cierra();UQ('dr');Nativo.directoOn()">📡 Empezar y mandar el enlace</button><button class="b2" onclick="cierra()">Ahora no</button>`
   :`<h2>📡 Compartiendo en directo</h2>
    <p>Último envío: <b>${hace(d.ult)}</b>${d.ok&&d.ok>=d.ult-60000?" ✓":d.ult?" · <span style='color:#b3261e'>sin cobertura, se manda en cuanto haya</span>":""}<br>Batería: ${d.b>=0?d.b+" %":"—"}</p>
    <button class="b2 go" onclick="cierra();Nativo.directoEnlace()">📤 Mandar otra vez el enlace</button>
