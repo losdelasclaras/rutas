@@ -526,6 +526,9 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
         // 12 dic 2026: «p=1» si la web dice que es administrador o editor: ve lo que está en pruebas (📡 en directo)
         val pr = i?.data?.getQueryParameter("p")
         if (pr == "0" || pr == "1") Grab.prefs(this).edit().putBoolean("probador", pr == "1").apply()
+        // 21 dic 2026: «u=1» si en ese móvil la web está marcada como de administrador: el contador anónimo de la pantalla de grabar no cuenta
+        val uc = i?.data?.getQueryParameter("u")
+        if (uc == "0" || uc == "1") Grab.prefs(this).edit().putBoolean("nocontar", uc == "1").apply()
         // 21 nov 2026: desde Mis cosas › «Ver y guardar mapas» (intent://mapas) o «Guardar el mapa de este track» (seguir + S.m=1)
         if (i?.data?.host == "mapas") Grab.prefs(this).edit().putString("pedido", "mapas").apply()
         if (i?.data?.host == "seguir" && i.getStringExtra("m") == "1") Grab.prefs(this).edit().putString("pedido", "zona").apply()
@@ -813,6 +816,7 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
             if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 400, 200, 400), -1)) else @Suppress("DEPRECATION") v.vibrate(longArrayOf(0, 400, 200, 400), -1) } catch (e: Exception) {} }
         // puntos
         @JavascriptInterface fun probador(): Boolean = Grab.prefs(c).getBoolean("probador", false)
+        @JavascriptInterface fun noContar(): Boolean = Grab.prefs(c).getBoolean("nocontar", false)
         @JavascriptInterface fun nPuntos(): Int = Puntos.leer(c).length()
         /* 12 dic 2026 (PRUEBA): compartir en directo */
         @JavascriptInterface fun directo(): String { val cod = Directo.codigo(c) ?: return "{}"; val p = Grab.prefs(c)
