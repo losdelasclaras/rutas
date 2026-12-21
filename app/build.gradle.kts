@@ -1,10 +1,10 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 android {
     namespace = "es.losdelasclaras.rutas"
-    compileSdk = 34
+    compileSdk = 36
     defaultConfig {
         applicationId = "es.losdelasclaras.rutas"
-        minSdk = 23; targetSdk = 34
+        minSdk = 23; targetSdk = 36
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
     }

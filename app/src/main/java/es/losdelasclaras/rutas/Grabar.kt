@@ -468,7 +468,18 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
             }
         }
         web.addJavascriptInterface(Puente(), "Nativo")
-        setContentView(web)
+        // 21 dic 2026 · Android 15/16 (targetSdk 36): la pantalla ocupa también la zona de las barras del sistema;
+        // se deja un margen de su tamaño para que nada quede tapado.
+        val caja = android.widget.FrameLayout(this)
+        caja.setBackgroundColor(android.graphics.Color.WHITE)
+        caja.addView(web, android.widget.FrameLayout.LayoutParams(-1, -1))
+        if (Build.VERSION.SDK_INT >= 35) caja.setOnApplyWindowInsetsListener { v, ins ->
+            val m = ins.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout() or android.view.WindowInsets.Type.ime())
+            v.setPadding(m.left, m.top, m.right, m.bottom)
+            ins }
+        setContentView(caja)
+        // 21 dic 2026 · Android 16: el botón «atrás» ya no llama a onBackPressed; se recoge aquí y hace lo mismo
+        if (Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { atras() }
         desdeIcono = intent?.getBooleanExtra("desdeIcono", false) == true
         datosDe(intent)
         web.loadUrl("file:///android_asset/grabar.html")
@@ -480,7 +491,8 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
     override fun onResume() { super.onResume(); aLaApp = false; mirar(); brujula(true); reanudar(); try { web.evaluateJavascript("window.movilListo&&movilListo()", null) } catch (e: Exception) {} }   // al volver de un ajuste, la lista «Preparar el móvil» se pone al día
     override fun onPause() { super.onPause(); soltar(); brujula(false) }
     /** 29 nov 2026: «atrás» lo decide la pantalla (atras() en grabar.html): cierra lo abierto o hace lo mismo que 🏠. */
-    @Deprecated("") override fun onBackPressed() {
+    @Deprecated("") override fun onBackPressed() { atras() }
+    private fun atras() {
         try { web.evaluateJavascript("window.atras?atras():false") { r -> if (r != "true") runOnUiThread { aLaApp = true; finish() } } }
         catch (e: Exception) { aLaApp = true; finish() } }
     /** 19 nov 2026: si se sale de esta pantalla mientras se graba (botón de inicio, otra app, pantalla apagada…) se cierra el

@@ -1,6 +1,6 @@
 name: App Android
 on:
-  push: { branches: [android] }
+  push: { branches: [android, android16] }
   workflow_dispatch: {}
 permissions: { contents: write, pages: write }
 jobs:
@@ -11,9 +11,9 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.7' }
+        with: { gradle-version: '8.13' }
       - name: Compilar
-        run: gradle :app:assembleRelease --no-daemon --stacktrace 2>&1 | tee compilar.log; test ${PIPESTATUS[0]} -eq 0
+        run: gradle :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace 2>&1 | tee compilar.log; test ${PIPESTATUS[0]} -eq 0
       - name: Si falla, guardar el registro (rama android-log)
         if: failure()
         run: |
@@ -22,6 +22,9 @@ jobs:
           cd logrepo && git checkout -q --orphan android-log && git rm -rqf . && grep -E "^e: |error:|FAILURE|What went wrong" -A3 ../compilar.log | head -150 > fallo.txt; tail -80 ../compilar.log >> fallo.txt
           git add fallo.txt && git commit -qm "registro ${{ github.run_number }}" && git push -qf origin android-log
       - run: cp app/build/outputs/apk/release/app-release.apk LdC-Rutas.apk
+      - name: Paquete para Google Play (.aab), descargable desde la ejecución
+        uses: actions/upload-artifact@v4
+        with: { name: Andariega-aab, path: app/build/outputs/bundle/release/app-release.aab }
       - name: Guardar el APK en la rama (para servirlo desde la web)
         if: "!contains(github.event.head_commit.message, '[apk]')"
         run: |
