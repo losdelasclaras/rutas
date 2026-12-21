@@ -1,6 +1,6 @@
-# Informe del robot · 20/12/2026 21:34
+# Informe del robot · 21/12/2026 10:57
 
-**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
+**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos; anclas de las entradas (2101)
 
 - 🔎 «LA LLAMBRIA  - FOCES DE LA SAOLLA Y LES CUERRIES»: sin dificultad. Texto del cuadro: «os metimos en el bosque de Agüera , uno de los sitios más salvajes y bonitos que hemos pisado, y terminamos por las foces de Les Cuerries , vadeando el río una y otra vez. Una ruta larga y dura, para hacer con dos coches. 📏 19 km Distancia 📈 1.550 m Desnivel de subida (1.800 m de bajada) 🏔️ 1.749 m La Llambria o Alto los Foyos ⚡ Muy difícil Foces sin sendero, vadeos y orientación ↔️ Travesía De Taranes al puente de Les Cuerries (Ponga) 📅 Otoño 2010 Fecha ⚠️ Antes de ir Hacen falta dos coches: uno en Taranes y otro en el puente de Les Cuerries, a 7 km por carretera. Con un solo coche la ruta se»
 - 🔎 «Costa Quebrada: del Pinar de Liencres a la playa de Portío»: sin dificultad. Texto del cuadro: «adenando calas, plataformas de abrasión y acantilados de la Costa Quebrada , Geoparque Mundial de la UNESCO. Un paseo fácil por uno de los litorales más espectaculares del Cantábrico, pero siempre al filo del acantilado. 📏 10,5 km Distancia 📈 +150 m Desnivel ⏱️ 3 h Duración 🥾 Fácil Ojo a los acantilados 🔁 Circular Tipo 🌊 Geoparque UNESCO · Costa Quebrada 📍 Liencres (Piélagos) 🗺️ Costa central de Cantabria 📅 Diciembre de 2025 👨‍👩‍👧 Apta para niños, con vigilancia 🌊 Los tres hitos del día Pinar de Liencres Dunas fósiles Pino marítimo sobre un antiguo sistema dunar: la puerta de entrada entre el »
@@ -14,7 +14,7 @@
 - 🗺️ Mapa: 717 puntos (0 nuevos o movidos, 0 quitados).
 - Fotos de tu mapa: 413, sin cambios.
 - Drive: sin tracks nuevos.
-- Correcciones a mano: 328 (sin cambios).
+- ✏️ Correcciones a mano: 329 en total · 1 nuevas o cambiadas
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -23,11 +23,14 @@
 - 🧭 c2: quitados 2 puntos/rutas al sur del Sistema Central.
 - Colaborador «Rutinas Varias»: sin cambios.
 -    (quitados 78 puntos de publicidad: capas o nombres que no queremos)
+- ⚠ Índice del blog de Camudando'l camín: HTTP Error 429: Too Many Requests
 - 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (37): altul-fitu-colunga-picu-pienzu · Arenas (Cabrales) - La Trenosa (Cabrales) · aviles-aviles-salinas-arnau-bayas-castrillon-altul-pravianu- · cresteria-pena-manteca · Desafío Somiedo 2022 (MDS) · El Restañu (Amieva) - Vega dEnol (Cangues dOnís) · ermita-santana-marabiu-cordal-de-gradura · Fayacaba (Bimenes) - Orosu - Peñamayor · H.ou de los Cabrones (Cabrales) - Poncebos (Cabrales) · La Trenosa (Cabrales) - Colláu H.ermosu · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · laltu-la-farrapona-somiedu-picos-albos · pandecarme-cangues-donis-cain · pico-prieto-desde-corros · pola-gordon-fontanan-la-miezca-barrios · Poncebos (Cabrales) - Sollambriu - Vega dAriu · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · ruta-remelendi-moneo-mongayu-la-bardera · sot-sobrescobio-original-trail · Sotres (Cabrales) - Picu Boru - Valdemingueru · sotres-cabrales-picu-boru-valdemingueru · sotres-pene-main · Suarías (Valle Baju de Peñamellera) - Cantu Gamonal · TRACK-VILLA-DE-LA-SIDRA-LES-PRAERES · trail-afuegal-pitu-2023 · trail-diantre-2022 · trail-pica-torbina · trail-puerta-de-muniellos-2016
 - ⛰ Camudando'l camín: 362 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
-- ✏️ Camudando'l camín: 233 rutas con corrección a mano (1 ocultas)
-- 📝 Blog de Camudando'l camín: 5 rutas emparejadas con su entrada (231 de 233 con enlace al blog; índice con 812 entradas).
-- Colaborador «Camudando'l camín»: sin cambios.
+- ✏️ Camudando'l camín: 234 rutas con corrección a mano (1 ocultas)
+- 📝 Blog de Camudando'l camín: 5 rutas emparejadas con su entrada (232 de 233 con enlace al blog; índice con 812 entradas).
+- 📷 Fotos de rutas de Camudando'l camín (de su blog): 1 nuevas, 232 en total
+- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (227 de 233 con fecha).
+- 🤝 Colaborador «Camudando'l camín»: 259 puntos, 234 tracks.
 - ⚠ Gata con botas: no he podido leer la lista de todas sus rutas; sigo solo con sus zonas.
 - ⚠ No he podido leer la web de Gata con botas (https://gataconbotas.com): se queda como estaba.
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 235 en total, 4 sin foto
@@ -39,12 +42,14 @@
 - ⛰ Caleyando con Cienfuegos: 628 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 21 rutas con corrección a mano
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 674 de 721 puntos con datos de su entrada, 1 no han respondido
+- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (422 de 423 con fecha); su blog no responde (1 fallos).
 - ✏️ Caleyando con Cienfuegos: 1 entradas sin track con corrección a mano
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 820 puntos, 423 tracks.
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
 -    FEMPA: 0 entradas en su canal; agenda sin enlaces (se usan las fechas del texto)
 - 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores)
+- ⚓ Anclas de las entradas de los blogs: 2101 (1 nuevas)
 - ⚠ Track de Drive sin ruta: drive__bigaros_y_muñon_dede_la_focella.gpx · mejor opción: Bígaros y Muñón desde La Focella (ya tenía track o poco segura)
 - ⚠ Track de Drive sin ruta: drive__travesia-de-ventaniella-a-sobrefoz-por-los-cordales-de-la-bo.gpx · mejor opción: Travesía de Ventaniella a Sobrefoz por los cordales de La Bolera y Valloseru (ya tenía track o poco segura)
 - App regenerada: 397 rutas, 223 con track.
