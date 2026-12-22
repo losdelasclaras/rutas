@@ -224,6 +224,8 @@ sheet.addEventListener("click",e=>{
   if((k=id("[data-mtshare]"))!=null){const t=T().find(x=>String(x.id)===k);if(t&&window.COMPARTIR)COMPARTIR.track(t);return}
   if((k=id("[data-mtroute]"))!=null){const t=T().find(x=>String(x.id)===k);const r=routeOf(t);if(r)openRoute(r.id);return}
   if((k=id("[data-mtemb]"))!=null){const t=T().find(x=>String(x.id)===k);if(t)incrustar(t);return}
+  if((k=id("[data-embf]"))!=null&&sheet._emb){const s2=embSrc(sheet._emb.src,k),ta=document.getElementById("embc");if(ta)ta.value=embCode(s2,sheet._emb.n);
+    const v=sheet.querySelector("[data-embver]");if(v)v.href=s2;sheet.querySelectorAll("[data-embf]").forEach(b=>{b.classList.toggle("primary",b.dataset.embf===k);b.classList.toggle("ghost",b.dataset.embf!==k)});return}
   if(e.target.closest("[data-embcp]")){const ta=document.getElementById("embc");if(!ta)return;
     (navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(()=>toast("Código copiado. Pégalo en la Vista HTML de tu entrada"),()=>{ta.focus();ta.select();toast("Mantén pulsado el código y elige Copiar")});return}
   if((k=id("[data-mtren]"))!=null){renombrar(k);return}
@@ -270,13 +272,18 @@ async function incrustar(t){const r=routeOf(t);let src=null,largo=false;
     if(!src){let q=pts;if(q.every(x=>x[2]!=null)){if(window.COMPARTIR&&COMPARTIR.simple)q=COMPARTIR.simple(q,5);src=MAPA+"#t3="+encodeURIComponent(enc3(q))+"!"+encodeURIComponent(t.n.slice(0,80));largo=true}
       else{toast(navigator.onLine?"Para incrustar este track entra con tu cuenta de Google":"Sin conexión: inténtalo cuando tengas cobertura");return}}}
   hojaEmb(src,t.n,largo,t.id)}
+/* 22 dic 2026: mapa de fondo al abrirse (?f=ign / ?f=orto; topográfico sin nada). En el mapa también hay botón para cambiarlo. */
+const embSrc=(src,f)=>f&&f!=="topo"?src.replace("mapa.html","mapa.html?f="+f):src;
+const embCode=(src,n)=>`<iframe src="${src}" width="100%" height="460" style="border:0;max-width:100%;display:block;margin:0 auto 1em;" loading="lazy" title="Mapa de ${esc(n).replace(/"/g,"")}"></iframe>`;
 function hojaEmb(src,n,largo,back){
-  const code=`<iframe src="${src}" width="100%" height="460" style="border:0;max-width:100%;display:block;margin:0 auto 1em;" loading="lazy" title="Mapa de ${esc(n).replace(/"/g,"")}"></iframe>`;
+  const code=embCode(src,n);sheet._emb={src,n};
   if(typeof showView==="function")showView("mapa");
   MPI.show(`<div class="sheet-head"><h2>🧩 Incrustar «${esc(n)}»</h2><button class="x" aria-label="Cerrar" data-close>×</button></div>
     <p>Pega este código en tu entrada y aparecerá el mapa con el track, el perfil de alturas y los botones para seguirlo en la app y descargar el GPX.</p>
     <textarea id="embc" readonly rows="5" style="width:100%;box-sizing:border-box;font:12px/1.35 ui-monospace,monospace;border:1px solid var(--edge);border-radius:10px;padding:8px;background:var(--paper);color:var(--ink)">${esc(code)}</textarea>
-    <div class="topacts"><button class="btn primary" data-embcp>📋 Copiar código</button><a class="btn ghost" href="${esc(src)}" target="_blank" rel="noopener">👁 Ver cómo queda</a></div>
+    <p style="margin:10px 0 4px;font-weight:700">🗺 Mapa de fondo al abrirse</p><div class="topacts" data-embfs>${[["topo","Topográfico"],["ign","IGN"],["orto","Ortofoto"]].map(([k,t])=>`<button class="btn ${k==="topo"?"primary":"ghost"}" data-embf="${k}">${t}</button>`).join("")}</div>
+    <p class="note" style="margin-top:2px">Quien vea tu entrada también puede cambiarlo desde el propio mapa. Fuera de España sale siempre el topográfico.</p>
+    <div class="topacts"><button class="btn primary" data-embcp>📋 Copiar código</button><a class="btn ghost" data-embver href="${esc(src)}" target="_blank" rel="noopener">👁 Ver cómo queda</a></div>
     <p class="note"><b>En Blogger:</b> abre la entrada, cambia a «Vista HTML» y pega el código donde quieras el mapa. En WordPress, con un bloque «HTML personalizado».${largo?" El código sale largo porque lleva el track dentro, pero funciona igual.":""}</p>
     ${back!=null?`<div class="mpacts"><button class="mpb" data-mtback="${esc(back)}">← Volver</button></div>`:""}`);
   if(back!=null)sheet._mt=back}
