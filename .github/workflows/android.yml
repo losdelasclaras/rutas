@@ -37,7 +37,8 @@ jobs:
           git config --global user.name "Los de las Claras"; git config --global user.email "losdelasclaras@users.noreply.github.com"
           git clone --depth 1 -b main https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} webp
           cp LdC-Rutas.apk webp/LdC-Rutas-prueba.apk
-          cd webp && git add LdC-Rutas-prueba.apk && git commit -qm "App Android: APK de PRUEBA ${{ github.run_number }} [skip ci]" && git pull -q --rebase origin main && git push -q origin HEAD:main
+          mkdir -p webp/play && cp app/build/outputs/bundle/release/app-release.aab webp/play/Andariega.aab
+          cd webp && git add LdC-Rutas-prueba.apk play/Andariega.aab && git commit -qm "App Android: APK de PRUEBA ${{ github.run_number }} [skip ci]" && git pull -q --rebase origin main && git push -q origin HEAD:main
           curl -s -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/${{ github.repository }}/pages/builds || true
       - name: Publicar en la web (rutas/LdC-Rutas.apk)
         if: "!contains(github.event.head_commit.message, '[apk]') && !contains(github.event.head_commit.message, '[prueba]')"
