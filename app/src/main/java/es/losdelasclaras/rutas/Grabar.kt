@@ -736,7 +736,7 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
             val gps = try { lm.isProviderEnabled(LocationManager.GPS_PROVIDER) } catch (e: Exception) { true }
             return JSONObject().put("sdk", Build.VERSION.SDK_INT).put("android", Build.VERSION.RELEASE).put("marca", Build.MANUFACTURER.lowercase()).put("modelo", Build.MODEL)
                 .put("fina", tiene(Manifest.permission.ACCESS_FINE_LOCATION))
-                .put("siempre", if (Build.VERSION.SDK_INT >= 29) tiene(Manifest.permission.ACCESS_BACKGROUND_LOCATION) else true)
+                .put("siempre", true).put("siempreDisp", false)   // 22 dic 2026: sin «Permitir siempre» (Google Play)
                 .put("notif", if (Build.VERSION.SDK_INT >= 33) tiene(Manifest.permission.POST_NOTIFICATIONS) else (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).areNotificationsEnabled())
                 .put("bateria", sinBateria()).put("gps", gps).put("ahorro", pm.isPowerSaveMode).toString()
         }

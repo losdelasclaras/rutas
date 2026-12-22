@@ -569,7 +569,7 @@ function prep(antes){const m=movil();if(!m){toast("Instala la última versión d
   ${fila(m.gps,"🛰","GPS encendido",m.gps?"Encendido":"Está apagado en el móvil","Encender","Nativo.ajustesGps()")}
   ${fila(m.notif,"🔔","Notificaciones",m.notif?"Permitidas":"El aviso «Grabando» mantiene vivo el GPS","Permitir","Nativo.pedirNotif()")}
   ${fila(m.bateria,"🔋","Batería sin límite",m.bateria?"Sin límite":"Si no, el móvil puede parar la grabación","Quitar límite","Nativo.bateria()")}
-  ${m.sdk>=29?fila(m.siempre,"📡","Ubicación «Permitir siempre»",m.siempre?"Permitida":"Solo si tu móvil corta el GPS en segundo plano. Elige «Permitir siempre»","Abrir","Nativo.pedirSiempre()",true):""}
+  ${m.sdk>=29&&m.siempreDisp!==false?fila(m.siempre,"📡","Ubicación «Permitir siempre»",m.siempre?"Permitida":"Solo si tu móvil corta el GPS en segundo plano. Elige «Permitir siempre»","Abrir","Nativo.pedirSiempre()",true):""}
   ${fila(!m.ahorro,"🪫","Ahorro de energía apagado",m.ahorro?"Está encendido: puede cortar el GPS. Apágalo mientras grabas":"Apagado","Ajustes","Nativo.ajustesAhorro()",true)}
   ${fila(false,"🏭",nm?"Ajustes de "+esc(nm):"Ajustes de batería de la app",(mc&&mc[2])||"Busca la app Andariega en los ajustes de batería y quítale cualquier límite.","Abrir","Nativo.ajustesMarca()",true)}
   </ul>
