@@ -27,6 +27,10 @@ footer{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--edge);al
 .b{flex:1;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:9px 6px;font-size:14px}
 .b1{background:var(--mark);color:#fff}
 .b2{border:1px solid var(--edge);color:var(--ink)}
+#fon{display:flex;border-radius:10px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.35);background:#fff}
+#fon button{border:0;background:#fff;color:#1f2a24;font:600 13px system-ui,sans-serif;padding:7px 10px;cursor:pointer;border-right:1px solid #d4d8cf}
+#fon button:last-child{border-right:0}
+#fon button.on{background:#c3262e;color:#fff}
 .leaflet-control-attribution{font-size:9px}
 /* 10 dic 2026: en cada mapa incrustado, enlace a la página de presentación y de instalar */
 .dla{display:block;text-align:center;font-size:12.5px;color:var(--muted);text-decoration:none;padding:0 10px 8px;margin-top:-2px}
@@ -153,8 +157,22 @@ function cierraFoto(){clearTimeout(foT);const f=$("fo");if(f.hidden&&!foCierra)r
   if(!f.hidden&&encoge())foT=setTimeout(fin,420);else fin()}
 $("fo").addEventListener("click",cierraFoto);
 const map=L.map("map",{scrollWheelZoom:false,dragging:!L.Browser.mobile,tap:false,zoomSnap:0.1,zoomDelta:1});
-L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxNativeZoom:17,maxZoom:18,
-  attribution:'© <a href="https://opentopomap.org" target="_blank">OpenTopoMap</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank">OSM</a> · <a href="'+APP+'" target="_blank">Los de las Claras</a>'}).addTo(map);
+/* 22 dic 2026 (Jonathan): mapa de fondo a elegir: Topográfico · IGN · Ortofoto. Con ?f=ign / ?f=orto / ?f=topo en la dirección se abre con ese;
+   botón abajo a la izquierda para cambiarlo. IGN y ortofoto solo dentro de España: fuera, siempre el topográfico y sin botón. */
+const LDC=' · <a href="'+APP+'" target="_blank">Los de las Claras</a>',IGNA='© <a href="https://www.ign.es" target="_blank">IGN</a>'+LDC;
+const wmts=(svc,layer)=>`https://www.ign.es/wmts/${svc}?service=WMTS&request=GetTile&version=1.0.0&Format=image/jpeg&layer=${layer}&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}`;
+const ESP=L.latLngBounds([27.4,-18.5],[44.1,4.6]);
+const FON={topo:{n:"Topográfico",l:()=>L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxNativeZoom:17,maxZoom:18,attribution:'© <a href="https://opentopomap.org" target="_blank">OpenTopoMap</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank">OSM</a>'+LDC})},
+  ign:{n:"IGN",l:()=>L.tileLayer(wmts("mapa-raster","MTN"),{maxNativeZoom:17,maxZoom:18,attribution:"Mapa ráster "+IGNA})},
+  orto:{n:"Ortofoto",l:()=>L.tileLayer(wmts("pnoa-ma","OI.OrthoimageCoverage"),{maxNativeZoom:19,maxZoom:18,attribution:"Ortofoto PNOA "+IGNA})}};
+const enEsp=ESP.contains(L.latLngBounds(ll));
+let fon=((location.search.match(/[?&]f=(topo|ign|orto)\b/)||[])[1])||"topo";if(!enEsp)fon="topo";
+let capaF=FON[fon].l().addTo(map);
+function ponFondo(k){if(!FON[k]||k===fon)return;map.removeLayer(capaF);fon=k;capaF=FON[k].l().addTo(map);capaF.bringToBack();
+  document.querySelectorAll("#fon button").forEach(b=>b.classList.toggle("on",b.dataset.f===k))}
+if(enEsp){const c=L.control({position:"bottomleft"});c.onAdd=()=>{const d=L.DomUtil.create("div");d.id="fon";
+    d.innerHTML=Object.keys(FON).map(k=>`<button type="button" data-f="${k}" class="${k===fon?"on":""}">${FON[k].n}</button>`).join("");
+    L.DomEvent.disableClickPropagation(d);d.addEventListener("click",e=>{const b=e.target.closest("button");if(b)ponFondo(b.dataset.f)});return d};c.addTo(map)}
 L.polyline(ll,{color:"#fff",weight:7,opacity:.9}).addTo(map);
 const line=L.polyline(ll,{color:"#c3262e",weight:4,opacity:.95}).addTo(map);
 L.circleMarker(ll[0],{radius:7,color:"#fff",weight:2,fillColor:"#3d6b4f",fillOpacity:1}).bindTooltip(R.sal?"Salida: "+R.sal.replace(" ↗",""):"Salida").addTo(map);
