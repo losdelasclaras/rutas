@@ -240,11 +240,12 @@ async function crea(t){
   const pintado=()=>new Promise(r=>{let h=false;const f=()=>{if(!h){h=true;r()}};map.once("render",()=>{if(map.areTilesLoaded())f();else{map.once("idle",f);setTimeout(f,1500)}});map.triggerRepaint();setTimeout(f,2500)});
   let blob=null;
   // 1) fotograma a fotograma → MP4 normal
-  let cfg=null;try{if(window.VideoEncoder&&window.VideoFrame)for(const codec of["avc1.640028","avc1.4d0028","avc1.42001f"]){const c0={codec,width:WR,height:HR,bitrate:3e6,framerate:FPS};
+  let cfg=null;const FFX=/firefox/i.test(navigator.userAgent);try{if(window.VideoEncoder&&window.VideoFrame)/* 22 dic 2026: en Firefox el perfil High/Main mete fotogramas B (desordenados) y mp4-muxer los rechaza («Timestamps must be monotonically increasing»); ahí se usa el perfil Baseline, que no los tiene, y en tiempo real */
+for(const codec of(FFX?["avc1.42001f","avc1.42e01f"]:["avc1.640028","avc1.4d0028","avc1.42001f"])){const c0={codec,width:WR,height:HR,bitrate:3e6,framerate:FPS};if(FFX)c0.latencyMode="realtime";
     const r=await VideoEncoder.isConfigSupported(c0);if(r&&r.supported){cfg=c0;break}}}catch(e){cfg=null}
   if(cfg){try{await cargaMux();
       const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:"avc",width:WR,height:HR,frameRate:FPS},fastStart:"in-memory",firstTimestampBehavior:"offset"});  /* 12 dic: Firefox saca el primer trozo con marca 0,04 s y el muxer lo rechazaba; «offset» lo corre a 0 */
-      let fallo=null;const enc=new VideoEncoder({output:(ch,meta)=>mux.addVideoChunk(ch,meta),error:e=>{fallo=e}});enc.configure(cfg);CUR.enc=enc;
+      let fallo=null;const enc=new VideoEncoder({output:(ch,meta)=>{if(fallo)return;try{mux.addVideoChunk(ch,meta)}catch(e){fallo=e}},error:e=>{fallo=e}});   /* 22 dic: un fallo del muxer ya no salta por cada fotograma */enc.configure(cfg);CUR.enc=enc;
       const T0=Date.now();for(let f=0;f<NF;f++){if(PARA)return;if(fallo)throw fallo;const s=f/FPS,c=escena(s);await pintado();dibuja(s,c);
         const fr=new VideoFrame(cv,{timestamp:Math.round(f*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(fr,{keyFrame:f%(FPS*2)===0});fr.close();
         while(enc.encodeQueueSize>4)await espera(15);
