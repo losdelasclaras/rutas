@@ -66,11 +66,11 @@ function css(){if(document.getElementById("bt-css"))return;const s=document.crea
 #bt .btx{flex:0 0 auto;width:48px;height:48px;border:0;border-radius:24px;background:#f0f0f0;color:#1b1b1b;font-size:22px;font-weight:700}
 #bt .btb{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid #eee;background:#fafafa;flex-wrap:wrap}
 #bt .btb button,#bt .btb a{flex:1 1 30%;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #d6d6d6;border-radius:10px;background:#fff;color:#1b1b1b;font:inherit;font-size:14.5px;font-weight:700;text-decoration:none;padding:4px 6px;text-align:center}
-#bt .btc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px calc(env(safe-area-inset-bottom,0px) + 60px)}
+#bt .btc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px max(18px,calc(50% - 380px)) calc(env(safe-area-inset-bottom,0px) + 60px)}
 #bt .btc p{font-size:19px;line-height:1.6;margin:0 0 14px}
 #bt .btc h3{font-size:21px;line-height:1.3;margin:22px 0 10px}
 #bt .btc img{display:block;width:100%;height:auto;border-radius:8px;margin:6px 0 14px;background:#eee;min-height:60px}
-#bt .btaqui{margin:10px -18px 14px;padding:10px 18px;background:#c3262e;color:#fff;font-size:16px;font-weight:800;line-height:1.35}
+#bt .btaqui{margin:10px 0 14px;padding:10px 14px;border-radius:10px;background:#c3262e;color:#fff;font-size:16px;font-weight:800;line-height:1.35}
 #bt .btaqui small{display:block;font-weight:600;opacity:.9;font-size:13.5px}
 #bt .btmsg{padding:30px 6px;font-size:18px;line-height:1.5;text-align:center;color:#444}`;document.head.appendChild(s)}
 function cierra(){if(!V)return;V.remove();V=null}
@@ -84,7 +84,11 @@ function pinta(o,u,fr){const c=V.querySelector(".btc");
   const pct=Math.round(f*100),aq=`<div class="btaqui" id="bt-aqui">📍 Vas más o menos por aquí (${pct} % de la ruta)<small>Aproximado: según lo que llevas recorrido</small></div>`;
   let h="";o.b.forEach((b,i)=>{if(i===iq)h+=aq;h+=b[0]==="p"?`<p>${esc(b[1])}</p>`:b[0]==="h"?`<h3>${esc(b[1])}</h3>`:`<img loading="lazy" alt="" src="${esc(b[1])}" onerror="this.remove()">`});
   if(iq===o.b.length)h+=aq;c.innerHTML=h;
-  const a=c.querySelector("#bt-aqui");if(a)requestAnimationFrame(()=>{c.scrollTop=Math.max(0,a.offsetTop-c.offsetTop-40)})}
+  /* las fotos de antes de la franja cambian de alto al cargar: se vuelve a la franja hasta que toques o muevas el texto */
+  const a=c.querySelector("#bt-aqui");if(!a)return;const ir=()=>{c.scrollTop=Math.max(0,a.offsetTop-c.offsetTop-40)};let fijo=true;
+  for(const ev of["touchstart","wheel","pointerdown","keydown"])c.addEventListener(ev,()=>{fijo=false},{once:true,passive:true});
+  c.querySelectorAll("img").forEach(im=>{if(!im.complete)im.addEventListener("load",()=>{if(fijo&&V)ir()})});
+  requestAnimationFrame(ir);setTimeout(()=>{if(fijo&&V)ir()},1500)}
 function abre(u,fr,ti){if(!u)return;css();cierra();
   V=document.createElement("div");V.id="bt";V.setAttribute("role","dialog");
   V.innerHTML=`<div class="bth"><b>${esc(ti||"La entrada del blog")}</b><button class="btx" aria-label="Cerrar" data-btx>✕</button></div>
