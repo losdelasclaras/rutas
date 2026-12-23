@@ -32,7 +32,11 @@ function carga(){if(TL)return TL;if(!window.COLX||!COLX.todo)return null;
     const K=new Set(["c:"+norm(it.c)+"@"+CID]);if(g)K.add("c:"+norm(g.c));for(const{c,p}of ms)if(COLX.coKey)K.add(COLX.coKey(c,p[0]));
     L.push({it,g,cs,lbl:cs.join(" y "),K:[...K]})}
   if(!L.length)return null;
-  L.sort((a,b)=>a.lbl.localeCompare(b.lbl,"es"));TL=L;return TL}
+  /* 23 dic 2026: Camudando tiene la misma cumbre en varias capas («Techos d'Asturies», «Asturies 2000»…) y en todas dice «Techu de …»:
+     salía repetida (Cuetu d'Arbas). Si hay capa de techos se usa solo esa, y además una sola cumbre por concejo. */
+  let L2=L.some(T=>/techo|techu/i.test(T.it.pp[7]||""))?L.filter(T=>/techo|techu/i.test(T.it.pp[7]||"")):L;
+  {const vis=new Set();L2=L2.filter(T=>{const k=T.lbl;if(vis.has(k))return false;vis.add(k);return true})}
+  L2.sort((a,b)=>a.lbl.localeCompare(b.lbl,"es"));TL=L2;return TL}
 const est=T=>{let q="";for(const k of T.K){if(MARKS[k]==="hecha")return "hecha";if(MARKS[k]==="quiero")q="quiero"}return q};
 function cuenta(){const L=carga();if(!L)return null;let h=0,t=0;for(const T of L){t+=T.cs.length;if(est(T)==="hecha")h+=T.cs.length}return{h,t:Math.max(t,TOTAL)}}
 
