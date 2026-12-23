@@ -1,14 +1,7 @@
-# Informe del robot · 23/12/2026 11:29
+# Informe del robot · 23/12/2026 11:39
 
-**Cambios:** foto recuperada; foto recuperada; foto recuperada; foto recuperada; mapa: 0 puntos nuevos o cambiados; fotos del mapa: 4 nuevas, 0 cambiadas, 0 quitadas; correcciones a mano; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos
+**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos; regeneración forzada
 
-- 📷 «PICO LA TRAPA»: foto recuperada
-- ✏️ «PICO LA TRAPA»: completado dif = Media
-- 📷 «NOGALES»: foto recuperada
-- ✏️ «NOGALES»: completado dif = Alta
-- 📷 «Lago Ubales y Pico Cascayón desde Caleao»: foto recuperada
-- ✏️ «Lago Ubales y Pico Cascayón desde Caleao»: completado dif = Media
-- ✏️ «Peña el viento - Rapaina y Rapaona»: completado dif = Media
 - 🔎 «Peña Gradura y La Sala por Senda L' Gabitu y Cuafurada»: sin dificultad. Texto del cuadro: «la sierra de Gradura (Teverga): subida por el aéreo sedo de la Senda L'Gabitu y su arco de roca, cumbres de Peña Gradura (1.159 m) y Peña La Sala (1.228 m), y bajada atravesando la cueva Cuafurada . Solo con terreno seco. 📏 8,5 km Distancia 📈 +700 m Desnivel 🏔️ 1.228 m Peña La Sala ⚠️ Alta Pasos aéreos y destrepe 🔄 Circular Desde Gradura 🚫 Niños: no Sin agua en la ruta 🏔️ Los tres hitos del día Senda L'Gabitu Sedo y arco de roca Una repisa aérea con armaduras y L'Arcu. Peña La Sala 1.228 m La más alta del día, tras Peña Gradura (1.159 m). Cuafurada Cueva · 985 m Bajamos atravesándola, con un d»
 - 🔎 «LA LLAMBRIA  - FOCES DE LA SAOLLA Y LES CUERRIES»: sin dificultad. Texto del cuadro: «os metimos en el bosque de Agüera , uno de los sitios más salvajes y bonitos que hemos pisado, y terminamos por las foces de Les Cuerries , vadeando el río una y otra vez. Una ruta larga y dura, para hacer con dos coches. 📏 19 km Distancia 📈 1.550 m Desnivel de subida (1.800 m de bajada) 🏔️ 1.749 m La Llambria o Alto los Foyos ⚡ Muy difícil Foces sin sendero, vadeos y orientación ↔️ Travesía De Taranes al puente de Les Cuerries (Ponga) 📅 Otoño 2010 Fecha ⚠️ Antes de ir Hacen falta dos coches: uno en Taranes y otro en el puente de Les Cuerries, a 7 km por carretera. Con un solo coche la ruta se»
 - 🔎 «Costa Quebrada: del Pinar de Liencres a la playa de Portío»: sin dificultad. Texto del cuadro: «adenando calas, plataformas de abrasión y acantilados de la Costa Quebrada , Geoparque Mundial de la UNESCO. Un paseo fácil por uno de los litorales más espectaculares del Cantábrico, pero siempre al filo del acantilado. 📏 10,5 km Distancia 📈 +150 m Desnivel ⏱️ 3 h Duración 🥾 Fácil Ojo a los acantilados 🔁 Circular Tipo 🌊 Geoparque UNESCO · Costa Quebrada 📍 Liencres (Piélagos) 🗺️ Costa central de Cantabria 📅 Diciembre de 2025 👨‍👩‍👧 Apta para niños, con vigilancia 🌊 Los tres hitos del día Pinar de Liencres Dunas fósiles Pino marítimo sobre un antiguo sistema dunar: la puerta de entrada entre el »
@@ -19,12 +12,9 @@
 - 🔎 «Cantu l' Osu por la Ablanosa y Cerreu»: sin dificultad. Texto del cuadro: «AS-17 - ABLANOSA - CERREU - CANTU L'OSU - SIERRA DE PRIES - POCIELLU - ABLANOSA DISTANCIA RECORRIDA: 17,5 KM DESNIVEL ACUMULADO: 1.150 METROS MAPA 3D TRAMO 1: CARRETERA AS-17 - CANTU'L OSU Dejamos el vehiculo en la carretera que comunica Campo de Caso con el puerto de Tarna, un poco después de salir del desfiladero de La Canaleya y un poco antes de llegar al pueblo de Tarna. En este punto que vemos en la foto conocido como La Armadiella (a 2km del pueblo »
 - Blog: sin entradas nuevas.
 - 🗺️ Mapa: 720 puntos (0 nuevos o movidos, 0 quitados).
-- 📷 Foto nueva en tu mapa: «Pico Peña La Sellar (1705 m.)»
-- 📷 Foto nueva en tu mapa: «Peña La Rapaona (1973 m.)»
-- 📷 Foto nueva en tu mapa: «Les Rapaines (2022 m.)»
-- 📷 Foto nueva en tu mapa: «Peña del Viento (1992 m)»
+- Fotos de tu mapa: 422, sin cambios.
 - Drive: sin tracks nuevos.
-- ✏️ Correcciones a mano: 351 en total · 1 nuevas o cambiadas
+- Correcciones a mano: 351 (sin cambios).
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -37,11 +27,9 @@
 - ⛰ Camudando'l camín: 464 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Camudando'l camín: 253 rutas con corrección a mano (6 ocultas)
 - 📝 Blog de Camudando'l camín: 6 rutas emparejadas con su entrada (247 de 247 con enlace al blog; índice con 813 entradas).
-- 📷 Fotos de rutas de Camudando'l camín (de su blog): 1 nuevas, 247 en total
-- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (241 de 247 con fecha).
-- 🤝 Colaborador «Camudando'l camín»: 306 puntos, 253 tracks.
+- Colaborador «Camudando'l camín»: sin cambios.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.2 min)
+-    (72 peticiones a su web en 1.9 min)
 - 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
@@ -62,8 +50,6 @@
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
 -    FEMPA: 0 entradas en su canal; agenda sin enlaces (se usan las fechas del texto)
 - 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores)
-- ✅ Ruta nueva en la app: «Lago Ubales y Pico Cascayón desde Caleao» · sin track todavía
-- 🧵 Track añadido a «Pico la Trapa y la Collaina desde Rioseco» (19.1 km, +1520 m)
 - ⚠ Track de Drive sin ruta: drive__bigaros_y_muñon_dede_la_focella.gpx · mejor opción: Bígaros y Muñón desde La Focella (ya tenía track o poco segura)
 - ⚠ Track de Drive sin ruta: drive__travesia-de-ventaniella-a-sobrefoz-por-los-cordales-de-la-bo.gpx · mejor opción: Travesía de Ventaniella a Sobrefoz por los cordales de La Bolera y Valloseru (ya tenía track o poco segura)
 - App regenerada: 399 rutas, 226 con track.
