@@ -77,7 +77,7 @@ const COSAS=[["ab","📱 Aperturas de la app"],["fr","📘 Fichas de rutas"],["f
   // 21 dic 2026: pantalla de grabar del APK (se apunta en el móvil y llega al volver la cobertura)
   ["-","⏺ Pantalla de grabar (app de Android)"],["ge","● Grabaciones empezadas"],["gf","✓ Grabaciones terminadas"],["gtir","🗑 Grabaciones tiradas"],
   ["gp","📍 Puntos guardados al grabar"],["gpf","📷 …con foto"],["gsh","📄 GPX enviado al terminar"],
-  ["s2","〰️ Segundo track añadido"],["af","⚠️ Avisos de «te has salido»"],["dr","📡 Directo encendido"],
+  ["s2","〰️ Segundo track añadido"],["af","⚠️ Avisos de «te has salido»"],["dr","📡 Directo encendido"],["bl","📖 Entrada del blog leída siguiendo"],
   ["md_s","🗺 …desde el aviso al seguir"],["md_m","🗺 …desde el menú 🗺"],["md_z","🗺 …zona elegida en la app"],["mdok","✅ Mapas guardados enteros"],
   // 21 dic 2026: más cosas de la web
   ["-","➕ Más cosas"],["mk","✓ Marcas de hecho"],["mp","★ Marcas de pendiente"],["rf","📷 Fotos en retos"],["top","✨ Rutas top"],

@@ -273,7 +273,7 @@ sheet.addEventListener("click",e=>{const k=sheet._cor;if(!k)return;
   const fol=e.target.closest("[data-cofol]"),sav=e.target.closest("[data-cosave]");if(!fol&&!sav)return;
   const r=k.c.r[k.i],kmN=parseFloat(String(r[3]).replace(",","."))||null;
   lineas().then(J=>{const ll=(J[k.c.id]||[])[k.i];if(!ll||ll.length<2){toast("No tengo el track de esta ruta");return}
-    if(fol){if(TRCO){TRCO.remove();TRCO=null}if(window.SEGUIR)SEGUIR.start({u:"tmp",ti:r[0],gx:{ln:ll,km:kmN}},false);return}
+    if(fol){if(TRCO){TRCO.remove();TRCO=null}if(window.SEGUIR)SEGUIR.start({u:"tmp",ti:r[0],bu:r[7]||"",gx:{ln:ll,km:kmN}},false);return}
     const go=()=>{const M=window.MISPUNTOS;if(!M||!M.saveTracks){toast("No se ha podido guardar");return}
       if(M.tracks().some(t=>t.n===r[0]&&t.src!=="co")){toast("Ese track ya lo tenías en Mis cosas");return}
       const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:r[0],km:kmN,pts:ll.map(q=>q.slice()),src:"gpx",f:new Date().toISOString()};

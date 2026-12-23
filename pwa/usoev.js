@@ -57,6 +57,7 @@ window.addEventListener("click",e=>{try{
   else if(b.closest("[data-sel]"))suma("top");
   else if(b.closest("[data-mtinf]"))suma("inf");
   else if(b.closest("[data-mtvid]"))suma("v3");
+  else if(b.closest("[data-fblog]"))suma("bl");   // 23 dic 2026: 📖 leer la entrada del blog siguiendo la ruta
   else if(b.closest("#b-dib,[data-dibuja]"))suma("dib");
   else if(b.closest("[data-dib=guarda]"))suma("dibg");
   else if(b.closest("[data-rtfotourl]"))suma("rf");
