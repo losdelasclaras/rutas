@@ -1,6 +1,6 @@
-# Informe del robot · 23/12/2026 23:40
+# Informe del robot · 23/12/2026 23:58
 
-**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos; regeneración forzada
+**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos; regeneración forzada
 
 - 🔎 «Peña Gradura y La Sala por Senda L' Gabitu y Cuafurada»: sin dificultad. Texto del cuadro: «la sierra de Gradura (Teverga): subida por el aéreo sedo de la Senda L'Gabitu y su arco de roca, cumbres de Peña Gradura (1.159 m) y Peña La Sala (1.228 m), y bajada atravesando la cueva Cuafurada . Solo con terreno seco. 📏 8,5 km Distancia 📈 +700 m Desnivel 🏔️ 1.228 m Peña La Sala ⚠️ Alta Pasos aéreos y destrepe 🔄 Circular Desde Gradura 🚫 Niños: no Sin agua en la ruta 🏔️ Los tres hitos del día Senda L'Gabitu Sedo y arco de roca Una repisa aérea con armaduras y L'Arcu. Peña La Sala 1.228 m La más alta del día, tras Peña Gradura (1.159 m). Cuafurada Cueva · 985 m Bajamos atravesándola, con un d»
 - 🔎 «LA LLAMBRIA  - FOCES DE LA SAOLLA Y LES CUERRIES»: sin dificultad. Texto del cuadro: «os metimos en el bosque de Agüera , uno de los sitios más salvajes y bonitos que hemos pisado, y terminamos por las foces de Les Cuerries , vadeando el río una y otra vez. Una ruta larga y dura, para hacer con dos coches. 📏 19 km Distancia 📈 1.550 m Desnivel de subida (1.800 m de bajada) 🏔️ 1.749 m La Llambria o Alto los Foyos ⚡ Muy difícil Foces sin sendero, vadeos y orientación ↔️ Travesía De Taranes al puente de Les Cuerries (Ponga) 📅 Otoño 2010 Fecha ⚠️ Antes de ir Hacen falta dos coches: uno en Taranes y otro en el puente de Les Cuerries, a 7 km por carretera. Con un solo coche la ruta se»
@@ -26,13 +26,14 @@
 - 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (41): altul-fitu-colunga-picu-pienzu · Arenas (Cabrales) - La Trenosa (Cabrales) · aviles-aviles-salinas-arnau-bayas-castrillon-altul-pravianu- · bueida-quiros-puertu-gueria-cigal-la-puertu-ventana-torbanie · cresteria-pena-manteca · Desafío Somiedo 2022 (MDS) · El Restañu (Amieva) - Vega dEnol (Cangues dOnís) · ermita-santana-marabiu-cordal-de-gradura · Fayacaba (Bimenes) - Orosu - Peñamayor · H.ou de los Cabrones (Cabrales) - Poncebos (Cabrales) · La Trenosa (Cabrales) - Colláu H.ermosu · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · laltu-la-farrapona-somiedu-picos-albos · pandecarme-cangues-donis-cain · pico-prieto-desde-corros · pola-gordon-fontanan-la-miezca-barrios · Poncebos (Cabrales) - Sollambriu - Vega dAriu · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · ruta-remelendi-moneo-mongayu-la-bardera · sot-sobrescobio-original-trail · Sotres (Cabrales) - Picu Boru - Valdemingueru · sotres-cabrales-picu-boru-valdemingueru · sotres-pene-main · Suarías (Valle Baju de Peñamellera) - Cantu Gamonal · TRACK-VILLA-DE-LA-SIDRA-LES-PRAERES · trail-afuegal-pitu-2023 · trail-diantre-2022 · trail-pica-torbina
 - ⛰ Camudando'l camín: 465 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Camudando'l camín: 253 rutas con corrección a mano (6 ocultas)
-- 📝 Blog de Camudando'l camín: 6 rutas emparejadas con su entrada (247 de 247 con enlace al blog; índice con 813 entradas).
-- Colaborador «Camudando'l camín»: sin cambios.
+- ⚠ No he podido leer el índice del blog de Camudando'l camín (https://camudandolcamin.blogspot.com).
+- 📷 Fotos de Camudando'l camín (de su blog): 0 nuevas, 2 sin foto
+- 🤝 Colaborador «Camudando'l camín»: 307 puntos, 253 tracks.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 1.9 min)
+-    (72 peticiones a su web en 2.2 min)
 - 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
-- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: HTTP Error 504: Gateway Time-out The server is currently overloaded. Please try again later. ; overpass.kumi.systems: HTTP Error 504: Gateway Time-out The server is currently overloaded. Please try again later. ): cumbres de Gata con botas con lo guardado de otras noches.
+- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: HTTP Error 504: Gateway Timeout <?xml version="1.0" encoding="UTF-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"     "http://www.w3.org/T; overpass.kumi.systems: HTTP Error 504: Gateway Time-out The server is currently overloaded. Please try again later. ): cumbres de Gata con botas con lo guardado de otras noches.
 - ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 235 en total, 4 sin foto
 - Colaborador «Gata con botas»: sin cambios.
