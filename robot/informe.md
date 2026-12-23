@@ -1,7 +1,9 @@
-# Informe del robot · 23/12/2026 13:41
+# Informe del robot · 23/12/2026 22:56
 
-**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos
+**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; fotos del mapa: 2 nuevas, 0 cambiadas, 0 quitadas; colaborador Caleyando con Cienfuegos
 
+- ✏️ «Carba Valseco desde Tuiza»: completado dif = Baja
+- ✏️ «AIRÚA NAVAL DESDE TENE POR SENDA LA BOBIA»: completado dif = Media
 - 🔎 «Peña Gradura y La Sala por Senda L' Gabitu y Cuafurada»: sin dificultad. Texto del cuadro: «la sierra de Gradura (Teverga): subida por el aéreo sedo de la Senda L'Gabitu y su arco de roca, cumbres de Peña Gradura (1.159 m) y Peña La Sala (1.228 m), y bajada atravesando la cueva Cuafurada . Solo con terreno seco. 📏 8,5 km Distancia 📈 +700 m Desnivel 🏔️ 1.228 m Peña La Sala ⚠️ Alta Pasos aéreos y destrepe 🔄 Circular Desde Gradura 🚫 Niños: no Sin agua en la ruta 🏔️ Los tres hitos del día Senda L'Gabitu Sedo y arco de roca Una repisa aérea con armaduras y L'Arcu. Peña La Sala 1.228 m La más alta del día, tras Peña Gradura (1.159 m). Cuafurada Cueva · 985 m Bajamos atravesándola, con un d»
 - 🔎 «LA LLAMBRIA  - FOCES DE LA SAOLLA Y LES CUERRIES»: sin dificultad. Texto del cuadro: «os metimos en el bosque de Agüera , uno de los sitios más salvajes y bonitos que hemos pisado, y terminamos por las foces de Les Cuerries , vadeando el río una y otra vez. Una ruta larga y dura, para hacer con dos coches. 📏 19 km Distancia 📈 1.550 m Desnivel de subida (1.800 m de bajada) 🏔️ 1.749 m La Llambria o Alto los Foyos ⚡ Muy difícil Foces sin sendero, vadeos y orientación ↔️ Travesía De Taranes al puente de Les Cuerries (Ponga) 📅 Otoño 2010 Fecha ⚠️ Antes de ir Hacen falta dos coches: uno en Taranes y otro en el puente de Les Cuerries, a 7 km por carretera. Con un solo coche la ruta se»
 - 🔎 «Costa Quebrada: del Pinar de Liencres a la playa de Portío»: sin dificultad. Texto del cuadro: «adenando calas, plataformas de abrasión y acantilados de la Costa Quebrada , Geoparque Mundial de la UNESCO. Un paseo fácil por uno de los litorales más espectaculares del Cantábrico, pero siempre al filo del acantilado. 📏 10,5 km Distancia 📈 +150 m Desnivel ⏱️ 3 h Duración 🥾 Fácil Ojo a los acantilados 🔁 Circular Tipo 🌊 Geoparque UNESCO · Costa Quebrada 📍 Liencres (Piélagos) 🗺️ Costa central de Cantabria 📅 Diciembre de 2025 👨‍👩‍👧 Apta para niños, con vigilancia 🌊 Los tres hitos del día Pinar de Liencres Dunas fósiles Pino marítimo sobre un antiguo sistema dunar: la puerta de entrada entre el »
@@ -12,7 +14,8 @@
 - 🔎 «Cantu l' Osu por la Ablanosa y Cerreu»: sin dificultad. Texto del cuadro: «AS-17 - ABLANOSA - CERREU - CANTU L'OSU - SIERRA DE PRIES - POCIELLU - ABLANOSA DISTANCIA RECORRIDA: 17,5 KM DESNIVEL ACUMULADO: 1.150 METROS MAPA 3D TRAMO 1: CARRETERA AS-17 - CANTU'L OSU Dejamos el vehiculo en la carretera que comunica Campo de Caso con el puerto de Tarna, un poco después de salir del desfiladero de La Canaleya y un poco antes de llegar al pueblo de Tarna. En este punto que vemos en la foto conocido como La Armadiella (a 2km del pueblo »
 - Blog: sin entradas nuevas.
 - 🗺️ Mapa: 720 puntos (0 nuevos o movidos, 0 quitados).
-- Fotos de tu mapa: 422, sin cambios.
+- 📷 Foto nueva en tu mapa: «La Airúa Naval (1.413 m.)»
+- 📷 Foto nueva en tu mapa: «Senda la Bobia»
 - Drive: sin tracks nuevos.
 - Correcciones a mano: 351 (sin cambios).
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
@@ -27,12 +30,12 @@
 - ⛰ Camudando'l camín: 465 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Camudando'l camín: 253 rutas con corrección a mano (6 ocultas)
 - 📝 Blog de Camudando'l camín: 6 rutas emparejadas con su entrada (247 de 247 con enlace al blog; índice con 813 entradas).
-- 🤝 Colaborador «Camudando'l camín»: 307 puntos, 253 tracks.
+- Colaborador «Camudando'l camín»: sin cambios.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
 -    (72 peticiones a su web en 2.2 min)
 - 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
-- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: Expecting value: line 1 column 1 (char 0); overpass.kumi.systems: Expecting value: line 1 column 1 (char 0)): cumbres de Gata con botas con lo guardado de otras noches.
+- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: HTTP Error 504: Gateway Time-out The server is currently overloaded. Please try again later. ; overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: HTTP Error 504: Gateway Timeout <?xml version="1.0" encoding="UTF-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"     "http://www.w3.org/T; overpass.kumi.systems: HTTP Error 504: Gateway Time-out The server is currently overloaded. Please try again later. ): cumbres de Gata con botas con lo guardado de otras noches.
 - ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 235 en total, 4 sin foto
 - Colaborador «Gata con botas»: sin cambios.
@@ -43,7 +46,6 @@
 - ⛰ Caleyando con Cienfuegos: 628 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 21 rutas con corrección a mano
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 674 de 721 puntos con datos de su entrada, 1 no han respondido
-- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (422 de 423 con fecha); su blog no responde (1 fallos).
 - ✏️ Caleyando con Cienfuegos: 1 entradas sin track con corrección a mano
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 820 puntos, 423 tracks.
