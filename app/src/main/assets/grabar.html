@@ -29,6 +29,7 @@ body.segab #top{z-index:1100}
 #segMas{margin-top:8px;font-weight:600}
 /* 9 nov 2026: desplegado, el panel se desliza si no cabe (antes se cortaba abajo sin poder ver el resto) */
 body.segab #segMas{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:4px}
+#segMas .blogb{display:block;width:100%;margin:12px 0 0;font-size:17px;font-weight:800;padding:12px;background:#fff;border:2px solid #7b2cbf;color:#3d1466}
 #segMas .g3{margin-top:10px}#segMas .ir{margin-top:12px}#segMas .avf{margin-top:16px}#segMas .plg{margin-top:16px}
 /* 8 nov 2026: plegar fácil con guantes y andando: flecha grande y barra ancha al final */
 #seg #segIc{flex:none;min-width:48px;height:48px;display:grid;place-items:center;font-size:24px;padding:0;border:2px solid currentColor;border-radius:12px;color:inherit;margin-left:4px}
@@ -143,12 +144,116 @@ const USOQ=(()=>{const K="usoq",PID="losdelasclaras-rutas",KEY="AIzaSyBzYlxsZhJV
 function UQ(k){try{USOQ.suma(k)}catch(e){}}
 </script>
 <script>
+/* 23 dic 2026 (idea de José Vallina): leer la entrada del blog mientras sigues la ruta.
+   BLOGTXT.prepara(url): baja el texto y las fotos (enlaces) de la entrada y lo guarda en el móvil, para leerlo sin cobertura.
+   BLOGTXT.abre(url, fraccion, titulo): pantalla de lectura que se abre por la parte del texto que toca según lo que llevas
+   de ruta (aproximado: las entradas cuentan la ruta en orden).
+   Blogs de Blogger (losdelasclaras, Camudando, Cienfuegos): feed del mes de la entrada, con JSONP (no dejan fetch).
+   Blogs de WordPress (Rutinas Varias, Gata con botas, Al filo): /wp-json/wp/v2/posts?slug=…
+   El mismo código va copiado en la pantalla de grabar del APK (grabar.html). */
+(function(){
+const K="ldc-bt:",IX="ldc-bt-idx",MAX=15;
+const lg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},ld=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const ls=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+const clave=u=>String(u||"").replace(/^https?:\/\/(www\.)?/,"").replace(/\.blogspot\.[a-z.]+\//,".blogspot.com/").replace(/[?#].*$/,"").replace(/\/$/,"");
+function lee(u){try{return JSON.parse(lg(K+clave(u))||"null")}catch(e){return null}}
+function guarda(u,o){const c=clave(u);let ix=[];try{ix=JSON.parse(lg(IX)||"[]")}catch(e){}
+  ix=ix.filter(x=>x!==c);ix.push(c);while(ix.length>MAX)ld(K+ix.shift());
+  const j=JSON.stringify(o);while(!ls(K+c,j)&&ix.length>1)ld(K+ix.shift());ls(IX,JSON.stringify(ix))}
+const jp=(src,ms)=>new Promise((ok,ko)=>{const cb="__bt"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),s=document.createElement("script");
+  const fin=()=>{clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove()};
+  const t=setTimeout(()=>{fin();ko(new Error("tiempo"))},ms||20000);window[cb]=d=>{fin();ok(d)};s.onerror=()=>{fin();ko(new Error("red"))};
+  s.src=src+(src.includes("?")?"&":"?")+"alt=json-in-script&callback="+cb;document.head.appendChild(s)});
+async function baja(u){const U=new URL(u),ruta=U.pathname.replace(/\/$/,"");
+  const m=ruta.match(/^\/(\d{4})\/(\d{2})\/[^/]+\.html$/);
+  if(m){/* Blogger: las entradas de ese mes (con dos días de margen por la hora) */
+    const y=+m[1],mo=+m[2],f=d=>d.toISOString().slice(0,19);
+    const host=U.host.replace(/\.blogspot\.[a-z.]+$/i,".blogspot.com");
+    const d=await jp(`https://${host}/feeds/posts/default?max-results=150&published-min=${f(new Date(Date.UTC(y,mo-1,1)-2*864e5))}&published-max=${f(new Date(Date.UTC(y,mo,1)+2*864e5))}`);
+    const e=((d.feed&&d.feed.entry)||[]).find(x=>(x.link||[]).some(l=>l.rel==="alternate"&&clave(l.href)===clave(u)));
+    if(!e)throw new Error("no está");
+    return{ti:e.title&&e.title.$t||"",h:(e.content&&e.content.$t)||(e.summary&&e.summary.$t)||""}}
+  /* WordPress */
+  const sl=ruta.split("/").filter(Boolean).pop();if(!sl)throw new Error("no está");
+  for(const ty of["posts","pages"]){const r=await fetch(`${U.origin}/wp-json/wp/v2/${ty}?slug=${encodeURIComponent(sl)}&_fields=title,content`);
+    if(!r.ok)continue;const j=await r.json();if(j&&j[0])return{ti:j[0].title&&j[0].title.rendered||"",h:j[0].content&&j[0].content.rendered||""}}
+  throw new Error("no está")}
+/* HTML → bloques: ["p",texto] · ["h",título] · ["i",foto]. Sin mapas, vídeos ni scripts */
+function bloques(h){const doc=new DOMParser().parseFromString("<div>"+h+"</div>","text/html"),out=[];let buf="";
+  const BL=/^(P|DIV|LI|UL|OL|BLOCKQUOTE|TR|TABLE|TBODY|SECTION|ARTICLE|FIGURE|FIGCAPTION|PRE|DL|DT|DD|CENTER|HR)$/;
+  const flush=()=>{const t=buf.replace(/\s+/g," ").trim();buf="";if(t&&t.length>1&&!/^[\s\u00a0·•.\-–—_*]+$/.test(t))out.push(["p",t])};
+  const foto=e=>{let s=e.getAttribute("data-src")||e.getAttribute("data-lazy-src")||e.getAttribute("src")||"";if(!s||/^data:/.test(s))return;
+    const w=+e.getAttribute("width")||0;if(w&&w<80)return;
+    if(/googleusercontent|bp\.blogspot|blogger\.com\/img/.test(s))s=s.replace(/\/[swh]\d+(-[a-z0-9-]+)?\//,"/s1000/").replace(/=[swh]\d+(-[a-z0-9-]+)?$/,"=s1000");
+    s=s.replace(/^\/\//,"https://").replace(/^http:/,"https:");if(!/^https:/.test(s))return;
+    if(out.length&&out[out.length-1][0]==="i"&&out[out.length-1][1]===s)return;flush();out.push(["i",s])};
+  const anda=n=>{for(const c of n.childNodes){
+    if(c.nodeType===3){buf+=c.nodeValue;continue}if(c.nodeType!==1)continue;const t=c.tagName;
+    if(/^(SCRIPT|STYLE|IFRAME|NOSCRIPT|OBJECT|EMBED|VIDEO|AUDIO|FORM|BUTTON|SVG|CANVAS)$/.test(t))continue;
+    if(t==="IMG"){foto(c);continue}if(t==="BR"){flush();continue}
+    if(/^H[1-6]$/.test(t)){flush();const x=c.textContent.replace(/\s+/g," ").trim();if(x)out.push(["h",x]);c.querySelectorAll("img").forEach(foto);continue}
+    if(BL.test(t)){flush();anda(c);flush();continue}
+    anda(c)}};
+  anda(doc.body);flush();
+  let n=0;const r=[];for(const b of out){n+=b[0]==="i"?0:b[1].length;if(n>90000)break;r.push(b)}return r}
+const tit=t=>{const d=document.createElement("textarea");d.innerHTML=t||"";return d.value.trim()};
+const pend=new Map();
+function prepara(u){if(!u||!/^https?:\/\//.test(u))return Promise.resolve(null);const ya=lee(u);if(ya)return Promise.resolve(ya);
+  if(pend.has(u))return pend.get(u);
+  const p=baja(u).then(x=>{const o={u,ti:tit(x.ti),b:bloques(x.h),t:Date.now()};if(o.b.length)guarda(u,o);return o.b.length?o:null}).finally(()=>pend.delete(u));
+  pend.set(u,p);return p}
+/* ---------- pantalla de lectura ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let V=null;
+function css(){if(document.getElementById("bt-css"))return;const s=document.createElement("style");s.id="bt-css";s.textContent=`
+#bt{position:fixed;inset:0;z-index:100000;background:#fff;color:#1b1b1b;display:flex;flex-direction:column;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#bt .bth{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px 14px;border-bottom:1px solid #e3e3e3;background:#fff}
+#bt .bth b{flex:1;font-size:17px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#bt .btx{flex:0 0 auto;width:48px;height:48px;border:0;border-radius:24px;background:#f0f0f0;color:#1b1b1b;font-size:22px;font-weight:700}
+#bt .btb{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid #eee;background:#fafafa;flex-wrap:wrap}
+#bt .btb button,#bt .btb a{flex:1 1 30%;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #d6d6d6;border-radius:10px;background:#fff;color:#1b1b1b;font:inherit;font-size:14.5px;font-weight:700;text-decoration:none;padding:4px 6px;text-align:center}
+#bt .btc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px calc(env(safe-area-inset-bottom,0px) + 60px)}
+#bt .btc p{font-size:19px;line-height:1.6;margin:0 0 14px}
+#bt .btc h3{font-size:21px;line-height:1.3;margin:22px 0 10px}
+#bt .btc img{display:block;width:100%;height:auto;border-radius:8px;margin:6px 0 14px;background:#eee;min-height:60px}
+#bt .btaqui{margin:10px -18px 14px;padding:10px 18px;background:#c3262e;color:#fff;font-size:16px;font-weight:800;line-height:1.35}
+#bt .btaqui small{display:block;font-weight:600;opacity:.9;font-size:13.5px}
+#bt .btmsg{padding:30px 6px;font-size:18px;line-height:1.5;text-align:center;color:#444}`;document.head.appendChild(s)}
+function cierra(){if(!V)return;V.remove();V=null}
+function pinta(o,u,fr){const c=V.querySelector(".btc");
+  if(!o){c.innerHTML=`<div class="btmsg">${navigator.onLine===false?"📵 Sin cobertura y la entrada no estaba guardada en el móvil.<br><br>La próxima vez ábrela antes de salir, con datos o wifi: se queda guardada.":"No he podido traer el texto de la entrada."}<br><br><a href="${esc(u)}" target="_blank" rel="noopener">🔗 Abrir la entrada en el blog</a></div>`;return}
+  const ti=V.querySelector(".bth b");if(o.ti)ti.textContent=o.ti;
+  let tot=0;for(const b of o.b)tot+=b[0]==="i"?120:b[1].length;
+  const f=Math.max(0,Math.min(1,fr||0)),meta=tot*f;let acc=0,iq=-1;
+  if(f>0.02)for(let i=0;i<o.b.length;i++){if(acc>=meta){iq=i;break}acc+=o.b[i][0]==="i"?120:o.b[i][1].length}
+  if(f>0.02&&iq<0)iq=o.b.length;
+  const pct=Math.round(f*100),aq=`<div class="btaqui" id="bt-aqui">📍 Vas más o menos por aquí (${pct} % de la ruta)<small>Aproximado: según lo que llevas recorrido</small></div>`;
+  let h="";o.b.forEach((b,i)=>{if(i===iq)h+=aq;h+=b[0]==="p"?`<p>${esc(b[1])}</p>`:b[0]==="h"?`<h3>${esc(b[1])}</h3>`:`<img loading="lazy" alt="" src="${esc(b[1])}" onerror="this.remove()">`});
+  if(iq===o.b.length)h+=aq;c.innerHTML=h;
+  const a=c.querySelector("#bt-aqui");if(a)requestAnimationFrame(()=>{c.scrollTop=Math.max(0,a.offsetTop-c.offsetTop-40)})}
+function abre(u,fr,ti){if(!u)return;css();cierra();
+  V=document.createElement("div");V.id="bt";V.setAttribute("role","dialog");
+  V.innerHTML=`<div class="bth"><b>${esc(ti||"La entrada del blog")}</b><button class="btx" aria-label="Cerrar" data-btx>✕</button></div>
+  <div class="btb"><button data-btaqui>📍 Donde voy</button><button data-btini>⬆ Al principio</button><a href="${esc(u)}" target="_blank" rel="noopener">🔗 Abrir en el blog</a></div>
+  <div class="btc"><div class="btmsg">Cargando la entrada…</div></div>`;
+  document.body.appendChild(V);
+  V.addEventListener("click",e=>{if(e.target.closest("[data-btx]")){cierra();return}
+    const c=V.querySelector(".btc");if(e.target.closest("[data-btini]")){c.scrollTop=0;return}
+    if(e.target.closest("[data-btaqui]")){const a=c.querySelector("#bt-aqui");if(a)c.scrollTop=Math.max(0,a.offsetTop-c.offsetTop-40)}});
+  const ya=lee(u);if(ya){pinta(ya,u,fr);return}
+  prepara(u).then(o=>{if(V)pinta(o,u,fr)}).catch(()=>{if(V)pinta(null,u,fr)})}
+document.addEventListener("keydown",e=>{if(V&&e.key==="Escape")cierra()});
+window.BLOGTXT={prepara,abre,cierra,abierto:()=>!!V,lee,bloques,baja};
+})();
+
+</script>
+<script>
 const $=id=>document.getElementById(id);
 const toR=Math.PI/180,dm=(a,b)=>{const dl=(b[0]-a[0])*toR,dn=(b[1]-a[1])*toR;const h=Math.sin(dl/2)**2+Math.cos(a[0]*toR)*Math.cos(b[0]*toR)*Math.sin(dn/2)**2;return 12742000*Math.asin(Math.min(1,Math.sqrt(h)))};
 const hms=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(x).padStart(2,"0")};
 const kmT=m=>(m/1000).toLocaleString("es-ES",{minimumFractionDigits:m<10000?2:1,maximumFractionDigits:m<10000?2:1});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let S={activo:false},PTS=[],D=0,YO=null,SIGUE=true,PRIM=true;
+let S={activo:false},PTS=[],D=0,YO=null,YOAC=0,SIGUE=true,PRIM=true;
 // mapa: el topográfico de la app; los trozos que se ven (y los de la zona del track) se guardan en el móvil y se ven sin cobertura
 const map=L.map("map",{zoomControl:false,attributionControl:true,rotate:true,bearing:0,rotateControl:false,touchRotate:true,touchGestures:true,shiftKeyRotate:false,pitchDrag:false}).setView([43.1,-5.8],9);
 map.attributionControl.setPrefix(false);
@@ -207,7 +312,7 @@ let VUELTA=null;map.on("dragstart zoomstart",e=>{if(e.type==="zoomstart"&&SIGUE)
 map.on("dragend",()=>{clearTimeout(VUELTA);VUELTA=setTimeout(()=>{SIGUE=true;if(YO)map.panTo([YO[0],YO[1]])},20000)});
 function toast(t,ms){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,ms||3500)}
 // posición en directo (la manda Android, con el GPS del móvil)
-function pos(la,lo,ac,al){YO=[la,lo,al];try{localStorage.setItem("ultpos",JSON.stringify([la,lo]))}catch(e){}
+function pos(la,lo,ac,al){YO=[la,lo,al];YOAC=ac;try{localStorage.setItem("ultpos",JSON.stringify([la,lo]))}catch(e){}
   if(!me)me=L.marker([la,lo],{icon:L.divIcon({className:"me",html:'<b><svg viewBox="0 0 72 72"><defs><radialGradient id="hz" cx="36" cy="36" r="34" gradientUnits="userSpaceOnUse"><stop offset=".25" stop-color="#1a73e8" stop-opacity=".55"/><stop offset="1" stop-color="#1a73e8" stop-opacity="0"/></radialGradient></defs><path d="M36 36 L20 4 A34 34 0 0 1 52 4 Z" fill="url(#hz)"/><path d="M36 10 L44 24 Q36 21 28 24 Z" fill="#1a73e8" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg></b><i></i>',iconSize:[0,0]}),zIndexOffset:1000,interactive:false,rotation:0,rotateWithView:false}).addTo(map);else me.setLatLng([la,lo]);
   pintaRumbo();
   if(ac>25&&ac<3000){if(!acc)acc=L.circle([la,lo],{radius:ac,color:"#1a73e8",weight:1,fillOpacity:.1,interactive:false}).addTo(map);else{acc.setLatLng([la,lo]);acc.setRadius(ac)}}else if(acc){acc.remove();acc=null}
@@ -249,7 +354,9 @@ function prepR(r){r.t=r.rev?r.t0.slice().reverse():r.t0.slice();const n=r.t.leng
     if(e!=null&&ref!=null){if(e-ref>=4){U+=e-ref;ref=e}else if(ref-e>=4){Dn+=ref-e;ref=e}}else if(ref==null)ref=e;r.upc.push(U);r.dnc.push(Dn)}}
 function mkR(o,viejo){if(!o||!o.t||o.t.length<2)return null;const n=o.n||"Track";
   if(viejo&&viejo.n===n&&viejo.t0.length===o.t.length)return viejo;
-  const r={n,t0:o.t,rev:lsG("rev:"+n)==="1",idx:0,d:null};prepR(r);return r}
+  const r={n,t0:o.t,u:typeof o.u==="string"?o.u:"",rev:lsG("rev:"+n)==="1",idx:0,d:null};prepR(r);
+  if(r.u&&window.BLOGTXT&&navigator.onLine!==false)BLOGTXT.prepara(r.u).catch(()=>{});   // 23 dic 2026: se guarda ya, para leerla sin cobertura
+  return r}
 // dónde se separan y se juntan los dos tracks (sobre cada uno): tramos a menos de 30 m del otro
 function cruces(){for(const r of TR)if(r){r.sep=[];r.jun=[]}if(!TR[0]||!TR[1])return;
   for(const[r,o]of[[TR[0],TR[1]],[TR[1],TR[0]]]){let prev=null,ult=-1e9;
@@ -358,7 +465,7 @@ function perfilGrab(){const q=PTS.filter(p=>p[2]!=null);if(q.length<5)return"";c
   const es=q.map((p,i)=>{let s=0,n=0;for(let k=Math.max(0,i-3);k<=Math.min(q.length-1,i+3);k++){s+=q[k][2];n++}return s/n});
   return`<h3 style="margin:8px 0 0;font-size:16px">⛰ Perfil de lo grabado</h3>`+perfil(xs,es,null,"#b3261e")}
 function pintaSeg(d){if(d!==undefined)SEGD=d;d=SEGD;const e=$("seg");if(!T.length){e.hidden=true;return}e.hidden=false;
-  const n=T.length,tot=TC[n-1],hecho=TC[IDX]||0,queda=tot-hecho,upQ=UPC[n-1]-UPC[IDX],dnQ=DNC[n-1]-DNC[IDX],lejos=d!=null&&d>1000,fuera=!lejos&&!POROTRO&&d!=null&&d>60,fin=!lejos&&!fuera&&queda<60&&hecho>tot*.5;
+  const n=T.length,tot=TC[n-1],hecho=TC[IDX]||0,queda=tot-hecho,upQ=UPC[n-1]-UPC[IDX],dnQ=DNC[n-1]-DNC[IDX],lejos=d!=null&&d>1000,fuera=!lejos&&!POROTRO&&d!=null&&d>(AVISADO?distAv()*0.7:distAv())&&(AVISADO||!(YOAC>Math.max(25,distAv()*0.8))),fin=!lejos&&!fuera&&queda<60&&hecho>tot*.5;
   const sec=ACT===1,otro=TR[sec?0:1];
   e.className="chip"+(fuera?" fuera":fin?" fin":"")+(sec&&!fuera&&!fin?" sec":"");
   const a=YO?dm(YO,T[0]):d;
@@ -372,6 +479,7 @@ function pintaSeg(d){if(d!==undefined)SEGD=d;d=SEGD;const e=$("seg");if(!T.lengt
    <div class="g3"><div><b>${kmT(hecho)}</b><small>km hechos</small></div><div><b>${kmT(queda)}</b><small>km que faltan</small></div><div><b>${kmT(tot)}</b><small>km en total</small></div>
    <div><b>+${fmM(UPC[IDX]||0)}</b><small>subida hecha</small></div><div><b>+${fmM(upQ)}</b><small>subida que falta</small></div><div><b>−${fmM(dnQ)}</b><small>bajada que falta</small></div></div>
    <div class="ir">${lejos||IDX<3?`<button onclick="llegar()">🚗 Cómo llegar a la salida</button>`:""}<button class="b" onclick="alReves()">⇄ Al revés</button><button class="b" onclick="verTrack()">🗺 Ver ${TR[1]?"los tracks":"el track"}</button><button class="x" onclick="dejar()">✕ Dejar de seguir</button></div>
+   ${TR[ACT]&&TR[ACT].u?`<button class="b2 blogb" onclick="leeBlog()">📖 Leer la entrada del blog</button>`:""}
    ${TR[1]?`<div style="margin-top:12px">${TR.map((r,i)=>r?fila(r,i):"").join("")}</div>`:""}
    ${filaAviso()}
    ${TR[1]?`<p style="font-size:14px;margin:10px 0 0;opacity:.85">Solo avisa si te sales de los dos, y antes de donde se separan.</p>`:`<button class="b2" style="margin:16px 0 0;font-size:16px;padding:11px" onclick="anadir2()">➕ Añadir un segundo track (variante)</button>
@@ -404,8 +512,10 @@ function sigueA(la,lo){if(!TR[0])return;const p=[la,lo];
   // 9 nov 2026: aviso a más de 100 m, según el ajuste (vibrar y sonar / solo vibrar / nada). Grabando lo hace el servicio
   // (funciona con la pantalla apagada); aquí solo si no se graba o en pausa
   const yoAviso=!S.activo||S.pz;
-  if(bd>100&&bd<=3000){FUERA++;if(FUERA>=2&&!AVISADO){AVISADO=true;UQ("af");if(yoAviso)try{Nativo.avisoFuera?Nativo.avisoFuera(true):Nativo.vibrar()}catch(e){}}}
-  else if(bd<=60){if(AVISADO&&yoAviso)try{Nativo.avisoFuera&&Nativo.avisoFuera(false)}catch(e){}FUERA=0;AVISADO=false}
+  // 23 dic 2026 (José Vallina): a la distancia elegida (30/50/100 m, antes 100). Vuelves al track a 7/10 de ella. Con el GPS poco preciso no cuenta
+  const DA=distAv(),imp=YOAC>Math.max(25,DA*0.8);
+  if(bd>DA&&bd<=3000){if(!imp)FUERA++;if(FUERA>=2&&!AVISADO){AVISADO=true;UQ("af");if(yoAviso)try{Nativo.avisoFuera?Nativo.avisoFuera(true):Nativo.vibrar()}catch(e){}}}
+  else if(bd<=DA*0.7){if(AVISADO&&yoAviso)try{Nativo.avisoFuera&&Nativo.avisoFuera(false)}catch(e){}FUERA=0;AVISADO=false}
   // aviso antes de que los dos tracks se separen (unos 150 m antes, una vez por sitio)
   const r=TR[on];if(TR[1]&&bd<=60&&r.sep)for(const k of r.sep){const falta=r.tc[k]-r.tc[r.idx],key=on+":"+k;if(falta>0&&falta<=150&&!SEPAV.has(key)){SEPAV.add(key);try{Nativo.vibrar()}catch(e){}
       toast(`⚠️ En ${Math.round(falta/10)*10} m se separan los dos tracks: «${TR[0].n}» (morado) y «${TR[1].n}» (naranja)`,8000)}}
@@ -569,8 +679,12 @@ function cocheNota(){if(!S||!S.cocheMs||S.cocheVisto||Date.now()-S.cocheMs>864e5
   <p style="font-size:15px;color:#5d6b62;margin:0 0 10px">${S.activo&&S.pz?"Si no ibas en coche, toca ▶ para seguir grabando. ":""}Si vas en bici, apaga esta opción:</p>${filaCoche()}
   <button class="b2 go" onclick="cierra()">Entendido</button>`;$("sheet").hidden=false}
 function filaAviso(){let m="vs";try{m=Nativo.modoAviso?Nativo.modoAviso():"vs"}catch(e){}
-  const b=(k,t)=>`<button class="avb${m===k?" on":""}" onclick="event.stopPropagation();ponAviso('${k}')">${t}</button>`;
-  return`<div class="avf"><b>Si me salgo del track (más de 100 m):</b><div>${b("vs","🔊 Vibrar y sonar")}${b("v","📳 Solo vibrar")}${b("no","🔕 Nada")}</div></div>`+filaPend()}
+  const b=(k,t)=>`<button class="avb${m===k?" on":""}" onclick="event.stopPropagation();ponAviso('${k}')">${t}</button>`,D=distAv(),dd=k=>`<button class="avb${D===k?" on":""}" onclick="event.stopPropagation();ponDist(${k})">A ${k} m</button>`;
+  return`<div class="avf"><b>Si me salgo del track:</b><div>${dd(30)}${dd(50)}${dd(100)}</div><div style="margin-top:6px">${b("vs","🔊 Vibrar y sonar")}${b("v","📳 Solo vibrar")}${b("no","🔕 Nada")}</div></div>`+filaPend()}
+/* 23 dic 2026: distancia del aviso (30/50/100 m; 50 por defecto) y 📖 leer la entrada del blog de la ruta (BLOGTXT, abajo) */
+function distAv(){let d=50;try{d=Nativo.distAviso?+Nativo.distAviso():50}catch(e){}return d===30||d===100?d:50}
+function ponDist(k){try{Nativo.ponDistAviso(k)}catch(e){}FUERA=0;pintaSeg();toast(`Te avisará si te separas más de ${k} m del track`)}
+function leeBlog(){const r=TR[ACT];if(!r||!r.u||!window.BLOGTXT)return;UQ("bl");const n=T.length,tot=TC[n-1]||0;BLOGTXT.abre(r.u,tot?(TC[IDX]||0)/tot:0,r.n)}
 function ponAviso(k){try{Nativo.ponModoAviso(k)}catch(e){}pintaSeg();toast(k==="vs"?"🔊 Si te sales del track, vibrará y sonará":k==="v"?"📳 Si te sales del track, solo vibrará":"🔕 Sin aviso al salirte del track");if(k!=="no")try{Nativo.avisoFuera(true)}catch(e){}}
 /* ---------- 9 nov 2026: preparar el móvil para grabar ----------
    Los móviles antiguos y algunas marcas (Xiaomi, Huawei, Oppo, Vivo, Samsung…) cortan el GPS con la pantalla apagada aunque
@@ -659,7 +773,8 @@ function directo(){let d={};try{d=JSON.parse(Nativo.directo())}catch(e){}
   $("sheet").hidden=false}
 // 29 nov 2026 (Rocío): botón «atrás» de Android: cierra lo que esté abierto (datos, panel del track…); si no hay nada, como 🏠.
 // Antes cerraba esta pantalla y se volvía al mapa de la app, donde no se ve el track que sigues (parecía que se había perdido).
-function atras(){const o2=$("of2");if(o2&&!o2.hidden&&o2.innerHTML){o2.hidden=true;return true}
+function atras(){if(window.BLOGTXT&&BLOGTXT.abierto()){BLOGTXT.cierra();return true}
+  const o2=$("of2");if(o2&&!o2.hidden&&o2.innerHTML){o2.hidden=true;return true}
   if(!$("sheet").hidden){cierra();return true}if(SEGOPEN){abreSeg();return true}
   try{Nativo.volver()}catch(e){return false}return true}
 function cierra(){$("sh").classList.remove("cmp");$("sheet").hidden=true;DATOS=false}

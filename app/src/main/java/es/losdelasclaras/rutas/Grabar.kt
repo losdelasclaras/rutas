@@ -30,6 +30,8 @@ import java.net.URLEncoder
 object Grab {
     /* 9 nov 2026: aviso si te sales del track (más de 100 m). Modo guardado: "vs" vibrar y sonar (por defecto), "v" solo vibrar, "no" nada. */
     fun modoAviso(c: Context): String = prefs(c).getString("aviso_fuera", "vs") ?: "vs"
+    /* 23 dic 2026 (José Vallina): a qué distancia avisa: 30, 50 (por defecto) o 100 m. Antes siempre 100 m. */
+    fun distAviso(c: Context): Int { val d = prefs(c).getInt("aviso_dist", 50); return if (d == 30 || d == 50 || d == 100) d else 50 }
     fun avisar(c: Context, fuerte: Boolean) {
         val m = modoAviso(c); if (m == "no") return
         try { val v = c.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
@@ -287,11 +289,14 @@ class GrabarService : Service(), LocationListener {
         val ts = puntosSeguir(); if (ts.isEmpty()) { fuera = 0; avisado = false; return }
         var d = Double.MAX_VALUE; for (s in ts) { val x = aTramo(l.latitude, l.longitude, s); if (x < d) d = x }
         val ahora = System.currentTimeMillis()
-        if (d > 100 && d <= 3000) { fuera++
+        // 23 dic 2026: a la distancia elegida (30/50/100 m); vuelves a estar en el track a 7/10 de ella.
+        // Con el GPS poco preciso (más de 8/10 de la distancia, mínimo 25 m) no cuenta para salirte
+        val dist = Grab.distAviso(this); val impreciso = l.hasAccuracy() && l.accuracy > Math.max(25f, dist * 0.8f)
+        if (d > dist && d <= 3000) { if (impreciso) return; fuera++
             // aviso al salir (2 posiciones seguidas fuera) y, si sigues fuera, otra vez cada 3 minutos
             if (fuera >= 2 && (!avisado || ahora - ultAviso > 180000)) { avisado = true; ultAviso = ahora; Grab.avisar(this, true)
                 notificar("⚠️ Te has salido del track (a ${Math.round(d)} m)") } }
-        else if (d <= 60) { if (avisado) { Grab.avisar(this, false); notificar("✓ De vuelta en el track") }
+        else if (d <= dist * 0.7) { if (avisado) { Grab.avisar(this, false); notificar("✓ De vuelta en el track") }
             fuera = 0; avisado = false }
     }
 
@@ -540,7 +545,9 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
             val a = JSONArray(t); if (a.length() >= 2)
             {
                 Grab.prefs(this).edit().putLong("seguir_t", System.currentTimeMillis()).apply()   // 9 dic 2026: cuándo se pidió seguir (caduca a las 12 h)   // si ya se sigue otro track, este queda pendiente: la pantalla pregunta si cambiarlo o añadirlo como secundario
-                val nuevo = JSONObject().put("n", i.getStringExtra("n") ?: "Track").put("t", a).toString()
+                // 23 dic 2026: con la dirección de la entrada del blog (para «📖 Leer la entrada del blog»)
+                val bu = (i.getStringExtra("u") ?: "").takeIf { it.length < 400 && Regex("^https://[^\\s\"<>]+$").matches(it) } ?: ""
+                val nuevo = JSONObject().put("n", i.getStringExtra("n") ?: "Track").put("t", a).put("u", bu).toString()
                 val p = Grab.prefs(this); val ya = try { JSONObject(p.getString("seguir", "") ?: "") } catch (e: Exception) { null }
                 val mismo = ya != null && ya.optString("n") == (i.getStringExtra("n") ?: "Track") && (ya.optJSONArray("t")?.length() ?: 0) == a.length()
                 val mismo2 = try { JSONObject(p.getString("seguir2", "") ?: "").optString("n") == (i.getStringExtra("n") ?: "Track") } catch (e: Exception) { false }
@@ -810,6 +817,8 @@ class GrabarActivity : Activity(), LocationListener, android.hardware.SensorEven
         @JavascriptInterface fun ponCoche(b: Boolean) { Grab.prefs(c).edit().putBoolean("coche", b).apply() }
         @JavascriptInterface fun cocheVisto() { Grab.prefs(c).edit().putBoolean("coche_visto", true).apply() }
         @JavascriptInterface fun ponModoAviso(m: String) { if (m in listOf("vs", "v", "no")) Grab.prefs(c).edit().putString("aviso_fuera", m).apply() }
+        @JavascriptInterface fun distAviso(): Int = Grab.distAviso(c)
+        @JavascriptInterface fun ponDistAviso(n: Int) { if (n == 30 || n == 50 || n == 100) Grab.prefs(c).edit().putInt("aviso_dist", n).apply() }
         /** aviso desde la pantalla (cuando no se graba o en pausa: entonces no lo hace el servicio) */
         @JavascriptInterface fun avisoFuera(fuerte: Boolean) = Grab.avisar(c, fuerte)
         @JavascriptInterface fun vibrar() { try { val v = getSystemService(VIBRATOR_SERVICE) as Vibrator
