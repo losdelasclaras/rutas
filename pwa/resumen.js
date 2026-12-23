@@ -113,6 +113,10 @@ function anio(){if(!CT)return"";const E=Object.values(CT.e),ys=[...new Set([new 
   if(T.length>1){const l=top(e=>e.km||0,e=>e.km>0),d=top(e=>e.d||0,e=>e.d>0),u=top(e=>e.up||0,e=>e.up>0);
     if(l)rec.push(["📏","La más larga",l.n,String(Math.round(l.km*10)/10).replace(".",",")+" km"]);if(d)rec.push(["⏱️","La de más horas",d.n,hmT(d.d)]);if(u)rec.push(["📈","La de más desnivel",u.n,"+"+nf(u.up)+" m"])}
   LASTA.rec=rec;
+  // 23 dic 2026: para la tarjeta nueva, km por mes (año), por año (total) o las salidas del mes
+  if(AN==="T"){const ya=[...ys].sort((a,b)=>a-b).slice(-12);LASTA.pm=ya.map(y=>({l:"’"+String(y).slice(2),v:E.filter(e=>e.y===y).reduce((s,e)=>s+(e.km||0),0)}))}
+  else if(MESX==null){const EY=E.filter(e=>e.y===AN);LASTA.pm=MESES_.map((l,i)=>({l:l.charAt(0).toUpperCase(),v:EY.filter(e=>e.m===i).reduce((s,e)=>s+(e.km||0),0)}))}
+  else LASTA.sal=[...T].sort((a,b)=>(b.km||0)-(a.km||0)).map(e=>({n:e.n,km:e.km||0,up:e.up}));
   return`<div class="anio"><div class="anh"><b>📅 Tus números · ${esc(tit)}</b></div>${sel}${selM}${graf}
   ${!T.length?`<p class="note">Aún no has grabado ninguna salida ${AN==="T"?"":MESX!=null?"en "+MESL[MESX]+" de "+AN:"en "+AN}.</p>`:`
   <div class="cards"><div><b>${T.length}</b><small>salida${T.length===1?"":"s"}</small></div><div><b>${nf(km)}</b><small>km</small></div><div><b>${hayUp?nf(up):"—"}</b><small>m de desnivel +</small></div></div>
@@ -121,7 +125,7 @@ function anio(){if(!CT)return"";const E=Object.values(CT.e),ys=[...new Set([new 
   ${ev>=.5?`<p class="note">🏔️ Has subido el equivalente a <b>${String(Math.round(ev*10)/10).replace(".",",")} Everest</b> desde el nivel del mar</p>`:""}
   ${rec.length?`<div class="recs">${rec.map(r=>`<div><span>${r[0]}</span><div><small>${r[1]}</small><b>${esc(r[2])}</b></div><em>${r[3]}</em></div>`).join("")}</div>`:""}
   ${cs.length?`<details class="cimas"><summary>⛰️ Ver ${cs.length===1?"la cumbre":"las "+cs.length+" cumbres"}</summary><div class="chips2">${cs.map(p=>`<span>⛰️ ${esc(p.c)}${p.a?` · ${nf(p.a)} m`:""}</span>`).join("")}</div></details>`:""}`}
-  ${T.length&&window.TARJETA?`<button type="button" class="mpb pri resshare" data-resshare>📤 Compartir como imagen</button>`:""}
+  ${T.length&&window.TARJETA?`<button type="button" class="mpb pri resshare" data-resshare>📤 Compartir ${AN==="T"?"el total":MESX!=null?MESL[MESX]+" como imagen":"mi "+AN+" como imagen"}</button>`:""}
   <p class="note" style="font-size:12.5px">Cuenta lo que grabas con la app, como un cuentakilómetros: aunque borres el track, lo andado se queda. Las cumbres son las que confirmas al guardar la grabación.</p></div>`}
 box.addEventListener("click",e=>{if(e.target.closest("[data-resshare]")){if(LASTA&&window.TARJETA)TARJETA.anio(LASTA);return}const m=e.target.closest("[data-resmes]");if(m){const v=+m.dataset.resmes;MESX=v<0||(MESX===v&&m.closest(".barras"))?null:v;render();return}const b=e.target.closest("[data-resan]");if(!b)return;AN=b.dataset.resan==="T"?"T":+b.dataset.resan;MESX=null;render()});
 document.head.insertAdjacentHTML("beforeend",`<style>#resbox .anio{border:1px solid var(--edge);border-radius:14px;padding:12px;margin:6px 0 4px;background:var(--card)}#resbox .anh b{font-size:17px}

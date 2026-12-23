@@ -24,18 +24,55 @@ function caja(x,cx,y,w,h,num,lab){x.fillStyle="rgba(255,255,255,.12)";rr(x,cx,y,
   ajusta(x,num,w-40,96,{f:FD,w:800});x.fillText(num,cx+w/2,y+h*.58);x.fillStyle="#cfe8d4";x.font=`600 ${w<260?28:34}px ${FB}`;x.fillText(lab,cx+w/2,y+h*.84,w-20)}
 function cabecera(x,a,b){x.textAlign="left";x.fillStyle="#9fd6ab";x.font=`700 38px ${FB}`;x.fillText(a.toUpperCase().split("").join(String.fromCharCode(8202)),70,118);
   if(b){x.fillStyle="#fff";ajusta(x,b,W-140,150,{f:FD,w:800});x.fillText(b,62,262)}}
-async function hazAnio(d){const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");fondo(x);
-  const per=typeof d.y==="number"?["Mi año en el monte",String(d.y)]:d.y==="Total"?["Todo lo andado con la app","Desde "+d.desde]:["Mi mes en el monte",String(d.y).charAt(0).toUpperCase()+String(d.y).slice(1)];
-  cabecera(x,per[0],per[1]);
-  const bw=455,bh=235,g=30,x0=70;
-  caja(x,x0,320,bw,bh,nf(d.n),d.n===1?"salida":"salidas");caja(x,x0+bw+g,320,bw,bh,nf(d.km),"kilómetros");
-  caja(x,x0,320+bh+g,bw,bh,d.up!=null?nf(d.up):"—","m de desnivel +");caja(x,x0+bw+g,320+bh+g,bw,bh,nf(d.cs),d.cs===1?"cumbre":"cumbres");
-  let y=320+2*bh+g+95;x.textAlign="left";
-  if(d.alta){x.fillStyle="#9fd6ab";x.font=`700 34px ${FB}`;x.fillText("⛰️  MI CUMBRE MÁS ALTA",70,y);y+=72;x.fillStyle="#fff";
-    const t=d.alta.c+(d.alta.a?" · "+nf(d.alta.a)+" m":"");ajusta(x,t,W-140,64,{f:FD,w:800});x.fillText(t,70,y);y+=70}
-  if(d.ev>=.5){x.fillStyle="#cfe8d4";x.font=`600 36px ${FB}`;x.fillText(`🏔️ Como subir ${String(Math.round(d.ev*10)/10).replace(".",",")} veces el Everest`,70,y);y+=62}
-  for(const r of (d.rec||[]).slice(0,3)){if(y>1100)break;x.fillStyle="#cfe8d4";x.font=`600 32px ${FB}`;const t=`${r[0]} ${r[1]}: ${r[2]} · ${r[3]}`;ajusta(x,t,W-140,32,{f:FB,w:600});x.fillText(t,70,y);y+=50}
-  await pie(x);return c}
+/* 23 dic 2026 · Tarjeta del año / del mes en formato historia (1080×1920), más visual: paisaje dibujado,
+   los km en grande, salidas · desnivel · cumbres, y los km por mes (año), por año (total) o las salidas del mes. */
+const HS=1920,nf3=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,".");   // 2.450 (toLocaleString no pone el punto en 4 cifras)
+function abeto(x,cx,base,h,col){const w=h*.42;x.fillStyle=col;for(let i=0;i<3;i++){const t=base-h*(i*.28),hh=h*(.5-i*.08),ww=w*(1-i*.24);x.beginPath();x.moveTo(cx,t-hh);x.lineTo(cx-ww/2,t);x.lineTo(cx+ww/2,t);x.closePath();x.fill()}x.fillRect(cx-h*.03,base-2,h*.06,h*.07)}
+function sierra(x,pts,y0,col){x.fillStyle=col;x.beginPath();x.moveTo(0,y0);pts.forEach(p=>x.lineTo(p[0],p[1]));x.lineTo(W,y0);x.closePath();x.fill()}
+function paisaje(x){x.save();x.translate(0,-50);const g=x.createLinearGradient(0,0,0,1100);g.addColorStop(0,"#f7efd7");g.addColorStop(1,"#f3e6c2");x.fillStyle=g;x.fillRect(0,0,W,1100);
+  // sol y nubes
+  x.fillStyle="#f4a024";x.beginPath();x.arc(800,700,150,0,7);x.fill();
+  x.fillStyle="#fbf6e3";const nube=(cx,cy,s)=>{x.beginPath();x.ellipse(cx,cy,110*s,16*s,0,0,7);x.ellipse(cx+30*s,cy-14*s,48*s,22*s,0,0,7);x.fill()};nube(790,676,1);nube(200,640,.9);
+  x.strokeStyle="#173d2a";x.lineWidth=7;x.lineCap="round";const ave=(cx,cy,s)=>{x.beginPath();x.moveTo(cx-34*s,cy-8*s);x.quadraticCurveTo(cx-12*s,cy-6*s,cx,cy+8*s);x.quadraticCurveTo(cx+12*s,cy-12*s,cx+40*s,cy-14*s);x.stroke()};ave(150,560,1);ave(240,600,.75);
+  // montañas, de lejos a cerca
+  sierra(x,[[0,820],[120,760],[230,800],[330,730],[470,790],[600,700],[720,760],[860,690],[980,740],[1080,700]],1100,"#a9cfb2");
+  sierra(x,[[0,880],[150,820],[260,850],[430,600],[560,760],[700,800],[860,760],[1000,800],[1080,780]],1100,"#5f957a");
+  // nieve del pico principal
+  x.fillStyle="#fbf6e3";x.beginPath();x.moveTo(430,600);x.lineTo(375,664);x.lineTo(405,655);x.lineTo(425,690);x.lineTo(448,650);x.lineTo(478,676);x.lineTo(493,668);x.closePath();x.fill();
+  sierra(x,[[0,930],[170,880],[330,940],[520,900],[700,860],[880,900],[1080,850]],1100,"#3c7a57");
+  sierra(x,[[0,990],[200,950],[420,985],[640,955],[860,975],[1080,940]],1100,"#2b6243");
+  // camino que sube serpenteando
+  x.fillStyle="#f2d68a";x.beginPath();x.moveTo(470,1100);x.bezierCurveTo(470,1030,640,1030,600,985);x.bezierCurveTo(570,955,500,960,520,935);x.lineTo(532,935);x.bezierCurveTo(520,955,600,958,625,985);x.bezierCurveTo(670,1040,560,1050,640,1100);x.closePath();x.fill();
+  // bosque
+  [[60,1080,200,"#1d4d35"],[180,1050,150,"#245a3e"],[300,1090,240,"#16402c"],[390,1040,120,"#245a3e"],[720,1060,170,"#1d4d35"],[830,1085,230,"#16402c"],[950,1050,160,"#245a3e"],[1040,1090,210,"#1d4d35"],[660,1030,100,"#2b6243"],[250,1020,90,"#2b6243"]].forEach(a=>abeto(x,a[0],a[1],a[2],a[3]));
+  x.restore();x.fillStyle="#0e3525";x.fillRect(0,1040,W,HS-1040)}
+async function hazAnio(d){const c=document.createElement("canvas");c.width=W;c.height=HS;const x=c.getContext("2d");paisaje(x);
+  const esA=typeof d.y==="number",esT=d.y==="Total",per=esA?["Mi año en el monte",String(d.y)]:esT?["Todo lo andado","Desde "+d.desde]:["Mi mes en el monte",String(d.y).charAt(0).toUpperCase()+String(d.y).slice(1)];
+  // marca arriba
+  const i=await icono();x.textBaseline="alphabetic";x.font=`800 46px ${FD}`;const tw=x.measureText("Andariega").width,bx=(W-(64+18+tw))/2;
+  if(i){x.save();rr(x,bx,92,64,64,16);x.clip();x.drawImage(i,bx,92,64,64);x.restore()}x.fillStyle="#173d2a";x.textAlign="left";x.fillText("Andariega",bx+82,141);
+  x.textAlign="center";x.fillStyle="#2f5e44";x.font=`600 50px ${FB}`;x.fillText(per[0],W/2,268);
+  x.fillStyle="#0e3525";ajusta(x,per[1],W-120,esA?250:150,{f:FD,w:800});x.fillText(per[1],W/2,esA?480:430);
+  // km en grande
+  const km=nf3(d.km);x.font=`800 230px ${FD}`;const kw=x.measureText(km).width;x.font=`800 90px ${FD}`;const uw=x.measureText("km").width,kx=(W-kw-uw-24)/2;
+  x.textAlign="left";x.fillStyle="#fbf6e3";x.font=`800 230px ${FD}`;x.fillText(km,kx,1250);x.fillStyle="#f4a024";x.font=`800 90px ${FD}`;x.fillText("km",kx+kw+24,1250);
+  x.fillStyle="rgba(251,246,227,.25)";x.fillRect(100,1300,W-200,3);
+  // tres datos
+  const D=[[nf3(d.n),d.n===1?"salida":"salidas"],[d.up!=null?nf3(d.up):"—","m de desnivel +"],[nf3(d.cs),d.cs===1?"cumbre":"cumbres"]];
+  D.forEach((q,k)=>{const cx=W/6*(1+2*k);x.textAlign="center";x.fillStyle="#fbf6e3";ajusta(x,q[0],320,92,{f:FD,w:800});x.fillText(q[0],cx,1405);x.fillStyle="#9fd6ab";x.font=`500 32px ${FB}`;x.fillText(q[1],cx,1455)});
+  // gráfico o lista
+  const B=d.pm&&d.pm.length?d.pm:null;
+  if(B){const mx=Math.max(1,...B.map(b=>b.v)),n=B.length,x0=110,bw=(W-220)/n,y0=1560,hh=150,top=B.reduce((a,b)=>b.v>a.v?b:a,B[0]);
+    x.textAlign="left";x.fillStyle="#9fd6ab";x.font=`700 28px ${FB}`;x.fillText(esT?"KM POR AÑO":"KM POR MES",x0,y0-14);
+    B.forEach((b,k)=>{const h=b.v?Math.max(8,b.v/mx*hh):4,bx2=x0+k*bw+bw*.17,w=bw*.66;x.fillStyle=b===top&&b.v?"#f4a024":b.v?"#4f9a6e":"rgba(251,246,227,.15)";rr(x,bx2,y0+hh-h+20,w,h,Math.min(10,w/2));x.fill();
+      x.fillStyle="#cfe8d4";x.textAlign="center";x.font=`600 ${n>12?22:28}px ${FB}`;x.fillText(b.l,bx2+w/2,y0+hh+58)})}
+  else if(d.sal&&d.sal.length){let y=1545;x.textAlign="left";x.fillStyle="#9fd6ab";x.font=`700 28px ${FB}`;x.fillText(d.sal.length===1?"MI SALIDA":"MIS SALIDAS",110,y);y+=58;
+    for(const s of d.sal.slice(0,4)){const r=String(Math.round(s.km*10)/10).replace(".",",")+" km"+(s.up?" · +"+nf3(s.up)+" m":"");x.font=`600 32px ${FB}`;const rw=x.measureText(r).width;
+      x.fillStyle="#f4a024";x.textAlign="right";x.fillText(r,W-110,y);x.fillStyle="#fbf6e3";x.textAlign="left";let t=s.n||"Salida";x.font=`700 34px ${FB}`;while(x.measureText(t).width>W-260-rw&&t.length>4)t=t.slice(0,-2);if(t!==(s.n||"Salida"))t=t.trim()+"…";x.fillText(t,110,y);y+=54}}
+  // cumbre más alta y pie
+  let yb=1842;if(d.alta){x.textAlign="center";x.fillStyle="#fbf6e3";const t="⛰️ Cumbre más alta: "+d.alta.c+(d.alta.a?" · "+nf3(d.alta.a)+" m":"");ajusta(x,t,W-160,36,{f:FB,w:600});x.fillText(t,W/2,yb)}
+  x.textAlign="center";x.fillStyle="#9fd6ab";x.font=`500 28px ${FB}`;x.fillText(URL_APP,W/2,1894);
+  return c}
 function proyecta(p,bx,by,bw,bh){let a=90,b=-90,c=180,d=-180;for(const q of p){if(q[0]<a)a=q[0];if(q[0]>b)b=q[0];if(q[1]<c)c=q[1];if(q[1]>d)d=q[1]}
   const k=Math.cos((a+b)/2*Math.PI/180),sw=Math.max((d-c)*k,1e-6),sh=Math.max(b-a,1e-6),s=Math.min(bw/sw,bh/sh),ox=bx+(bw-sw*s)/2,oy=by+(bh-sh*s)/2;
   return q=>[ox+(q[1]-c)*k*s,oy+(b-q[0])*s]}
