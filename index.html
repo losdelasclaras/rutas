@@ -1763,7 +1763,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-866029ab.json", "ln": "colab-ln-1ba672e2.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-2a56da2d.json", "ln": "colab-ln-1ba672e2.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(async CO=>{let __listo=false;const __pausa=()=>new Promise(r=>setTimeout(r,0));   /* 19 dic 2026: se trocea en partes para que el móvil no se quede congelado al arrancar; los puntos salen en el mapa al final (sync) */if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -2671,11 +2671,11 @@ function css(){if(document.getElementById("bt-css"))return;const s=document.crea
 #bt .btx{flex:0 0 auto;width:48px;height:48px;border:0;border-radius:24px;background:#f0f0f0;color:#1b1b1b;font-size:22px;font-weight:700}
 #bt .btb{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid #eee;background:#fafafa;flex-wrap:wrap}
 #bt .btb button,#bt .btb a{flex:1 1 30%;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #d6d6d6;border-radius:10px;background:#fff;color:#1b1b1b;font:inherit;font-size:14.5px;font-weight:700;text-decoration:none;padding:4px 6px;text-align:center}
-#bt .btc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px calc(env(safe-area-inset-bottom,0px) + 60px)}
+#bt .btc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px max(18px,calc(50% - 380px)) calc(env(safe-area-inset-bottom,0px) + 60px)}
 #bt .btc p{font-size:19px;line-height:1.6;margin:0 0 14px}
 #bt .btc h3{font-size:21px;line-height:1.3;margin:22px 0 10px}
 #bt .btc img{display:block;width:100%;height:auto;border-radius:8px;margin:6px 0 14px;background:#eee;min-height:60px}
-#bt .btaqui{margin:10px -18px 14px;padding:10px 18px;background:#c3262e;color:#fff;font-size:16px;font-weight:800;line-height:1.35}
+#bt .btaqui{margin:10px 0 14px;padding:10px 14px;border-radius:10px;background:#c3262e;color:#fff;font-size:16px;font-weight:800;line-height:1.35}
 #bt .btaqui small{display:block;font-weight:600;opacity:.9;font-size:13.5px}
 #bt .btmsg{padding:30px 6px;font-size:18px;line-height:1.5;text-align:center;color:#444}`;document.head.appendChild(s)}
 function cierra(){if(!V)return;V.remove();V=null}
@@ -2689,7 +2689,11 @@ function pinta(o,u,fr){const c=V.querySelector(".btc");
   const pct=Math.round(f*100),aq=`<div class="btaqui" id="bt-aqui">📍 Vas más o menos por aquí (${pct} % de la ruta)<small>Aproximado: según lo que llevas recorrido</small></div>`;
   let h="";o.b.forEach((b,i)=>{if(i===iq)h+=aq;h+=b[0]==="p"?`<p>${esc(b[1])}</p>`:b[0]==="h"?`<h3>${esc(b[1])}</h3>`:`<img loading="lazy" alt="" src="${esc(b[1])}" onerror="this.remove()">`});
   if(iq===o.b.length)h+=aq;c.innerHTML=h;
-  const a=c.querySelector("#bt-aqui");if(a)requestAnimationFrame(()=>{c.scrollTop=Math.max(0,a.offsetTop-c.offsetTop-40)})}
+  /* las fotos de antes de la franja cambian de alto al cargar: se vuelve a la franja hasta que toques o muevas el texto */
+  const a=c.querySelector("#bt-aqui");if(!a)return;const ir=()=>{c.scrollTop=Math.max(0,a.offsetTop-c.offsetTop-40)};let fijo=true;
+  for(const ev of["touchstart","wheel","pointerdown","keydown"])c.addEventListener(ev,()=>{fijo=false},{once:true,passive:true});
+  c.querySelectorAll("img").forEach(im=>{if(!im.complete)im.addEventListener("load",()=>{if(fijo&&V)ir()})});
+  requestAnimationFrame(ir);setTimeout(()=>{if(fijo&&V)ir()},1500)}
 function abre(u,fr,ti){if(!u)return;css();cierra();
   V=document.createElement("div");V.id="bt";V.setAttribute("role","dialog");
   V.innerHTML=`<div class="bth"><b>${esc(ti||"La entrada del blog")}</b><button class="btx" aria-label="Cerrar" data-btx>✕</button></div>
@@ -9536,5 +9540,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="23/12 23:50 · 39e876";window.LDC_BUILD="39e8761d36";window.LDC_FUNC="619aa146c2";(function(){const B="39e8761d36";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="24/12 00:10 · fc6a91";window.LDC_BUILD="fc6a91e413";window.LDC_FUNC="060a2e4fdb";(function(){const B="fc6a91e413";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 </body></html>
