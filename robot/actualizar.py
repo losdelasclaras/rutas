@@ -31,6 +31,41 @@ def get(url, binary=False, tries=3):
             last = e
     raise last
 
+def fotos_que_faltan():
+    """24 dic 2026: rutas del blog que salen en la app sin foto. Su foto falló alguna vez y la entrada ya no estaba entre las
+    40 últimas del feed (el único sitio donde se reintentaba), así que no se recuperaba nunca. Se busca la entrada por su mes
+    y se prueban sus fotos por orden hasta que una baje (las de Picasa antiguas ya no existen). Como mucho 10 por pasada."""
+    ix = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pwa', 'site', 'index.html')
+    if not os.path.exists(ix): return
+    pub = set(re.findall(r'"u":"https://losdelasclaras\.blogspot\.com/([^"?#]+)', open(ix, encoding='utf-8').read()))
+    B = json.load(open(APP + 'blog.json'))
+    falta = [i for i, p in enumerate(B) if p['u'].split('?')[0] in pub and not os.path.exists(APP + f'fotos/{i}.jpg')]
+    if not falta: return
+    log(f'📷 Rutas del blog sin foto en la app: {len(falta)}. Se intentan {min(10, len(falta))}.')
+    ns = {'a': 'http://www.w3.org/2005/Atom'}
+    for i in falta[:10]:
+        k = B[i]['u'].split('?')[0]; t = B[i].get('t') or k; m = re.match(r'(\d{4})/(\d{2})/', k)
+        if not m: continue
+        y, mo = int(m.group(1)), int(m.group(2))
+        a = datetime.date(y, mo, 1) - datetime.timedelta(days=2); b = datetime.date(y + (mo == 12), mo % 12 + 1, 1) + datetime.timedelta(days=2)
+        try:
+            root = ET.fromstring(get(CFG['blog'] + f'/feeds/posts/default?max-results=150&published-min={a}T00:00:00&published-max={b}T00:00:00').encode('utf-8'))
+        except Exception as e:
+            log(f'   ⚠ «{t}»: no he podido leer el blog ({e})'); continue
+        c = None
+        for e in root.findall('a:entry', ns):
+            url = next((l.get('href') for l in e.findall('a:link', ns) if l.get('rel') == 'alternate'), '') or ''
+            if url.split('.blogspot.com/')[-1].split('?')[0] == k: c = e.findtext('a:content', '', ns) or ''; break
+        if c is None: log(f'   ⚠ «{t}»: no encuentro la entrada en el blog'); continue
+        cands = []
+        for u in re.findall(r'<img\b[^>]*\bsrc=["\'](https?://[^"\']+)["\']', c):
+            u = re.sub(r'^http://', 'https://', html.unescape(u))
+            if u not in cands: cands.append(u)
+        if any(foto(u, i) for u in cands[:6]):
+            log(f'📷 «{t}»: foto recuperada'); CAMBIOS.append('foto recuperada')
+        else:
+            log(f'   ⚠ «{t}»: ninguna de sus fotos se ha podido bajar')
+
 # ------------------------------------------------------------------ 1. BLOG
 def txt(h):
     h = re.sub(r'<(script|style)\b.*?</\1>', ' ', h, flags=re.S | re.I)
@@ -1720,7 +1755,7 @@ def anclas():
 if __name__ == '__main__':
     hoy = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1))).strftime('%d/%m/%Y %H:%M')
     err = None
-    for paso in (blog, mapa, fotos_mapa, enlaces_app, drive, correcciones, colaboradores, salidas_web, anclas):
+    for paso in (blog, fotos_que_faltan, mapa, fotos_mapa, enlaces_app, drive, correcciones, colaboradores, salidas_web, anclas):
         try: paso()
         except Exception as e:
             log(f'⚠ Error en {paso.__name__}: {e}'); err = e
