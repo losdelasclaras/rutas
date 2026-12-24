@@ -17,6 +17,7 @@ CFG = {
     'drive_carpeta': '1qcbMEK4PSPmcYC9HCKH9qofQ15gobXyV',
 }
 INF = []          # líneas del informe
+PUB = None        # rutas del blog que están en la app publicada (rutas_app)
 CAMBIOS = []      # qué ha cambiado
 def log(s): print(s); INF.append(s)
 UA = {'User-Agent': 'Mozilla/5.0 (robot app Los de las Claras)'}
@@ -31,13 +32,18 @@ def get(url, binary=False, tries=3):
             last = e
     raise last
 
+def rutas_app():
+    """Direcciones (2015/07/….html) de las entradas del blog que son rutas en la app publicada."""
+    ix = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pwa', 'site', 'index.html')
+    if not os.path.exists(ix): return None
+    return set(re.findall(r'"u":"https://losdelasclaras\.blogspot\.com/([^"?#]+)', open(ix, encoding='utf-8').read()))
+
 def fotos_que_faltan():
     """24 dic 2026: rutas del blog que salen en la app sin foto. Su foto falló alguna vez y la entrada ya no estaba entre las
     40 últimas del feed (el único sitio donde se reintentaba), así que no se recuperaba nunca. Se busca la entrada por su mes
     y se prueban sus fotos por orden hasta que una baje (las de Picasa antiguas ya no existen). Como mucho 10 por pasada."""
-    ix = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pwa', 'site', 'index.html')
-    if not os.path.exists(ix): return
-    pub = set(re.findall(r'"u":"https://losdelasclaras\.blogspot\.com/([^"?#]+)', open(ix, encoding='utf-8').read()))
+    pub = rutas_app()
+    if not pub: return
     B = json.load(open(APP + 'blog.json'))
     falta = [i for i, p in enumerate(B) if p['u'].split('?')[0] in pub and not os.path.exists(APP + f'fotos/{i}.jpg')]
     if not falta: return
@@ -152,6 +158,8 @@ def foto(url, n):
         log(f'   ⚠ no he podido bajar la foto: {e}'); return False
 
 def blog():
+    global PUB
+    PUB = rutas_app()
     B = json.load(open(APP + 'blog.json')); idx = {p['u']: i for i, p in enumerate(B)}
     ns = {'a': 'http://www.w3.org/2005/Atom'}
     # 5 dic 2026: con el archivo robot/repasar-fotos se leen todas las entradas (una vez) para sacar las fotos que faltan
@@ -183,7 +191,8 @@ def blog():
         if k in idx:
             q = B[idx[k]]
             # 10 nov 2026: si su foto no llegó a publicarse (p. ej. se cortó aquella pasada), se vuelve a bajar
-            if F.get('img') and not os.path.exists(APP + f'fotos/{idx[k]}.jpg') and foto(F['img'], idx[k]):
+            # 24 dic 2026: solo si es una ruta de la app (si no, su foto no se publica y se «recuperaba» en cada pasada)
+            if F.get('img') and (PUB is None or k in PUB) and not os.path.exists(APP + f'fotos/{idx[k]}.jpg') and foto(F['img'], idx[k]):
                 log(f'📷 «{q.get("t")}»: foto recuperada'); CAMBIOS.append('foto recuperada')
             for a in ('km', 'dif'):
                 if F.get(a) and not q.get(a): q[a] = F[a]; log(f'✏️ «{q.get("t")}»: completado {a} = {F[a]}')

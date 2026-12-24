@@ -70,7 +70,7 @@ def num(s):
     except: return None
 for r in D['routes']:
     if not r['u']: continue
-    k=r['u'].replace('https://losdelasclaras.blogspot.com/','')
+    k=r['u'].replace('https://losdelasclaras.blogspot.com/','').split('?')[0]   # 24 dic 2026: «…html?m=1» se quedaba sin foto ni datos
     if k not in idx: continue
     i,p=idx[k]
     r['ti']=p['t'].strip(); r['d']=p['d']
