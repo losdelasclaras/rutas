@@ -2743,7 +2743,7 @@
 {
 "b": 54,
 "n": "Fuente les Campes",
-"v": "campes",
+"v": "fuente les campes",
 "km": 2.24,
 "d": 37,
 "lat": 43.11131,
@@ -5008,15 +5008,15 @@
 "b1": 75,
 "tit": "🛤️Por la Collada de Gete a Fontún",
 "ancla": {
-"n": "Fontún de la Tercia",
-"km": 11.24,
-"d": 71,
-"lat": 42.9420195,
-"lon": -5.6460173,
-"peso": 2,
+"n": "altura 1599 m",
+"km": 7.28,
+"d": 0,
+"lat": 42.92967,
+"lon": -5.61438,
+"peso": 2.5,
 "fin": false
 },
-"km": 11.24
+"km": 7.28
 }
 ]
 },
@@ -6368,7 +6368,7 @@
 {
 "b": 82,
 "n": "Pico Cicueta",
-"v": "cicueta",
+"v": "pico cicueta",
 "km": 4.87,
 "d": 4,
 "lat": 43.042704,
