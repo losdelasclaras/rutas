@@ -84,7 +84,7 @@ for u in RUTAS:
     gaz = list(GAZ)
     # todos los nombres de OpenStreetMap de la zona (cumbres, collados, majadas, fuentes, ríos, pueblos, caminos…)
     q = f'[out:json][timeout:60];nwr["name"]({lat0},{lo0},{lat1},{lo1});out center tags;'
-    for srv in ('https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'):
+    for srv in ('https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'):
         try:
             r = urllib.request.Request(srv, data=('data=' + urllib.parse.quote(q)).encode(), headers={'User-Agent': 'Andariega robot'})
             el = json.loads(urllib.request.urlopen(r, timeout=90).read())['elements']
@@ -92,12 +92,21 @@ for u in RUTAS:
                 c = e.get('center') or e; t = e.get('tags', {})
                 if 'lat' in c and t.get('name'): gaz.append((t['name'], c['lat'], c['lon'], 'osm:' + next((t[k] for k in ('natural', 'place', 'waterway', 'highway', 'amenity', 'tourism', 'mountain_pass') if k in t), '?')))
             print(f'  OpenStreetMap ({srv.split("/")[2]}): {len(el)} elementos con nombre'); break
-        except Exception as e: print('  ⚠ OpenStreetMap', srv.split('/')[2], e)
+        except Exception as e: print('  ⚠ OpenStreetMap', srv.split('/')[2], e); __import__('time').sleep(15)
     for n, la, lo, ty in gaz:
         if not (lat0 < la < lat1 and lo0 < lo < lo1): continue
-        best = min(range(0, len(ln)), key=lambda i: dist((la, lo), ln[i]))
-        d = dist((la, lo), ln[best])
-        if d <= 400 and not any(x['n'] == n and abs(x['km'] - km[best]) < 0.3 for x in cerca): cerca.append({'n': n, 'lat': la, 'lon': lo, 'ty': ty, 'km': round(km[best], 2), 'd': round(d), 'i': best})
+        ds = [dist((la, lo), q) for q in ln]
+        if min(ds) > 400: continue
+        pas = []   # cada vez que el track pasa cerca: el punto más cercano de esa pasada
+        i = 0
+        while i < len(ds):
+            if ds[i] <= 400:
+                j = i
+                while j + 1 < len(ds) and ds[j + 1] <= 400: j += 1
+                k = min(range(i, j + 1), key=lambda x: ds[x]); pas.append((round(km[k], 2), round(ds[k])))
+                i = j + 1
+            else: i += 1
+        if not any(x['n'] == n for x in cerca): cerca.append({'n': n, 'lat': la, 'lon': lo, 'ty': ty, 'pas': pas, 'km': pas[0][0], 'd': min(p[1] for p in pas)})
     ti, h = entrada(u); B = bloques(h)
     marcas = []
     for bi, b in enumerate(B):
@@ -108,6 +117,54 @@ for u in RUTAS:
             for v in variantes(c['n']):
                 if ' ' + v + ' ' in t: hits.append(dict(c, v=v)); break
         if hits: marcas.append({'b': bi, 'tipo': b[0], 'hits': hits})
+    # ---- ETAPAS: los títulos de la descripción (numerados o con «↑ Recorrido»), como escriben Jonathan y Dani
+    hs = [i for i, b in enumerate(B) if b[0] == 'h']
+    et = [i for i in hs if re.match(r'^\s*\d+', B[i][1]) or 'Recorrido' in B[i][1]]
+    etapas = []
+    if len(et) >= 2:
+        for n_, i in enumerate(et):
+            fin = next((h for h in hs if h > i), len(B))
+            if n_ + 1 < len(et): fin = min(fin, et[n_ + 1])
+            tit = re.sub(r'\s*↑\s*Recorrido\s*$', '', B[i][1]).strip()
+            cands = []   # (km, peso, nombre, distancia)
+            nt = ' ' + norm(tit) + ' '
+            pos = {c['n']: min((nt.find(' ' + v + ' ') for v in variantes(c['n']) if ' ' + v + ' ' in nt), default=-1) for c in cerca}
+            pri = min((x for x in pos.values() if x >= 0), default=-1)   # «De X a Y»: la etapa empieza en X
+            for c in cerca:
+                vs = variantes(c['n'])
+                peso = 0
+                if pos[c['n']] >= 0: peso += 4 if pos[c['n']] == pri else 1
+                peso += sum(1 for k in range(i + 1, fin) if B[k][0] != 'i' and any(' ' + v + ' ' in ' ' + norm(B[k][1]) + ' ' for v in vs))
+                if peso: cands += [(p[0], peso, c['n'], p[1], c['lat'], c['lon']) for p in c['pas']]
+            etapas.append({'b0': i, 'b1': fin, 'tit': tit, 'cands': cands})
+        # elegir un sitio por etapa, en orden por el track, sumando el máximo de peso (programación dinámica)
+        S = len(etapas); opts = [[None] + e['cands'] for e in etapas]
+        best = [{} for _ in range(S)]
+        for s_ in range(S):
+            for j, o in enumerate(opts[s_]):
+                w = o[1] if o else 0; k0 = o[0] if o else None
+                if s_ == 0: best[s_][j] = (w, None, k0 if k0 is not None else 0.0); continue
+                mejor = None
+                for pj, (pw, _, pk) in best[s_ - 1].items():
+                    if k0 is not None and k0 < pk - 0.3: continue
+                    cand = (pw + w, pj, max(pk, k0) if k0 is not None else pk)
+                    if not mejor or cand[0] > mejor[0]: mejor = cand
+                if mejor: best[s_][j] = mejor
+        j = max(best[-1], key=lambda x: best[-1][x][0]); el = []
+        for s_ in range(S - 1, -1, -1):
+            el.append(j); j = best[s_][j][1]
+        el.reverse()
+        for s_, j in enumerate(el):
+            o = opts[s_][j]; etapas[s_]['ancla'] = {'n': o[2], 'km': o[0], 'd': o[3], 'lat': o[4], 'lon': o[5], 'peso': o[1]} if o else None
+            del etapas[s_]['cands']
+        # dónde empieza cada etapa: la primera, en el km 0; las que no tienen sitio, entre sus vecinas
+        kms = [e['ancla']['km'] if e['ancla'] else None for e in etapas]; kms[0] = 0.0   # la primera etapa empieza en la salida
+        for s_ in range(S):
+            if kms[s_] is None:
+                a_ = max(k for k in range(s_) if kms[k] is not None); b_ = next((k for k in range(s_ + 1, S) if kms[k] is not None), None)
+                kb = kms[b_] if b_ is not None else km[-1]; nb = (b_ if b_ is not None else S)
+                kms[s_] = round(kms[a_] + (kb - kms[a_]) * (s_ - a_) / (nb - a_), 2)
+        for s_ in range(S): etapas[s_]['km'] = kms[s_]
     # elegir un ancla por bloque: avanzar por el track (lo normal es contar la ruta en orden)
     prev = 0.0; anc = []
     for m in marcas:
@@ -116,6 +173,7 @@ for u in RUTAS:
         if c['km'] >= prev - 0.3: prev = max(prev, c['km'])
     res[u] = {'ti': ti, 'km': round(km[-1], 2), 'ln': [[round(p[0], 5), round(p[1], 5)] for p in ln[::3]],
               'bloques': [[b[0], b[1] if b[0] != 'i' else ''] for b in B], 'cerca': len(cerca),
-              'nombres_cerca': sorted({c['n'] for c in cerca}), 'anclas': anc}
-    print(f'{ti}: {len(B)} bloques, {len(cerca)} lugares a <400 m, {len(anc)} bloques anclados')
+              'nombres_cerca': sorted({c['n'] for c in cerca}), 'anclas': anc, 'etapas': etapas}
+    print(f'{ti}: {len(B)} bloques, {len(cerca)} lugares a <400 m, {len(anc)} bloques anclados, {len(etapas)} etapas')
+    for e in etapas: print(f"   km {e['km']:>5} · {e['tit'][:60]} · " + (f"{e['ancla']['n']} ({e['ancla']['d']} m)" if e['ancla'] else '(sin sitio, entre las vecinas)'))
 json.dump(res, open('datos/robot/tramos-prueba.json', 'w'), ensure_ascii=False, indent=0)
