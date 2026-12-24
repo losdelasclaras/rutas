@@ -2554,8 +2554,8 @@
 "otros": [
 "Majada de la Bolera",
 "Majada la Bolera",
-"Monte de Castrillón",
-"Majada Vega Baxu"
+"Collá Gambiteros",
+"Monte de Castrillón"
 ]
 },
 {
@@ -2625,6 +2625,7 @@
 "lat": 43.124933,
 "lon": -5.214807,
 "otros": [
+"Collá Texediellu",
 "Majada la Bolera",
 "Majada de la Bolera"
 ]
@@ -2682,27 +2683,39 @@
 },
 {
 "b": 37,
-"n": "Majada la Bolera",
-"v": "bolera",
-"km": 2.69,
-"d": 2,
-"lat": 43.108032,
-"lon": -5.201005,
+"n": "Collá Gambiteros",
+"v": "gambiteros",
+"km": 3.73,
+"d": 3,
+"lat": 43.1142195,
+"lon": -5.1965962,
 "otros": [
+"Majada la Bolera",
 "Majada de la Bolera"
 ]
 },
 {
 "b": 38,
-"n": "Majada la Bolera",
-"v": "bolera",
-"km": 2.69,
-"d": 2,
-"lat": 43.108032,
-"lon": -5.201005,
+"n": "Collá Texediellu",
+"v": "texediellu",
+"km": 2.78,
+"d": 3,
+"lat": 43.10849,
+"lon": -5.2004476,
 "otros": [
+"Majada la Bolera",
 "Majada de la Bolera"
 ]
+},
+{
+"b": 46,
+"n": "Collá Gambiteros",
+"v": "gambiteros",
+"km": 3.73,
+"d": 3,
+"lat": 43.1142195,
+"lon": -5.1965962,
+"otros": []
 },
 {
 "b": 49,
@@ -2770,6 +2783,7 @@
 "lon": -5.2070109,
 "otros": [
 "Pico Paréu",
+"Collá Gambiteros",
 "Paréu"
 ]
 },
@@ -2824,7 +2838,9 @@
 "d": 40,
 "lat": 43.1493878,
 "lon": -5.2545987,
-"otros": []
+"otros": [
+"Majada Vega Baxu"
+]
 },
 {
 "b": 88,
@@ -2952,7 +2968,7 @@
 "d": 10,
 "lat": 43.10804,
 "lon": -5.20122,
-"peso": 10,
+"peso": 9.0,
 "fin": false
 },
 "km": 2.66
@@ -2967,7 +2983,7 @@
 "d": 10,
 "lat": 43.10804,
 "lon": -5.20122,
-"peso": 5,
+"peso": 2.5,
 "fin": false
 },
 "km": 2.66
@@ -3012,7 +3028,7 @@
 "d": 101,
 "lat": 43.116388,
 "lon": -5.2008397,
-"peso": 6,
+"peso": 6.0,
 "fin": false
 },
 "km": 7.22
@@ -3027,7 +3043,7 @@
 "d": 160,
 "lat": 43.12157,
 "lon": -5.21671,
-"peso": 3.0,
+"peso": 1.5,
 "fin": false
 },
 "km": 8.87
@@ -3037,15 +3053,15 @@
 "b1": 111,
 "tit": "9Vega Baxu y Pendones",
 "ancla": {
-"n": "Pendones",
-"km": 14.82,
-"d": 40,
-"lat": 43.1493878,
-"lon": -5.2545987,
-"peso": 7,
+"n": "Majada Vega Baxu",
+"km": 9.3,
+"d": 5,
+"lat": 43.124933,
+"lon": -5.214807,
+"peso": 3.5,
 "fin": false
 },
-"km": 14.82
+"km": 9.3
 }
 ]
 },
@@ -4952,7 +4968,7 @@
 "d": 7,
 "lat": 42.935372,
 "lon": -5.615228,
-"peso": 2,
+"peso": 1.0,
 "fin": false
 },
 "km": 3.47
@@ -4967,7 +4983,7 @@
 "d": 7,
 "lat": 42.935372,
 "lon": -5.615228,
-"peso": 9,
+"peso": 8.0,
 "fin": false
 },
 "km": 3.47
@@ -4977,30 +4993,30 @@
 "b1": 61,
 "tit": "⛰️Al Machamedio rodeando la cresta",
 "ancla": {
-"n": "Pico Fontún",
-"km": 3.47,
-"d": 7,
-"lat": 42.935372,
-"lon": -5.615228,
-"peso": 1,
-"fin": false
+"n": "Machamedio",
+"km": 5.53,
+"d": 2,
+"lat": 42.9343891,
+"lon": -5.6029043,
+"peso": 6.0,
+"fin": true
 },
-"km": 3.47
+"km": 3.57
 },
 {
 "b0": 61,
 "b1": 75,
 "tit": "🛤️Por la Collada de Gete a Fontún",
 "ancla": {
-"n": "Pico Fontún",
-"km": 3.47,
-"d": 7,
-"lat": 42.935372,
-"lon": -5.615228,
-"peso": 8,
-"fin": true
+"n": "Fontún de la Tercia",
+"km": 11.24,
+"d": 71,
+"lat": 42.9420195,
+"lon": -5.6460173,
+"peso": 2,
+"fin": false
 },
-"km": 3.47
+"km": 11.24
 }
 ]
 },
@@ -6378,7 +6394,7 @@
 "d": 92,
 "lat": 43.03804,
 "lon": -5.53415,
-"peso": 1,
+"peso": 1.0,
 "fin": false
 },
 "km": 3.99
@@ -6423,7 +6439,7 @@
 "d": 6,
 "lat": 43.054791,
 "lon": -5.5506828,
-"peso": 5,
+"peso": 5.0,
 "fin": true
 },
 "km": 6.03
