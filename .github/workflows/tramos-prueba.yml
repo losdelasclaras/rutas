@@ -1,0 +1,22 @@
+name: Prueba de tramos del blog
+# 24 dic 2026: prueba aparte (no toca la app). Se lanza al subir a la rama prueba-anclas.
+on:
+  push: {branches: [prueba-anclas], paths: ['robot/tramos_prueba.py', '.github/workflows/tramos-prueba.yml']}
+permissions: {contents: write}
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, path: site, fetch-depth: 1, sparse-checkout: '/tracks-*.json', sparse-checkout-cone-mode: false}
+      - uses: actions/checkout@v4
+        with: {ref: prueba-anclas, path: datos, fetch-depth: 1}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q beautifulsoup4
+      - run: python datos/robot/tramos_prueba.py
+      - name: Guardar el resultado
+        run: |
+          cd datos
+          git config user.name "Robot de Los de las Claras"; git config user.email "losdelasclaras@users.noreply.github.com"
+          git add robot/tramos-prueba.json && git commit -qm "Prueba de tramos: resultado [skip ci]" && git push
