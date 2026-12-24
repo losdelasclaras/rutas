@@ -1818,19 +1818,692 @@
 "🗺️ Más rutas en el blog 📸 Síguenos en Instagram"
 ]
 ],
-"cerca": 49,
+"cerca": [
+{
+"n": "La Trapa",
+"lat": 43.11507,
+"lon": -5.21503,
+"ty": "osm:locality",
+"pas": [
+[
+1.0,
+336
+]
+],
+"km": 1.0,
+"d": 336
+},
+{
+"n": "Monte de Castrillón",
+"lat": 43.12157,
+"lon": -5.21671,
+"ty": "osm:locality",
+"pas": [
+[
+8.87,
+160
+]
+],
+"km": 8.87,
+"d": 160
+},
+{
+"n": "La Gúa",
+"lat": 43.13603,
+"lon": -5.2428,
+"ty": "osm:locality",
+"pas": [
+[
+12.31,
+125
+]
+],
+"km": 12.31,
+"d": 125
+},
+{
+"n": "Majada de la Bolera",
+"lat": 43.10804,
+"lon": -5.20122,
+"ty": "osm:locality",
+"pas": [
+[
+2.66,
+10
+]
+],
+"km": 2.66,
+"d": 10
+},
+{
+"n": "Fuente les Campes",
+"lat": 43.11131,
+"lon": -5.20202,
+"ty": "osm:spring",
+"pas": [
+[
+2.24,
+37
+]
+],
+"km": 2.24,
+"d": 37
+},
+{
+"n": "Vega Riba",
+"lat": 43.13268,
+"lon": -5.23005,
+"ty": "osm:locality",
+"pas": [
+[
+10.92,
+29
+]
+],
+"km": 10.92,
+"d": 29
+},
+{
+"n": "Pico El Cueto Cordal de la Bolera",
+"lat": 43.114988,
+"lon": -5.196037,
+"ty": "app",
+"pas": [
+[
+3.8,
+57
+],
+[
+6.85,
+179
+]
+],
+"km": 3.8,
+"d": 57
+},
+{
+"n": "Majada la Bolera",
+"lat": 43.108032,
+"lon": -5.201005,
+"ty": "app",
+"pas": [
+[
+2.69,
+2
+]
+],
+"km": 2.69,
+"d": 2
+},
+{
+"n": "La Cerra Alto Paso Cordal de Valloseru",
+"lat": 43.118442,
+"lon": -5.187652,
+"ty": "app",
+"pas": [
+[
+5.47,
+12
+]
+],
+"km": 5.47,
+"d": 12
+},
+{
+"n": "Majada Vega Baxu",
+"lat": 43.124933,
+"lon": -5.214807,
+"ty": "app",
+"pas": [
+[
+9.3,
+5
+]
+],
+"km": 9.3,
+"d": 5
+},
+{
+"n": "Llamaredal",
+"lat": 43.1095427,
+"lon": -5.1959758,
+"ty": "osm:locality",
+"pas": [
+[
+3.01,
+224
+]
+],
+"km": 3.01,
+"d": 224
+},
+{
+"n": "Paréu",
+"lat": 43.116388,
+"lon": -5.2008397,
+"ty": "osm:locality",
+"pas": [
+[
+2.0,
+389
+],
+[
+2.04,
+399
+],
+[
+3.43,
+372
+],
+[
+4.24,
+185
+],
+[
+7.22,
+101
+]
+],
+"km": 2.0,
+"d": 101
+},
+{
+"n": "La Cúa",
+"lat": 43.136976,
+"lon": -5.2479407,
+"ty": "osm:locality",
+"pas": [
+[
+12.69,
+271
+]
+],
+"km": 12.69,
+"d": 271
+},
+{
+"n": "La Texera",
+"lat": 43.1121171,
+"lon": -5.2157494,
+"ty": "osm:locality",
+"pas": [
+[
+0.0,
+305
+],
+[
+0.67,
+5
+],
+[
+1.16,
+396
+]
+],
+"km": 0.0,
+"d": 5
+},
+{
+"n": "Pando la Texera",
+"lat": 43.1089668,
+"lon": -5.2187769,
+"ty": "osm:locality",
+"pas": [
+[
+0.0,
+242
+]
+],
+"km": 0.0,
+"d": 242
+},
+{
+"n": "La Roza",
+"lat": 43.1371658,
+"lon": -5.2368816,
+"ty": "osm:locality",
+"pas": [
+[
+11.95,
+110
+]
+],
+"km": 11.95,
+"d": 110
+},
+{
+"n": "Cerra el tu Pasu",
+"lat": 43.1184133,
+"lon": -5.1874293,
+"ty": "osm:peak",
+"pas": [
+[
+5.5,
+3
+]
+],
+"km": 5.5,
+"d": 3
+},
+{
+"n": "Navarone",
+"lat": 43.113063,
+"lon": -5.2113257,
+"ty": "osm:locality",
+"pas": [
+[
+1.09,
+47
+]
+],
+"km": 1.09,
+"d": 47
+},
+{
+"n": "Brimioses",
+"lat": 43.145005,
+"lon": -5.2563264,
+"ty": "osm:locality",
+"pas": [
+[
+14.59,
+387
+]
+],
+"km": 14.59,
+"d": 387
+},
+{
+"n": "El Tabayón",
+"lat": 43.1101821,
+"lon": -5.2182375,
+"ty": "osm:locality",
+"pas": [
+[
+0.0,
+132
+]
+],
+"km": 0.0,
+"d": 132
+},
+{
+"n": "La Llongar",
+"lat": 43.1417565,
+"lon": -5.2434774,
+"ty": "osm:locality",
+"pas": [
+[
+12.92,
+211
+]
+],
+"km": 12.92,
+"d": 211
+},
+{
+"n": "La Pontonciella",
+"lat": 43.1460483,
+"lon": -5.2541021,
+"ty": "osm:locality",
+"pas": [
+[
+14.59,
+220
+]
+],
+"km": 14.59,
+"d": 220
+},
+{
+"n": "Cerro la Roza",
+"lat": 43.135518,
+"lon": -5.2253378,
+"ty": "osm:peak",
+"pas": [
+[
+10.68,
+381
+]
+],
+"km": 10.68,
+"d": 381
+},
+{
+"n": "Pico Alto Paso",
+"lat": 43.1152007,
+"lon": -5.1961472,
+"ty": "osm:peak",
+"pas": [
+[
+3.81,
+63
+],
+[
+6.85,
+155
+]
+],
+"km": 3.81,
+"d": 63
+},
+{
+"n": "El Cueto",
+"lat": 43.1126945,
+"lon": -5.199218,
+"ty": "osm:peak",
+"pas": [
+[
+2.14,
+200
+],
+[
+3.33,
+12
+],
+[
+4.18,
+352
+],
+[
+7.27,
+323
+]
+],
+"km": 2.14,
+"d": 12
+},
+{
+"n": "Pico Paréu",
+"lat": 43.118586,
+"lon": -5.2046069,
+"ty": "osm:peak",
+"pas": [
+[
+7.75,
+153
+]
+],
+"km": 7.75,
+"d": 153
+},
+{
+"n": "Peña Lloricu",
+"lat": 43.1173261,
+"lon": -5.2120179,
+"ty": "osm:peak",
+"pas": [
+[
+8.12,
+315
+],
+[
+8.58,
+398
+]
+],
+"km": 8.12,
+"d": 315
+},
+{
+"n": "Pendones",
+"lat": 43.1493878,
+"lon": -5.2545987,
+"ty": "osm:hamlet",
+"pas": [
+[
+14.82,
+40
+]
+],
+"km": 14.82,
+"d": 40
+},
+{
+"n": "La Gargasa",
+"lat": 43.1437739,
+"lon": -5.2468231,
+"ty": "osm:drinking_water",
+"pas": [
+[
+13.47,
+3
+]
+],
+"km": 13.47,
+"d": 3
+},
+{
+"n": "Collado Paréu",
+"lat": 43.1178533,
+"lon": -5.2070109,
+"ty": "osm:saddle",
+"pas": [
+[
+7.91,
+7
+]
+],
+"km": 7.91,
+"d": 7
+},
+{
+"n": "Fuente el Grayal",
+"lat": 43.1142927,
+"lon": -5.2215949,
+"ty": "osm:spring",
+"pas": [
+[
+0.21,
+330
+]
+],
+"km": 0.21,
+"d": 330
+},
+{
+"n": "Collá Texediellu",
+"lat": 43.10849,
+"lon": -5.2004476,
+"ty": "osm:saddle",
+"pas": [
+[
+2.78,
+3
+]
+],
+"km": 2.78,
+"d": 3
+},
+{
+"n": "Collá Gambiteros",
+"lat": 43.1142195,
+"lon": -5.1965962,
+"ty": "osm:saddle",
+"pas": [
+[
+3.73,
+3
+],
+[
+7.13,
+246
+]
+],
+"km": 3.73,
+"d": 3
+},
+{
+"n": "Parada de Arriba",
+"lat": 43.1151095,
+"lon": -5.2072509,
+"ty": "osm:locality",
+"pas": [
+[
+1.68,
+282
+],
+[
+7.78,
+283
+]
+],
+"km": 1.68,
+"d": 282
+},
+{
+"n": "Parada de Abajo",
+"lat": 43.114702,
+"lon": -5.2111438,
+"ty": "osm:locality",
+"pas": [
+[
+1.2,
+220
+]
+],
+"km": 1.2,
+"d": 220
+},
+{
+"n": "Fuente el Negro",
+"lat": 43.1270485,
+"lon": -5.2232238,
+"ty": "osm:spring",
+"pas": [
+[
+9.98,
+266
+]
+],
+"km": 9.98,
+"d": 266
+},
+{
+"n": "Vega Baxio",
+"lat": 43.1249811,
+"lon": -5.2145425,
+"ty": "osm:locality",
+"pas": [
+[
+9.27,
+8
+]
+],
+"km": 9.27,
+"d": 8
+},
+{
+"n": "Xerru Negro",
+"lat": 43.1237338,
+"lon": -5.2214594,
+"ty": "osm:peak",
+"pas": [
+[
+9.56,
+399
+]
+],
+"km": 9.56,
+"d": 399
+},
+{
+"n": "Xerru Negru",
+"lat": 43.1222626,
+"lon": -5.2200941,
+"ty": "osm:saddle",
+"pas": [
+[
+8.9,
+393
+]
+],
+"km": 8.9,
+"d": 393
+},
+{
+"n": "Foz de les Brues",
+"lat": 43.1278383,
+"lon": -5.225611,
+"ty": "osm:locality",
+"pas": [
+[
+10.31,
+297
+]
+],
+"km": 10.31,
+"d": 297
+},
+{
+"n": "Fayaza",
+"lat": 43.135296,
+"lon": -5.2387788,
+"ty": "osm:locality",
+"pas": [
+[
+12.02,
+125
+]
+],
+"km": 12.02,
+"d": 125
+},
+{
+"n": "Museo de La Madreña",
+"lat": 43.15002,
+"lon": -5.2539396,
+"ty": "osm:museum",
+"pas": [
+[
+14.88,
+30
+]
+],
+"km": 14.88,
+"d": 30
+},
+{
+"n": "Ca' Juanín",
+"lat": 43.1494398,
+"lon": -5.2547963,
+"ty": "osm:restaurant",
+"pas": [
+[
+14.82,
+56
+]
+],
+"km": 14.82,
+"d": 56
+},
+{
+"n": "Pendones - La Vega Baxo",
+"lat": 43.1371816,
+"lon": -5.2347236,
+"ty": "osm:?",
+"pas": [
+[
+11.32,
+384
+],
+[
+11.9,
+252
+]
+],
+"km": 11.32,
+"d": 252
+}
+],
 "nombres_cerca": [
-"Arroyo Binasona",
-"Arroyo Corralín",
 "Brimioses",
 "Ca' Juanín",
-"Carretera Riaño - Puerto de Tarna",
 "Cerra el tu Pasu",
 "Cerro la Roza",
 "Collado Paréu",
 "Collá Gambiteros",
 "Collá Texediellu",
-"Cordal de Tarna",
 "El Cueto",
 "El Tabayón",
 "Fayaza",
@@ -1864,7 +2537,6 @@
 "Pico Alto Paso",
 "Pico El Cueto Cordal de la Bolera",
 "Pico Paréu",
-"Río de Pendones",
 "Vega Baxio",
 "Vega Riba",
 "Xerru Negro",
@@ -1882,8 +2554,8 @@
 "otros": [
 "Majada de la Bolera",
 "Majada la Bolera",
-"Cordal de Tarna",
-"Monte de Castrillón"
+"Monte de Castrillón",
+"Majada Vega Baxu"
 ]
 },
 {
@@ -1894,9 +2566,7 @@
 "d": 40,
 "lat": 43.1493878,
 "lon": -5.2545987,
-"otros": [
-"Río de Pendones"
-]
+"otros": []
 },
 {
 "b": 10,
@@ -1906,10 +2576,7 @@
 "d": 40,
 "lat": 43.1493878,
 "lon": -5.2545987,
-"otros": [
-"Río de Pendones",
-"Cordal de Tarna"
-]
+"otros": []
 },
 {
 "b": 13,
@@ -1944,9 +2611,9 @@
 "lon": -5.2070109,
 "otros": [
 "Pico Paréu",
-"Cordal de Tarna",
 "Majada la Bolera",
-"Majada de la Bolera"
+"Majada de la Bolera",
+"Paréu"
 ]
 },
 {
@@ -1958,30 +2625,9 @@
 "lat": 43.124933,
 "lon": -5.214807,
 "otros": [
-"Cordal de Tarna",
 "Majada la Bolera",
 "Majada de la Bolera"
 ]
-},
-{
-"b": 18,
-"n": "Cordal de Tarna",
-"v": "tarna",
-"km": 3.19,
-"d": 206,
-"lat": 43.1116117,
-"lon": -5.1963146,
-"otros": []
-},
-{
-"b": 19,
-"n": "Cordal de Tarna",
-"v": "tarna",
-"km": 3.19,
-"d": 206,
-"lat": 43.1116117,
-"lon": -5.1963146,
-"otros": []
 },
 {
 "b": 29,
@@ -2137,7 +2783,6 @@
 "lon": -5.2070109,
 "otros": [
 "Pico Paréu",
-"Cordal de Tarna",
 "Paréu"
 ]
 },
@@ -2179,9 +2824,7 @@
 "d": 40,
 "lat": 43.1493878,
 "lon": -5.2545987,
-"otros": [
-"Río de Pendones"
-]
+"otros": []
 },
 {
 "b": 88,
@@ -2212,7 +2855,6 @@
 "lat": 43.1493878,
 "lon": -5.2545987,
 "otros": [
-"Río de Pendones",
 "Majada Vega Baxu"
 ]
 },
@@ -2224,9 +2866,7 @@
 "d": 40,
 "lat": 43.1493878,
 "lon": -5.2545987,
-"otros": [
-"Río de Pendones"
-]
+"otros": []
 },
 {
 "b": 102,
@@ -2236,9 +2876,7 @@
 "d": 40,
 "lat": 43.1493878,
 "lon": -5.2545987,
-"otros": [
-"Río de Pendones"
-]
+"otros": []
 },
 {
 "b": 104,
@@ -2254,14 +2892,13 @@
 },
 {
 "b": 105,
-"n": "Cordal de Tarna",
-"v": "tarna",
-"km": 3.19,
-"d": 206,
-"lat": 43.1116117,
-"lon": -5.1963146,
+"n": "Majada la Bolera",
+"v": "bolera",
+"km": 2.69,
+"d": 2,
+"lat": 43.108032,
+"lon": -5.201005,
 "otros": [
-"Majada la Bolera",
 "Majada de la Bolera"
 ]
 },
@@ -2295,14 +2932,7 @@
 "b0": 18,
 "b1": 22,
 "tit": "1De Tarna al valle de la Bibosana",
-"ancla": {
-"n": "Cordal de Tarna",
-"km": 3.19,
-"d": 206,
-"lat": 43.1116117,
-"lon": -5.1963146,
-"peso": 3.0
-},
+"ancla": null,
 "km": 0.0
 },
 {
@@ -2310,28 +2940,37 @@
 "b1": 29,
 "tit": "2La riega salvaje y la llomba",
 "ancla": null,
-"km": 1.72
+"km": 1.33
 },
 {
 "b0": 29,
 "b1": 37,
 "tit": "3La majada de La Bolera (1.535 m)",
 "ancla": {
-"n": "Paréu",
-"km": 3.43,
-"d": 372,
-"lat": 43.116388,
-"lon": -5.2008397,
-"peso": 3.3
+"n": "Majada de la Bolera",
+"km": 2.66,
+"d": 10,
+"lat": 43.10804,
+"lon": -5.20122,
+"peso": 10,
+"fin": false
 },
-"km": 3.43
+"km": 2.66
 },
 {
 "b0": 37,
 "b1": 49,
 "tit": "4Por el Cordal de la Bolera hasta Gambiteros",
-"ancla": null,
-"km": 3.83
+"ancla": {
+"n": "Majada de la Bolera",
+"km": 2.66,
+"d": 10,
+"lat": 43.10804,
+"lon": -5.20122,
+"peso": 5,
+"fin": false
+},
+"km": 2.66
 },
 {
 "b0": 49,
@@ -2343,7 +2982,8 @@
 "d": 185,
 "lat": 43.116388,
 "lon": -5.2008397,
-"peso": 0.6
+"peso": 0.6,
+"fin": false
 },
 "km": 4.24
 },
@@ -2357,7 +2997,8 @@
 "d": 0,
 "lat": 43.11844,
 "lon": -5.18723,
-"peso": 4
+"peso": 4,
+"fin": false
 },
 "km": 5.52
 },
@@ -2371,7 +3012,8 @@
 "d": 101,
 "lat": 43.116388,
 "lon": -5.2008397,
-"peso": 6
+"peso": 6,
+"fin": false
 },
 "km": 7.22
 },
@@ -2385,7 +3027,8 @@
 "d": 160,
 "lat": 43.12157,
 "lon": -5.21671,
-"peso": 3.0
+"peso": 3.0,
+"fin": false
 },
 "km": 8.87
 },
@@ -2399,7 +3042,8 @@
 "d": 40,
 "lat": 43.1493878,
 "lon": -5.2545987,
-"peso": 7
+"peso": 7,
+"fin": false
 },
 "km": 14.82
 }
@@ -3704,9 +4348,301 @@
 "🗺️ Listado de rutas 📸 Síguenos en Instagram"
 ]
 ],
-"cerca": 21,
+"cerca": [
+{
+"n": "Peña Redonda",
+"lat": 42.933,
+"lon": -5.60398,
+"ty": "osm:peak",
+"pas": [
+[
+5.68,
+93
+]
+],
+"km": 5.68,
+"d": 93
+},
+{
+"n": "Pico Fontún",
+"lat": 42.935372,
+"lon": -5.615228,
+"ty": "app",
+"pas": [
+[
+3.47,
+7
+]
+],
+"km": 3.47,
+"d": 7
+},
+{
+"n": "Pico Machamedio",
+"lat": 42.934369,
+"lon": -5.602822,
+"ty": "app",
+"pas": [
+[
+5.54,
+2
+]
+],
+"km": 5.54,
+"d": 2
+},
+{
+"n": "Fontún de la Tercia",
+"lat": 42.9420195,
+"lon": -5.6460173,
+"ty": "osm:hamlet",
+"pas": [
+[
+0.0,
+97
+],
+[
+11.24,
+71
+]
+],
+"km": 0.0,
+"d": 71
+},
+{
+"n": "El Escobarón",
+"lat": 42.9271264,
+"lon": -5.6234462,
+"ty": "osm:locality",
+"pas": [
+[
+8.29,
+235
+]
+],
+"km": 8.29,
+"d": 235
+},
+{
+"n": "Campa el Toro",
+"lat": 42.9386745,
+"lon": -5.6146101,
+"ty": "osm:locality",
+"pas": [
+[
+3.48,
+365
+],
+[
+3.72,
+357
+]
+],
+"km": 3.48,
+"d": 357
+},
+{
+"n": "Cueto de Fondón",
+"lat": 42.9375619,
+"lon": -5.6352378,
+"ty": "osm:locality",
+"pas": [
+[
+1.06,
+27
+],
+[
+10.28,
+194
+]
+],
+"km": 1.06,
+"d": 27
+},
+{
+"n": "Cestroso",
+"lat": 42.9405757,
+"lon": -5.6361384,
+"ty": "osm:locality",
+"pas": [
+[
+0.52,
+396
+],
+[
+0.62,
+387
+],
+[
+0.92,
+284
+],
+[
+10.56,
+356
+]
+],
+"km": 0.52,
+"d": 284
+},
+{
+"n": "Machacado",
+"lat": 42.9387519,
+"lon": -5.6041103,
+"ty": "osm:locality",
+"pas": [
+[
+5.09,
+308
+]
+],
+"km": 5.09,
+"d": 308
+},
+{
+"n": "La Pedrerona",
+"lat": 42.9295109,
+"lon": -5.6297969,
+"ty": "osm:locality",
+"pas": [
+[
+9.14,
+275
+]
+],
+"km": 9.14,
+"d": 275
+},
+{
+"n": "El Frescuro",
+"lat": 42.9349208,
+"lon": -5.6341815,
+"ty": "osm:locality",
+"pas": [
+[
+1.21,
+228
+],
+[
+9.95,
+53
+]
+],
+"km": 1.21,
+"d": 53
+},
+{
+"n": "Pras del Río",
+"lat": 42.9389952,
+"lon": -5.6484247,
+"ty": "osm:locality",
+"pas": [
+[
+0.04,
+325
+],
+[
+11.15,
+326
+]
+],
+"km": 0.04,
+"d": 325
+},
+{
+"n": "La Carva",
+"lat": 42.9378903,
+"lon": -5.6252636,
+"ty": "osm:locality",
+"pas": [
+[
+2.2,
+27
+]
+],
+"km": 2.2,
+"d": 27
+},
+{
+"n": "Canto del Panredondo",
+"lat": 42.9425167,
+"lon": -5.6402168,
+"ty": "osm:locality",
+"pas": [
+[
+0.3,
+350
+],
+[
+10.83,
+334
+]
+],
+"km": 0.3,
+"d": 334
+},
+{
+"n": "Peña Majaón",
+"lat": 42.9345584,
+"lon": -5.6119375,
+"ty": "osm:peak",
+"pas": [
+[
+4.08,
+93
+],
+[
+6.27,
+382
+]
+],
+"km": 4.08,
+"d": 93
+},
+{
+"n": "Peñas Anchas",
+"lat": 42.9330648,
+"lon": -5.6011259,
+"ty": "osm:peak",
+"pas": [
+[
+5.59,
+160
+]
+],
+"km": 5.59,
+"d": 160
+},
+{
+"n": "Pico Machacado",
+"lat": 42.9354747,
+"lon": -5.6154885,
+"ty": "osm:peak",
+"pas": [
+[
+3.48,
+11
+]
+],
+"km": 3.48,
+"d": 11
+},
+{
+"n": "Machamedio",
+"lat": 42.9343891,
+"lon": -5.6029043,
+"ty": "osm:peak",
+"pas": [
+[
+5.53,
+2
+]
+],
+"km": 5.53,
+"d": 2
+}
+],
 "nombres_cerca": [
-"Arroyo del Aguilón",
 "Campa el Toro",
 "Canto del Panredondo",
 "Cestroso",
@@ -3724,9 +4660,7 @@
 "Pico Fontún",
 "Pico Machacado",
 "Pico Machamedio",
-"Pras del Río",
-"Rio Fontún",
-"Río Fontún"
+"Pras del Río"
 ],
 "anclas": [
 {
@@ -3738,7 +4672,6 @@
 "lat": 42.9420195,
 "lon": -5.6460173,
 "otros": [
-"Río Fontún",
 "Pico Fontún",
 "Machamedio",
 "Pico Machamedio"
@@ -3746,156 +4679,130 @@
 },
 {
 "b": 4,
-"n": "Río Fontún",
+"n": "Pico Fontún",
 "v": "fontun",
-"km": 0.0,
-"d": 146,
-"lat": 42.9407064,
-"lon": -5.6474749,
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
 "otros": [
-"Pico Fontún",
 "Machamedio",
-"Pico Machamedio",
-"Rio Fontún"
+"Pico Machamedio"
 ]
 },
 {
 "b": 6,
-"n": "Fontún de la Tercia",
-"v": "fontun de la tercia",
-"km": 0.0,
-"d": 71,
-"lat": 42.9420195,
-"lon": -5.6460173,
+"n": "Pico Fontún",
+"v": "fontun",
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
 "otros": [
-"Río Fontún",
-"Pico Fontún",
-"Rio Fontún"
+"Fontún de la Tercia"
 ]
 },
 {
 "b": 10,
-"n": "Río Fontún",
+"n": "Pico Fontún",
 "v": "fontun",
-"km": 0.0,
-"d": 146,
-"lat": 42.9407064,
-"lon": -5.6474749,
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
 "otros": [
-"Pico Fontún",
 "Machamedio",
-"Pico Machamedio",
-"Rio Fontún"
+"Pico Machamedio"
 ]
 },
 {
 "b": 14,
-"n": "Río Fontún",
-"v": "fontun",
-"km": 0.0,
-"d": 146,
-"lat": 42.9407064,
-"lon": -5.6474749,
+"n": "Pico Fontún",
+"v": "pico fontun",
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
 "otros": [
-"Pico Fontún",
 "Machamedio",
-"Pico Machamedio",
-"Rio Fontún"
+"Pico Machamedio"
 ]
 },
 {
 "b": 15,
-"n": "Fontún de la Tercia",
-"v": "fontun de la tercia",
-"km": 0.0,
-"d": 71,
-"lat": 42.9420195,
-"lon": -5.6460173,
+"n": "Pico Fontún",
+"v": "fontun",
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
 "otros": [
-"Río Fontún",
-"Pico Fontún",
-"Rio Fontún"
+"Fontún de la Tercia"
 ]
 },
 {
 "b": 16,
-"n": "Fontún de la Tercia",
-"v": "fontun de la tercia",
-"km": 0.0,
-"d": 71,
-"lat": 42.9420195,
-"lon": -5.6460173,
+"n": "Pico Fontún",
+"v": "fontun",
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
 "otros": [
-"Río Fontún",
-"Pico Fontún",
-"Rio Fontún"
+"Fontún de la Tercia"
 ]
 },
 {
 "b": 21,
-"n": "Río Fontún",
+"n": "Pico Fontún",
 "v": "fontun",
-"km": 0.0,
-"d": 146,
-"lat": 42.9407064,
-"lon": -5.6474749,
-"otros": [
-"Pico Fontún",
-"Rio Fontún"
-]
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
+"otros": []
 },
 {
 "b": 23,
-"n": "Río Fontún",
+"n": "Pico Fontún",
 "v": "fontun",
-"km": 0.0,
-"d": 146,
-"lat": 42.9407064,
-"lon": -5.6474749,
-"otros": [
-"Pico Fontún",
-"Rio Fontún"
-]
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
+"otros": []
 },
 {
 "b": 29,
-"n": "Río Fontún",
+"n": "Pico Fontún",
 "v": "fontun",
-"km": 0.0,
-"d": 146,
-"lat": 42.9407064,
-"lon": -5.6474749,
-"otros": [
-"Pico Fontún",
-"Rio Fontún"
-]
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
+"otros": []
 },
 {
 "b": 33,
-"n": "Río Fontún",
-"v": "fontun",
-"km": 0.0,
-"d": 146,
-"lat": 42.9407064,
-"lon": -5.6474749,
-"otros": [
-"Pico Fontún",
-"Rio Fontún"
-]
+"n": "Pico Fontún",
+"v": "pico fontun",
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
+"otros": []
 },
 {
 "b": 34,
-"n": "Río Fontún",
+"n": "Pico Fontún",
 "v": "fontun",
-"km": 0.0,
-"d": 146,
-"lat": 42.9407064,
-"lon": -5.6474749,
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
 "otros": [
-"Pico Fontún",
 "Machamedio",
-"Pico Machamedio",
-"Rio Fontún"
+"Pico Machamedio"
 ]
 },
 {
@@ -3912,135 +4819,118 @@
 },
 {
 "b": 40,
-"n": "Rio Fontún",
+"n": "Pico Fontún",
 "v": "fontun",
-"km": 11.0,
-"d": 393,
-"lat": 42.9435413,
-"lon": -5.6412145,
-"otros": [
-"Pico Fontún",
-"Río Fontún"
-]
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
+"otros": []
 },
 {
 "b": 43,
-"n": "Pico Machamedio",
+"n": "Machamedio",
 "v": "machamedio",
-"km": 5.54,
+"km": 5.53,
 "d": 2,
-"lat": 42.934369,
-"lon": -5.602822,
+"lat": 42.9343891,
+"lon": -5.6029043,
 "otros": [
-"Machamedio"
+"Pico Machamedio"
 ]
 },
 {
 "b": 44,
-"n": "Pico Machamedio",
+"n": "Machamedio",
 "v": "machamedio",
-"km": 5.54,
+"km": 5.53,
 "d": 2,
-"lat": 42.934369,
-"lon": -5.602822,
+"lat": 42.9343891,
+"lon": -5.6029043,
 "otros": [
-"Machamedio"
+"Pico Machamedio"
 ]
 },
 {
 "b": 51,
-"n": "Pico Machamedio",
+"n": "Machamedio",
 "v": "machamedio",
-"km": 5.54,
+"km": 5.53,
 "d": 2,
-"lat": 42.934369,
-"lon": -5.602822,
+"lat": 42.9343891,
+"lon": -5.6029043,
 "otros": [
-"Machamedio"
+"Pico Machamedio"
 ]
 },
 {
 "b": 55,
-"n": "Rio Fontún",
-"v": "fontun",
-"km": 11.0,
-"d": 393,
-"lat": 42.9435413,
-"lon": -5.6412145,
+"n": "Machamedio",
+"v": "machamedio",
+"km": 5.53,
+"d": 2,
+"lat": 42.9343891,
+"lon": -5.6029043,
 "otros": [
 "Pico Machamedio",
-"Machamedio",
-"Pico Fontún",
-"Río Fontún"
+"Pico Fontún"
 ]
 },
 {
 "b": 61,
-"n": "Rio Fontún",
+"n": "Pico Fontún",
 "v": "fontun",
-"km": 11.0,
-"d": 393,
-"lat": 42.9435413,
-"lon": -5.6412145,
-"otros": [
-"Pico Fontún",
-"Río Fontún"
-]
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
+"otros": []
 },
 {
 "b": 65,
-"n": "Rio Fontún",
+"n": "Pico Fontún",
 "v": "fontun",
-"km": 11.0,
-"d": 393,
-"lat": 42.9435413,
-"lon": -5.6412145,
-"otros": [
-"Pico Fontún",
-"Río Fontún"
-]
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
+"otros": []
 },
 {
 "b": 66,
-"n": "Rio Fontún",
+"n": "Pico Fontún",
 "v": "fontun",
-"km": 11.0,
-"d": 393,
-"lat": 42.9435413,
-"lon": -5.6412145,
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
 "otros": [
-"Pico Fontún",
-"Fontún de la Tercia",
-"Río Fontún"
+"Fontún de la Tercia"
 ]
 },
 {
 "b": 72,
-"n": "Rio Fontún",
-"v": "fontun",
-"km": 11.0,
-"d": 393,
-"lat": 42.9435413,
-"lon": -5.6412145,
+"n": "Machamedio",
+"v": "machamedio",
+"km": 5.53,
+"d": 2,
+"lat": 42.9343891,
+"lon": -5.6029043,
 "otros": [
 "Pico Machamedio",
-"Machamedio",
-"Pico Fontún",
-"Río Fontún"
+"Pico Fontún"
 ]
 },
 {
 "b": 73,
-"n": "Rio Fontún",
+"n": "Pico Fontún",
 "v": "fontun",
-"km": 11.0,
-"d": 393,
-"lat": 42.9435413,
-"lon": -5.6412145,
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
 "otros": [
-"Pico Fontún",
-"Fontún de la Tercia",
-"Río Fontún"
+"Fontún de la Tercia"
 ]
 }
 ],
@@ -4049,14 +4939,7 @@
 "b0": 15,
 "b1": 22,
 "tit": "🚶De Fontún de la Tercia a Peña El Gallo",
-"ancla": {
-"n": "Pico Fontún",
-"km": 3.47,
-"d": 7,
-"lat": 42.935372,
-"lon": -5.615228,
-"peso": 6
-},
+"ancla": null,
 "km": 0.0
 },
 {
@@ -4069,7 +4952,8 @@
 "d": 7,
 "lat": 42.935372,
 "lon": -5.615228,
-"peso": 2
+"peso": 2,
+"fin": false
 },
 "km": 3.47
 },
@@ -4083,7 +4967,8 @@
 "d": 7,
 "lat": 42.935372,
 "lon": -5.615228,
-"peso": 9
+"peso": 9,
+"fin": false
 },
 "km": 3.47
 },
@@ -4092,28 +4977,30 @@
 "b1": 61,
 "tit": "⛰️Al Machamedio rodeando la cresta",
 "ancla": {
-"n": "Pico Machamedio",
-"km": 5.54,
-"d": 2,
-"lat": 42.934369,
-"lon": -5.602822,
-"peso": 7
+"n": "Pico Fontún",
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
+"peso": 1,
+"fin": false
 },
-"km": 5.54
+"km": 3.47
 },
 {
 "b0": 61,
 "b1": 75,
 "tit": "🛤️Por la Collada de Gete a Fontún",
 "ancla": {
-"n": "Río Fontún",
-"km": 11.24,
-"d": 146,
-"lat": 42.9407064,
-"lon": -5.6474749,
-"peso": 4.8
+"n": "Pico Fontún",
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
+"peso": 8,
+"fin": true
 },
-"km": 11.24
+"km": 3.47
 }
 ]
 },
@@ -4768,14 +5655,551 @@
 "⛰️ Abrir la ruta en la app 🗺️ Listado de rutas de montaña 📸 Síguenos en Instagram"
 ]
 ],
-"cerca": 41,
+"cerca": [
+{
+"n": "Cantu la Teya",
+"lat": 43.04534,
+"lon": -5.52025,
+"ty": "osm:locality",
+"pas": [
+[
+7.84,
+11
+]
+],
+"km": 7.84,
+"d": 11
+},
+{
+"n": "Ortigosa",
+"lat": 43.03804,
+"lon": -5.53415,
+"ty": "osm:locality",
+"pas": [
+[
+3.99,
+92
+]
+],
+"km": 3.99,
+"d": 92
+},
+{
+"n": "El Soto",
+"lat": 43.05626,
+"lon": -5.55888,
+"ty": "osm:locality",
+"pas": [
+[
+12.0,
+231
+]
+],
+"km": 12.0,
+"d": 231
+},
+{
+"n": "Castiellu",
+"lat": 43.0442,
+"lon": -5.52763,
+"ty": "osm:locality",
+"pas": [
+[
+5.97,
+236
+]
+],
+"km": 5.97,
+"d": 236
+},
+{
+"n": "Fonfría",
+"lat": 43.04623,
+"lon": -5.51406,
+"ty": "osm:locality",
+"pas": [
+[
+7.54,
+365
+]
+],
+"km": 7.54,
+"d": 365
+},
+{
+"n": "Cuevas",
+"lat": 43.06051,
+"lon": -5.55504,
+"ty": "osm:locality",
+"pas": [
+[
+11.96,
+356
+]
+],
+"km": 11.96,
+"d": 356
+},
+{
+"n": "Campa",
+"lat": 43.04746,
+"lon": -5.52414,
+"ty": "osm:locality",
+"pas": [
+[
+8.01,
+338
+],
+[
+8.61,
+202
+]
+],
+"km": 8.01,
+"d": 202
+},
+{
+"n": "La Chana",
+"lat": 43.05293,
+"lon": -5.53725,
+"ty": "osm:locality",
+"pas": [
+[
+9.53,
+365
+],
+[
+10.24,
+75
+]
+],
+"km": 9.53,
+"d": 75
+},
+{
+"n": "Pico Cicueta",
+"lat": 43.042704,
+"lon": -5.525365,
+"ty": "app",
+"pas": [
+[
+4.87,
+257
+],
+[
+5.98,
+4
+]
+],
+"km": 4.87,
+"d": 4
+},
+{
+"n": "Llanona",
+"lat": 43.048976,
+"lon": -5.5294822,
+"ty": "osm:locality",
+"pas": [
+[
+9.18,
+294
+]
+],
+"km": 9.18,
+"d": 294
+},
+{
+"n": "Caorna",
+"lat": 43.0388115,
+"lon": -5.5151193,
+"ty": "osm:locality",
+"pas": [
+[
+6.82,
+227
+]
+],
+"km": 6.82,
+"d": 227
+},
+{
+"n": "Rebechao",
+"lat": 43.0482374,
+"lon": -5.5530001,
+"ty": "osm:locality",
+"pas": [
+[
+1.0,
+128
+]
+],
+"km": 1.0,
+"d": 128
+},
+{
+"n": "Carbayalín",
+"lat": 43.0435023,
+"lon": -5.5155565,
+"ty": "osm:locality",
+"pas": [
+[
+7.49,
+118
+]
+],
+"km": 7.49,
+"d": 118
+},
+{
+"n": "Cascaya",
+"lat": 43.041813,
+"lon": -5.5243877,
+"ty": "osm:locality",
+"pas": [
+[
+6.1,
+38
+]
+],
+"km": 6.1,
+"d": 38
+},
+{
+"n": "Revuelta",
+"lat": 43.0383924,
+"lon": -5.5487004,
+"ty": "osm:locality",
+"pas": [
+[
+2.67,
+228
+]
+],
+"km": 2.67,
+"d": 228
+},
+{
+"n": "La Avarera",
+"lat": 43.0374794,
+"lon": -5.5273525,
+"ty": "osm:locality",
+"pas": [
+[
+4.7,
+200
+]
+],
+"km": 4.7,
+"d": 200
+},
+{
+"n": "La Lava",
+"lat": 43.0512353,
+"lon": -5.5400852,
+"ty": "osm:locality",
+"pas": [
+[
+10.42,
+269
+]
+],
+"km": 10.42,
+"d": 269
+},
+{
+"n": "Picón de la Marea los Rubios",
+"lat": 43.0360772,
+"lon": -5.517438,
+"ty": "osm:locality",
+"pas": [
+[
+6.82,
+296
+]
+],
+"km": 6.82,
+"d": 296
+},
+{
+"n": "El Cabal",
+"lat": 43.0545951,
+"lon": -5.5294677,
+"ty": "osm:locality",
+"pas": [
+[
+9.75,
+219
+]
+],
+"km": 9.75,
+"d": 219
+},
+{
+"n": "Reconco",
+"lat": 43.051473,
+"lon": -5.5504455,
+"ty": "osm:locality",
+"pas": [
+[
+0.64,
+55
+],
+[
+11.28,
+332
+]
+],
+"km": 0.64,
+"d": 55
+},
+{
+"n": "Colmillo",
+"lat": 43.0583793,
+"lon": -5.5552876,
+"ty": "osm:locality",
+"pas": [
+[
+0.0,
+275
+],
+[
+11.96,
+124
+]
+],
+"km": 0.0,
+"d": 124
+},
+{
+"n": "Tixíu",
+"lat": 43.0403189,
+"lon": -5.5325022,
+"ty": "osm:locality",
+"pas": [
+[
+4.21,
+82
+]
+],
+"km": 4.21,
+"d": 82
+},
+{
+"n": "Llana Carbayu",
+"lat": 43.0407932,
+"lon": -5.5142673,
+"ty": "osm:locality",
+"pas": [
+[
+7.28,
+225
+]
+],
+"km": 7.28,
+"d": 225
+},
+{
+"n": "Cabanda",
+"lat": 43.0551036,
+"lon": -5.5430814,
+"ty": "osm:locality",
+"pas": [
+[
+10.8,
+108
+]
+],
+"km": 10.8,
+"d": 108
+},
+{
+"n": "La Puente l'Orria",
+"lat": 43.0406446,
+"lon": -5.5493947,
+"ty": "osm:locality",
+"pas": [
+[
+2.31,
+192
+]
+],
+"km": 2.31,
+"d": 192
+},
+{
+"n": "Astillar",
+"lat": 43.052755,
+"lon": -5.5470607,
+"ty": "osm:locality",
+"pas": [
+[
+0.51,
+282
+],
+[
+11.07,
+164
+]
+],
+"km": 0.51,
+"d": 164
+},
+{
+"n": "Los Praecheros",
+"lat": 43.0419907,
+"lon": -5.519595,
+"ty": "osm:locality",
+"pas": [
+[
+5.48,
+218
+],
+[
+7.2,
+166
+]
+],
+"km": 5.48,
+"d": 166
+},
+{
+"n": "Repiléu",
+"lat": 43.0489067,
+"lon": -5.5480186,
+"ty": "osm:locality",
+"pas": [
+[
+0.9,
+251
+]
+],
+"km": 0.9,
+"d": 251
+},
+{
+"n": "Argayos de la Fitona",
+"lat": 43.0374076,
+"lon": -5.5175415,
+"ty": "osm:locality",
+"pas": [
+[
+6.82,
+148
+]
+],
+"km": 6.82,
+"d": 148
+},
+{
+"n": "Ruayer",
+"lat": 43.054791,
+"lon": -5.5506828,
+"ty": "osm:hamlet",
+"pas": [
+[
+0.31,
+82
+],
+[
+11.43,
+6
+]
+],
+"km": 0.31,
+"d": 6
+},
+{
+"n": "Cantu Molín",
+"lat": 43.0539144,
+"lon": -5.551195,
+"ty": "osm:locality",
+"pas": [
+[
+0.34,
+9
+],
+[
+11.43,
+104
+]
+],
+"km": 0.34,
+"d": 9
+},
+{
+"n": "La Cal",
+"lat": 43.0536184,
+"lon": -5.5507337,
+"ty": "osm:locality",
+"pas": [
+[
+0.43,
+13
+],
+[
+11.43,
+130
+]
+],
+"km": 0.43,
+"d": 13
+},
+{
+"n": "La Oreḷḷina",
+"lat": 43.0531422,
+"lon": -5.5508464,
+"ty": "osm:locality",
+"pas": [
+[
+0.46,
+24
+],
+[
+11.43,
+184
+]
+],
+"km": 0.46,
+"d": 24
+},
+{
+"n": "El Rebeḷḷaón",
+"lat": 43.0399591,
+"lon": -5.5493725,
+"ty": "osm:locality",
+"pas": [
+[
+1.79,
+303
+],
+[
+2.65,
+223
+]
+],
+"km": 1.79,
+"d": 223
+},
+{
+"n": "El Posaeru",
+"lat": 43.042731,
+"lon": -5.5507243,
+"ty": "osm:locality",
+"pas": [
+[
+1.72,
+4
+]
+],
+"km": 1.72,
+"d": 4
+}
+],
 "nombres_cerca": [
 "Argayos de la Fitona",
 "Astillar",
 "Cabanda",
 "Campa",
-"Canal Lorria",
-"Canal del Río Aller",
 "Cantu Molín",
 "Cantu la Teya",
 "Caorna",
@@ -4801,31 +6225,23 @@
 "Ortigosa",
 "Pico Cicueta",
 "Picón de la Marea los Rubios",
-"Puente Las Mestas",
 "Rebechao",
 "Reconco",
 "Repiléu",
 "Revuelta",
-"Rio Aller",
 "Ruayer",
-"Río Aller",
-"Tixíu",
-"Valle l'Orria"
+"Tixíu"
 ],
 "anclas": [
 {
 "b": 0,
-"n": "Rio Aller",
-"v": "aller",
-"km": 0.0,
-"d": 3,
-"lat": 43.0573158,
-"lon": -5.5564433,
-"otros": [
-"Ruayer",
-"Valle l'Orria",
-"Río Aller"
-]
+"n": "Ruayer",
+"v": "ruayer",
+"km": 0.31,
+"d": 6,
+"lat": 43.054791,
+"lon": -5.5506828,
+"otros": []
 },
 {
 "b": 6,
@@ -4845,9 +6261,7 @@
 "d": 6,
 "lat": 43.054791,
 "lon": -5.5506828,
-"otros": [
-"Valle l'Orria"
-]
+"otros": []
 },
 {
 "b": 10,
@@ -4861,14 +6275,13 @@
 },
 {
 "b": 12,
-"n": "Valle l'Orria",
-"v": "valle l orria",
-"km": 2.94,
-"d": 21,
-"lat": 43.0386878,
-"lon": -5.54352,
+"n": "Ortigosa",
+"v": "ortigosa",
+"km": 3.99,
+"d": 92,
+"lat": 43.03804,
+"lon": -5.53415,
 "otros": [
-"Ortigosa",
 "Pico Cicueta",
 "La Oreḷḷina",
 "Ruayer"
@@ -4886,16 +6299,13 @@
 },
 {
 "b": 14,
-"n": "Valle l'Orria",
-"v": "valle l orria",
-"km": 2.94,
-"d": 21,
-"lat": 43.0386878,
-"lon": -5.54352,
+"n": "La Oreḷḷina",
+"v": "la orellina",
+"km": 0.46,
+"d": 24,
+"lat": 43.0531422,
+"lon": -5.5508464,
 "otros": [
-"Río Aller",
-"Canal del Río Aller",
-"La Oreḷḷina",
 "Ruayer"
 ]
 },
@@ -4910,16 +6320,6 @@
 "otros": []
 },
 {
-"b": 29,
-"n": "Valle l'Orria",
-"v": "valle l orria",
-"km": 2.94,
-"d": 21,
-"lat": 43.0386878,
-"lon": -5.54352,
-"otros": []
-},
-{
 "b": 33,
 "n": "Ortigosa",
 "v": "ortigosa",
@@ -4930,18 +6330,6 @@
 "otros": []
 },
 {
-"b": 63,
-"n": "Río Aller",
-"v": "aller",
-"km": 10.8,
-"d": 97,
-"lat": 43.0550437,
-"lon": -5.5434725,
-"otros": [
-"Rio Aller"
-]
-},
-{
 "b": 68,
 "n": "Ruayer",
 "v": "ruayer",
@@ -4950,57 +6338,6 @@
 "lat": 43.054791,
 "lon": -5.5506828,
 "otros": []
-},
-{
-"b": 69,
-"n": "Río Aller",
-"v": "rio aller",
-"km": 10.8,
-"d": 97,
-"lat": 43.0550437,
-"lon": -5.5434725,
-"otros": [
-"Canal del Río Aller",
-"Rio Aller"
-]
-},
-{
-"b": 71,
-"n": "Río Aller",
-"v": "aller",
-"km": 10.8,
-"d": 97,
-"lat": 43.0550437,
-"lon": -5.5434725,
-"otros": [
-"Rio Aller"
-]
-},
-{
-"b": 72,
-"n": "Río Aller",
-"v": "rio aller",
-"km": 10.8,
-"d": 97,
-"lat": 43.0550437,
-"lon": -5.5434725,
-"otros": [
-"Canal del Río Aller",
-"Rio Aller"
-]
-},
-{
-"b": 73,
-"n": "Río Aller",
-"v": "rio aller",
-"km": 10.8,
-"d": 97,
-"lat": 43.0550437,
-"lon": -5.5434725,
-"otros": [
-"Canal del Río Aller",
-"Rio Aller"
-]
 },
 {
 "b": 80,
@@ -5015,7 +6352,7 @@
 {
 "b": 82,
 "n": "Pico Cicueta",
-"v": "pico cicueta",
+"v": "cicueta",
 "km": 4.87,
 "d": 4,
 "lat": 43.042704,
@@ -5028,14 +6365,7 @@
 "b0": 13,
 "b1": 21,
 "tit": "1De Ruayer a Casa Baxo",
-"ancla": {
-"n": "Ruayer",
-"km": 0.31,
-"d": 82,
-"lat": 43.054791,
-"lon": -5.5506828,
-"peso": 5
-},
+"ancla": null,
 "km": 0.0
 },
 {
@@ -5048,7 +6378,8 @@
 "d": 92,
 "lat": 43.03804,
 "lon": -5.53415,
-"peso": 1
+"peso": 1,
+"fin": false
 },
 "km": 3.99
 },
@@ -5062,7 +6393,8 @@
 "d": 0,
 "lat": 43.04028,
 "lon": -5.52117,
-"peso": 2.5
+"peso": 2.5,
+"fin": false
 },
 "km": 5.45
 },
@@ -5076,7 +6408,8 @@
 "d": 0,
 "lat": 43.04282,
 "lon": -5.52536,
-"peso": 4
+"peso": 4,
+"fin": false
 },
 "km": 5.93
 },
@@ -5090,9 +6423,10 @@
 "d": 6,
 "lat": 43.054791,
 "lon": -5.5506828,
-"peso": 5
+"peso": 5,
+"fin": true
 },
-"km": 11.43
+"km": 6.03
 }
 ]
 }
