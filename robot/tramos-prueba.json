@@ -1818,7 +1818,7 @@
 "🗺️ Más rutas en el blog 📸 Síguenos en Instagram"
 ]
 ],
-"cerca": 52,
+"cerca": 49,
 "nombres_cerca": [
 "Arroyo Binasona",
 "Arroyo Corralín",
@@ -1944,9 +1944,9 @@
 "lon": -5.2070109,
 "otros": [
 "Pico Paréu",
-"Paréu",
 "Cordal de Tarna",
-"Majada la Bolera"
+"Majada la Bolera",
+"Majada de la Bolera"
 ]
 },
 {
@@ -2005,9 +2005,9 @@
 "lon": -5.2070109,
 "otros": [
 "Pico Paréu",
-"Paréu",
 "Majada la Bolera",
-"Majada de la Bolera"
+"Majada de la Bolera",
+"Paréu"
 ]
 },
 {
@@ -2137,8 +2137,8 @@
 "lon": -5.2070109,
 "otros": [
 "Pico Paréu",
-"Paréu",
-"Cordal de Tarna"
+"Cordal de Tarna",
+"Paréu"
 ]
 },
 {
@@ -2288,6 +2288,113 @@
 "otros": [
 "Majada de la Bolera"
 ]
+}
+],
+"etapas": [
+{
+"b0": 18,
+"b1": 22,
+"tit": "1De Tarna al valle de la Bibosana",
+"ancla": {
+"n": "Cordal de Tarna",
+"km": 3.19,
+"d": 206,
+"lat": 43.1116117,
+"lon": -5.1963146,
+"peso": 5
+},
+"km": 0.0
+},
+{
+"b0": 22,
+"b1": 29,
+"tit": "2La riega salvaje y la llomba",
+"ancla": null,
+"km": 1.72
+},
+{
+"b0": 29,
+"b1": 37,
+"tit": "3La majada de La Bolera (1.535 m)",
+"ancla": {
+"n": "Paréu",
+"km": 3.43,
+"d": 372,
+"lat": 43.116388,
+"lon": -5.2008397,
+"peso": 1
+},
+"km": 3.43
+},
+{
+"b0": 37,
+"b1": 49,
+"tit": "4Por el Cordal de la Bolera hasta Gambiteros",
+"ancla": null,
+"km": 3.43
+},
+{
+"b0": 49,
+"b1": 58,
+"tit": "5La cara norte del Cuetu y Les Campes",
+"ancla": {
+"n": "Paréu",
+"km": 3.43,
+"d": 372,
+"lat": 43.116388,
+"lon": -5.2008397,
+"peso": 1
+},
+"km": 3.43
+},
+{
+"b0": 58,
+"b1": 70,
+"tit": "6La Cerra del Altu Pasu (1.598 m)",
+"ancla": null,
+"km": 3.43
+},
+{
+"b0": 70,
+"b1": 76,
+"tit": "7Vuelta a la Collada Paréu",
+"ancla": {
+"n": "Paréu",
+"km": 3.43,
+"d": 372,
+"lat": 43.116388,
+"lon": -5.2008397,
+"peso": 6
+},
+"km": 3.43
+},
+{
+"b0": 76,
+"b1": 87,
+"tit": "8El hayedo del Monte Castrillón",
+"ancla": {
+"n": "Monte de Castrillón",
+"km": 8.87,
+"d": 160,
+"lat": 43.12157,
+"lon": -5.21671,
+"peso": 5
+},
+"km": 8.87
+},
+{
+"b0": 87,
+"b1": 111,
+"tit": "9Vega Baxu y Pendones",
+"ancla": {
+"n": "Pendones",
+"km": 14.82,
+"d": 40,
+"lat": 43.1493878,
+"lon": -5.2545987,
+"peso": 7
+},
+"km": 14.82
 }
 ]
 },
@@ -3617,171 +3724,171 @@
 "anclas": [
 {
 "b": 0,
-"n": "Pico Fontún",
-"v": "pico fontun",
-"km": 3.47,
-"d": 7,
-"lat": 42.935372,
-"lon": -5.615228,
+"n": "Fontún de la Tercia",
+"v": "fontun de la tercia",
+"km": 0.0,
+"d": 71,
+"lat": 42.9420195,
+"lon": -5.6460173,
 "otros": [
+"Río Fontún",
+"Pico Fontún",
 "Machamedio",
-"Pico Machamedio",
-"Rio Fontún",
-"Fontún de la Tercia"
+"Pico Machamedio"
 ]
 },
 {
 "b": 4,
-"n": "Pico Fontún",
+"n": "Río Fontún",
 "v": "fontun",
-"km": 3.47,
-"d": 7,
-"lat": 42.935372,
-"lon": -5.615228,
+"km": 0.0,
+"d": 146,
+"lat": 42.9407064,
+"lon": -5.6474749,
 "otros": [
+"Pico Fontún",
 "Machamedio",
 "Pico Machamedio",
-"Rio Fontún",
-"Río Fontún"
+"Rio Fontún"
 ]
 },
 {
 "b": 6,
-"n": "Pico Fontún",
-"v": "fontun",
-"km": 3.47,
-"d": 7,
-"lat": 42.935372,
-"lon": -5.615228,
+"n": "Fontún de la Tercia",
+"v": "fontun de la tercia",
+"km": 0.0,
+"d": 71,
+"lat": 42.9420195,
+"lon": -5.6460173,
 "otros": [
-"Rio Fontún",
-"Fontún de la Tercia",
-"Río Fontún"
+"Río Fontún",
+"Pico Fontún",
+"Rio Fontún"
 ]
 },
 {
 "b": 10,
-"n": "Pico Fontún",
+"n": "Río Fontún",
 "v": "fontun",
-"km": 3.47,
-"d": 7,
-"lat": 42.935372,
-"lon": -5.615228,
+"km": 0.0,
+"d": 146,
+"lat": 42.9407064,
+"lon": -5.6474749,
 "otros": [
+"Pico Fontún",
 "Machamedio",
 "Pico Machamedio",
-"Rio Fontún",
-"Río Fontún"
+"Rio Fontún"
 ]
 },
 {
 "b": 14,
-"n": "Pico Fontún",
-"v": "pico fontun",
-"km": 3.47,
-"d": 7,
-"lat": 42.935372,
-"lon": -5.615228,
+"n": "Río Fontún",
+"v": "fontun",
+"km": 0.0,
+"d": 146,
+"lat": 42.9407064,
+"lon": -5.6474749,
 "otros": [
+"Pico Fontún",
 "Machamedio",
 "Pico Machamedio",
-"Rio Fontún",
-"Río Fontún"
+"Rio Fontún"
 ]
 },
 {
 "b": 15,
-"n": "Pico Fontún",
-"v": "fontun",
-"km": 3.47,
-"d": 7,
-"lat": 42.935372,
-"lon": -5.615228,
+"n": "Fontún de la Tercia",
+"v": "fontun de la tercia",
+"km": 0.0,
+"d": 71,
+"lat": 42.9420195,
+"lon": -5.6460173,
 "otros": [
-"Rio Fontún",
-"Fontún de la Tercia",
-"Río Fontún"
+"Río Fontún",
+"Pico Fontún",
+"Rio Fontún"
 ]
 },
 {
 "b": 16,
-"n": "Pico Fontún",
-"v": "fontun",
-"km": 3.47,
-"d": 7,
-"lat": 42.935372,
-"lon": -5.615228,
+"n": "Fontún de la Tercia",
+"v": "fontun de la tercia",
+"km": 0.0,
+"d": 71,
+"lat": 42.9420195,
+"lon": -5.6460173,
 "otros": [
-"Rio Fontún",
-"Fontún de la Tercia",
-"Río Fontún"
+"Río Fontún",
+"Pico Fontún",
+"Rio Fontún"
 ]
 },
 {
 "b": 21,
-"n": "Pico Fontún",
+"n": "Río Fontún",
 "v": "fontun",
-"km": 3.47,
-"d": 7,
-"lat": 42.935372,
-"lon": -5.615228,
+"km": 0.0,
+"d": 146,
+"lat": 42.9407064,
+"lon": -5.6474749,
 "otros": [
-"Rio Fontún",
-"Río Fontún"
+"Pico Fontún",
+"Rio Fontún"
 ]
 },
 {
 "b": 23,
-"n": "Pico Fontún",
+"n": "Río Fontún",
 "v": "fontun",
-"km": 3.47,
-"d": 7,
-"lat": 42.935372,
-"lon": -5.615228,
+"km": 0.0,
+"d": 146,
+"lat": 42.9407064,
+"lon": -5.6474749,
 "otros": [
-"Rio Fontún",
-"Río Fontún"
+"Pico Fontún",
+"Rio Fontún"
 ]
 },
 {
 "b": 29,
-"n": "Pico Fontún",
+"n": "Río Fontún",
 "v": "fontun",
-"km": 3.47,
-"d": 7,
-"lat": 42.935372,
-"lon": -5.615228,
+"km": 0.0,
+"d": 146,
+"lat": 42.9407064,
+"lon": -5.6474749,
 "otros": [
-"Rio Fontún",
-"Río Fontún"
+"Pico Fontún",
+"Rio Fontún"
 ]
 },
 {
 "b": 33,
-"n": "Pico Fontún",
-"v": "pico fontun",
-"km": 3.47,
-"d": 7,
-"lat": 42.935372,
-"lon": -5.615228,
+"n": "Río Fontún",
+"v": "fontun",
+"km": 0.0,
+"d": 146,
+"lat": 42.9407064,
+"lon": -5.6474749,
 "otros": [
-"Rio Fontún",
-"Río Fontún"
+"Pico Fontún",
+"Rio Fontún"
 ]
 },
 {
 "b": 34,
-"n": "Pico Fontún",
+"n": "Río Fontún",
 "v": "fontun",
-"km": 3.47,
-"d": 7,
-"lat": 42.935372,
-"lon": -5.615228,
+"km": 0.0,
+"d": 146,
+"lat": 42.9407064,
+"lon": -5.6474749,
 "otros": [
+"Pico Fontún",
 "Machamedio",
 "Pico Machamedio",
-"Rio Fontún",
-"Río Fontún"
+"Rio Fontún"
 ]
 },
 {
@@ -3805,8 +3912,8 @@
 "lat": 42.9435413,
 "lon": -5.6412145,
 "otros": [
-"Río Fontún",
-"Pico Fontún"
+"Pico Fontún",
+"Río Fontún"
 ]
 },
 {
@@ -3854,10 +3961,10 @@
 "lat": 42.9435413,
 "lon": -5.6412145,
 "otros": [
-"Río Fontún",
 "Pico Machamedio",
 "Machamedio",
-"Pico Fontún"
+"Pico Fontún",
+"Río Fontún"
 ]
 },
 {
@@ -3869,8 +3976,8 @@
 "lat": 42.9435413,
 "lon": -5.6412145,
 "otros": [
-"Río Fontún",
-"Pico Fontún"
+"Pico Fontún",
+"Río Fontún"
 ]
 },
 {
@@ -3882,8 +3989,8 @@
 "lat": 42.9435413,
 "lon": -5.6412145,
 "otros": [
-"Río Fontún",
-"Pico Fontún"
+"Pico Fontún",
+"Río Fontún"
 ]
 },
 {
@@ -3895,9 +4002,9 @@
 "lat": 42.9435413,
 "lon": -5.6412145,
 "otros": [
+"Pico Fontún",
 "Fontún de la Tercia",
-"Río Fontún",
-"Pico Fontún"
+"Río Fontún"
 ]
 },
 {
@@ -3909,10 +4016,10 @@
 "lat": 42.9435413,
 "lon": -5.6412145,
 "otros": [
-"Río Fontún",
 "Pico Machamedio",
 "Machamedio",
-"Pico Fontún"
+"Pico Fontún",
+"Río Fontún"
 ]
 },
 {
@@ -3924,10 +4031,82 @@
 "lat": 42.9435413,
 "lon": -5.6412145,
 "otros": [
+"Pico Fontún",
 "Fontún de la Tercia",
-"Río Fontún",
-"Pico Fontún"
+"Río Fontún"
 ]
+}
+],
+"etapas": [
+{
+"b0": 15,
+"b1": 22,
+"tit": "🚶De Fontún de la Tercia a Peña El Gallo",
+"ancla": {
+"n": "Pico Fontún",
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
+"peso": 6
+},
+"km": 0.0
+},
+{
+"b0": 22,
+"b1": 33,
+"tit": "🧗La canal de subida",
+"ancla": {
+"n": "Pico Fontún",
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
+"peso": 2
+},
+"km": 3.47
+},
+{
+"b0": 33,
+"b1": 43,
+"tit": "⛰️Pico Fontún (1.953 m)",
+"ancla": {
+"n": "Pico Fontún",
+"km": 3.47,
+"d": 7,
+"lat": 42.935372,
+"lon": -5.615228,
+"peso": 6
+},
+"km": 3.47
+},
+{
+"b0": 43,
+"b1": 61,
+"tit": "⛰️Al Machamedio rodeando la cresta",
+"ancla": {
+"n": "Pico Machamedio",
+"km": 5.54,
+"d": 2,
+"lat": 42.934369,
+"lon": -5.602822,
+"peso": 7
+},
+"km": 5.54
+},
+{
+"b0": 61,
+"b1": 75,
+"tit": "🛤️Por la Collada de Gete a Fontún",
+"ancla": {
+"n": "Río Fontún",
+"km": 11.24,
+"d": 146,
+"lat": 42.9407064,
+"lon": -5.6474749,
+"peso": 8
+},
+"km": 11.24
 }
 ]
 },
@@ -4582,30 +4761,156 @@
 "⛰️ Abrir la ruta en la app 🗺️ Listado de rutas de montaña 📸 Síguenos en Instagram"
 ]
 ],
-"cerca": 9,
+"cerca": 41,
 "nombres_cerca": [
+"Argayos de la Fitona",
+"Astillar",
+"Cabanda",
 "Campa",
+"Canal Lorria",
+"Canal del Río Aller",
+"Cantu Molín",
 "Cantu la Teya",
+"Caorna",
+"Carbayalín",
+"Cascaya",
 "Castiellu",
+"Colmillo",
 "Cuevas",
+"El Cabal",
+"El Posaeru",
+"El Rebeḷḷaón",
 "El Soto",
 "Fonfría",
+"La Avarera",
+"La Cal",
 "La Chana",
+"La Lava",
+"La Oreḷḷina",
+"La Puente l'Orria",
+"Llana Carbayu",
+"Llanona",
+"Los Praecheros",
 "Ortigosa",
-"Pico Cicueta"
+"Pico Cicueta",
+"Picón de la Marea los Rubios",
+"Puente Las Mestas",
+"Rebechao",
+"Reconco",
+"Repiléu",
+"Revuelta",
+"Rio Aller",
+"Ruayer",
+"Río Aller",
+"Tixíu",
+"Valle l'Orria"
 ],
 "anclas": [
 {
-"b": 12,
-"n": "Ortigosa",
-"v": "ortigosa",
-"km": 3.99,
-"d": 92,
-"lat": 43.03804,
-"lon": -5.53415,
+"b": 0,
+"n": "Rio Aller",
+"v": "aller",
+"km": 0.0,
+"d": 3,
+"lat": 43.0573158,
+"lon": -5.5564433,
 "otros": [
-"Pico Cicueta"
+"Ruayer",
+"Valle l'Orria",
+"Río Aller"
 ]
+},
+{
+"b": 6,
+"n": "Ruayer",
+"v": "ruayer",
+"km": 0.31,
+"d": 6,
+"lat": 43.054791,
+"lon": -5.5506828,
+"otros": []
+},
+{
+"b": 8,
+"n": "Ruayer",
+"v": "ruayer",
+"km": 0.31,
+"d": 6,
+"lat": 43.054791,
+"lon": -5.5506828,
+"otros": [
+"Valle l'Orria"
+]
+},
+{
+"b": 10,
+"n": "El Posaeru",
+"v": "el posaeru",
+"km": 1.72,
+"d": 4,
+"lat": 43.042731,
+"lon": -5.5507243,
+"otros": []
+},
+{
+"b": 12,
+"n": "Valle l'Orria",
+"v": "orria",
+"km": 2.94,
+"d": 21,
+"lat": 43.0386878,
+"lon": -5.54352,
+"otros": [
+"Ortigosa",
+"Pico Cicueta",
+"La Oreḷḷina",
+"Ruayer"
+]
+},
+{
+"b": 13,
+"n": "Ruayer",
+"v": "ruayer",
+"km": 0.31,
+"d": 6,
+"lat": 43.054791,
+"lon": -5.5506828,
+"otros": []
+},
+{
+"b": 14,
+"n": "Valle l'Orria",
+"v": "orria",
+"km": 2.94,
+"d": 21,
+"lat": 43.0386878,
+"lon": -5.54352,
+"otros": [
+"Río Aller",
+"Canal del Río Aller",
+"La Oreḷḷina",
+"Ruayer"
+]
+},
+{
+"b": 19,
+"n": "El Posaeru",
+"v": "el posaeru",
+"km": 1.72,
+"d": 4,
+"lat": 43.042731,
+"lon": -5.5507243,
+"otros": []
+},
+{
+"b": 29,
+"n": "Valle l'Orria",
+"v": "orria",
+"km": 2.94,
+"d": 21,
+"lat": 43.0386878,
+"lon": -5.54352,
+"otros": []
 },
 {
 "b": 33,
@@ -4618,14 +4923,162 @@
 "otros": []
 },
 {
+"b": 63,
+"n": "Río Aller",
+"v": "aller",
+"km": 10.8,
+"d": 97,
+"lat": 43.0550437,
+"lon": -5.5434725,
+"otros": [
+"Rio Aller"
+]
+},
+{
+"b": 68,
+"n": "Ruayer",
+"v": "ruayer",
+"km": 0.31,
+"d": 6,
+"lat": 43.054791,
+"lon": -5.5506828,
+"otros": []
+},
+{
+"b": 69,
+"n": "Río Aller",
+"v": "rio aller",
+"km": 10.8,
+"d": 97,
+"lat": 43.0550437,
+"lon": -5.5434725,
+"otros": [
+"Canal del Río Aller",
+"Rio Aller"
+]
+},
+{
+"b": 71,
+"n": "Río Aller",
+"v": "aller",
+"km": 10.8,
+"d": 97,
+"lat": 43.0550437,
+"lon": -5.5434725,
+"otros": [
+"Rio Aller"
+]
+},
+{
+"b": 72,
+"n": "Río Aller",
+"v": "rio aller",
+"km": 10.8,
+"d": 97,
+"lat": 43.0550437,
+"lon": -5.5434725,
+"otros": [
+"Canal del Río Aller",
+"Rio Aller"
+]
+},
+{
+"b": 73,
+"n": "Río Aller",
+"v": "rio aller",
+"km": 10.8,
+"d": 97,
+"lat": 43.0550437,
+"lon": -5.5434725,
+"otros": [
+"Canal del Río Aller",
+"Rio Aller"
+]
+},
+{
+"b": 80,
+"n": "Ruayer",
+"v": "ruayer",
+"km": 0.31,
+"d": 6,
+"lat": 43.054791,
+"lon": -5.5506828,
+"otros": []
+},
+{
 "b": 82,
 "n": "Pico Cicueta",
 "v": "pico cicueta",
-"km": 5.98,
+"km": 4.87,
 "d": 4,
 "lat": 43.042704,
 "lon": -5.525365,
 "otros": []
+}
+],
+"etapas": [
+{
+"b0": 13,
+"b1": 21,
+"tit": "1De Ruayer a Casa Baxo",
+"ancla": {
+"n": "Ruayer",
+"km": 0.31,
+"d": 82,
+"lat": 43.054791,
+"lon": -5.5506828,
+"peso": 5
+},
+"km": 0.0
+},
+{
+"b0": 21,
+"b1": 48,
+"tit": "2De Casa Baxo a Campes del Cuedru",
+"ancla": {
+"n": "Ortigosa",
+"km": 3.99,
+"d": 92,
+"lat": 43.03804,
+"lon": -5.53415,
+"peso": 1
+},
+"km": 3.99
+},
+{
+"b0": 48,
+"b1": 58,
+"tit": "3Vega Busturil y collado Busturil (1.505 m)",
+"ancla": null,
+"km": 7.4
+},
+{
+"b0": 58,
+"b1": 68,
+"tit": "4Pico Castiecho (1.598 m)",
+"ancla": {
+"n": "Río Aller",
+"km": 10.8,
+"d": 97,
+"lat": 43.0550437,
+"lon": -5.5434725,
+"peso": 1
+},
+"km": 10.8
+},
+{
+"b0": 68,
+"b1": 85,
+"tit": "5Regreso a Ruayer",
+"ancla": {
+"n": "Ruayer",
+"km": 11.43,
+"d": 6,
+"lat": 43.054791,
+"lon": -5.5506828,
+"peso": 5
+},
+"km": 11.43
 }
 ]
 }
