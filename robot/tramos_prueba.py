@@ -130,12 +130,34 @@ for u in RUTAS:
             nt = ' ' + norm(tit) + ' '
             pos = {c['n']: min((nt.find(' ' + v + ' ') for v in variantes(c['n']) if ' ' + v + ' ' in nt), default=-1) for c in cerca}
             pri = min((x for x in pos.values() if x >= 0), default=-1)   # «De X a Y»: la etapa empieza en X
+            # la altitud del título («La majada de La Bolera (1.535 m)»): el track pasa por esa altura
+            alt = re.findall(r'(\d\.?\d{3})\s*m\b', tit); A = int(alt[-1].replace('.', '')) if alt else None
+            def ele_en(kx):
+                k = min(range(len(ln)), key=lambda q: abs(km[q] - kx)); return ln[k][2] if len(ln[k]) > 2 else None
             for c in cerca:
                 vs = variantes(c['n'])
                 peso = 0
                 if pos[c['n']] >= 0: peso += 4 if pos[c['n']] == pri else 1
                 peso += sum(1 for k in range(i + 1, fin) if B[k][0] != 'i' and any(' ' + v + ' ' in ' ' + norm(B[k][1]) + ' ' for v in vs))
-                if peso: cands += [(p[0], peso, c['n'], p[1], c['lat'], c['lon']) for p in c['pas']]
+                if peso:
+                    for p in c['pas']:
+                        w = peso * (1 if p[1] <= 120 else 0.6 if p[1] <= 250 else 0.3)
+                        e_ = ele_en(p[0])
+                        if A and e_ is not None and abs(e_ - A) <= 40: w += 3   # el sitio y la altura coinciden
+                        cands.append((p[0], round(w, 2), c['n'], p[1], c['lat'], c['lon']))
+            if A and len(ln[0]) > 2:
+                E = [q[2] for q in ln]; mx = max(E)
+                if A >= mx - 30:
+                    k = E.index(mx); cands.append((round(km[k], 2), 4, f'punto más alto ({mx} m)', 0, ln[k][0], ln[k][1]))
+                else:
+                    q = 0
+                    while q < len(E):
+                        if abs(E[q] - A) <= 25:
+                            r_ = q
+                            while r_ + 1 < len(E) and abs(E[r_ + 1] - A) <= 25: r_ += 1
+                            k = min(range(q, r_ + 1), key=lambda x: abs(E[x] - A))
+                            cands.append((round(km[k], 2), 2.5, f'altura {A} m', 0, ln[k][0], ln[k][1])); q = r_ + 1
+                        else: q += 1
             etapas.append({'b0': i, 'b1': fin, 'tit': tit, 'cands': cands})
         # elegir un sitio por etapa, en orden por el track, sumando el máximo de peso (programación dinámica)
         S = len(etapas); opts = [[None] + e['cands'] for e in etapas]
