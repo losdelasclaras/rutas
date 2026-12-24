@@ -121,7 +121,7 @@ let RECOG=false,ESPERA=0;
    · Se reintenta solo: al abrir la app, al volver a ella, al volver la cobertura y cada 45 s durante 10 min (no solo al abrir).
    · Copia de seguridad de lo recibido (3 días): si la grabación desaparece de Mis cosas sin que la borres tú (p. ej. si la copia
      de la cuenta la pisa al juntar), se vuelve a poner sola. */
-const dg=(m,err)=>{try{if(window.DIAG)DIAG.apunta(err?"ERROR":"buzón",m)}catch(e){}};
+const dg=(m,err,av)=>{try{if(window.DIAG){DIAG.apunta(err?"ERROR":"buzón",m);if((err||av)&&DIAG.envia)DIAG.envia("grabación",m,"buzón","")}}catch(e){}};   // los fallos y las recuperaciones llegan también al panel 🐞 del administrador
 const RK="ldc-recib",rl=()=>{try{return JSON.parse(localStorage.getItem(RK)||"{}")}catch(e){return{}}},rs=o=>{try{localStorage.setItem(RK,JSON.stringify(o));return true}catch(e){return false}};
 function guardaCopia(os){const r=rl(),ah=Date.now();for(const k in r)if(ah-r[k].t>3*864e5)delete r[k];
   for(const o of os)r[String(o.id)]={t:ah,o};const ks=Object.keys(r).sort((a,b)=>r[b].t-r[a].t);for(const k of ks.slice(5))delete r[k];
@@ -130,7 +130,7 @@ function vigila(){const MPI=window.MISPUNTOS;if(!MPI)return;const r=rl(),ks=Obje
   let del={};try{del=JSON.parse(localStorage.getItem("ldc-tr-del")||"{}")}catch(e){}
   const ts=MPI.tracks(),falta=ks.filter(k=>!del[k]&&Date.now()-r[k].t<3*864e5&&!ts.some(t=>String(t.id)===k||(t.src==="grab"&&r[k].o.f&&t.f===r[k].o.f)));
   if(!falta.length)return;const nue=ts.slice();for(const k of falta)nue.push(r[k].o);
-  if(MPI.saveTracks(nue)!==false){dg("«"+falta.map(k=>r[k].o.n).join("», «")+"» había desaparecido de Mis cosas: vuelta a poner");toast(falta.length>1?"✅ Tus grabaciones están en Mis cosas":`✅ «${r[falta[0]].o.n}» está en Mis cosas`)}}
+  if(MPI.saveTracks(nue)!==false){dg("«"+falta.map(k=>r[k].o.n).join("», «")+"» había desaparecido de Mis cosas: vuelta a poner",0,1);toast(falta.length>1?"✅ Tus grabaciones están en Mis cosas":`✅ «${r[falta[0]].o.n}» está en Mis cosas`)}}
 function engancha(){const MPI=window.MISPUNTOS;if(!MPI||MPI.__vig)return;MPI.__vig=1;
   const set0=MPI.set,save0=MPI.saveTracks;
   MPI.set=function(){const x=set0.apply(this,arguments);setTimeout(vigila,300);return x};   // lo que llega de la cuenta

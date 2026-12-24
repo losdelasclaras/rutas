@@ -93,16 +93,21 @@ window.DIAG.envia=envia;
 function informe(){return["Informe LdC Rutas · "+hh(Date.now())+" · versión "+(window.LDC_VER||"?"),...lee().map(([t,k,x])=>`${hh(t)} ${k}${x?" · "+x:""}`)].join("\n")}
 async function copiar(b){const txt=informe();let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
   if(!ok){const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(ta);ta.select();try{ok=document.execCommand("copy")}catch(e){}ta.remove()}
-  if(ok){b.textContent="✓ Copiado: pégalo en el chat con Claude";if(typeof toast==="function")toast("Informe copiado")}
+  if(ok){b.textContent="✓ Copiado: pégalo en un mensaje (WhatsApp o correo)";if(typeof toast==="function")toast("Informe copiado")}
   else{b.insertAdjacentHTML("afterend",`<textarea readonly style="width:100%;height:160px;font-size:11px;margin-top:6px">${txt.replace(/</g,"&lt;")}</textarea>`);b.textContent="Mantén pulsado el texto y cópialo"}}
 // el panel de la cuenta (sync.js) es un cuadro aparte (.accdlg) que se crea al arrancar: se espera a que exista
 function engancha(){const sh=document.querySelector(".accdlg");if(!sh){setTimeout(engancha,1000);return}
 // 11 nov 2026: solo lo ven las cuentas de administrador (el registro se sigue guardando en todos los móviles)
 const ADMD=["losdelasclaras@gmail.com","jcrespopazos@gmail.com"];
 const admD=()=>{const u=window.LDCFB&&LDCFB.user&&LDCFB.user();return!!(u&&u.email&&ADMD.includes(u.email.toLowerCase()))};
-new MutationObserver(()=>{const ya=sh.querySelector("[data-diag]");if(ya&&!admD()){const p=ya.closest("p");if(p)p.remove();return}
-  if(ya||!admD()||!sh.querySelector(".sheet-head"))return;
-  sh.insertAdjacentHTML("beforeend",`<div class="note" data-fallos style="margin-top:14px"><button class="mpb" data-fver>🐞 Fallos en otros móviles</button> <span data-fnum></span><div data-flista></div></div><p class="note" style="margin-top:14px"><button class="mpb" data-diag>📋 Copiar informe para Claude</button><br><small>Para encontrar fallos: lo que ha pasado en la app (sin datos personales).</small><br><small>Versión de la app: <b>${window.LDC_VER||"?"}</b></small> <button class="mpb" data-diagx style="font-size:12px">Vaciar</button></p>`)}).observe(sh,{childList:true})}
+/* 24 dic 2026 (Nuberu no encontraba dónde mandar el informe): «📋 Copiar informe de fallos» lo ve todo el mundo (no lleva datos
+   personales); «🐞 Fallos en otros móviles» y «Vaciar», solo los administradores */
+new MutationObserver(()=>{if(!sh.querySelector(".sheet-head"))return;const ad=admD(),f=sh.querySelector("[data-fallos]"),d=sh.querySelector("[data-diag]");
+  if(f&&!ad)f.remove();
+  if(!f&&ad)sh.insertAdjacentHTML("beforeend",`<div class="note" data-fallos style="margin-top:14px"><button class="mpb" data-fver>🐞 Fallos en otros móviles</button> <span data-fnum></span><div data-flista></div></div>`);
+  const x=sh.querySelector("[data-diagx]");if(x&&!ad)x.remove();
+  if(d&&ad&&!x)d.closest("p").insertAdjacentHTML("beforeend",` <button class="mpb" data-diagx style="font-size:12px">Vaciar</button>`);
+  if(!d)sh.insertAdjacentHTML("beforeend",`<p class="note" style="margin-top:14px"><button class="mpb" data-diag>📋 Copiar informe de fallos</button><br><small>Si algo no te funciona, cópialo y mándaselo a quien te ayuda con la app: dice lo que ha pasado en ella, sin datos personales.</small><br><small>Versión de la app: <b>${window.LDC_VER||"?"}</b></small>${ad?` <button class="mpb" data-diagx style="font-size:12px">Vaciar</button>`:""}</p>`)}).observe(sh,{childList:true})}
 engancha();
 /* 🐞 panel del administrador: fallos de los últimos 14 días, juntados por mensaje */
 const FV="ldc-fallos-visto";let FL=null;
