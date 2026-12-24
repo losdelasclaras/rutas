@@ -93,7 +93,9 @@ for u in RUTAS:
                 if 'lat' in c and t.get('name'): gaz.append((t['name'], c['lat'], c['lon'], 'osm:' + next((t[k] for k in ('natural', 'place', 'waterway', 'highway', 'amenity', 'tourism', 'mountain_pass') if k in t), '?')))
             print(f'  OpenStreetMap ({srv.split("/")[2]}): {len(el)} elementos con nombre'); break
         except Exception as e: print('  ⚠ OpenStreetMap', srv.split('/')[2], e); __import__('time').sleep(15)
+    LARGO = re.compile(r'^(cordal|sierra|valle|rio|riega|reguero|regueru|arroyo|cordillera|parque|carretera|ruta|camino|senda|gr |pr |canal)\b')
     for n, la, lo, ty in gaz:
+        if LARGO.match(norm(n)) or ty in ('osm:river', 'osm:stream', 'osm:track', 'osm:path', 'osm:unclassified', 'osm:residential'): continue
         if not (lat0 < la < lat1 and lo0 < lo < lo1): continue
         ds = [dist((la, lo), q) for q in ln]
         if min(ds) > 400: continue
@@ -130,6 +132,8 @@ for u in RUTAS:
             nt = ' ' + norm(tit) + ' '
             pos = {c['n']: min((nt.find(' ' + v + ' ') for v in variantes(c['n']) if ' ' + v + ' ' in nt), default=-1) for c in cerca}
             pri = min((x for x in pos.values() if x >= 0), default=-1)   # «De X a Y»: la etapa empieza en X
+            def es_fin(n_):   # el nombre va detrás de «a», «al», «hasta»: es donde termina la etapa
+                x = pos.get(n_, -1); return x > 0 and re.search(r'\b(a|al|hasta|hacia)( (la|el|los|las|l))? $', nt[:x + 1]) is not None
             # la altitud del título («La majada de La Bolera (1.535 m)»): el track pasa por esa altura
             alt = re.findall(r'(\d\.?\d{3})\s*m\b', tit); A = int(alt[-1].replace('.', '')) if alt else None
             def ele_en(kx):
@@ -144,11 +148,11 @@ for u in RUTAS:
                         w = peso * (1 if p[1] <= 120 else 0.6 if p[1] <= 250 else 0.3)
                         e_ = ele_en(p[0])
                         if A and e_ is not None and abs(e_ - A) <= 40: w += 3   # el sitio y la altura coinciden
-                        cands.append((p[0], round(w, 2), c['n'], p[1], c['lat'], c['lon']))
+                        cands.append((p[0], round(w, 2), c['n'], p[1], c['lat'], c['lon'], es_fin(c['n'])))
             if A and len(ln[0]) > 2:
                 E = [q[2] for q in ln]; mx = max(E)
                 if A >= mx - 30:
-                    k = E.index(mx); cands.append((round(km[k], 2), 4, f'punto más alto ({mx} m)', 0, ln[k][0], ln[k][1]))
+                    k = E.index(mx); cands.append((round(km[k], 2), 4, f'punto más alto ({mx} m)', 0, ln[k][0], ln[k][1], False))
                 else:
                     q = 0
                     while q < len(E):
@@ -156,11 +160,11 @@ for u in RUTAS:
                             r_ = q
                             while r_ + 1 < len(E) and abs(E[r_ + 1] - A) <= 25: r_ += 1
                             k = min(range(q, r_ + 1), key=lambda x: abs(E[x] - A))
-                            cands.append((round(km[k], 2), 2.5, f'altura {A} m', 0, ln[k][0], ln[k][1])); q = r_ + 1
+                            cands.append((round(km[k], 2), 2.5, f'altura {A} m', 0, ln[k][0], ln[k][1], False)); q = r_ + 1
                         else: q += 1
             etapas.append({'b0': i, 'b1': fin, 'tit': tit, 'cands': cands})
         # elegir un sitio por etapa, en orden por el track, sumando el máximo de peso (programación dinámica)
-        S = len(etapas); opts = [[None] + e['cands'] for e in etapas]
+        S = len(etapas); opts = [[None] + e['cands'] for e in etapas]; opts[0] = [None]   # la primera empieza en la salida
         best = [{} for _ in range(S)]
         for s_ in range(S):
             for j, o in enumerate(opts[s_]):
@@ -177,10 +181,16 @@ for u in RUTAS:
             el.append(j); j = best[s_][j][1]
         el.reverse()
         for s_, j in enumerate(el):
-            o = opts[s_][j]; etapas[s_]['ancla'] = {'n': o[2], 'km': o[0], 'd': o[3], 'lat': o[4], 'lon': o[5], 'peso': o[1]} if o else None
+            o = opts[s_][j]; etapas[s_]['ancla'] = {'n': o[2], 'km': o[0], 'd': o[3], 'lat': o[4], 'lon': o[5], 'peso': o[1], 'fin': o[6]} if o else None
             del etapas[s_]['cands']
         # dónde empieza cada etapa: la primera, en el km 0; las que no tienen sitio, entre sus vecinas
-        kms = [e['ancla']['km'] if e['ancla'] else None for e in etapas]; kms[0] = 0.0   # la primera etapa empieza en la salida
+        kms = [e['ancla']['km'] if e['ancla'] and not e['ancla']['fin'] else None for e in etapas]; kms[0] = 0.0   # la primera etapa empieza en la salida
+        # si el sitio es donde termina la etapa, la etapa empieza donde acabó la anterior
+        for s_ in range(1, S):
+            e = etapas[s_]
+            if e['ancla'] and e['ancla']['fin']:
+                prev = max([etapas[k]['ancla']['km'] for k in range(s_) if etapas[k]['ancla']] + [0.0])
+                kms[s_] = round(min(e['ancla']['km'], prev + 0.1), 2)
         for s_ in range(S):
             if kms[s_] is None:
                 a_ = max(k for k in range(s_) if kms[k] is not None); b_ = next((k for k in range(s_ + 1, S) if kms[k] is not None), None)
@@ -195,7 +205,7 @@ for u in RUTAS:
         if c['km'] >= prev - 0.3: prev = max(prev, c['km'])
     res[u] = {'ti': ti, 'km': round(km[-1], 2), 'ln': [[round(p[0], 5), round(p[1], 5)] for p in ln[::3]],
               'bloques': [[b[0], b[1] if b[0] != 'i' else ''] for b in B], 'cerca': len(cerca),
-              'nombres_cerca': sorted({c['n'] for c in cerca}), 'anclas': anc, 'etapas': etapas}
+              'nombres_cerca': sorted({c['n'] for c in cerca}), 'cerca': cerca, 'anclas': anc, 'etapas': etapas}
     print(f'{ti}: {len(B)} bloques, {len(cerca)} lugares a <400 m, {len(anc)} bloques anclados, {len(etapas)} etapas')
     for e in etapas: print(f"   km {e['km']:>5} · {e['tit'][:60]} · " + (f"{e['ancla']['n']} ({e['ancla']['d']} m)" if e['ancla'] else '(sin sitio, entre las vecinas)'))
 json.dump(res, open('datos/robot/tramos-prueba.json', 'w'), ensure_ascii=False, indent=0)
