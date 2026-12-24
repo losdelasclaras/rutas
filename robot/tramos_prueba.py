@@ -139,7 +139,11 @@ for u in RUTAS:
             def es_fin(n_):   # el nombre va detrás de «a», «al», «hasta»: es donde termina la etapa
                 x = pos.get(n_, -1); return x > 0 and re.search(r'\b(a|al|hasta|hacia)( (la|el|los|las|l))? $', nt[:x + 1]) is not None
             # la altitud del título («La majada de La Bolera (1.535 m)»): el track pasa por esa altura
-            alt = re.findall(r'(\d\.?\d{3})\s*m\b', tit); A = int(alt[-1].replace('.', '')) if alt else None
+            alt = re.findall(r'(\d\.?\d{3})\s*m\b', tit)
+            if not alt:   # si el título no la dice, la del primer párrafo («…hacia la Collada de Gete (1.599 m)»)
+                p1 = next((B[k][1] for k in range(i + 1, fin) if B[k][0] == 'p'), '')
+                alt = re.findall(r'\((\d\.?\d{3})\s*m\)', p1)[:1]
+            A = int(alt[-1].replace('.', '')) if alt else None
             def ele_en(kx):
                 k = min(range(len(ln)), key=lambda q: abs(km[q] - kx)); return ln[k][2] if len(ln[k]) > 2 else None
             for c in cerca:
@@ -188,11 +192,11 @@ for u in RUTAS:
             o = opts[s_][j]; etapas[s_]['ancla'] = {'n': o[2], 'km': o[0], 'd': o[3], 'lat': o[4], 'lon': o[5], 'peso': o[1], 'fin': o[6]} if o else None
             del etapas[s_]['cands']
         # dónde empieza cada etapa: la primera, en el km 0; las que no tienen sitio, entre sus vecinas
-        kms = [e['ancla']['km'] if e['ancla'] and not e['ancla']['fin'] else None for e in etapas]; kms[0] = 0.0   # la primera etapa empieza en la salida
+        kms = [e['ancla']['km'] if e['ancla'] and not e['ancla']['fin'] and e['ancla']['km'] < km[-1] - 0.4 else None for e in etapas]; kms[0] = 0.0   # la primera etapa empieza en la salida
         # si el sitio es donde termina la etapa, la etapa empieza donde acabó la anterior
         for s_ in range(1, S):
             e = etapas[s_]
-            if e['ancla'] and e['ancla']['fin']:
+            if e['ancla'] and (e['ancla']['fin'] or e['ancla']['km'] >= km[-1] - 0.4):   # o es la llegada
                 prev = max([etapas[k]['ancla']['km'] for k in range(s_) if etapas[k]['ancla']] + [0.0])
                 kms[s_] = round(min(e['ancla']['km'], prev + 0.1), 2)
         for s_ in range(S):
