@@ -2301,7 +2301,7 @@
 "d": 206,
 "lat": 43.1116117,
 "lon": -5.1963146,
-"peso": 5
+"peso": 3.0
 },
 "km": 0.0
 },
@@ -2322,7 +2322,7 @@
 "d": 372,
 "lat": 43.116388,
 "lon": -5.2008397,
-"peso": 1
+"peso": 3.3
 },
 "km": 3.43
 },
@@ -2331,7 +2331,7 @@
 "b1": 49,
 "tit": "4Por el Cordal de la Bolera hasta Gambiteros",
 "ancla": null,
-"km": 3.43
+"km": 3.83
 },
 {
 "b0": 49,
@@ -2339,20 +2339,27 @@
 "tit": "5La cara norte del Cuetu y Les Campes",
 "ancla": {
 "n": "Paréu",
-"km": 3.43,
-"d": 372,
+"km": 4.24,
+"d": 185,
 "lat": 43.116388,
 "lon": -5.2008397,
-"peso": 1
+"peso": 0.6
 },
-"km": 3.43
+"km": 4.24
 },
 {
 "b0": 58,
 "b1": 70,
 "tit": "6La Cerra del Altu Pasu (1.598 m)",
-"ancla": null,
-"km": 3.43
+"ancla": {
+"n": "punto más alto (1575 m)",
+"km": 5.52,
+"d": 0,
+"lat": 43.11844,
+"lon": -5.18723,
+"peso": 4
+},
+"km": 5.52
 },
 {
 "b0": 70,
@@ -2360,13 +2367,13 @@
 "tit": "7Vuelta a la Collada Paréu",
 "ancla": {
 "n": "Paréu",
-"km": 3.43,
-"d": 372,
+"km": 7.22,
+"d": 101,
 "lat": 43.116388,
 "lon": -5.2008397,
 "peso": 6
 },
-"km": 3.43
+"km": 7.22
 },
 {
 "b0": 76,
@@ -2378,7 +2385,7 @@
 "d": 160,
 "lat": 43.12157,
 "lon": -5.21671,
-"peso": 5
+"peso": 3.0
 },
 "km": 8.87
 },
@@ -4076,7 +4083,7 @@
 "d": 7,
 "lat": 42.935372,
 "lon": -5.615228,
-"peso": 6
+"peso": 9
 },
 "km": 3.47
 },
@@ -4104,7 +4111,7 @@
 "d": 146,
 "lat": 42.9407064,
 "lon": -5.6474749,
-"peso": 8
+"peso": 4.8
 },
 "km": 11.24
 }
@@ -4855,7 +4862,7 @@
 {
 "b": 12,
 "n": "Valle l'Orria",
-"v": "orria",
+"v": "valle l orria",
 "km": 2.94,
 "d": 21,
 "lat": 43.0386878,
@@ -4880,7 +4887,7 @@
 {
 "b": 14,
 "n": "Valle l'Orria",
-"v": "orria",
+"v": "valle l orria",
 "km": 2.94,
 "d": 21,
 "lat": 43.0386878,
@@ -4905,7 +4912,7 @@
 {
 "b": 29,
 "n": "Valle l'Orria",
-"v": "orria",
+"v": "valle l orria",
 "km": 2.94,
 "d": 21,
 "lat": 43.0386878,
@@ -5049,22 +5056,29 @@
 "b0": 48,
 "b1": 58,
 "tit": "3Vega Busturil y collado Busturil (1.505 m)",
-"ancla": null,
-"km": 7.4
+"ancla": {
+"n": "altura 1505 m",
+"km": 5.45,
+"d": 0,
+"lat": 43.04028,
+"lon": -5.52117,
+"peso": 2.5
+},
+"km": 5.45
 },
 {
 "b0": 58,
 "b1": 68,
 "tit": "4Pico Castiecho (1.598 m)",
 "ancla": {
-"n": "Río Aller",
-"km": 10.8,
-"d": 97,
-"lat": 43.0550437,
-"lon": -5.5434725,
-"peso": 1
+"n": "punto más alto (1597 m)",
+"km": 5.93,
+"d": 0,
+"lat": 43.04282,
+"lon": -5.52536,
+"peso": 4
 },
-"km": 10.8
+"km": 5.93
 },
 {
 "b0": 68,
