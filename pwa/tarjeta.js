@@ -106,13 +106,22 @@ async function hazSalida(t,cs){const c=document.createElement("canvas");c.width=
 const ov=document.createElement("div");ov.className="tjov";ov.hidden=true;document.body.appendChild(ov);
 document.head.insertAdjacentHTML("beforeend",`<style>.tjov{position:fixed;inset:0;z-index:6500;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px}.tjov[hidden]{display:none}
 .tjov>div{background:var(--card,#fff);border-radius:18px;padding:14px;max-width:440px;width:100%;max-height:94vh;display:flex;flex-direction:column;gap:10px}.tjov img{width:100%;height:auto;border-radius:12px;min-height:0;object-fit:contain;flex:1 1 auto;max-height:68vh}
+.tjov.largo{padding:0}.tjov.largo>div{max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.tjov.largo .tjsc{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:10px;background:#eef1f4}
+.tjov.largo img{max-height:none;width:100%;max-width:900px;margin:0 auto;display:block;border-radius:0;cursor:zoom-in}.tjov.largo.zoom img{width:220%;max-width:none;cursor:zoom-out}
 .tjov .bt{display:flex;gap:8px}.tjov .bt button{flex:1;padding:13px;border-radius:12px;border:1px solid var(--edge);font:inherit;font-weight:700;font-size:16.5px;background:var(--card,#fff);color:var(--ink);cursor:pointer}.tjov .bt .pri{background:#c3262e;color:#fff;border-color:transparent}.tjov .tjx{padding:10px;border:0;background:none;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}.tjov p{margin:0;font-size:14px;color:var(--muted)}</style>`);
 let CUR=null;
+/* 24 dic 2026 (un probador): el informe del recorrido es una imagen muy alta y, encajada entera en la pantalla, la letra
+   salía diminuta. Las imágenes altas se ven ahora a todo el ancho, bajando con el dedo, y tocándola se ve el doble de grande */
 async function enseña(canvas,nombre,texto){const blob=await new Promise(r=>canvas.toBlob(r,"image/jpeg",.92));if(!blob){toast("No se ha podido crear la imagen");return}
   if(CUR&&CUR.u)URL.revokeObjectURL(CUR.u);CUR={blob,nombre,texto,u:URL.createObjectURL(blob)};
-  ov.innerHTML=`<div role="dialog" aria-label="Imagen para compartir"><img src="${CUR.u}" alt="Imagen para compartir"><p>Compártela en WhatsApp, Instagram, Facebook… Así más gente conoce la app.</p>
+  const largo=canvas.height>canvas.width*1.6;ov.classList.toggle("largo",largo);ov.classList.remove("zoom");
+  ov.innerHTML=largo?`<div role="dialog" aria-label="Informe del recorrido"><div class="tjsc"><img src="${CUR.u}" alt="Informe del recorrido" data-tjzo></div><p>Baja con el dedo para verlo entero · toca la imagen para verla más grande.</p>
+  <div class="bt"><button class="pri" data-tjsh>📤 Compartir</button><button data-tjdl>⬇️ Guardar JPG</button></div><button data-tjx class="tjx">Cerrar</button></div>`:`<div role="dialog" aria-label="Imagen para compartir"><img src="${CUR.u}" alt="Imagen para compartir"><p>Compártela en WhatsApp, Instagram, Facebook… Así más gente conoce la app.</p>
   <div class="bt"><button class="pri" data-tjsh>📤 Compartir</button><button data-tjdl>⬇️ Guardar JPG</button></div><button data-tjx class="tjx">Cerrar</button></div>`;ov.hidden=false}
 ov.addEventListener("click",async e=>{if(e.target===ov||e.target.closest("[data-tjx]")){ov.hidden=true;return}
+  {const im=e.target.closest("[data-tjzo]");if(im){const sc=im.parentElement,r=im.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+    ov.classList.toggle("zoom");requestAnimationFrame(()=>{sc.scrollLeft=Math.max(0,fx*im.offsetWidth-sc.clientWidth/2);sc.scrollTop=Math.max(0,fy*im.offsetHeight-sc.clientHeight/2)});return}}
   if(e.target.closest("[data-tjdl]")&&CUR){baja();return}
   if(!e.target.closest("[data-tjsh]")||!CUR)return;const f=new File([CUR.blob],CUR.nombre,{type:"image/jpeg"});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:CUR.texto+"\n"+URL_FULL});return}}catch(er){if(er&&er.name==="AbortError")return}
