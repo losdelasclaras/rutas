@@ -1,11 +1,9 @@
-# Informe del robot · 24/12/2026 07:05
+# Informe del robot · 24/12/2026 07:28
 
-**Cambios:** foto recuperada; foto recuperada; mapa: 2 puntos nuevos o cambiados; fotos del mapa: 3 nuevas, 0 cambiadas, 0 quitadas; correcciones a mano; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos
+**Cambios:** foto recuperada; foto recuperada; foto recuperada; foto recuperada; foto recuperada; foto recuperada; foto recuperada; foto recuperada; foto recuperada; foto recuperada; foto recuperada; foto recuperada; mapa: 1 puntos nuevos o cambiados; fotos del mapa: 2 nuevas, 1 cambiadas, 0 quitadas; colaborador Caleyando con Cienfuegos
 
-- 📷 «Por el entorno de los lagos de Covadonga»: foto recuperada
-- ✏️ «Por el entorno de los lagos de Covadonga»: completado dif = Baja
-- ✏️ «Picos la Berza y Redondo desde Taja»: completado dif = Media
-- ✏️ «Peña Llabres desde Rioseco»: completado dif = Media
+- 🔎 «LA FORCADA Y CUETO MAR POR LA SENDA LA CRUZ»: sin dificultad. Texto del cuadro: «r las canales de la cara oeste. Ya cuando la hicimos era muy complicada por lo cerrado de la vegetación, y hoy creemos que no se puede recomendar: la dejamos como recuerdo de unas sendas que se están perdiendo. 📏 11 km Distancia aproximada 📈 1.200 m Desnivel acumulado 🏔️ 1.193 m Cueto Mar · La Forcada 1.111 m ⚡ Muy difícil Sendas perdidas y bajada muy vertical 🔄 Circular Desde Peñas Juntas (Proaza) 📅 2012 y 2015 Dos salidas ⚠️ Antes de ir: hoy no la recomendamos Ya cuando la hicimos, la Senda la Cruz y la bajada directa a Caranga iban por zonas muy abandonadas, con sendas perdidas y tomadas po»
+- 📷 «LA FORCADA Y CUETO MAR POR LA SENDA LA CRUZ»: foto recuperada
 - 🔎 «Peña Gradura y La Sala por Senda L' Gabitu y Cuafurada»: sin dificultad. Texto del cuadro: «la sierra de Gradura (Teverga): subida por el aéreo sedo de la Senda L'Gabitu y su arco de roca, cumbres de Peña Gradura (1.159 m) y Peña La Sala (1.228 m), y bajada atravesando la cueva Cuafurada . Solo con terreno seco. 📏 8,5 km Distancia 📈 +700 m Desnivel 🏔️ 1.228 m Peña La Sala ⚠️ Alta Pasos aéreos y destrepe 🔄 Circular Desde Gradura 🚫 Niños: no Sin agua en la ruta 🏔️ Los tres hitos del día Senda L'Gabitu Sedo y arco de roca Una repisa aérea con armaduras y L'Arcu. Peña La Sala 1.228 m La más alta del día, tras Peña Gradura (1.159 m). Cuafurada Cueva · 985 m Bajamos atravesándola, con un d»
 - 🔎 «LA LLAMBRIA  - FOCES DE LA SAOLLA Y LES CUERRIES»: sin dificultad. Texto del cuadro: «os metimos en el bosque de Agüera , uno de los sitios más salvajes y bonitos que hemos pisado, y terminamos por las foces de Les Cuerries , vadeando el río una y otra vez. Una ruta larga y dura, para hacer con dos coches. 📏 19 km Distancia 📈 1.550 m Desnivel de subida (1.800 m de bajada) 🏔️ 1.749 m La Llambria o Alto los Foyos ⚡ Muy difícil Foces sin sendero, vadeos y orientación ↔️ Travesía De Taranes al puente de Les Cuerries (Ponga) 📅 Otoño 2010 Fecha ⚠️ Antes de ir Hacen falta dos coches: uno en Taranes y otro en el puente de Les Cuerries, a 7 km por carretera. Con un solo coche la ruta se»
 - 🔎 «Costa Quebrada: del Pinar de Liencres a la playa de Portío»: sin dificultad. Texto del cuadro: «adenando calas, plataformas de abrasión y acantilados de la Costa Quebrada , Geoparque Mundial de la UNESCO. Un paseo fácil por uno de los litorales más espectaculares del Cantábrico, pero siempre al filo del acantilado. 📏 10,5 km Distancia 📈 +150 m Desnivel ⏱️ 3 h Duración 🥾 Fácil Ojo a los acantilados 🔁 Circular Tipo 🌊 Geoparque UNESCO · Costa Quebrada 📍 Liencres (Piélagos) 🗺️ Costa central de Cantabria 📅 Diciembre de 2025 👨‍👩‍👧 Apta para niños, con vigilancia 🌊 Los tres hitos del día Pinar de Liencres Dunas fósiles Pino marítimo sobre un antiguo sistema dunar: la puerta de entrada entre el »
@@ -13,16 +11,25 @@
 - 🔎 «Pico Fuentes y Sierra del Ajo desde el Fielato»: sin dificultad. Texto del cuadro: «to (puerto de San Isidro, Aller) al Pico Fuentes (2.024 m), techo de la Sierra del Ajo , recorriendo su cordal por los Picos de la Verde, el Argüeyo y la crestería del Ruipinos , con vuelta por las brañas de La Capiya. 📏 15,5 km Distancia 📈 +1.000 m Desnivel ⏱️ 8 h Tiempo aproximado 🏔️ 2.024 m Pico Fuentes ⚠️ Moderada Subida dura y crestería 🔄 Circular Desde El Fielato 📍 El Fielato (Aller, Asturias) 🗺️ Sierra del Ajo · Puerto de San Isidro 📅 Finales de julio de 2026 🏔️ Los tres hitos del día Pico Fuentes 2.024 m Techo de la Sierra del Ajo y mirador de la Cordillera. Cumbrera del Ajo Picos de l»
 - 📷 «Andariega, La APP con todas las rutas de seis blog de montaña.»: foto recuperada
 - 🔎 «Tabayón de Mongayu y Remelendes desde Tarna»: sin distancia ni dificultad. Texto del cuadro: «TARNA - TABAYON DE MONGAYU - PICO REMELENDE (1.889 M) DESNIVEL APROXIMADO : 1.100 M. DURACION: 7 HORAS MAPA DE LA RUTA REALIZADA Una vez más, debido a nuestros turnos, solo realizamos la ruta mi padre y yo, a pesar de que la prevision meteorológica no era muy alagüeña, nos arriesgamos y la verdad con gran suerte ya que solos nos cayeros unas gotinas cerca del picu. Comenzamos la ruta desde el bonito p»
-- 🔎 «Cantu l' Osu por la Ablanosa y Cerreu»: sin dificultad. Texto del cuadro: «AS-17 - ABLANOSA - CERREU - CANTU L'OSU - SIERRA DE PRIES - POCIELLU - ABLANOSA DISTANCIA RECORRIDA: 17,5 KM DESNIVEL ACUMULADO: 1.150 METROS MAPA 3D TRAMO 1: CARRETERA AS-17 - CANTU'L OSU Dejamos el vehiculo en la carretera que comunica Campo de Caso con el puerto de Tarna, un poco después de salir del desfiladero de La Canaleya y un poco antes de llegar al pueblo de Tarna. En este punto que vemos en la foto conocido como La Armadiella (a 2km del pueblo »
 - Blog: sin entradas nuevas.
-- 🗺️ Mapa: 722 puntos (2 nuevos o movidos, 0 quitados).
--    + Lago Enol
--    + Lago Ercina
-- 📷 Foto nueva en tu mapa: «Picu La Berza (1437 m.) Techo de Grau/Grado»
-- 📷 Foto nueva en tu mapa: «Lago Enol»
-- 📷 Foto nueva en tu mapa: «Lago Ercina»
+- 📷 Rutas del blog sin foto en la app: 14. Se intentan 10.
+- 📷 «De Tajadura a la Redondina  (LA AGRESTE PEÑAMELLERA PARTE I)»: foto recuperada
+- 📷 «La Mira (Gredos) por la vertiente norte y la Garganta de los Conventos»: foto recuperada
+- 📷 «FOZ DE LOS CALDERONES Y ALTO LOS MACHANES»: foto recuperada
+- 📷 «OYU LA MADRE Y CANTÓN DE TEXEU DESDE GAMONEO»: foto recuperada
+- 📷 «HAYEDO DE LA BIESCONA - MAJADA BUSTACO - ALTO DEL FITO»: foto recuperada
+- 📷 «Espacio histórico del Frente del Nalón»: foto recuperada
+- 📷 «Cabeza de Arco desde Caleao por La Cabriterina.»: foto recuperada
+- 📷 «De Puente Raneiro a San Esteban por el valle La Muriá»: foto recuperada
+- 📷 «Ruta de Los Molinos de Illas y Cascada de Friera»: foto recuperada
+- 📷 «COVADONGA-LAGOS-COMEYA-PRIENA»: foto recuperada
+- 🗺️ Mapa: 722 puntos (1 nuevos o movidos, 1 quitados).
+-    + Pico la Hoya o Cueto del Mar (1193 m.) Sierra de Caranga
+- 📷 Foto cambiada en tu mapa: «Vega de Comeya»
+- 📷 Foto nueva en tu mapa: «Pico la Hoya o Cueto del Mar (1193 m.) Sierra de Caranga»
+- 📷 Foto nueva en tu mapa: «La Forcada (1.111 m.)»
 - Drive: sin tracks nuevos.
-- ✏️ Correcciones a mano: 352 en total · 1 nuevas o cambiadas
+- Correcciones a mano: 352 (sin cambios).
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -35,32 +42,29 @@
 - ⛰ Camudando'l camín: 465 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Camudando'l camín: 253 rutas con corrección a mano (6 ocultas)
 - 📝 Blog de Camudando'l camín: 6 rutas emparejadas con su entrada (247 de 247 con enlace al blog; índice con 813 entradas).
-- 🤝 Colaborador «Camudando'l camín»: 307 puntos, 253 tracks.
+- Colaborador «Camudando'l camín»: sin cambios.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
 -    (72 peticiones a su web en 2.0 min)
 - 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
-- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: HTTP Error 504: Gateway Time-out The server is currently overloaded. Please try again later. ; overpass.kumi.systems: HTTP Error 504: Gateway Timeout <?xml version="1.0" encoding="UTF-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"     "http://www.w3.org/T): cumbres de Gata con botas con lo guardado de otras noches.
+- ⚠ OpenStreetMap no ha respondido (overpass-api.de: HTTP Error 502: Bad Gateway # 502 Gateway Timeout  This Overpass API server is currently at capacity. All query workers are busy and the request que; overpass.private.coffee: HTTP Error 504: Gateway Timeout <?xml version="1.0" encoding="UTF-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"     "http://www.w3.org/T; overpass.kumi.systems: HTTP Error 504: Gateway Time-out The server is currently overloaded. Please try again later. ): cumbres de Gata con botas con lo guardado de otras noches.
 - ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 235 en total, 4 sin foto
 - Colaborador «Gata con botas»: sin cambios.
 - 🧵 Tracks de Al filo de lo improbable: 369 puestos en su ruta
-- ⚠ No he podido leer el índice del blog de Al filo de lo improbable (https://www.alfilodeloimprobable.com).
 - Colaborador «Al filo de lo improbable»: sin cambios.
 -    (quitados 477 puntos de publicidad: capas o nombres que no queremos)
 - 🔗 Tracks de Drive de Caleyando con Cienfuegos sin entrada de blog (1): sierras-del-naranco-y-llubrio-de-puente-vieyu-a-puente-galle
 - ⛰ Caleyando con Cienfuegos: 628 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 21 rutas con corrección a mano
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 674 de 721 puntos con datos de su entrada, 1 no han respondido
-- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (422 de 423 con fecha); su blog no responde (1 fallos).
 - ✏️ Caleyando con Cienfuegos: 1 entradas sin track con corrección a mano
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 820 puntos, 423 tracks.
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
 -    FEMPA: 0 entradas en su canal; agenda sin enlaces (se usan las fechas del texto)
 - 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores)
-- 🧵 Track añadido a «Peña Llabres desde Rioseco» (7.6 km, +630 m)
-- ✅ Ruta nueva en la app: «Por el entorno de los lagos de Covadonga» · sin track todavía
+- ✅ Ruta nueva en la app: «LA FORCADA Y CUETO MAR POR LA SENDA LA CRUZ» · sin track todavía
 - ⚠ Track de Drive sin ruta: drive__bigaros_y_muñon_dede_la_focella.gpx · mejor opción: Bígaros y Muñón desde La Focella (ya tenía track o poco segura)
 - ⚠ Track de Drive sin ruta: drive__travesia-de-ventaniella-a-sobrefoz-por-los-cordales-de-la-bo.gpx · mejor opción: Travesía de Ventaniella a Sobrefoz por los cordales de La Bolera y Valloseru (ya tenía track o poco segura)
-- App regenerada: 400 rutas, 227 con track.
+- App regenerada: 401 rutas, 227 con track.
