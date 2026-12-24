@@ -54,15 +54,17 @@ def bloques(h):
 
 def norm(s):
     s = unicodedata.normalize('NFD', s.lower()); s = ''.join(c for c in s if unicodedata.category(c) != 'Mn')
+    s = re.sub(r'(\d)([a-zñ])', r'\1 \2', s)   # «9Vega Baxu» (número de etapa pegado al título)
     return re.sub(r'[^a-z0-9ñ]+', ' ', s.replace("'", ' ').replace('’', ' ')).strip()
 
-GEN = r'(pico|picu|picos|alto|altu|collado|collada|collau|coll|majada|mayada|mayau|braña|brana|vega|llano|sierra|cordal|cueto|cuetu|fuente|fuentona|fonte|puerto|portilla|pena|peña|canal|valle|reguero|regueru|riega|rio|río|arroyo|lago|laguna|refugio|cabana|cabaña|ermita|torre|alto de|monte|camino|senda|pista|puente|cueva|mirador|foz|foces)'
+GEN = r'(pico|picu|picos|alto|altu|collado|collada|collau|colla|collao|coll|majada|mayada|mayau|braña|brana|vega|llano|sierra|cordal|cueto|cuetu|fuente|fuentona|fonte|puerto|portilla|pena|peña|canal|valle|reguero|regueru|riega|rio|río|arroyo|lago|laguna|refugio|cabana|cabaña|ermita|torre|alto de|monte|camino|senda|pista|puente|cueva|mirador|foz|foces)'
 ART = r'(de|del|la|el|los|las|l|les|d)'
-def variantes(n):
-    v = {norm(n)}
+def variantes(n, peso=False):
+    v = {norm(n): 1.0}
     x = re.sub(rf'^{GEN}( {ART})* ', '', norm(n))
-    if x != norm(n) and len(x) >= 5: v.add(x)
-    return {a for a in v if len(a) >= 4}
+    if x != norm(n) and len(x) >= 5: v.setdefault(x, 0.5)
+    v = {a: w for a, w in v.items() if len(a) >= 4}
+    return v if peso else set(v)
 
 def dist(a, b):
     dx = (a[1] - b[1]) * math.cos(math.radians(a[0])) * 111320; dy = (a[0] - b[0]) * 111320
@@ -131,6 +133,8 @@ for u in RUTAS:
             cands = []   # (km, peso, nombre, distancia)
             nt = ' ' + norm(tit) + ' '
             pos = {c['n']: min((nt.find(' ' + v + ' ') for v in variantes(c['n']) if ' ' + v + ' ' in nt), default=-1) for c in cerca}
+            def wv(n_, t_):   # cuánto vale que el texto nombre el sitio: 1 entero, 0,5 recortado
+                return max((w for v, w in variantes(n_, True).items() if ' ' + v + ' ' in t_), default=0)
             pri = min((x for x in pos.values() if x >= 0), default=-1)   # «De X a Y»: la etapa empieza en X
             def es_fin(n_):   # el nombre va detrás de «a», «al», «hasta»: es donde termina la etapa
                 x = pos.get(n_, -1); return x > 0 and re.search(r'\b(a|al|hasta|hacia)( (la|el|los|las|l))? $', nt[:x + 1]) is not None
@@ -141,8 +145,8 @@ for u in RUTAS:
             for c in cerca:
                 vs = variantes(c['n'])
                 peso = 0
-                if pos[c['n']] >= 0: peso += 4 if pos[c['n']] == pri else 1
-                peso += sum(1 for k in range(i + 1, fin) if B[k][0] != 'i' and any(' ' + v + ' ' in ' ' + norm(B[k][1]) + ' ' for v in vs))
+                if pos[c['n']] >= 0: peso += (4 if pos[c['n']] == pri else 1) * wv(c['n'], nt)
+                peso += min(2, sum(wv(c['n'], ' ' + norm(B[k][1]) + ' ') for k in range(i + 1, fin) if B[k][0] != 'i'))
                 if peso:
                     for p in c['pas']:
                         w = peso * (1 if p[1] <= 120 else 0.6 if p[1] <= 250 else 0.3)
