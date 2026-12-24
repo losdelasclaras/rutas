@@ -1763,7 +1763,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-562e068a.json", "ln": "colab-ln-1ba672e2.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-6b2bfe6a.json", "ln": "colab-ln-1ba672e2.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(async CO=>{let __listo=false;const __pausa=()=>new Promise(r=>setTimeout(r,0));   /* 19 dic 2026: se trocea en partes para que el móvil no se quede congelado al arrancar; los puntos salen en el mapa al final (sync) */if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -3581,11 +3581,34 @@ function buzon(){let b=null;try{b=localStorage.getItem("ldc-buzon")}catch(e){}
 function miraProb(){try{if(window.SELECCIONES&&SELECCIONES.puedo)SELECCIONES.puedo().then(v=>{window.__prob=!!v}).catch(()=>{})}catch(e){}}
 setTimeout(miraProb,4000);setInterval(miraProb,60000);
 let RECOG=false,ESPERA=0;
-async function recoger(){let b=null;try{b=localStorage.getItem("ldc-buzon")}catch(e){}if(!b||RECOG||!navigator.onLine||!window.LDCFB||!window.MISPUNTOS)return;
+/* 24 dic 2026 (Nuberu: «me dijo que ya estaba en Mis cosas y no está»): la grabación tiene que llegar sola y no perderse.
+   · Todo lo que pasa con el buzón se apunta en el informe de fallos (antes, si algo fallaba, no quedaba rastro).
+   · Si una grabación da error, el buzón NO se vacía: se reintenta (antes, un error lo dejaba sin recoger para siempre y sin aviso).
+   · Se reintenta solo: al abrir la app, al volver a ella, al volver la cobertura y cada 45 s durante 10 min (no solo al abrir).
+   · Copia de seguridad de lo recibido (3 días): si la grabación desaparece de Mis cosas sin que la borres tú (p. ej. si la copia
+     de la cuenta la pisa al juntar), se vuelve a poner sola. */
+const dg=(m,err)=>{try{if(window.DIAG)DIAG.apunta(err?"ERROR":"buzón",m)}catch(e){}};
+const RK="ldc-recib",rl=()=>{try{return JSON.parse(localStorage.getItem(RK)||"{}")}catch(e){return{}}},rs=o=>{try{localStorage.setItem(RK,JSON.stringify(o));return true}catch(e){return false}};
+function guardaCopia(os){const r=rl(),ah=Date.now();for(const k in r)if(ah-r[k].t>3*864e5)delete r[k];
+  for(const o of os)r[String(o.id)]={t:ah,o};const ks=Object.keys(r).sort((a,b)=>r[b].t-r[a].t);for(const k of ks.slice(5))delete r[k];
+  while(!rs(r)&&Object.keys(r).length){const v=Object.keys(r).sort((a,b)=>r[a].t-r[b].t)[0];delete r[v]}}
+function vigila(){const MPI=window.MISPUNTOS;if(!MPI)return;const r=rl(),ks=Object.keys(r);if(!ks.length)return;
+  let del={};try{del=JSON.parse(localStorage.getItem("ldc-tr-del")||"{}")}catch(e){}
+  const ts=MPI.tracks(),falta=ks.filter(k=>!del[k]&&Date.now()-r[k].t<3*864e5&&!ts.some(t=>String(t.id)===k||(t.src==="grab"&&r[k].o.f&&t.f===r[k].o.f)));
+  if(!falta.length)return;const nue=ts.slice();for(const k of falta)nue.push(r[k].o);
+  if(MPI.saveTracks(nue)!==false){dg("«"+falta.map(k=>r[k].o.n).join("», «")+"» había desaparecido de Mis cosas: vuelta a poner");toast(falta.length>1?"✅ Tus grabaciones están en Mis cosas":`✅ «${r[falta[0]].o.n}» está en Mis cosas`)}}
+function engancha(){const MPI=window.MISPUNTOS;if(!MPI||MPI.__vig)return;MPI.__vig=1;
+  const set0=MPI.set,save0=MPI.saveTracks;
+  MPI.set=function(){const x=set0.apply(this,arguments);setTimeout(vigila,300);return x};   // lo que llega de la cuenta
+  MPI.saveTracks=function(a){   // si la quitas tú (Quitar de mis tracks), la copia se olvida
+    try{const r=rl(),ids=new Set((a||[]).map(t=>String(t.id)));let c=false;for(const k in r)if(!ids.has(k)&&MPI.tracks().some(t=>String(t.id)===k)){delete r[k];c=true}if(c)rs(r)}catch(e){}
+    return save0.apply(this,arguments)}}
+async function recoger(){engancha();let b=null;try{b=localStorage.getItem("ldc-buzon")}catch(e){}if(!b||RECOG||!navigator.onLine||!window.LDCFB||!window.MISPUNTOS)return;
   // 15 nov 2026: si hay cuenta, se espera a que esté conectada y juntada (hasta 30 s), para que su copia no pise la grabación recién llegada
   if(LDCFB.listo&&!LDCFB.listo()&&ESPERA<15){ESPERA++;setTimeout(recoger,2000);return}ESPERA=0;RECOG=true;
   try{const a=await LDCFB.load(),fs=a.fs,ref=fs.doc(a.db,"buzon",b),d=await fs.getDoc(ref);
-    if(d.exists()){const l=JSON.parse(d.data().j||"[]"),MPI=window.MISPUNTOS,ts=MPI.tracks().slice();let ult=null,n=0,nw=0,np=0,cambio=false;
+    if(d.exists()){const l=JSON.parse(d.data().j||"[]"),MPI=window.MISPUNTOS,ts=MPI.tracks().slice();let ult=null,n=0,nw=0,np=0,cambio=false,fallo=0;const nuevos=[];
+      dg(`llegan ${l.length} cosa${l.length===1?"":"s"} de la pantalla de grabar (${l.map(it=>(it.n||"sin nombre")+": "+((it.p||[]).length)+" puntos de track, "+((it.w||[]).length)+" puntos").join(" · ")})`);
       const MP0=MPI.get(),nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),r5=v=>Math.round(v*1e5)/1e5;
       const dia=v=>{const t=new Date(v);return isNaN(t)?"":t.toLocaleDateString("es-ES")};
       // 8 nov 2026: los puntos de una grabación van DENTRO de su track (o.w), con su foto aparte (como los de Mis puntos)
@@ -3598,7 +3621,7 @@ async function recoger(){let b=null;try{b=localStorage.getItem("ldc-buzon")}catc
           fs.getDoc(fr).then(fd=>{const j=fd.exists()&&fd.data().j;if(j&&/^data:image\//.test(j)){MPI.fotoPut(p.id,j);fs.deleteDoc(fr).catch(()=>{});try{MPI.guarda&&MPI.saveTracks&&MPI.saveTracks(MPI.tracks().slice())}catch(e){}}}).catch(e=>{try{DIAG.apunta("ERROR","foto del buzón: "+(e.message||e))}catch(_){}})}
         return p};
       const meter=(o,ws)=>{o.w=o.w||[];let k=0;for(const w of ws){if(o.w.some(q=>Math.abs(q.lat-w[1])<1e-5&&Math.abs(q.lon-w[2])<1e-5&&q.n===(w[0]||"Punto")))continue;const p=pto(w);if(p){o.w.push(p);k++}}o.w.sort((x,y)=>x.t-y.t);return k};
-      for(const it of l){const ws=it.w||[],pts=(it.p||[]).map(q=>[q[0],q[1]]);
+      for(const it of l){try{const ws=it.w||[],pts=(it.p||[]).map(q=>[q[0],q[1]]);
         if(pts.length<2){   // puntos sueltos (APK antiguos, guardados sin grabar): como antes, a Mis puntos
           for(const w of ws){const[n0,la,lo]=w;if(!isFinite(la)||!isFinite(lo))continue;if(MP0.some(q=>Math.abs(q.lat-la)<1e-5&&Math.abs(q.lon-lo)<1e-5&&q.n===n0))continue;const p=pto(w);if(!p)continue;p.f=new Date(p.t).toISOString();delete p.t;MPI.addPoint(p);np++}continue}
         const ya=ts.find(t=>t.src==="grab"&&t.f===new Date(it.t0).toISOString());
@@ -3606,7 +3629,7 @@ async function recoger(){let b=null;try{b=localStorage.getItem("ldc-buzon")}catc
         const igual=ya||ts.find(t=>{if(t.src==="blog")return false;const q=MPI.ptsOf?MPI.ptsOf(t):t.pts;if(!q||q.length<2)return false;
           const d0=map.distance([q[0][0],q[0][1]],pts[0]);const dd=[t.fh,t.tm&&t.tm.a,t.f].filter(Boolean).map(dia);return d0<200&&dd.includes(dia(it.t0))});
         if(igual){if(igual.src!=="grab"&&!igual.gr){igual.gr=1;if(MPI.desn)MPI.desn(igual);cambio=true;ult=igual}   // es una grabación: desnivel con el filtro de lo grabado
-          if(ws.length){const k=meter(igual,ws);if(k){nw+=k;cambio=true;ult=igual}}continue}
+          if(ws.length){const k=meter(igual,ws);if(k){nw+=k;cambio=true;ult=igual}}dg(`«${it.n||"grabación"}» ya estaba en Mis cosas como «${igual.n}»${ya?"":" (mismo día y misma salida)"}: se le añaden sus puntos`);continue}
         let km=0;for(let i=1;i<pts.length;i++)km+=map.distance(pts[i-1],pts[i]);
         const o={id:nid(),n:it.n||"Recorrido grabado",km:Math.round(km/100)/10,pts,src:"grab",f:new Date(it.t0).toISOString(),est:"hecho",fh:new Date(it.t0).toISOString()};
         try{if(MPI.ponHoras)MPI.ponHoras(o,(it.p||[]).map(q=>+q[2]))}catch(e){}   // 8 dic 2026: la hora de cada punto (para el GPX)
@@ -3619,16 +3642,24 @@ async function recoger(){let b=null;try{b=localStorage.getItem("ldc-buzon")}catc
           o.bar={u2:s(2),u3:s(3),u5:s(5),n:ba.length};if(window.DIAG)DIAG.apunta("barómetro",(o.n||"")+" · +"+o.bar.u3+" m (2 m: "+o.bar.u2+" · 5 m: "+o.bar.u5+") · "+ba.length+" lecturas")}}catch(e){}
         if(MPI.desn)MPI.desn(o);   // desnivel ya (del GPS, filtrado); se afina al llegar las alturas del relieve
         try{if(MPI.nombreGrab&&MPI.esDefecto(o.n))o.n=MPI.nombreGrab(o,it.t0);if(MPI.unico)o.n=MPI.unico(o.n,ts)}catch(e){}   // 7 dic 2026: nombre sin repetir
-        ts.push(o);ult=o;n++;cambio=true}
+        ts.push(o);nuevos.push(o);ult=o;n++;cambio=true;dg(`«${o.n}» guardada en Mis cosas (${o.km} km, ${(o.w||[]).length} puntos)`)}
+        catch(er){fallo++;dg(`no he podido guardar «${(it&&it.n)||"una grabación"}»: ${er&&er.message||er}`,1)}}
       let ok=true;if(cambio){ok=MPI.saveTracks(ts)!==false;for(const o of ts.slice(-n))if(n)MPI.demAlt(o.id)}
+      if(ok&&nuevos.length)guardaCopia(nuevos);
       // 15 nov 2026: el buzón solo se vacía si quedó guardado en el móvil; si no, sigue allí y se vuelve a intentar al abrir la app
-      if(!ok){toast("⚠️ Tu grabación no cabe en el móvil. Sigue a salvo esperando: borra algún track viejo de Mis cosas o entra con Google",9000);RECOG=false;return}
+      if(!ok){dg("no cabe en el móvil: el buzón se queda como está",1);toast("⚠️ Tu grabación no cabe en el móvil. Sigue a salvo esperando: borra algún track viejo de Mis cosas o entra con Google",9000);RECOG=false;return}
+      if(fallo){if(!recoger.av){recoger.av=1;toast("⚠️ Una grabación no ha podido pasar a Mis cosas. Sigue a salvo y se volverá a intentar",9000)}RECOG=false;return}   // el buzón no se vacía
       await fs.deleteDoc(ref);if(n)try{localStorage.removeItem("ldc-pendgrab")}catch(e){}
       const tp=nw?` con ${nw} punto${nw>1?"s":""}`:"";
       if(np&&!ult)toast(np===1?"✅ Punto guardado en Mis cosas › Guardado":`✅ ${np} puntos guardados en Mis cosas › Guardado`);
       if(ult){toast(n>1?`✅ ${n} grabaciones guardadas en Mis cosas › Guardado`:n?`✅ «${ult.n}» guardado en Mis cosas${tp}`:`✅ ${nw} punto${nw>1?"s":""} añadido${nw>1?"s":""} a «${ult.n}»`);if(window.MISTRACKS)setTimeout(()=>MISTRACKS.open(ult.id,true),600)}}
-  }catch(e){console.warn("buzón",e)}RECOG=false}
-if(enApp){setTimeout(recoger,2500);setTimeout(recoger,15000);   /* 15 nov: otra vez a los 15 s, por si la grabadora lo sube al abrir la app */document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(recoger,800)})}
+  }catch(e){console.warn("buzón",e);dg("al recoger del buzón: "+(e&&e.message||e),1)}RECOG=false}
+{let hay=false;try{hay=!!localStorage.getItem("ldc-buzon")}catch(e){}
+if(enApp||hay){setTimeout(recoger,2500);setTimeout(recoger,15000);   /* 15 nov: otra vez a los 15 s, por si la grabadora lo sube al abrir la app */
+  let hasta=Date.now()+6e5;const tic=()=>{if(document.visibilityState==="visible"&&Date.now()<hasta)recoger()};setInterval(tic,45000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){hasta=Date.now()+6e5;setTimeout(recoger,800)}});
+  addEventListener("online",()=>setTimeout(recoger,1500));
+  setTimeout(()=>{engancha();vigila()},5000)}}
 const bp=document.getElementById("b-pt");if(bp)bp.addEventListener("click",()=>{if(window.MISPUNTOS&&MISPUNTOS.gps)MISPUNTOS.gps()});
 })();
 
@@ -9549,5 +9580,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="24/12 17:39 · 8ef348";window.LDC_BUILD="8ef348e5ff";window.LDC_FUNC="591043458f";(function(){const B="8ef348e5ff";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="24/12 20:12 · b40bb3";window.LDC_BUILD="b40bb3112f";window.LDC_FUNC="e6e9fd9876";(function(){const B="b40bb3112f";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 </body></html>
