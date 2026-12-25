@@ -61,7 +61,10 @@ addEventListener("pagehide",e=>apunta("pagehide",e.persisted?"se queda en memori
 const AJENO=/_AutofillCallbackHandler/;
 addEventListener("error",e=>{if(!e.message||AJENO.test(e.message))return;apunta("ERROR",`${e.message} · ${(e.filename||"").split("/").pop()}:${e.lineno||""}`);envia("error",e.message,`${(e.filename||"").split("/").pop()}:${e.lineno||""}:${e.colno||""}`,e.error&&e.error.stack)});   // solo errores de código (no imágenes o mapas que no cargan)
 addEventListener("unhandledrejection",e=>{const r=e.reason,m=String((r&&(r.message||r))||"?");apunta("ERROR",`promesa: ${m}`);envia("promesa",m,"",r&&r.stack)});
-try{new PerformanceObserver(l=>{for(const x of l.getEntries()){if(x.duration>500)apunta("ATASCO",`${Math.round(x.duration)} ms sin responder (${document.visibilityState}) · ${estado()}`);
+/* 25 dic 2026: si en ese rato había un cuadro para escribir abierto (cambiar el nombre de un punto…), no es un atasco: la app
+   esperaba a la persona. Se apunta como «espera» para que el informe no asuste (Nuberu: 24 s «sin responder» renombrando un punto) */
+const enDlg=x=>(DLG||[]).some(([a,b])=>a<x.startTime+x.duration&&b>x.startTime);
+try{new PerformanceObserver(l=>{for(const x of l.getEntries()){if(x.duration>500){if(enDlg(x))apunta("espera",`${Math.round(x.duration/1000)} s esperando a que escribas o aceptes un cuadro (no es un fallo) · ${estado()}`);else apunta("ATASCO",`${Math.round(x.duration)} ms sin responder (${document.visibilityState}) · ${estado()}`)}
   // 30 nov 2026: más de 30 s no es la app atascada sino el móvil que se ha dormido (pantalla apagada) en mitad de una tarea: no se manda
   // 12 dic 2026: con más contexto (dos Android 10 con atascos de ~20 s al arrancar): cuándo empezó respecto al arranque, si la
   // página había terminado de cargar y si había una versión nueva bajándose
