@@ -160,7 +160,42 @@ async function fotoPut(id,j){FMEM[id]=j;try{(await caches.open(FC)).put(fkey(id)
 async function fotoDel(id){delete FMEM[id];try{(await caches.open(FC)).delete(fkey(id))}catch(e){}const u=window.LDCFB&&LDCFB.user();if(!u)return;try{const a=await LDCFB.load();await a.fs.deleteDoc(a.fs.doc(a.db,"usuarios",u.uid,"fotos",String(id)))}catch(e){}}
 function reduce(file,max,q){return new Promise((ok,no)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL("image/jpeg",q))};img.onerror=()=>{URL.revokeObjectURL(url);no(new Error("imagen"))};img.src=url})}
 async function pintaFoto(el,id){const j=await fotoGet(id);if(j&&el.isConnected){el.innerHTML=`<img src="${j}" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;display:block;margin:4px 0 10px;cursor:zoom-in" data-fotobig>`}else if(el.isConnected)el.remove()}
-document.addEventListener("click",e=>{const im=e.target.closest("[data-fotobig]");if(!im)return;const v=document.createElement("div");v.style.cssText="position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.92);display:grid;place-items:center;cursor:zoom-out";v.innerHTML=`<img src="${im.src}" style="max-width:100%;max-height:100%">`;v.onclick=()=>v.remove();document.body.appendChild(v)});
+/* 25 dic 2026 (Cienfuegos): visor de fotos de los puntos. Antes era la foto sola: no salía la nota escrita al hacerla y, al
+   ampliarla con los dedos, se ampliaba toda la pantalla y no había forma de volver. Ahora: la foto entera, con el nombre y la nota
+   debajo; se amplía pellizcando o tocando dos veces (otra vez dos toques = vuelve a caber), se mueve con un dedo, ✕ o «Atrás» la cierran. */
+const FOTOV=(()=>{let v=null;
+  function cierra(){if(v){v.remove();v=null;return true}return false}
+  function abre(src,tit,nota){cierra();v=document.createElement("div");v.className="fotov";
+    v.innerHTML=`<div class="fvz"><img src="${src}" alt="" draggable="false"></div><button class="fvx" aria-label="Cerrar">✕</button>
+      ${tit||nota?`<div class="fvc">${tit?`<b>${esc(tit)}</b>`:""}${nota?`<p>${esc(nota)}</p>`:""}</div>`:""}<div class="fvh">Pellizca o toca dos veces para ampliar</div>`;
+    document.body.appendChild(v);const z=v.querySelector(".fvz"),im=z.querySelector("img");
+    let k=1,x=0,y=0;const P=new Map();let g=null,ult=0;
+    const pon=(an)=>{k=Math.min(5,Math.max(1,k));if(k===1){x=0;y=0}else{const W=z.clientWidth,H=z.clientHeight,w=im.offsetWidth*k,h=im.offsetHeight*k,mx=Math.max(0,(w-W)/2),my=Math.max(0,(h-H)/2);x=Math.min(mx,Math.max(-mx,x));y=Math.min(my,Math.max(-my,y))}
+      im.style.transition=an?"transform .2s":"none";im.style.transform=`translate(${x}px,${y}px) scale(${k})`;v.classList.toggle("zoom",k>1)};
+    const alPunto=(nk,cx,cy)=>{const r=z.getBoundingClientRect(),ox=cx-r.left-r.width/2,oy=cy-r.top-r.height/2;x=ox-(ox-x)*nk/k;y=oy-(oy-y)*nk/k;k=nk};
+    z.addEventListener("pointerdown",e=>{z.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(P.size===2){const[a,b]=[...P.values()];g={d:Math.hypot(a.x-b.x,a.y-b.y),k,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,x,y}}
+      else if(P.size===1){g={px:e.clientX,py:e.clientY,x,y,mov:0}}});
+    z.addEventListener("pointermove",e=>{if(!P.has(e.pointerId)||!g)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(P.size===2&&g.d){const[a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);x=g.x;y=g.y;k=g.k;alPunto(g.k*d/g.d,g.cx,g.cy);pon()}
+      else if(P.size===1&&g.px!=null){g.mov=Math.max(g.mov,Math.hypot(e.clientX-g.px,e.clientY-g.py));if(k>1){x=g.x+e.clientX-g.px;y=g.y+e.clientY-g.py;pon()}}});
+    const suelta=e=>{const era=g;P.delete(e.pointerId);if(P.size===1){const[a]=[...P.values()];g={px:a.x,py:a.y,x,y,mov:99}}else if(!P.size){g=null;
+      if(era&&era.px!=null&&era.mov<10&&e.type==="pointerup"){const t=Date.now();if(t-ult<350){ult=0;if(k>1){k=1}else alPunto(2.5,e.clientX,e.clientY);pon(1)}else ult=t}
+      if(k<1.05){k=1;pon(1)}}};
+    z.addEventListener("pointerup",suelta);z.addEventListener("pointercancel",suelta);
+    v.querySelector(".fvx").onclick=cierra;
+    setTimeout(()=>{const h=v&&v.querySelector(".fvh");if(h)h.style.opacity=0},3500)}
+  document.head.insertAdjacentHTML("beforeend",`<style>.fotov{position:fixed;inset:0;z-index:5000;background:#000;display:flex;flex-direction:column}
+  .fotov .fvz{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center}
+  .fotov .fvz img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;user-select:none;-webkit-user-select:none}
+  .fotov .fvx{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:2;width:56px;height:56px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:28px;cursor:pointer}
+  .fotov .fvc{flex:none;max-height:35vh;overflow:auto;color:#fff;background:#111;padding:12px 16px calc(14px + env(safe-area-inset-bottom));font-size:18px;line-height:1.4}
+  .fotov .fvc b{display:block;font-size:19px}.fotov .fvc p{margin:4px 0 0;white-space:pre-wrap}.fotov.zoom .fvc{display:none}
+  .fotov .fvh{position:absolute;left:12px;right:76px;top:calc(22px + env(safe-area-inset-top));text-align:left;color:#fff;font-size:15px;pointer-events:none;transition:opacity .6s;text-shadow:0 1px 3px #000}</style>`);
+  return{abre,cierra,abierto:()=>!!v}})();
+window.FOTOV=FOTOV;
+document.addEventListener("click",e=>{const im=e.target.closest("[data-fotobig]");if(!im)return;const sh=im.closest("#sheet,.sheet")||document;
+  const h=sh.querySelector("h2"),d=sh.querySelector(".desc");FOTOV.abre(im.src,h?h.textContent.trim():"",d?d.textContent.trim():"")});
 function openMP(id){const p=MP.find(x=>x.id===id);if(!p)return;MPSEL=id;sheet._mp=null;drawMP();if(p.a==null)alti(p);
   const ll=`${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`;
   show(`${tipoHTML("punto","Tuyo")}<div class="sheet-head"><h2>${EMO(p.ic)} ${esc(p.n)}</h2><button class="x" aria-label="Cerrar" data-close>×</button></div>

@@ -23,6 +23,8 @@ addEventListener("keydown",rellena,{capture:true});
 function unPaso(){
   // 23 dic 2026: leyendo la entrada del blog mientras sigues la ruta: «Atrás» la cierra
   if(window.BLOGTXT&&BLOGTXT.abierto()){BLOGTXT.cierra();return"blog"}
+  // 25 dic 2026: foto de un punto en grande: «Atrás» la cierra
+  if(window.FOTOV&&FOTOV.abierto()){FOTOV.cierra();return"foto"}
   // 16 dic 2026: añadiendo un punto a un track: «Atrás» lo cancela y vuelve a «Más opciones» del track
   if(window.ADDWCANCEL&&ADDWCANCEL())return"añadir punto"
   // 0) venías de una lista de Explorar con «Ver en el mapa»: vuelve a esa lista (10 nov 2026)
