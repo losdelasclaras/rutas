@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <!-- 25 dic 2026: mantener despierto el procesador mientras se graba (pantalla apagada) -->
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <!-- 9 nov 2026: «Permitir siempre», opcional, para móviles que cortan el GPS en segundo plano (se pide solo desde «Preparar el móvil») -->
     <!-- 22 dic 2026: QUITADO para Google Play (pide declaración y vídeo). La grabación va con servicio en primer plano, que no lo necesita.

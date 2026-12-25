@@ -329,9 +329,24 @@ class GrabarService : Service(), LocationListener {
         val m = getSystemService(LOCATION_SERVICE) as LocationManager; lm = m
         try { m.removeUpdates(this) } catch (e: Exception) {}
         try { m.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2000L, 4f, this, Looper.getMainLooper()) } catch (e: Exception) {}
-        baroOff(); baroOn()
+        baroOff(); baroOn(); despierto(true); ultFix = System.currentTimeMillis(); vigia.removeCallbacks(mirarGps); vigia.postDelayed(mirarGps, 30000)
     }
-    private fun quitar() { try { lm?.removeUpdates(this) } catch (e: Exception) {}; baroOff() }
+    private fun quitar() { try { lm?.removeUpdates(this) } catch (e: Exception) {}; baroOff(); despierto(false); vigia.removeCallbacks(mirarGps) }
+    /* 25 dic 2026 (tramo en línea recta de Ángel): con la pantalla apagada, algunos móviles (Xiaomi, Samsung…) duermen el
+       procesador o paran el GPS. 1) Se mantiene despierto el procesador mientras se graba (no la pantalla).
+       2) Vigía: si en 60 s no llega ninguna posición, se vuelve a pedir el GPS. */
+    private var wl: PowerManager.WakeLock? = null
+    private fun despierto(si: Boolean) { try {
+        if (si) { if (wl?.isHeld != true) { wl = (getSystemService(POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "andariega:grabar").apply { setReferenceCounted(false); acquire(12 * 3600 * 1000L) } } }
+        else { wl?.let { if (it.isHeld) it.release() }; wl = null } } catch (e: Exception) {} }
+    @Volatile private var ultFix = 0L; private var ultGuardado = 0L
+    private val vigia = android.os.Handler(Looper.getMainLooper())
+    private val mirarGps: Runnable = object : Runnable { @SuppressLint("MissingPermission") override fun run() {
+        if (System.currentTimeMillis() - ultFix > 60000 && Grab.prefs(this@GrabarService).getLong("pz", 0) == 0L) {
+            val m = lm; if (m != null) { try { m.removeUpdates(this@GrabarService) } catch (e: Exception) {}
+                try { m.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2000L, 4f, this@GrabarService, Looper.getMainLooper()) } catch (e: Exception) {} }
+            ultFix = System.currentTimeMillis() }
+        vigia.postDelayed(this, 30000) } }
     /* 6 dic 2026 (PRUEBA): altura del barómetro, suavizada; solo se apunta junto a cada punto del GPS, en baro.txt */
     private var sm: android.hardware.SensorManager? = null; @Volatile private var baroAlt = Double.NaN
     private val baroL = object : android.hardware.SensorEventListener {
@@ -374,11 +389,14 @@ class GrabarService : Service(), LocationListener {
         // 13 dic 2026: 📡 el directo se manda con cualquier posición que llegue (antes solo con puntos guardados: parado, en casa
         // o con poca precisión no salía nada y quien seguía no veía ninguna posición)
         try { Directo.fix(this, l); Directo.tick(this) } catch (e: Exception) {}
-        if (l.hasAccuracy() && l.accuracy > 40f) return
+        ultFix = System.currentTimeMillis()
+        // 25 dic 2026: bajo árboles o junto a un acantilado la precisión puede pasar de 40 m durante minutos y antes no se
+        // guardaba nada (al volver, una línea recta). Ahora, si llevamos 30 s sin guardar, valen posiciones de hasta 80 m.
+        if (l.hasAccuracy() && l.accuracy > 40f && (l.accuracy > 80f || System.currentTimeMillis() - ultGuardado < 30000)) return
         if (Grab.prefs(this).getLong("pz", 0) != 0L) return
         val u = ultimo
         if (u != null && u.distanceTo(l) < 5f) return
-        ultimo = l
+        ultimo = l; ultGuardado = System.currentTimeMillis()
         val alt = if (l.hasAltitude()) Math.round(l.altitude).toString() else ""
         val fa = Grab.archivo(this); val antes = fa.length()
         fa.appendText("${"%.6f".format(java.util.Locale.US, l.latitude)},${"%.6f".format(java.util.Locale.US, l.longitude)},$alt,${l.time}\n")
@@ -389,7 +407,7 @@ class GrabarService : Service(), LocationListener {
     @Deprecated("") override fun onStatusChanged(p: String?, s: Int, e: Bundle?) {}
     override fun onProviderEnabled(p: String) {}
     override fun onProviderDisabled(p: String) {}
-    override fun onDestroy() { vivo = false; quitar()
+    override fun onDestroy() { vivo = false; quitar(); vigia.removeCallbacksAndMessages(null)
         try { redCb?.let { (getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).unregisterNetworkCallback(it) } } catch (e: Exception) {}
         super.onDestroy() }
 }
