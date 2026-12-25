@@ -121,7 +121,9 @@ let RECOG=false,ESPERA=0;
    · Se reintenta solo: al abrir la app, al volver a ella, al volver la cobertura y cada 45 s durante 10 min (no solo al abrir).
    · Copia de seguridad de lo recibido (3 días): si la grabación desaparece de Mis cosas sin que la borres tú (p. ej. si la copia
      de la cuenta la pisa al juntar), se vuelve a poner sola. */
-const dg=(m,err,av)=>{try{if(window.DIAG){DIAG.apunta(err?"ERROR":"buzón",m);if((err||av)&&DIAG.envia)DIAG.envia("grabación",m,"buzón","")}}catch(e){}};   // los fallos y las recuperaciones llegan también al panel 🐞 del administrador
+/* 25 dic 2026: «sin conexión» no es un fallo (se reintenta solo): se apunta en el informe del móvil pero no va al panel 🐞 */
+const SINRED=/offline|unavailable|network|Failed to fetch|sin conexi|deadline|timeout|ERR_INTERNET/i;
+const dg=(m,err,av)=>{try{if(window.DIAG){DIAG.apunta(err?"ERROR":"buzón",m);if((err||av)&&DIAG.envia&&!SINRED.test(m))DIAG.envia("grabación",m,"buzón","")}}catch(e){}};   // los fallos y las recuperaciones llegan también al panel 🐞 del administrador
 const RK="ldc-recib",rl=()=>{try{return JSON.parse(localStorage.getItem(RK)||"{}")}catch(e){return{}}},rs=o=>{try{localStorage.setItem(RK,JSON.stringify(o));return true}catch(e){return false}};
 function guardaCopia(os){const r=rl(),ah=Date.now();for(const k in r)if(ah-r[k].t>3*864e5)delete r[k];
   for(const o of os)r[String(o.id)]={t:ah,o};const ks=Object.keys(r).sort((a,b)=>r[b].t-r[a].t);for(const k of ks.slice(5))delete r[k];
