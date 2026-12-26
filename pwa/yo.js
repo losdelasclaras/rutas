@@ -189,7 +189,10 @@ async function recoger(){engancha();let b=null;try{b=localStorage.getItem("ldc-b
       const tp=nw?` con ${nw} punto${nw>1?"s":""}`:"";
       if(np&&!ult)toast(np===1?"✅ Punto guardado en Mis cosas › Guardado":`✅ ${np} puntos guardados en Mis cosas › Guardado`);
       if(ult){toast(n>1?`✅ ${n} grabaciones guardadas en Mis cosas › Guardado`:n?`✅ «${ult.n}» guardado en Mis cosas${tp}`:`✅ ${nw} punto${nw>1?"s":""} añadido${nw>1?"s":""} a «${ult.n}»`);if(window.MISTRACKS)setTimeout(()=>MISTRACKS.open(ult.id,true),600)}}
-  }catch(e){console.warn("buzón",e);dg("al recoger del buzón: "+(e&&e.message||e),1)}RECOG=false}
+  }catch(e){console.warn("buzón",e);const m=String(e&&e.message||e);dg("al recoger del buzón: "+m,1);
+    /* 26 dic 2026: al volver a la app, la conexión con la base de datos tarda un momento en despertar y contesta «offline»
+       aunque haya cobertura: se reintenta solo a los 5 y a los 20 s (antes esperaba a la siguiente vez que se abría la app) */
+    if(SINRED.test(m)&&(recoger.n||0)<2){recoger.n=(recoger.n||0)+1;if(recoger.n===1)setTimeout(()=>{recoger.n=0},60000);setTimeout(recoger,recoger.n===1?5000:15000)}}RECOG=false}
 {let hay=false;try{hay=!!localStorage.getItem("ldc-buzon")}catch(e){}
 if(enApp||hay){setTimeout(recoger,2500);setTimeout(recoger,15000);   /* 15 nov: otra vez a los 15 s, por si la grabadora lo sube al abrir la app */
   let hasta=Date.now()+6e5;const tic=()=>{if(document.visibilityState==="visible"&&Date.now()<hasta)recoger()};setInterval(tic,45000);
