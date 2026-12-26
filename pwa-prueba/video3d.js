@@ -65,9 +65,9 @@ function alrededor(S,L,YA){const out=[];try{
       t:x.k==="c"?"▲ "+x.n+(x.a?" · "+nf(x.a)+" m":""):x.k==="p"?"🏘 "+x.n:"◆ "+x.n,
       bg:x.k==="c"?"rgba(122,59,16,.78)":x.k==="p"?"rgba(55,58,56,.78)":"rgba(23,96,92,.8)"})}
   out.sort((x,y)=>x.d-y.d)}catch(e){}return out}
-function etiqueta2(c,txt,x,y,bg,R){c.font="700 22px system-ui";const w=Math.min(W-24,c.measureText(txt).width+22);let bx=Math.max(12,Math.min(W-w-12,x-w/2)),by=y-62;
+function etiqueta2(c,txt,x,y,bg,R,borde){c.font="700 22px system-ui";const w=Math.min(W-24,c.measureText(txt).width+22);let bx=Math.max(12,Math.min(W-w-12,x-w/2)),by=y-62;
   for(const r of R)if(bx<r[0]+r[2]+6&&bx+w+6>r[0]&&by<r[1]+r[3]+6&&by+38+6>r[1])return false;   // no tapa otro letrero
-  c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=2;c.beginPath();c.moveTo(x,y-6);c.lineTo(x,by+38);c.stroke();caja(c,bx,by,w,38,10,bg);c.fillStyle="#fff";c.textBaseline="middle";c.fillText(txt,bx+11,by+20,w-22);R.push([bx,by,w,38]);return true}
+  if(!borde){c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=2;c.beginPath();c.moveTo(x,y-6);c.lineTo(x,by+38);c.stroke()}caja(c,bx,by,w,38,10,bg);c.fillStyle="#fff";c.textBaseline="middle";c.fillText(txt,bx+11,by+20,w-22);R.push([bx,by,w,38]);return true}
 function etiqueta(c,txt,x,y,bg){c.font="800 26px system-ui";const w=c.measureText(txt).width+28;let bx=Math.max(12,Math.min(W-w-12,x-w/2)),by=y-78;
   c.strokeStyle="#fff";c.lineWidth=3;c.beginPath();c.moveTo(x,y-8);c.lineTo(x,by+44);c.stroke();caja(c,bx,by,w,44,12,bg);c.fillStyle="#fff";c.textBaseline="middle";c.fillText(txt,bx+14,by+23);return[bx,by,w,44]}
 function cerrar(){PARA=true;try{CUR&&CUR.enc&&CUR.enc.state!=="closed"&&CUR.enc.close()}catch(e){}try{CUR&&CUR.rec&&CUR.rec.state!=="inactive"&&CUR.rec.stop()}catch(e){}try{CUR&&CUR.map&&CUR.map.remove()}catch(e){}if(CUR&&CUR.u)URL.revokeObjectURL(CUR.u);CUR=null;ov.hidden=true;ov.innerHTML=""}
@@ -128,6 +128,11 @@ async function crea(t){
   try{for(const c of(window.CIMAS?CIMAS.de(t):[])){const r=dDe(c.lat,c.lon);MARC.push({t:"▲ "+(c.c||c.n||"Cumbre")+(c.a?" · "+nf(c.a)+" m":""),lon:c.lon,lat:c.lat,d:r.d,bg:"#7a3b10",cu:1})}}catch(e){}
   for(const w of t.w||[])if(isFinite(w.lat)&&isFinite(w.lon)){const r=dDe(w.lat,w.lon);if(r.m<400)MARC.push({t:(w.fo?"📷 ":"📍 ")+(w.n||"Punto").slice(0,28),lon:w.lon,lat:w.lat,d:r.d,bg:"#1a4bb0",w})}
   const ALR=alrededor(S,L,MARC);   // 26 dic 2026: nombres de alrededor
+  /* 26 dic 2026 (Jonathan: «no salen poblaciones»): el pueblo de donde sales o al que llegas (a menos de 1,5 km) va en el letrero
+     de Salida / Llegada, que es cuando se ve; y los pueblos que quedan a un lado, fuera de la imagen, salen pegados al borde con ‹ ›. */
+  const puebloCerca=(lo,la)=>{let b=null,bm=1500;try{if(typeof TOWNS!=="undefined")for(const p of TOWNS){if(Math.abs(p[2]-la)>.02||Math.abs(p[3]-lo)>.03)continue;const m=dist([lo,la],[p[3],p[2]]);if(m<bm){bm=m;b=p}}}catch(e){}return b?(b[4]?String(b[4]).split(";")[0]:b[0]):""};
+  const PSAL=puebloCerca(S[0][0],S[0][1]),PLLE=puebloCerca(S[S.length-1][0],S[S.length-1][1]);
+  for(let i=ALR.length-1;i>=0;i--)if(ALR[i].k==="p"&&(ALR[i].n===PSAL||ALR[i].n===PLLE))ALR.splice(i,1);
   /* 7 dic 2026 (15:05): PARADAS. El vuelo se para ~2 s en cada foto (la foto sale en grande) y 1,5 s en cada cumbre o punto 📍.
      Como mucho 4 fotos y 6 paradas en total; dos paradas a menos de 500 m cuentan como una (gana la foto). */
   const PAR=[];{const cand=MARC.map(m=>({...m,dur:m.w&&m.w.fo?2.2:1.5,pr:m.w&&m.w.fo?0:m.cu?1:2})).sort((a,b)=>a.pr-b.pr);let nf2=0;
@@ -238,10 +243,14 @@ async function crea(t){
       const pal=nombre.split(/\s+/);let ln="";const lns=[];for(const w of pal){const p2=ln?ln+" "+w:w;if(cx.measureText(p2).width>TW&&ln){lns.push(ln);ln=w}else ln=p2}lns.push(ln);
       lns.slice(-2).forEach((l,i,ar)=>cx.fillText(l,40,H-190-(ar.length-1-i)*58));cx.font="600 30px system-ui";cx.fillText(fecha,40,H-140);if(AUTOR){cx.font="600 28px system-ui";cx.fillText("👤 "+AUTOR,40,H-96,W-80)}cx.shadowBlur=0;cx.globalAlpha=1}
     else if(c){// salida, llegada, cumbres y puntos cerca de donde vas
-      const mk=[{t:"Salida",lon:S[0][0],lat:S[0][1],d:0,bg:"#2a7a3b"},...MARC,{t:"Llegada",lon:S[S.length-1][0],lat:S[S.length-1][1],d:L,bg:"#111"}];
+      const mk=[{t:"Salida"+(PSAL?" · "+PSAL:""),lon:S[0][0],lat:S[0][1],d:0,bg:"#2a7a3b"},...MARC,{t:"Llegada"+(PLLE&&PLLE!==PSAL?" · "+PLLE:""),lon:S[S.length-1][0],lat:S[S.length-1][1],d:L,bg:"#111"}];
       const RC=[],fuera=pt=>!(pt.x>-50&&pt.x<W+50&&pt.y>120&&pt.y<H-(PF?330:190)&&!(AP&&pt.x<PW+60&&pt.y>H-(PF?330:190)));
       for(const m of mk){if(m.d<c.d-250||m.d>c.d+1200)continue;try{const p0=map.project([m.lon,m.lat]),pt={x:p0.x/SC,y:p0.y/SC};if(!fuera(pt)){const r=etiqueta(cx,m.t,pt.x,pt.y,m.bg);if(r)RC.push(r)}}catch(e){}}
-      {let nA=0;for(const m of ALR){if(nA>=3)break;if(m.d<c.d-200||m.d>c.d+1500)continue;try{const p0=map.project([m.lon,m.lat]),pt={x:p0.x/SC,y:p0.y/SC};if(!fuera(pt)&&etiqueta2(cx,m.t,pt.x,pt.y,m.bg,RC))nA++}catch(e){}}}
+      {let nA=0;for(const m of ALR){if(nA>=3)break;if(m.d<c.d-200||m.d>c.d+1500)continue;try{const p0=map.project([m.lon,m.lat]),pt={x:p0.x/SC,y:p0.y/SC};
+        if(!fuera(pt)){if(etiqueta2(cx,m.t,pt.x,pt.y,m.bg,RC))nA++;continue}
+        // a un lado y fuera de la imagen (pasa sobre todo con los pueblos): pegado al borde, con flecha hacia donde está
+        if(m.k==="p"&&pt.y>140&&pt.y<H-(PF?340:200)&&(pt.x<0&&pt.x>-900||pt.x>W&&pt.x<W+900)){const iz=pt.x<0;
+          if(etiqueta2(cx,(iz?"‹ ":"")+m.t+(iz?"":" ›"),iz?90:W-90,pt.y,m.bg,RC,1))nA++}}catch(e){}}}
       try{const p0=map.project([c.q.x,c.q.y]),x=p0.x/SC,y=p0.y/SC,ph=(s*1.6)%1;   // punto con pulso
         cx.beginPath();cx.arc(x,y,(15+22*ph)/SC,0,7);cx.strokeStyle=`rgba(255,79,192,${(1-ph)*.85})`;cx.lineWidth=5;cx.stroke();
         cx.beginPath();cx.arc(x,y,15/SC,0,7);cx.fillStyle="#fff";cx.fill();cx.beginPath();cx.arc(x,y,11/SC,0,7);cx.fillStyle="#ff1aa8";cx.fill()}catch(e){}
