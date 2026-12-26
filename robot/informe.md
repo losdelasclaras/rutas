@@ -1,4 +1,4 @@
-# Informe del robot · 26/12/2026 13:21
+# Informe del robot · 26/12/2026 15:31
 
 **Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos; regeneración forzada
 
@@ -28,7 +28,7 @@
 - 📝 Blog de Camudando'l camín: 6 rutas emparejadas con su entrada (247 de 247 con enlace al blog; índice con 813 entradas).
 - Colaborador «Camudando'l camín»: sin cambios.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.0 min)
+-    (72 peticiones a su web en 2.4 min)
 - 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
@@ -41,6 +41,7 @@
 - ⛰ Caleyando con Cienfuegos: 628 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 22 rutas con corrección a mano
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 674 de 721 puntos con datos de su entrada, 1 no han respondido
+- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (422 de 423 con fecha); su blog no responde (1 fallos).
 - ✏️ Caleyando con Cienfuegos: 1 entradas sin track con corrección a mano
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 820 puntos, 423 tracks.
