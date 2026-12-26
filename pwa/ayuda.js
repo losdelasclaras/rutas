@@ -150,8 +150,16 @@ return [
   "Mientras grabas, toca 📍.",
   "Ponle nombre y elige un icono: fuente, aparcamiento, refugio, cabaña, cumbre, collado, mirador, peligro, poza…",
   "Si quieres, añade una foto y una nota («agua todo el año», «sitio para 5 coches»…).",
-  "Toca «✓ Guardar punto»."],
-  "El punto va dentro del track, como en Wikiloc: lo verás en el mapa, en el perfil y en la ficha del track. Las fotos salen también en el vídeo 3D y en el mapa que pongas en tu blog. Mientras grabas se hace con 📍; después, en la ficha del track, «📍 Añadir un punto al track».",ANDR],
+  "Toca «✓ Guardar punto».",
+  "Después, en casa: abre el track en Mis cosas › Guardado › «📍 Añadir un punto al track» y toca en el recorrido dónde va. En la ficha de cada punto puedes ponerle o cambiarle la foto, también desde un enlace (🔗 Foto desde un enlace).",
+  "Toca la foto de un punto para verla en grande, con su nombre y su nota. Para ampliarla, pellizca con dos dedos o toca dos veces; otros dos toques la devuelven a su tamaño."],
+  "El punto va dentro del track, como en Wikiloc: lo verás en el mapa, en el perfil y en la ficha del track. Las fotos salen también en el vídeo 3D y en el mapa que pongas en tu blog.",ANDR],
+["📡","Que alguien vea en directo por dónde vas",[
+  "Mientras grabas, toca 📡 en la pantalla de grabar.",
+  "Toca «📡 Empezar y mandar el enlace» y elige a quién se lo mandas (WhatsApp, SMS…).",
+  "Quien abra el enlace ve en un mapa dónde estás y el recorrido que llevas, aunque tú lleves la pantalla apagada.",
+  "Para ver cómo va o dejar de compartir, toca otra vez 📡: «📤 Mandar otra vez el enlace» o «✕ Dejar de compartir»."],
+  "Tu posición se manda cada 5 minutos (cada 15 si te queda poca batería) y gasta muy poco. Sin cobertura no llega: se manda todo junto cuando vuelve la señal, y quien te sigue ve desde cuándo no hay noticias. Se deja de compartir al terminar la grabación y a los 2 días se borra. No es un servicio de emergencias: si te pasa algo, llama al 112 o usa el SOS.",ANDR],
 ["📊","Los datos mientras grabas (y el coche)",[
   "Toca el recuadro de arriba de la pantalla de grabar.",
   "Verás el tiempo total, en movimiento y parado, el tiempo en pausa, la distancia, la subida y la bajada, la velocidad media, el ritmo (min/km), a qué hora empezaste y cuántos puntos llevas.",
@@ -164,7 +172,12 @@ return [
   "Arriba ves lo que te falta: km y subida. Si estás lejos, a cuántos km estás de la salida. Para dejar de seguirlo, toca la ✕ de esa misma franja.",
   "Toca ▾ para ver más: km hechos y que faltan, subida y bajada que faltan, y los botones «🚗 Cómo llegar a la salida», «⇄ Al revés» (si lo haces en sentido contrario), «🗺 Ver el track» y «✕ Dejar de seguir».",
   "Ahí eliges también qué hace si te sales del track (más de 100 m): «🔊 Vibrar y sonar», «📳 Solo vibrar» o «🔕 Nada»."],
-  "Seguir no es grabar: si quieres guardar tu recorrido, toca también ●. Si grabas, el aviso de salirte funciona con la pantalla apagada. En iPhone y en la web solo ves la línea y tu posición, con la pantalla encendida.",["Ir a Explorar","explorar"]],
+  "Seguir no es grabar: si quieres guardar tu recorrido, toca también ●. Si grabas, el aviso de salirte funciona con la pantalla apagada. En iPhone y en la web ves la línea y tu posición, con la pantalla encendida; en el panel de abajo, en «Si me salgo del track», eliges a cuántos metros te avisa (30, 50 o 100; 50 si no tocas nada) y si vibra y suena, solo vibra o nada.",["Ir a Explorar","explorar"]],
+["📖","Lee el reportaje del blog mientras sigues la ruta",[
+  "En iPhone o en el navegador, abre una ruta de los blogs y toca «▶ Seguir».",
+  "En el panel de abajo, toca «📖 Leer la entrada del blog».",
+  "Se abre el reportaje en grande, con sus fotos. Para volver a la ruta, toca ✕ o «Atrás»."],
+  "La entrada se guarda en el móvil al empezar a seguir la ruta, así que puedes leerla también sin cobertura (las fotos, solo si ya se habían cargado).",["Ir a Explorar","explorar"]],
 ["🔀","Sigue dos tracks a la vez (una variante)",[
   "Útil si dudas entre dos caminos o hay una variante. Mientras sigues un track, toca ▾ › «➕ Añadir un segundo track».",
   "Vas a la app: elige la otra ruta o track y toca «▶ Seguir».",
@@ -198,7 +211,7 @@ return [
   "Si tienes varias salidas, verás también la más larga, la de más horas y la de más desnivel.",
   "Cuenta lo que grabas con la app, como un cuentakilómetros: aunque luego borres el track, lo andado se queda.",
   "Las cumbres del año son las que confirmas al guardar cada grabación.",
-  "«📤 Compartir como imagen» crea una imagen (JPG) con los números que estés viendo para WhatsApp, Instagram o Facebook. Cada salida grabada tiene también la suya: al guardarla («Marcar y compartir la salida») o en Mis cosas › Guardado › el track › «🖼 Imagen para redes».",
+  "«📤 Compartir como imagen» crea una imagen (JPG) con los números que estés viendo para WhatsApp, Instagram o Facebook. Cada salida grabada tiene también la suya: al guardarla («Marcar y compartir la salida») o con su informe del recorrido (mira «Tu salida en una imagen»).",
   "Debajo tienes lo de siempre: las cumbres subidas (por alturas) y los lugares visitados, según lo que tengas marcado ✓."],
   "Lo que marcas ✓ a mano cuenta en el resumen de siempre, pero no en el año: así no se infla marcando de golpe rutas de hace años. Si entras con Google, tus números van contigo al ordenador y a otro móvil.",["Ver mis números","numeros"]],
 ["🛠","Problemas al grabar",[
@@ -207,9 +220,16 @@ return [
   "No sale el punto azul: sal a cielo abierto y espera un poco. Si no, mira el permiso de ubicación en ⚙️.",
   "La grabación no aparece en Mis cosas: pasará sola al abrir la app con datos. Si no, en ⚙️ toca «📤 Pasar otra vez la última grabación a la app».",
   "El mapa sale en gris sin cobertura: esa zona no estaba guardada (mira «Mapas sin cobertura»)."],
-  "",ANDR],
+  "Si sigue sin ir, mándanos el informe de fallos (mira «Si algo no te funciona», al final de la ayuda).",ANDR],
 
 "Compartir tus rutas",
+["📄","Tu salida en una imagen: el informe del recorrido",[
+  "Ve a Mis cosas › Guardado y abre el track (una grabación tuya o un track guardado).",
+  "Toca «··· Más opciones» › «📄 Informe del recorrido».",
+  "Sale una imagen con el recorrido en el mapa del IGN, los datos (km, subida, tiempos, velocidades), el perfil por pendiente y las cumbres que pisaste.",
+  "Baja con el dedo para verla entera y tócala para verla más grande.",
+  "«📤 Compartir» para mandarla por WhatsApp, Instagram… o «⬇ Guardar» para tenerla en el móvil."],
+  "Las horas y las velocidades solo salen en las grabaciones hechas con la app (desde el 8 de diciembre).",["Ir a Guardado","guardado"]],
 ["🎬","Haz un vídeo 3D de tu ruta para redes",[
   "Ve a Mis cosas › Guardado y abre el track (una grabación tuya o un track guardado).",
   "Toca «··· Más opciones» › «🎬 Vídeo 3D para redes».",
@@ -256,6 +276,11 @@ return [
   "La dificultad también es orientativa: muchas rutas son antiguas. Por eso salen avisos en las rutas antiguas y en las de dificultad alta o muy alta.",
   "En una emergencia, llama al 112 o usa el botón SOS."],
   "Tú decides y tú eres responsable de tu seguridad.",["Leer las condiciones de uso","condiciones"]],
+["📋","Si algo no te funciona",[
+  "Toca Tu cuenta: el círculo de arriba a la derecha.",
+  "Baja hasta el final y toca «📋 Copiar informe de fallos».",
+  "Pégalo en un correo a losdelasclaras@gmail.com y cuéntanos qué pasó."],
+  "El informe no lleva datos personales: solo lo que ha hecho la app en tu móvil (qué pantalla tenías abierta, si se atascó…). Nos ayuda mucho a encontrar el fallo.",["Entrar en Tu cuenta","cuenta"]],
 ["✉️","Contacto y privacidad",[
   "¿Algo no va o tienes una idea? Escríbenos a losdelasclaras@gmail.com.",
   "Sin cuenta, lo tuyo se guarda solo en tu móvil. En la privacidad tienes todo lo que guarda la app."],
