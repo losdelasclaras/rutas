@@ -235,6 +235,7 @@ return [
   "Toca «··· Más opciones» › «🎬 Vídeo 3D para redes».",
   "Elige el formato: «📱 Vertical» para estados, Instagram, Reels o TikTok, o «🖥 Apaisado» para YouTube, el blog o verlo en la tele.",
   "Debajo, «👤 Tu nombre en el vídeo»: sale al principio, durante el vuelo y al final. Pon el tuyo o el de tu grupo, o déjalo en blanco.",
+  "En «⏱ Velocidad por el mapa» eliges «⚡ Normal» o «🐢 Más lento» (para que se vea mejor el recorrido). Las rutas largas ya van algo más despacio que las cortas.",
   "La app hace un vuelo sobre el relieve siguiendo tu track, con el perfil, los km y la altura. Al pasar por un punto con foto, la foto sale del mapa, se ve en grande unos segundos y vuelve a su sitio.",
   "Al acabar: «📤 Compartir» para mandarlo por WhatsApp, Instagram… o «⬇ Guardar» para tenerlo en el móvil."],
   "Tarda un poco: deja la pantalla encendida mientras lo hace. Mejor con datos o wifi, porque necesita el mapa y el relieve de la zona. En móviles muy antiguos el botón no sale.",["Ir a Guardado","guardado"]],

@@ -14,7 +14,7 @@ const MPI=window.MISPUNTOS;if(!MPI)return;
    Las medidas dejan de ser fijas: W×H es el lienzo de diseño (720×1280 o 1280×720) y WR×HR el vídeo (540×960 o 960×540). */
 let W=720,H=1280,WR=540,HR=960,AP=false;
 const formato=ap=>{AP=!!ap;W=AP?1280:720;H=AP?720:1280;WR=Math.round(W*.75);HR=Math.round(H*.75)};
-const SC=0.75,T_VUELO=15,T_FIN=5,T_INI=3,ZV=13.9,PV=58,ML="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl";
+const SC=0.75,T_FIN=5,T_INI=3,ZV=13.9,PV=58,ML="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl";
 const ok=()=>{try{return!!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream&&window.WebGL2RenderingContext&&document.createElement("canvas").getContext("webgl2"))}catch(e){return false}};
 let LIB=null;
 function cargaLib(){if(window.maplibregl)return Promise.resolve();if(LIB)return LIB;
@@ -55,15 +55,26 @@ ov.addEventListener("click",async e=>{
     toast("Tu móvil no deja compartirlo directamente: guárdalo y súbelo desde la galería",6000)}});
 function mensaje(h){const m=ov.querySelector(".v3msg");if(m)m.innerHTML=h}
 
+/* 26 dic 2026 (un probador: «las fotos bien, pero luego por el mapa va muy rápido»): el vuelo ya no dura siempre 15 s.
+   Depende de lo larga que sea la ruta (20 s las cortas, 1 s más por km, hasta 35 s) y se puede pedir «🐢 Más lento» (×1,5, hasta 50 s).
+   Se recuerda la última velocidad elegida (ldc-v3vel). */
+let T_VUELO=20,VEL="n";try{VEL=localStorage.getItem("ldc-v3vel")==="l"?"l":"n"}catch(e){}
+const tVuelo=km=>{const b=Math.max(20,Math.min(35,14+km));return VEL==="l"?Math.min(50,Math.round(b*1.5)):b};
 /* primero se elige el formato (vertical, marcado; o apaisado) */
 function hacer(t){if(!ok()){toast("Este móvil no puede crear el vídeo");return}
   PARA=false;ov.hidden=false;ov.innerHTML=`<div class="v3msg">🎬 Vídeo 3D de «${String(t.n||"tu ruta").replace(/[<>&"]/g,"")}»<small>¿Cómo lo quieres?</small></div>
-   <div class="v3bt" style="flex-direction:column;align-items:stretch;min-width:260px"><button class="pri" data-v3fm="v">📱 Vertical<small style="display:block;font-weight:600;opacity:.85;font-size:13px">Redes, estados, Reels, TikTok</small></button>
-   <button data-v3fm="a">🖥 Apaisado<small style="display:block;font-weight:600;opacity:.75;font-size:13px">YouTube, el blog, verlo en el ordenador o la tele</small></button>
+   <div class="v3bt" style="flex-direction:column;align-items:stretch;min-width:260px">
    <label style="color:#fff;font:600 14px system-ui;margin-top:4px">👤 Tu nombre en el vídeo <small style="opacity:.7">(déjalo en blanco para que no salga)</small>
    <input data-v3nom maxlength="40" value="${nomDef().replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}" placeholder="Tu nombre o el de tu grupo" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border-radius:10px;border:0;font:600 16px system-ui"></label>
+   <div style="color:#fff;font:600 14px system-ui;margin-top:6px">⏱ Velocidad por el mapa</div>
+   <div style="display:flex;gap:8px"><button data-v3vel="n" class="${VEL==="n"?"pri":""}" style="flex:1">⚡ Normal</button><button data-v3vel="l" class="${VEL==="l"?"pri":""}" style="flex:1">🐢 Más lento</button></div>
+   <div style="color:#fff;font:600 14px system-ui;margin-top:8px">Elige el formato y empieza:</div>
+   <button class="pri" data-v3fm="v">📱 Vertical<small style="display:block;font-weight:600;opacity:.85;font-size:13px">Redes, estados, Reels, TikTok</small></button>
+   <button data-v3fm="a">🖥 Apaisado<small style="display:block;font-weight:600;opacity:.75;font-size:13px">YouTube, el blog, verlo en el ordenador o la tele</small></button>
    <button data-v3x>Cancelar</button></div>`;
   ov._t=t}
+ov.addEventListener("click",e=>{const b=e.target.closest("[data-v3vel]");if(!b)return;VEL=b.dataset.v3vel;try{localStorage.setItem("ldc-v3vel",VEL)}catch(er){}
+  ov.querySelectorAll("[data-v3vel]").forEach(x=>x.classList.toggle("pri",x===b))});
 /* 9 dic 2026 (idea de Cienfuegos): el nombre de quien hizo la ruta sale en el vídeo. Por defecto, el de la cuenta; se recuerda el último */
 const nomDef=()=>{try{const v=localStorage.getItem("ldc-v3nombre");if(v!=null)return v}catch(e){}try{const u=window.LDCFB&&LDCFB.user&&LDCFB.user();return((u&&u.displayName)||"").trim()}catch(e){return""}};
 let AUTOR="";
@@ -79,7 +90,7 @@ async function crea(t){
   const st=Math.max(1,Math.ceil(p.length/700)),S=[];let dd=0;
   for(let i=0;i<p.length;i+=st){const q=[p[i][1],p[i][0],p[i][2]];if(S.length)dd+=dist(S[S.length-1],q);q[3]=dd;S.push(q)}
   {const q=[p[p.length-1][1],p[p.length-1][0],p[p.length-1][2]];if(S[S.length-1][0]!==q[0]||S[S.length-1][1]!==q[1]){dd+=dist(S[S.length-1],q);q[3]=dd;S.push(q)}}
-  const L=dd||1,conAlt=S.every(q=>q[2]!=null&&isFinite(q[2])),KM=+t.km>0?+t.km*1000:L,UPT=t.up!=null?+t.up:null,DNT=t.dn!=null?+t.dn:null;   // km y desnivel: los del track (los de la app)
+  const L=dd||1,conAlt=S.every(q=>q[2]!=null&&isFinite(q[2])),KM=+t.km>0?+t.km*1000:L,UPT=t.up!=null?+t.up:null,DNT=t.dn!=null?+t.dn:null;T_VUELO=tVuelo(KM/1000);   // km y desnivel: los del track (los de la app)
   // subida acumulada (mismo cálculo que la app: tramos de 60 m, repechos de 4 m), escalada al desnivel del track
   const UP=new Array(S.length).fill(0),DN=new Array(S.length).fill(0);if(conAlt){let U=0,D=0,ref=null,j0=0,sum=0;   // 15 dic 2026: también la bajada
     for(let i=0;i<S.length;i++){sum+=S[i][2];while(S[i][3]-S[j0][3]>60){sum-=S[j0][2];j0++}const e=sum/(i-j0+1);if(ref==null)ref=e;else if(e-ref>=4){U+=e-ref;ref=e}else if(ref-e>=4){D+=ref-e;ref=e}UP[i]=U;DN[i]=D}
