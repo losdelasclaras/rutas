@@ -1,6 +1,6 @@
-# Informe del robot · 26/12/2026 10:15
+# Informe del robot · 26/12/2026 11:01
 
-**Cambios:** mapa: 0 puntos nuevos o cambiados; correcciones a mano; colaborador Caleyando con Cienfuegos; regeneración forzada
+**Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos; regeneración forzada
 
 - 🔎 «LA FORCADA Y CUETO MAR POR LA SENDA LA CRUZ»: sin dificultad. Texto del cuadro: «r las canales de la cara oeste. Ya cuando la hicimos era muy complicada por lo cerrado de la vegetación, y hoy creemos que no se puede recomendar: la dejamos como recuerdo de unas sendas que se están perdiendo. 📏 11 km Distancia aproximada 📈 1.200 m Desnivel acumulado 🏔️ 1.193 m Cueto Mar · La Forcada 1.111 m ⚡ Muy difícil Sendas perdidas y bajada muy vertical 🔄 Circular Desde Peñas Juntas (Proaza) 📅 2012 y 2015 Dos salidas ⚠️ Antes de ir: hoy no la recomendamos Ya cuando la hicimos, la Senda la Cruz y la bajada directa a Caranga iban por zonas muy abandonadas, con sendas perdidas y tomadas po»
 - 🔎 «Peña Gradura y La Sala por Senda L' Gabitu y Cuafurada»: sin dificultad. Texto del cuadro: «la sierra de Gradura (Teverga): subida por el aéreo sedo de la Senda L'Gabitu y su arco de roca, cumbres de Peña Gradura (1.159 m) y Peña La Sala (1.228 m), y bajada atravesando la cueva Cuafurada . Solo con terreno seco. 📏 8,5 km Distancia 📈 +700 m Desnivel 🏔️ 1.228 m Peña La Sala ⚠️ Alta Pasos aéreos y destrepe 🔄 Circular Desde Gradura 🚫 Niños: no Sin agua en la ruta 🏔️ Los tres hitos del día Senda L'Gabitu Sedo y arco de roca Una repisa aérea con armaduras y L'Arcu. Peña La Sala 1.228 m La más alta del día, tras Peña Gradura (1.159 m). Cuafurada Cueva · 985 m Bajamos atravesándola, con un d»
@@ -13,7 +13,7 @@
 - 🗺️ Mapa: 722 puntos (0 nuevos o movidos, 0 quitados).
 - Fotos de tu mapa: 429, sin cambios.
 - Drive: sin tracks nuevos.
-- ✏️ Correcciones a mano: 355 en total · 1 nuevas o cambiadas
+- Correcciones a mano: 355 (sin cambios).
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -28,7 +28,7 @@
 - 📝 Blog de Camudando'l camín: 6 rutas emparejadas con su entrada (247 de 247 con enlace al blog; índice con 813 entradas).
 - Colaborador «Camudando'l camín»: sin cambios.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.2 min)
+-    (72 peticiones a su web en 2.4 min)
 - 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
@@ -47,7 +47,6 @@
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
 -    FEMPA: 0 entradas en su canal; agenda sin enlaces (se usan las fechas del texto)
 - 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores)
-- 🧵 Track añadido a «Foces del Esva» (12.8 km, +500 m)
 - ⚠ Track de Drive sin ruta: drive__bigaros_y_muñon_dede_la_focella.gpx · mejor opción: Bígaros y Muñón desde La Focella (ya tenía track o poco segura)
 - ⚠ Track de Drive sin ruta: drive__travesia-de-ventaniella-a-sobrefoz-por-los-cordales-de-la-bo.gpx · mejor opción: Travesía de Ventaniella a Sobrefoz por los cordales de La Bolera y Valloseru (ya tenía track o poco segura)
 - App regenerada: 401 rutas, 229 con track.
