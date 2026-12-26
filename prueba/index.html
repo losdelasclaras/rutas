@@ -1144,7 +1144,7 @@ window.DIAG.envia=envia;
 function informe(){return["Informe LdC Rutas · "+hh(Date.now())+" · versión "+(window.LDC_VER||"?"),...lee().map(([t,k,x])=>`${hh(t)} ${k}${x?" · "+x:""}`)].join("\n")}
 async function copiar(b){const txt=informe();let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
   if(!ok){const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(ta);ta.select();try{ok=document.execCommand("copy")}catch(e){}ta.remove()}
-  if(ok){b.textContent="✓ Copiado: pégalo en un mensaje (WhatsApp o correo)";if(typeof toast==="function")toast("Informe copiado")}
+  if(ok){b.textContent="✓ Copiado: pégalo en un correo";if(typeof toast==="function")toast("Informe copiado")}
   else{b.insertAdjacentHTML("afterend",`<textarea readonly style="width:100%;height:160px;font-size:11px;margin-top:6px">${txt.replace(/</g,"&lt;")}</textarea>`);b.textContent="Mantén pulsado el texto y cópialo"}}
 // el panel de la cuenta (sync.js) es un cuadro aparte (.accdlg) que se crea al arrancar: se espera a que exista
 function engancha(){const sh=document.querySelector(".accdlg");if(!sh){setTimeout(engancha,1000);return}
@@ -1158,7 +1158,7 @@ new MutationObserver(()=>{if(!sh.querySelector(".sheet-head"))return;const ad=ad
   if(!f&&ad)sh.insertAdjacentHTML("beforeend",`<div class="note" data-fallos style="margin-top:14px"><button class="mpb" data-fver>🐞 Fallos en otros móviles</button> <span data-fnum></span><div data-flista></div></div>`);
   const x=sh.querySelector("[data-diagx]");if(x&&!ad)x.remove();
   if(d&&ad&&!x)d.closest("p").insertAdjacentHTML("beforeend",` <button class="mpb" data-diagx style="font-size:12px">Vaciar</button>`);
-  if(!d)sh.insertAdjacentHTML("beforeend",`<p class="note" style="margin-top:14px"><button class="mpb" data-diag>📋 Copiar informe de fallos</button><br><small>Si algo no te funciona, cópialo y mándaselo a quien te ayuda con la app: dice lo que ha pasado en ella, sin datos personales.</small><br><small>Versión de la app: <b>${window.LDC_VER||"?"}</b></small>${ad?` <button class="mpb" data-diagx style="font-size:12px">Vaciar</button>`:""}</p>`)}).observe(sh,{childList:true})}
+  if(!d)sh.insertAdjacentHTML("beforeend",`<p class="note" style="margin-top:14px"><button class="mpb" data-diag>📋 Copiar informe de fallos</button><br><small>Si algo no te funciona, cópialo y mándalo por correo a losdelasclaras@gmail.com: dice lo que ha pasado en la app, sin datos personales.</small><br><small>Versión de la app: <b>${window.LDC_VER||"?"}</b></small>${ad?` <button class="mpb" data-diagx style="font-size:12px">Vaciar</button>`:""}</p>`)}).observe(sh,{childList:true})}
 engancha();
 /* 🐞 panel del administrador: fallos de los últimos 14 días, juntados por mensaje */
 const FV="ldc-fallos-visto";let FL=null;
@@ -1807,7 +1807,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-d5b05f45.json", "ln": "colab-ln-1ba672e2.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-4d554720.json", "ln": "colab-ln-1ba672e2.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(async CO=>{let __listo=false;const __pausa=()=>new Promise(r=>setTimeout(r,0));   /* 19 dic 2026: se trocea en partes para que el móvil no se quede congelado al arrancar; los puntos salen en el mapa al final (sync) */if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -9221,8 +9221,16 @@ return [
   "Mientras grabas, toca 📍.",
   "Ponle nombre y elige un icono: fuente, aparcamiento, refugio, cabaña, cumbre, collado, mirador, peligro, poza…",
   "Si quieres, añade una foto y una nota («agua todo el año», «sitio para 5 coches»…).",
-  "Toca «✓ Guardar punto»."],
-  "El punto va dentro del track, como en Wikiloc: lo verás en el mapa, en el perfil y en la ficha del track. Las fotos salen también en el vídeo 3D y en el mapa que pongas en tu blog. Mientras grabas se hace con 📍; después, en la ficha del track, «📍 Añadir un punto al track».",ANDR],
+  "Toca «✓ Guardar punto».",
+  "Después, en casa: abre el track en Mis cosas › Guardado › «📍 Añadir un punto al track» y toca en el recorrido dónde va. En la ficha de cada punto puedes ponerle o cambiarle la foto, también desde un enlace (🔗 Foto desde un enlace).",
+  "Toca la foto de un punto para verla en grande, con su nombre y su nota. Para ampliarla, pellizca con dos dedos o toca dos veces; otros dos toques la devuelven a su tamaño."],
+  "El punto va dentro del track, como en Wikiloc: lo verás en el mapa, en el perfil y en la ficha del track. Las fotos salen también en el vídeo 3D y en el mapa que pongas en tu blog.",ANDR],
+["📡","Que alguien vea en directo por dónde vas",[
+  "Mientras grabas, toca 📡 en la pantalla de grabar.",
+  "Toca «📡 Empezar y mandar el enlace» y elige a quién se lo mandas (WhatsApp, SMS…).",
+  "Quien abra el enlace ve en un mapa dónde estás y el recorrido que llevas, aunque tú lleves la pantalla apagada.",
+  "Para ver cómo va o dejar de compartir, toca otra vez 📡: «📤 Mandar otra vez el enlace» o «✕ Dejar de compartir»."],
+  "Tu posición se manda cada 5 minutos (cada 15 si te queda poca batería) y gasta muy poco. Sin cobertura no llega: se manda todo junto cuando vuelve la señal, y quien te sigue ve desde cuándo no hay noticias. Se deja de compartir al terminar la grabación y a los 2 días se borra. No es un servicio de emergencias: si te pasa algo, llama al 112 o usa el SOS.",ANDR],
 ["📊","Los datos mientras grabas (y el coche)",[
   "Toca el recuadro de arriba de la pantalla de grabar.",
   "Verás el tiempo total, en movimiento y parado, el tiempo en pausa, la distancia, la subida y la bajada, la velocidad media, el ritmo (min/km), a qué hora empezaste y cuántos puntos llevas.",
@@ -9235,7 +9243,12 @@ return [
   "Arriba ves lo que te falta: km y subida. Si estás lejos, a cuántos km estás de la salida. Para dejar de seguirlo, toca la ✕ de esa misma franja.",
   "Toca ▾ para ver más: km hechos y que faltan, subida y bajada que faltan, y los botones «🚗 Cómo llegar a la salida», «⇄ Al revés» (si lo haces en sentido contrario), «🗺 Ver el track» y «✕ Dejar de seguir».",
   "Ahí eliges también qué hace si te sales del track (más de 100 m): «🔊 Vibrar y sonar», «📳 Solo vibrar» o «🔕 Nada»."],
-  "Seguir no es grabar: si quieres guardar tu recorrido, toca también ●. Si grabas, el aviso de salirte funciona con la pantalla apagada. En iPhone y en la web solo ves la línea y tu posición, con la pantalla encendida.",["Ir a Explorar","explorar"]],
+  "Seguir no es grabar: si quieres guardar tu recorrido, toca también ●. Si grabas, el aviso de salirte funciona con la pantalla apagada. En iPhone y en la web ves la línea y tu posición, con la pantalla encendida; en el panel de abajo, en «Si me salgo del track», eliges a cuántos metros te avisa (30, 50 o 100; 50 si no tocas nada) y si vibra y suena, solo vibra o nada.",["Ir a Explorar","explorar"]],
+["📖","Lee el reportaje del blog mientras sigues la ruta",[
+  "En iPhone o en el navegador, abre una ruta de los blogs y toca «▶ Seguir».",
+  "En el panel de abajo, toca «📖 Leer la entrada del blog».",
+  "Se abre el reportaje en grande, con sus fotos. Para volver a la ruta, toca ✕ o «Atrás»."],
+  "La entrada se guarda en el móvil al empezar a seguir la ruta, así que puedes leerla también sin cobertura (las fotos, solo si ya se habían cargado).",["Ir a Explorar","explorar"]],
 ["🔀","Sigue dos tracks a la vez (una variante)",[
   "Útil si dudas entre dos caminos o hay una variante. Mientras sigues un track, toca ▾ › «➕ Añadir un segundo track».",
   "Vas a la app: elige la otra ruta o track y toca «▶ Seguir».",
@@ -9269,7 +9282,7 @@ return [
   "Si tienes varias salidas, verás también la más larga, la de más horas y la de más desnivel.",
   "Cuenta lo que grabas con la app, como un cuentakilómetros: aunque luego borres el track, lo andado se queda.",
   "Las cumbres del año son las que confirmas al guardar cada grabación.",
-  "«📤 Compartir como imagen» crea una imagen (JPG) con los números que estés viendo para WhatsApp, Instagram o Facebook. Cada salida grabada tiene también la suya: al guardarla («Marcar y compartir la salida») o en Mis cosas › Guardado › el track › «🖼 Imagen para redes».",
+  "«📤 Compartir como imagen» crea una imagen (JPG) con los números que estés viendo para WhatsApp, Instagram o Facebook. Cada salida grabada tiene también la suya: al guardarla («Marcar y compartir la salida») o con su informe del recorrido (mira «Tu salida en una imagen»).",
   "Debajo tienes lo de siempre: las cumbres subidas (por alturas) y los lugares visitados, según lo que tengas marcado ✓."],
   "Lo que marcas ✓ a mano cuenta en el resumen de siempre, pero no en el año: así no se infla marcando de golpe rutas de hace años. Si entras con Google, tus números van contigo al ordenador y a otro móvil.",["Ver mis números","numeros"]],
 ["🛠","Problemas al grabar",[
@@ -9278,9 +9291,16 @@ return [
   "No sale el punto azul: sal a cielo abierto y espera un poco. Si no, mira el permiso de ubicación en ⚙️.",
   "La grabación no aparece en Mis cosas: pasará sola al abrir la app con datos. Si no, en ⚙️ toca «📤 Pasar otra vez la última grabación a la app».",
   "El mapa sale en gris sin cobertura: esa zona no estaba guardada (mira «Mapas sin cobertura»)."],
-  "",ANDR],
+  "Si sigue sin ir, mándanos el informe de fallos (mira «Si algo no te funciona», al final de la ayuda).",ANDR],
 
 "Compartir tus rutas",
+["📄","Tu salida en una imagen: el informe del recorrido",[
+  "Ve a Mis cosas › Guardado y abre el track (una grabación tuya o un track guardado).",
+  "Toca «··· Más opciones» › «📄 Informe del recorrido».",
+  "Sale una imagen con el recorrido en el mapa del IGN, los datos (km, subida, tiempos, velocidades), el perfil por pendiente y las cumbres que pisaste.",
+  "Baja con el dedo para verla entera y tócala para verla más grande.",
+  "«📤 Compartir» para mandarla por WhatsApp, Instagram… o «⬇ Guardar» para tenerla en el móvil."],
+  "Las horas y las velocidades solo salen en las grabaciones hechas con la app (desde el 8 de diciembre).",["Ir a Guardado","guardado"]],
 ["🎬","Haz un vídeo 3D de tu ruta para redes",[
   "Ve a Mis cosas › Guardado y abre el track (una grabación tuya o un track guardado).",
   "Toca «··· Más opciones» › «🎬 Vídeo 3D para redes».",
@@ -9327,6 +9347,11 @@ return [
   "La dificultad también es orientativa: muchas rutas son antiguas. Por eso salen avisos en las rutas antiguas y en las de dificultad alta o muy alta.",
   "En una emergencia, llama al 112 o usa el botón SOS."],
   "Tú decides y tú eres responsable de tu seguridad.",["Leer las condiciones de uso","condiciones"]],
+["📋","Si algo no te funciona",[
+  "Toca Tu cuenta: el círculo de arriba a la derecha.",
+  "Baja hasta el final y toca «📋 Copiar informe de fallos».",
+  "Pégalo en un correo a losdelasclaras@gmail.com y cuéntanos qué pasó."],
+  "El informe no lleva datos personales: solo lo que ha hecho la app en tu móvil (qué pantalla tenías abierta, si se atascó…). Nos ayuda mucho a encontrar el fallo.",["Entrar en Tu cuenta","cuenta"]],
 ["✉️","Contacto y privacidad",[
   "¿Algo no va o tienes una idea? Escríbenos a losdelasclaras@gmail.com.",
   "Sin cuenta, lo tuyo se guarda solo en tu móvil. En la privacidad tienes todo lo que guarda la app."],
@@ -9607,6 +9632,6 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="26/12 10:26 · cf0602";window.LDC_BUILD="cf0602813a";window.LDC_FUNC="e25c6f07d4";(function(){const B="cf0602813a";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("prueba/build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="26/12 11:12 · ca6c33";window.LDC_BUILD="ca6c33426e";window.LDC_FUNC="ae8dc2a88f";(function(){const B="ca6c33426e";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("prueba/build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 <div style="position:fixed;left:8px;top:112px;z-index:99999;background:#7a3cc8;color:#fff;font:700 11px system-ui,sans-serif;padding:3px 8px;border-radius:9px;pointer-events:none;opacity:.9">🧪 PRUEBA</div>
 </body></html>
