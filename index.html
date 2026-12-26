@@ -1806,7 +1806,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-81b1cd81.json", "ln": "colab-ln-1ba672e2.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-67910143.json", "ln": "colab-ln-1ba672e2.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(async CO=>{let __listo=false;const __pausa=()=>new Promise(r=>setTimeout(r,0));   /* 19 dic 2026: se trocea en partes para que el móvil no se quede congelado al arrancar; los puntos salen en el mapa al final (sync) */if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -3530,7 +3530,7 @@ function soltar(){if(W!=null)navigator.geolocation.clearWatch(W);if(W2!=null)nav
 function apaga(msg){soltar();b.classList.remove("vivo","suelto");if(msg)toast(msg)}
 function fix(p,ap){const la=p.coords.latitude,lo=p.coords.longitude;
   if(typeof showMe==="function")showMe(la,lo,p.coords.accuracy);
-  if(PRIMERO){PRIMERO=false;try{ensureZone(zoneAt(la,lo))}catch(e){}map.flyTo([la,lo],Math.max(map.getZoom(),15),{duration:.8});toast(ap?"Estás por aquí (aproximado, con wifi y datos); afinando con el GPS…":"Estás aquí (punto azul)");return}
+  if(PRIMERO){PRIMERO=false;try{ensureZone(zoneAt(la,lo))}catch(e){}map.flyTo([la,lo],Math.max(map.getZoom(),13),{duration:.8});   /* 26 dic: 13 (antes 15) para ver las rutas de alrededor */toast(ap?"Estás por aquí (aproximado, con wifi y datos); afinando con el GPS…":"Estás aquí (punto azul)");return}
   if(SIGUE)map.panTo([la,lo],{animate:true,duration:.5})}
 function err(e){if(e&&e.code===1)apaga("Sin permiso de ubicación: actívalo en los ajustes del móvil para el navegador");
   else if(PRIMERO){let apk=false;try{apk=sessionStorage.getItem("ldc-apk")==="1"}catch(x){}
@@ -3598,7 +3598,7 @@ if(enApp&&navigator.geolocation){const G=navigator.geolocation,gcp=G.getCurrentP
       else if(para==="punto"&&window.MISPUNTOS&&MISPUNTOS.gps)MISPUNTOS.gps();
       else if(para==="orden"){showView("rutas");renderList()}
       else if(para==="listas"){showView("mios");setTimeout(()=>{const b=document.querySelector("[data-lnear]");if(b)b.click()},300)}
-      else{showView("mapa");if(typeof showMe==="function")showMe(f.lat,f.lon,f.acc);map.setView([f.lat,f.lon],Math.max(map.getZoom(),15));toast(f.acc>100?"Estás por aquí (aproximado)":"Estás aquí (punto azul)")}},900)};
+      else{showView("mapa");if(typeof showMe==="function")showMe(f.lat,f.lon,f.acc);map.setView([f.lat,f.lon],Math.max(map.getZoom(),13));toast(f.acc>100?"Estás por aquí (aproximado)":"Estás aquí (punto azul)")}},900)};
   addEventListener("hashchange",lee);setTimeout(lee,600)}
 /* en la app del APK, «▶ Seguir» abre la pantalla de grabar del móvil con el track (allí el GPS es el de Android y siempre funciona; se puede grabar a la vez) */
 if(enApp){
@@ -8482,7 +8482,7 @@ document.documentElement.classList.toggle("pc",pc);
 document.head.insertAdjacentHTML("beforeend",`<style>
 #b-home,#b-rutas,#b-wiz2,#b-near,#rmenu,.laypanel [data-lay="solo"]{display:none!important}
 .fabs{flex-direction:row!important;align-items:flex-end!important;gap:8px!important}
-#b-me{display:none!important}   /* «Yo» quitado (3 nov): «Punto» ya te centra donde estás */
+/* «Yo» quitado el 3 nov y VUELTO A PONER el 26 dic 2026 (un probador: para ver las rutas de alrededor y coger un segundo track en el monte) */
 html.pc .sosbtn,html.pc #b-pt,html.pc #b-me,html.pc #b-grab,html.pc [data-follow],html.pc [data-mtfol],html.pc [data-segfol],html.pc [data-tmpfol]{display:none!important}
 </style>`);
 // «Ver solo los míos» fuera de Capas (confundía: se quedaba puesto y parecía que faltaban puntos). Lo mismo, con aviso visible, en Mis listas › Ver en el mapa
@@ -9182,7 +9182,7 @@ return [
   "Puedes buscar un pueblo, o cualquier cumbre, ruta o lugar que salga en los blogs.",
   "Toca un resultado para verlo en el mapa.",
   "Si es un pueblo, «🗺 Mapa» te lleva allí y «🥾 Rutas» te enseña las rutas de los blogs por esa zona."],
-  "«Ver todo en Explorar ›» abre la lista completa, con filtros.",["Ir al buscador","buscar"]],
+  "«Ver todo en Explorar ›» abre la lista completa, con filtros. Para ver lo que tienes cerca, toca «Yo» (abajo en el mapa): te centra donde estás y ves las rutas de alrededor.",["Ir al buscador","buscar"]],
 ["🔄","¿Están al día las rutas y las salidas?",[
   "Sí. Cada noche la app mira los 6 blogs (Al filo de lo improbable, Caleyando con Cienfuegos, Camudando'l camín, Gata con Botas, Los de las Claras y Rutinas Varias) y trae sola sus rutas, cumbres y lugares nuevos.",
   "Las salidas de los grupos de montaña también: las publica cada club y aparecen en Salidas. Las de algunos clubes se copian solas de su propia web.",
@@ -9235,7 +9235,7 @@ return [
   "🏠 (arriba): vuelves a la app. La grabación sigue.",
   "Botones redondos de la derecha: ⚙️ preparar el móvil para grabar (con un punto rojo, falta algo) · 🔋 quitar el límite de batería (solo sale si hace falta) · 📍 guardar un punto aquí (solo grabando) · 🗺 elegir el mapa y guardarlo para sin cobertura · 🧭 norte arriba, o que el mapa gire hacia donde miras · ◎ volver a centrar el mapa en ti.",
   "Abajo: ● empieza a grabar. Grabando: ❚❚ pausa (▶ para seguir) y ■ terminar."],
-  "La línea roja es lo que grabas. El track que sigues va en morado (o con los colores de la pendiente, si los tienes puestos). Si sigues dos, el otro va en gris.",ANDR],
+  "La línea fucsia es lo que grabas. El track por el que vas sale con los colores de la pendiente (o en morado, si los quitas). Si sigues dos, el otro va en gris (en naranja, sin los colores de la pendiente).",ANDR],
 ["⚙️","Prepara el móvil antes de grabar (la primera vez)",[
   "Muchos móviles cortan el GPS con la pantalla apagada para ahorrar batería. Para que no pase, en la pantalla de grabar toca ⚙️.",
   "Sale una lista con lo que hace falta. Lo que está bien lleva ✅. Lo que falta tiene su botón: Ubicación precisa, GPS encendido, Notificaciones (el aviso «Grabando» mantiene vivo el GPS) y Batería sin límite.",
@@ -9273,7 +9273,7 @@ return [
   "La subida y la bajada salen del GPS y son aproximadas.",ANDR],
 ["▶️","Sigue un track en el monte",[
   "En la ficha de una ruta o de un track tuyo, toca «▶ Seguir».",
-  "En la app de Android se abre la pantalla de grabar, con el track en morado. La primera vez te pregunta si guardas el mapa de la zona para sin cobertura: dile que sí, mejor con wifi.",
+  "En la app de Android se abre la pantalla de grabar, con el track en colores según la pendiente (o en morado, si los quitas). La primera vez te pregunta si guardas el mapa de la zona para sin cobertura: dile que sí, mejor con wifi.",
   "Arriba ves lo que te falta: km y subida. Si estás lejos, a cuántos km estás de la salida. Para dejar de seguirlo, toca la ✕ de esa misma franja.",
   "Toca ▾ para ver más: km hechos y que faltan, subida y bajada que faltan, y los botones «🚗 Cómo llegar a la salida», «⇄ Al revés» (si lo haces en sentido contrario), «🗺 Ver el track» y «✕ Dejar de seguir».",
   "Ahí eliges también qué hace si te sales del track (más de 100 m): «🔊 Vibrar y sonar», «📳 Solo vibrar» o «🔕 Nada»."],
@@ -9285,7 +9285,7 @@ return [
   "La entrada se guarda en el móvil al empezar a seguir la ruta, así que puedes leerla también sin cobertura (las fotos, solo si ya se habían cargado).",["Ir a Explorar","explorar"]],
 ["🔀","Sigue dos tracks a la vez (una variante)",[
   "Útil si dudas entre dos caminos o hay una variante. Mientras sigues un track, toca ▾ › «➕ Añadir un segundo track».",
-  "Vas a la app: elige la otra ruta o track y toca «▶ Seguir».",
+  "Vas a la app: toca «Yo» (abajo en el mapa) para ver las rutas de alrededor, elige la otra ruta o track y toca «▶ Seguir».",
   "Vuelves a la pantalla de grabar con los dos: el que sigues, en color; el otro, en gris.",
   "Tú eliges cuál sigues: toca la línea del otro y luego «Seguir este». Si vas por el otro, arriba te sale «🟠 Vas por…», con el mismo botón.",
   "Solo te avisa de que te has salido si te sales de los dos.",
@@ -9667,5 +9667,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="26/12 13:29 · 2893ec";window.LDC_BUILD="2893ec68c7";window.LDC_FUNC="b7f1fe0423";(function(){const B="2893ec68c7";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="26/12 15:43 · 26294b";window.LDC_BUILD="26294bceed";window.LDC_FUNC="e6222dac55";(function(){const B="26294bceed";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 </body></html>
