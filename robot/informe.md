@@ -1,4 +1,4 @@
-# Informe del robot · 26/12/2026 11:21
+# Informe del robot · 26/12/2026 12:56
 
 **Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
 
@@ -41,6 +41,7 @@
 - ⛰ Caleyando con Cienfuegos: 628 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 22 rutas con corrección a mano
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 674 de 721 puntos con datos de su entrada, 1 no han respondido
+- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (422 de 423 con fecha); su blog no responde (1 fallos).
 - ✏️ Caleyando con Cienfuegos: 1 entradas sin track con corrección a mano
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 820 puntos, 423 tracks.
