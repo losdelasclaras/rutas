@@ -373,6 +373,10 @@ function act(i){if(!TR[i])i=0;ACT=i;const r=TR[i];if(!r){T=[];return}T=r.t;TC=r.
    Pendiente cada ~100 m con la altura suavizada (para que los saltos del GPS no engañen). Sin alturas: la línea morada de siempre. */
 const PCOL=["#2e9e44","#f2c200","#f07c00","#d7191c","#5aa9e6","#1f3fb4"],PNOM=["Casi llano o bajada leve","Subida ligera","Subida fuerte","Subida extrema","Bajada acusada","Bajada muy acusada"];
 const pendOn=()=>lsG("pendcol")!=="0";
+/* 26 dic 2026 (Jonathan): los mensajes decían siempre «morado» y «naranja», pero con los colores de la pendiente (lo normal)
+   el track por el que vas va en colores y el otro en gris. colTr(i) dice cómo se ve de verdad cada uno. */
+const colTr=i=>{const r=TR[ACT];if(pendOn()&&r&&tramosPend(r.t))return i===ACT?"en colores":"en gris";return i?"en naranja":"en morado"};
+const colPt=i=>{const r=TR[ACT];if(pendOn()&&r&&tramosPend(r.t))return i===ACT?"linear-gradient(90deg,#2e9e44,#f2c230,#e8711a,#c3262e)":"#8a8f8c";return i?"#e8711a":"#7b2cbf"};
 function tramosPend(t){if(!t||t.length<3||t.filter(p=>p[2]!=null&&isFinite(p[2])).length<t.length*.8)return null;
   const e=t.map(p=>p[2]);for(let i=0;i<e.length;i++)if(e[i]==null){let j=i;while(j<e.length&&e[j]==null)j++;const v=e[i-1]!=null?e[i-1]:e[j];for(let k=i;k<j;k++)e[k]=v;i=j}
   const d=[0];for(let i=1;i<t.length;i++)d.push(d[i-1]+dm(t[i-1],t[i]));
@@ -421,7 +425,7 @@ function cargaSeguir(){const p0=TR[0];
   if(TR[0]!==p0){ACT=0;act(0);IDX=0;const ll=TR[0].t.map(p=>[p[0],p[1]]).concat(TR[1]?TR[1].t.map(p=>[p[0],p[1]]):[]);
     map.fitBounds(L.latLngBounds(ll),{padding:[40,40],paddingTopLeft:[20,150],paddingBottomRight:[80,150]});SIGUE=false;clearTimeout(VUELTA);VUELTA=setTimeout(()=>{SIGUE=true;if(YO)map.panTo([YO[0],YO[1]])},20000);setTimeout(ofreceZona,700)}
   if(YO)sigueA(YO[0],YO[1]);else pintaSeg(null);
-  if(TR[1]&&Nativo.anadido2&&Nativo.anadido2())toast("➕ «"+TR[1].n+"» añadido como secundario (en naranja)",4000);
+  if(TR[1]&&Nativo.anadido2&&Nativo.anadido2())toast("➕ «"+TR[1].n+"» añadido como secundario ("+colTr(1)+")",4000);
   // 18 nov: aviso del segundo track, una vez por track (también si vuelves a la pantalla con el mismo track)
   if(TR[0]&&!TR[1]&&window.__of2n!==TR[0].n){window.__of2n=TR[0].n;setTimeout(()=>ofrece2(0),2500)}
   preguntaNuevo()}
@@ -435,7 +439,7 @@ function preguntaNuevo(){const nu=rdJ(Nativo.nuevoSeguir?Nativo.nuevoSeguir():""
    <button class="b2" onclick="nuevoComo('x')">Cancelar</button>
    <p style="font-size:14px;color:#5d6b62">Con dos tracks, la app sabe por cuál vas: solo avisa si te sales de los dos, y te avisa antes de donde se separan.</p>`;$("sheet").hidden=false}
 function nuevoComo(k){const nu=window.__NU;cierra();if(!nu)return;
-  if(k==="s"){UQ("s2");Nativo.ponSeguir("s",JSON.stringify(nu));toast("➕ «"+(nu.n||"Track")+"» añadido como secundario (en naranja)")}
+  if(k==="s"){UQ("s2");Nativo.ponSeguir("s",JSON.stringify(nu));toast("➕ «"+(nu.n||"Track")+"» añadido como secundario ("+colTr(1)+")")}
   else if(k==="p"){Nativo.ponSeguir("p",JSON.stringify(nu));Nativo.ponSeguir("s","")}
   else Nativo.ponSeguir("x","");
   window.__NU=null;cargaSeguir()}
@@ -477,7 +481,7 @@ function pintaSeg(d){if(d!==undefined)SEGD=d;d=SEGD;const e=$("seg");if(!T.lengt
     `${sec?"🟠 Por el secundario: ":"▶ "}${esc(TN)} · faltan <b>${kmT(queda)} km</b>${upQ>=10?` · +${fmM(upQ)}`:""}`;
   $("segIc").textContent=SEGOPEN?"▴":"▾";
   const m=$("segMas");m.hidden=!SEGOPEN;if(!SEGOPEN)return;
-  const fila=(r,i)=>`<div class="tr2"><span class="pt" style="background:${i?"#e8711a":"#7b2cbf"}"></span><span style="flex:1"><b>${esc(r.n)}</b>${r.rev?" <small>(al revés)</small>":""}<small style="display:block;opacity:.8">${i?"Secundario":"Principal"}${r.d!=null&&r.d<=60?" · estás encima":""}${r.d!=null?` · a ${r.d<1000?Math.round(r.d)+" m":kmT(r.d)+" km"}`:""}</small></span>${ACT===i?`<small style="flex:none;font-weight:800;color:#1f6b32">✓ Sigues este</small>`:`<button onclick="eligeT(${i})">▶ Seguir este</button>`}${i?`<button onclick="haceP()">⇅ Principal</button><button onclick="quita2()">✕</button>`:""}</div>`;
+  const fila=(r,i)=>`<div class="tr2"><span class="pt" style="background:${colPt(i)}"></span><span style="flex:1"><b>${esc(r.n)}</b>${r.rev?" <small>(al revés)</small>":""}<small style="display:block;opacity:.8">${i?"Secundario":"Principal"}${r.d!=null&&r.d<=60?" · estás encima":""}${r.d!=null?` · a ${r.d<1000?Math.round(r.d)+" m":kmT(r.d)+" km"}`:""}</small></span>${ACT===i?`<small style="flex:none;font-weight:800;color:#1f6b32">✓ Sigues este</small>`:`<button onclick="eligeT(${i})">▶ Seguir este</button>`}${i?`<button onclick="haceP()">⇅ Principal</button><button onclick="quita2()">✕</button>`:""}</div>`;
   m.innerHTML=`<div style="margin-bottom:4px">${esc(TN)}${REV?" <small>(al revés)</small>":""}</div><div class="bar"><i style="width:${tot?(hecho/tot*100).toFixed(1):0}%"></i></div>
    ${perfilSeg(hecho)}
    <div class="g3"><div><b>${kmT(hecho)}</b><small>km hechos</small></div><div><b>${kmT(queda)}</b><small>km que faltan</small></div><div><b>${kmT(tot)}</b><small>km en total</small></div>
@@ -522,14 +526,14 @@ function sigueA(la,lo){if(!TR[0])return;const p=[la,lo];
   else if(bd<=DA*0.7){if(AVISADO&&yoAviso)try{Nativo.avisoFuera&&Nativo.avisoFuera(false)}catch(e){}FUERA=0;AVISADO=false}
   // aviso antes de que los dos tracks se separen (unos 150 m antes, una vez por sitio)
   const r=TR[on];if(TR[1]&&bd<=60&&r.sep)for(const k of r.sep){const falta=r.tc[k]-r.tc[r.idx],key=on+":"+k;if(falta>0&&falta<=150&&!SEPAV.has(key)){SEPAV.add(key);try{Nativo.vibrar()}catch(e){}
-      toast(`⚠️ En ${Math.round(falta/10)*10} m se separan los dos tracks: «${TR[0].n}» (morado) y «${TR[1].n}» (naranja)`,8000)}}
+      toast(`⚠️ En ${Math.round(falta/10)*10} m se separan los dos tracks: «${TR[0].n}» (${colTr(0).replace("en ","")}) y «${TR[1].n}» (${colTr(1).replace("en ","")})`,8000)}}
   pintaSeg(bd)}
 /* 18 nov 2026 (idea de Dani, Rutinas Varias): al cargar el primer track, un aviso pequeño que ofrece añadir un segundo,
    con «No volver a mostrar». No tapa nada: si hay una pregunta abierta (¿guardar el mapa?…) espera a que se cierre. */
 function ofrece2(n){if(TR[1]||!TR[0]||lsG("no-ofrece2")==="1"||window.__NU)return;
   if(!$("sheet").hidden){if(n<300)setTimeout(()=>ofrece2(n+1),2000);return}
   let e=$("of2");if(!e){e=document.createElement("div");e.id="of2";document.body.appendChild(e)}
-  e.innerHTML=`<p>➕ ¿Vas a hacer una variante? Puedes seguir <b>un segundo track</b> a la vez (sale en naranja) y la app sabe por cuál vas.</p>
+  e.innerHTML=`<p>➕ ¿Vas a hacer una variante? Puedes seguir <b>un segundo track</b> a la vez (sale con otro color) y la app sabe por cuál vas.</p>
    <div><button class="si" onclick="of2('si')">➕ Añadir un segundo track</button><button onclick="of2('no')">Ahora no</button></div>
    <button class="nunca" onclick="of2('nunca')">No volver a mostrar este aviso</button>`;
   e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>{e.hidden=true},25000)}
