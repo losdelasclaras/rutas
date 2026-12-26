@@ -21,7 +21,7 @@ function soltar(){if(W!=null)navigator.geolocation.clearWatch(W);if(W2!=null)nav
 function apaga(msg){soltar();b.classList.remove("vivo","suelto");if(msg)toast(msg)}
 function fix(p,ap){const la=p.coords.latitude,lo=p.coords.longitude;
   if(typeof showMe==="function")showMe(la,lo,p.coords.accuracy);
-  if(PRIMERO){PRIMERO=false;try{ensureZone(zoneAt(la,lo))}catch(e){}map.flyTo([la,lo],Math.max(map.getZoom(),15),{duration:.8});toast(ap?"Estás por aquí (aproximado, con wifi y datos); afinando con el GPS…":"Estás aquí (punto azul)");return}
+  if(PRIMERO){PRIMERO=false;try{ensureZone(zoneAt(la,lo))}catch(e){}map.flyTo([la,lo],Math.max(map.getZoom(),13),{duration:.8});   /* 26 dic: 13 (antes 15) para ver las rutas de alrededor */toast(ap?"Estás por aquí (aproximado, con wifi y datos); afinando con el GPS…":"Estás aquí (punto azul)");return}
   if(SIGUE)map.panTo([la,lo],{animate:true,duration:.5})}
 function err(e){if(e&&e.code===1)apaga("Sin permiso de ubicación: actívalo en los ajustes del móvil para el navegador");
   else if(PRIMERO){let apk=false;try{apk=sessionStorage.getItem("ldc-apk")==="1"}catch(x){}
@@ -89,7 +89,7 @@ if(enApp&&navigator.geolocation){const G=navigator.geolocation,gcp=G.getCurrentP
       else if(para==="punto"&&window.MISPUNTOS&&MISPUNTOS.gps)MISPUNTOS.gps();
       else if(para==="orden"){showView("rutas");renderList()}
       else if(para==="listas"){showView("mios");setTimeout(()=>{const b=document.querySelector("[data-lnear]");if(b)b.click()},300)}
-      else{showView("mapa");if(typeof showMe==="function")showMe(f.lat,f.lon,f.acc);map.setView([f.lat,f.lon],Math.max(map.getZoom(),15));toast(f.acc>100?"Estás por aquí (aproximado)":"Estás aquí (punto azul)")}},900)};
+      else{showView("mapa");if(typeof showMe==="function")showMe(f.lat,f.lon,f.acc);map.setView([f.lat,f.lon],Math.max(map.getZoom(),13));toast(f.acc>100?"Estás por aquí (aproximado)":"Estás aquí (punto azul)")}},900)};
   addEventListener("hashchange",lee);setTimeout(lee,600)}
 /* en la app del APK, «▶ Seguir» abre la pantalla de grabar del móvil con el track (allí el GPS es el de Android y siempre funciona; se puede grabar a la vez) */
 if(enApp){

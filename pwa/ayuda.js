@@ -77,7 +77,7 @@ return [
   "Puedes buscar un pueblo, o cualquier cumbre, ruta o lugar que salga en los blogs.",
   "Toca un resultado para verlo en el mapa.",
   "Si es un pueblo, «🗺 Mapa» te lleva allí y «🥾 Rutas» te enseña las rutas de los blogs por esa zona."],
-  "«Ver todo en Explorar ›» abre la lista completa, con filtros.",["Ir al buscador","buscar"]],
+  "«Ver todo en Explorar ›» abre la lista completa, con filtros. Para ver lo que tienes cerca, toca «Yo» (abajo en el mapa): te centra donde estás y ves las rutas de alrededor.",["Ir al buscador","buscar"]],
 ["🔄","¿Están al día las rutas y las salidas?",[
   "Sí. Cada noche la app mira los 6 blogs (Al filo de lo improbable, Caleyando con Cienfuegos, Camudando'l camín, Gata con Botas, Los de las Claras y Rutinas Varias) y trae sola sus rutas, cumbres y lugares nuevos.",
   "Las salidas de los grupos de montaña también: las publica cada club y aparecen en Salidas. Las de algunos clubes se copian solas de su propia web.",
@@ -130,7 +130,7 @@ return [
   "🏠 (arriba): vuelves a la app. La grabación sigue.",
   "Botones redondos de la derecha: ⚙️ preparar el móvil para grabar (con un punto rojo, falta algo) · 🔋 quitar el límite de batería (solo sale si hace falta) · 📍 guardar un punto aquí (solo grabando) · 🗺 elegir el mapa y guardarlo para sin cobertura · 🧭 norte arriba, o que el mapa gire hacia donde miras · ◎ volver a centrar el mapa en ti.",
   "Abajo: ● empieza a grabar. Grabando: ❚❚ pausa (▶ para seguir) y ■ terminar."],
-  "La línea roja es lo que grabas. El track que sigues va en morado (o con los colores de la pendiente, si los tienes puestos). Si sigues dos, el otro va en gris.",ANDR],
+  "La línea fucsia es lo que grabas. El track por el que vas sale con los colores de la pendiente (o en morado, si los quitas). Si sigues dos, el otro va en gris (en naranja, sin los colores de la pendiente).",ANDR],
 ["⚙️","Prepara el móvil antes de grabar (la primera vez)",[
   "Muchos móviles cortan el GPS con la pantalla apagada para ahorrar batería. Para que no pase, en la pantalla de grabar toca ⚙️.",
   "Sale una lista con lo que hace falta. Lo que está bien lleva ✅. Lo que falta tiene su botón: Ubicación precisa, GPS encendido, Notificaciones (el aviso «Grabando» mantiene vivo el GPS) y Batería sin límite.",
@@ -168,7 +168,7 @@ return [
   "La subida y la bajada salen del GPS y son aproximadas.",ANDR],
 ["▶️","Sigue un track en el monte",[
   "En la ficha de una ruta o de un track tuyo, toca «▶ Seguir».",
-  "En la app de Android se abre la pantalla de grabar, con el track en morado. La primera vez te pregunta si guardas el mapa de la zona para sin cobertura: dile que sí, mejor con wifi.",
+  "En la app de Android se abre la pantalla de grabar, con el track en colores según la pendiente (o en morado, si los quitas). La primera vez te pregunta si guardas el mapa de la zona para sin cobertura: dile que sí, mejor con wifi.",
   "Arriba ves lo que te falta: km y subida. Si estás lejos, a cuántos km estás de la salida. Para dejar de seguirlo, toca la ✕ de esa misma franja.",
   "Toca ▾ para ver más: km hechos y que faltan, subida y bajada que faltan, y los botones «🚗 Cómo llegar a la salida», «⇄ Al revés» (si lo haces en sentido contrario), «🗺 Ver el track» y «✕ Dejar de seguir».",
   "Ahí eliges también qué hace si te sales del track (más de 100 m): «🔊 Vibrar y sonar», «📳 Solo vibrar» o «🔕 Nada»."],
@@ -180,7 +180,7 @@ return [
   "La entrada se guarda en el móvil al empezar a seguir la ruta, así que puedes leerla también sin cobertura (las fotos, solo si ya se habían cargado).",["Ir a Explorar","explorar"]],
 ["🔀","Sigue dos tracks a la vez (una variante)",[
   "Útil si dudas entre dos caminos o hay una variante. Mientras sigues un track, toca ▾ › «➕ Añadir un segundo track».",
-  "Vas a la app: elige la otra ruta o track y toca «▶ Seguir».",
+  "Vas a la app: toca «Yo» (abajo en el mapa) para ver las rutas de alrededor, elige la otra ruta o track y toca «▶ Seguir».",
   "Vuelves a la pantalla de grabar con los dos: el que sigues, en color; el otro, en gris.",
   "Tú eliges cuál sigues: toca la línea del otro y luego «Seguir este». Si vas por el otro, arriba te sale «🟠 Vas por…», con el mismo botón.",
   "Solo te avisa de que te has salido si te sales de los dos.",
