@@ -85,10 +85,15 @@ window.GPX_CARPETA=aCarpeta;
 const xe=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function gpxTxt(n,pts,wps){return`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Los de las Claras" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${xe(n)}</name></metadata>\n`+
   (wps||[]).map(w=>`<wpt lat="${w.lat}" lon="${w.lon}">${w.a!=null?`<ele>${Math.round(w.a)}</ele>`:""}${w.t?`<time>${new Date(w.t).toISOString()}</time>`:""}<name>${xe(w.n||"Punto")}</name>${w.nota?`<desc>${xe(w.nota)}</desc>`:""}</wpt>`).join("\n")+(wps&&wps.length?"\n":"")+
-  `<trk><name>${xe(n)}</name><trkseg>\n`+pts.map(p=>`<trkpt lat="${(+p[0]).toFixed(6)}" lon="${(+p[1]).toFixed(6)}">${p[2]!=null?`<ele>${Math.round(p[2])}</ele>`:""}</trkpt>`).join("\n")+`\n</trkseg></trk>\n</gpx>\n`}
+  `<trk><name>${xe(n)}</name><trkseg>\n`+pts.map(p=>`<trkpt lat="${(+p[0]).toFixed(6)}" lon="${(+p[1]).toFixed(6)}">${p[2]!=null?`<ele>${Math.round(p[2])}</ele>`:""}${p[3]>1e12?`<time>${new Date(p[3]).toISOString().replace(/\.000Z$/,"Z")}</time>`:""}</trkpt>`).join("\n")+`\n</trkseg></trk>\n</gpx>\n`}
 const nomArch=n=>(String(n).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w\s-]/g,"").trim().replace(/\s+/g,"-").slice(0,60)||"track")+".gpx";
 // enviar un GPX como archivo de verdad. En la app del APK lo manda Android (Chrome no deja mandar .gpx); en el navegador, si el móvil no deja, se descarga
-async function enviaGpx(n,pts,wps){if(pts.length>3000)pts=simple(pts,3);const txt=gpxTxt(n,pts,wps),nm=nomArch(n);
+/* 27 dic 2026 (BertoXuan: «el GPX que exportamos no lleva el tiempo… no vale para subir a Strava»): «📤 Compartir › Enviar el archivo GPX»
+   no llevaba la hora de cada punto (la descarga desde la ficha sí). Ahora, si el track la tiene (grabaciones desde el 8 dic), va en cada punto;
+   al aligerar un track muy largo, cada punto conserva su hora. */
+async function enviaGpx(n,pts,wps,t){
+  if(t&&t.ti0&&Array.isArray(t.ti)&&t.ti.length===pts.length)pts=pts.map((p,i)=>[p[0],p[1],p[2]!=null?p[2]:null,(t.ti0+t.ti[i])*1000]);
+  if(pts.length>3000)pts=simple(pts,3);const txt=gpxTxt(n,pts,wps),nm=nomArch(n);
   if(enApk()){location.href="intent://gpx#Intent;scheme=ldcgpx;package=es.losdelasclaras.rutas;S.n="+encodeURIComponent(nm)+";S.g="+encodeURIComponent(txt)+";end";return}
   try{const f=new File([txt],nm,{type:"application/gpx+xml"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:n});return}}catch(e){if(e&&e.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/gpx+xml"}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
@@ -101,7 +106,7 @@ function compartir(t){const r=t.src==="blog"?R.find(x=>x.u===t.u):null;
     <p class="note">El <b>archivo GPX</b> se abre con Wikiloc, OruxMaps, Google Earth o esta misma app. Con el <b>enlace</b>, quien lo toque ve el track en la app de Los de las Claras.</p>`);
   sheet._shk={t,r}}
 sheet.addEventListener("click",e=>{const b=e.target.closest("[data-shk]"),d=sheet._shk;if(!b||!d)return;sheet._shk=null;
-  if(b.dataset.shk==="gpx"){enviaGpx(d.t.n,d.t.pts,d.t.w);return}   // 8 nov 2026: con los puntos de la grabación dentro
+  if(b.dataset.shk==="gpx"){enviaGpx(d.t.n,d.t.pts,d.t.w,d.t);return}   // 8 nov 2026: con los puntos de la grabación dentro
   if(d.r){shareRoute(d.r);return}compartirEnlace(d.t)});
 async function compartirEnlace(t){
   if(!t.pts||t.pts.length<2)return;
