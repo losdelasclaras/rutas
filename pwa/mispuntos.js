@@ -425,11 +425,40 @@ async function demAlt(id,lote){const o=MT.find(x=>x.id===id);if(!o)return;
   if(!navigator.onLine){addEventListener("online",()=>demAlt(id),{once:true});return}
   let h;try{h=await alturasTes(o.pts)}catch(e){if(window.DIAG)DIAG.apunta("alturas","falla · "+(o.n||"")+" · "+(e&&e.message));otra();return}
   const q=MT.find(x=>x.id===id);if(!q||h.length!==q.pts.length||h.some(v=>!isFinite(v))){otra();return}
-  const antes=q.up;q.pts=q.pts.map((x,i)=>[x[0],x[1],Math.round(h[i])]);q.ac=2;desn(q);if(!lote)saveMT();
+  const antes=q.up;q.pts=q.pts.map((x,i)=>[x[0],x[1],Math.round(h[i])]);q.ac=2;desn(q);fixAlts(q);if(!lote)saveMT();
   if(window.DIAG)DIAG.apunta("alturas","ok · "+(q.n||"")+" · desnivel "+(antes!=null?Math.round(antes)+" → ":"")+q.up+" m");if(!lote&&window.MISTRACKS)MISTRACKS.refresh(id);return true}
+/* 27 dic 2026 (BertoXuan, Pico Fuentes 2021 m: el track decía 1970 m de máxima y su punto «Fuentes», 2076 m).
+   El DESNIVEL NO SE TOCA (cuadra). Solo:
+   · Altura máxima con BARÓMETRO (o.bb, grabaciones nuevas de la app de Android con barómetro): calibrado con el relieve al principio
+     y al final (mediana de los primeros y últimos 15 min; lo que cambia la presión con el tiempo se reparte en línea recta) → o.bmx.
+     Si las dos calibraciones se llevan más de 80 m, no se fía y no se usa.
+   · Altura de los PUNTOS guardados al grabar (antes, la del GPS, que se va 20-60 m): la cumbre si está a menos de 100 m de una que
+     has pisado; si no, la del barómetro calibrado en ese momento; si no, la del relieve en el punto del track más cercano.
+     La del GPS queda en «ag». o.fa=1 cuando ya está hecho. */
+function fixAlts(q){try{const p=q.pts;if(!p||p.length<2||p.some(x=>x[2]==null))return false;
+  const T=(q.ti0!=null&&Array.isArray(q.ti)&&q.ti.length===p.length)?q.ti.map(s=>(q.ti0+s)*1000):null;
+  let bal=null;
+  if(q.bb&&q.bb.s&&q.bb.s.length>=5&&T){const S=q.bb.s.map(([sg,h])=>[q.bb.t0+sg*1000,h]);
+    const demT=ms=>{let lo=0,hi=T.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(T[m]<ms)lo=m;else hi=m}return Math.abs(T[lo]-ms)<Math.abs(T[hi]-ms)?(Math.abs(T[lo]-ms)<90000?p[lo][2]:null):(Math.abs(T[hi]-ms)<90000?p[hi][2]:null)};
+    const med=a=>{a=a.slice().sort((x,y)=>x-y);return a.length?a[a.length>>1]:null};
+    const ts=S[0][0],te=S[S.length-1][0],V=15*60000;
+    const d0=[],d1=[];for(const[ms,h]of S){const e=demT(ms);if(e==null)continue;if(ms-ts<=V)d0.push(e-h);if(te-ms<=V)d1.push(e-h)}
+    const o0=med(d0),o1=med(d1);
+    if(o0!=null&&o1!=null&&Math.abs(o1-o0)<=80&&te>ts){bal=ms=>{if(ms<ts-60000||ms>te+60000)return null;let i=0;while(i<S.length-1&&S[i+1][0]<ms)i++;const a=S[i],b=S[Math.min(i+1,S.length-1)],f=b[0]>a[0]?Math.max(0,Math.min(1,(ms-a[0])/(b[0]-a[0]))):0;
+        return a[1]+(b[1]-a[1])*f+o0+(o1-o0)*(ms-ts)/(te-ts)};
+      let mx=-1e9;for(const[ms]of S){const v=bal(ms);if(v!=null&&v>mx)mx=v}if(mx>-1e8)q.bmx=Math.round(mx)}}
+  const cs=(window.CIMAS&&CIMAS.de)?(CIMAS.de(q)||[]):[];
+  for(const w of(q.w||[])){if(w.ac)continue;if(w.ag==null&&w.a!=null)w.ag=w.a;
+    let c=null,cd=100;for(const x of cs){if(x.a==null)continue;const d=dist([w.lat,w.lon],[x.lat,x.lon]);if(d<cd){cd=d;c=x}}
+    if(c){w.a=Math.round(c.a);w.ac="c";continue}
+    const b=bal&&w.t?bal(w.t):null;if(b!=null){w.a=Math.round(b);w.ac="b";continue}
+    let bi=-1,bd=150;for(let i=0;i<p.length;i++){const d=dist([w.lat,w.lon],p[i]);if(d<bd){bd=d;bi=i}}if(bi>=0){w.a=Math.round(p[bi][2]);w.ac="r"}}
+  q.fa=1;return true}catch(e){return false}}
 /* al abrir la app: lo GRABADO sin alturas de las teselas (sin alturas, o con las de Open-Meteo) se rehace solo, de uno en uno */
 setTimeout(async()=>{const L=MT.filter(o=>o&&esGrab(o)&&o.pts&&o.pts.length>1&&o.ac!==2).slice(0,5);let k=0;
   for(const o of L){if(!navigator.onLine)break;await new Promise(z=>setTimeout(z,1500));try{if(await demAlt(o.id,true))k++}catch(e){}}
+  // 27 dic 2026: lo grabado que ya tenía las alturas del relieve, con los puntos todavía a la altura del GPS
+  for(const o of MT)if(o&&esGrab(o)&&o.ac===2&&!o.fa&&fixAlts(o))k++;
   if(k){saveMT();if(window.MISTRACKS)try{MISTRACKS.render()}catch(e){}}},8000);
 // alturas del terreno para unos puntos sueltos (vista previa de un archivo o enlace); null si falla
 async function demPts(p){if(!navigator.onLine||!p||p.length<2)return null;try{const h=await alturasTes(p);if(h.some(v=>!isFinite(v)))return null;

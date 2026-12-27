@@ -40,7 +40,13 @@ function pisa(t,cs,rad){const p=ptsDe(t);if(!p||p.length<2)return[];const ck=t.i
   // la misma cima en dos blogs (a menos de 150 m) cuenta una vez; gana el nombre del grupo
   const o=[];for(const s of out.sort((x,y)=>(!!x.co-!!y.co)||((y.a||0)-(x.a||0))))if(!o.some(q=>{const dy=(q.lat-s.lat)*111320,dx=(q.lon-s.lon)*111320*Math.cos(s.lat*Math.PI/180);return dx*dx+dy*dy<22500}))o.push(s);
   TC.set(ck,o);return o}
-window.CIMAS={pts:t=>ptsDe(t),de:t=>pisa(t,PEAKS,RC),pregunta:t=>pregunta(t,true)};   // para la imagen de la salida (tarjeta.js)
+window.CIMAS={pts:t=>ptsDe(t),de:t=>pisa(t,PEAKS,RC),pregunta:t=>pregunta(t,true)};
+/* 27 dic 2026 (BertoXuan: el Fuentes, 2021 m, salía con 1970 m de máxima): el relieve redondea las cimas afiladas hacia abajo.
+   Altura máxima = la del barómetro calibrado si la hay (t.bmx), si no la del relieve; y si la cumbre más alta que has pisado
+   llega a menos de 40 m de eso (o lo pasa), la de la cumbre, que es la buena. El desnivel no se toca. */
+window.ALTMAX=(t,base)=>{let a=t&&t.bmx!=null?+t.bmx:(base!=null&&isFinite(base)?+base:null);
+  try{let top=null;for(const c of(window.CIMAS.de(t)||[]))if(c&&c.a!=null&&(top==null||c.a>top))top=+c.a;if(top!=null&&(a==null||top>=a-40))a=top}catch(e){}
+  return a==null?null:Math.round(a)};   // para la imagen de la salida (tarjeta.js)
 let LASTA=null;
 const CK="ldc-cont";let CT=store.get(CK,null),CSY=null;   // {e:{id:{y,km,up,mx,c:[claves],v}}}
 const esG=t=>t&&t.src==="grab"&&(t.fh||t.f);

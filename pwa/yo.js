@@ -175,7 +175,7 @@ async function recoger(){engancha();let b=null;try{b=localStorage.getItem("ldc-b
         if(ws.length)nw+=meter(o,ws);
         // 6 dic 2026: PRUEBA del barómetro (APK de prueba): subida con 2, 3 y 5 m de margen; se ve en la ficha como «🧪 Barómetro»
         try{const ba=(it.ba||[]).map(x=>+x[1]).filter(isFinite);if(ba.length>=10){const s=m=>{let U=0,ref=ba[0];for(const h of ba){if(h-ref>=m){U+=h-ref;ref=h}else if(ref-h>=m)ref=h}return Math.round(U)};
-          o.bar={u2:s(2),u3:s(3),u5:s(5),n:ba.length};if(window.DIAG)DIAG.apunta("barómetro",(o.n||"")+" · +"+o.bar.u3+" m (2 m: "+o.bar.u2+" · 5 m: "+o.bar.u5+") · "+ba.length+" lecturas")}}catch(e){}
+          o.bar={u2:s(2),u3:s(3),u5:s(5),n:ba.length};/* 27 dic 2026: se guarda resumido (una lectura cada 30 s) para sacar la altura máxima y la de los puntos (MPI.fixAlts), no el desnivel */try{const B=(it.ba||[]).filter(x=>isFinite(+x[0])&&isFinite(+x[1])),t0=+B[0][0],s=[];let ul=-1e9;for(const x of B){const sg=Math.round((+x[0]-t0)/1000);if(sg-ul>=30){s.push([sg,Math.round(+x[1]*10)/10]);ul=sg}}if(s.length>=5)o.bb={t0,s}}catch(e){}if(window.DIAG)DIAG.apunta("barómetro",(o.n||"")+" · +"+o.bar.u3+" m (2 m: "+o.bar.u2+" · 5 m: "+o.bar.u5+") · "+ba.length+" lecturas")}}catch(e){}
         if(MPI.desn)MPI.desn(o);   // desnivel ya (del GPS, filtrado); se afina al llegar las alturas del relieve
         try{if(MPI.nombreGrab&&MPI.esDefecto(o.n))o.n=MPI.nombreGrab(o,it.t0);if(MPI.unico)o.n=MPI.unico(o.n,ts)}catch(e){}   // 7 dic 2026: nombre sin repetir
         ts.push(o);nuevos.push(o);ult=o;n++;cambio=true;dg(`«${o.n}» guardada en Mis cosas (${o.km} km, ${(o.w||[]).length} puntos)`)}

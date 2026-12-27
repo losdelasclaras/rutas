@@ -62,7 +62,7 @@ async function mapa(P,w,hmax){
 
 /* --- dibujo --- */
 async function haz(t){
-  const r=datos(t);if(r.P.length<2)throw new Error("sin puntos");
+  const r=datos(t);if(r.P.length<2)throw new Error("sin puntos");if(window.ALTMAX&&r.mx!=null)r.mx=ALTMAX(t,r.mx);
   const cs=(window.CIMAS&&CIMAS.de?CIMAS.de(t):[])||[];
   const c=document.createElement("canvas");c.width=W;c.height=4400;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,c.height);
   // cabecera

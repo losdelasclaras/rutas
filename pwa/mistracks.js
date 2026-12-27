@@ -176,7 +176,7 @@ function datosHTML(t,d){const c=[],x=(v,l,w)=>c.push(`<div${w?' class="w"':""}><
   const r=routeOf(t),g=r&&r.gx,mx=t.mx!=null?t.mx:g&&g.mx,mn=t.mn!=null?t.mn:g&&g.mn;
   if(d.up!=null)x("+"+d.up.toLocaleString("es-ES")+" m","Desnivel de subida");
   if(d.dn!=null)x("−"+d.dn.toLocaleString("es-ES")+" m","Desnivel de bajada");
-  if(mx!=null)x(Math.round(mx).toLocaleString("es-ES")+" m","Altura máxima");
+  {const am=window.ALTMAX?ALTMAX(t,mx):mx;if(am!=null)x(Math.round(am).toLocaleString("es-ES")+" m","Altura máxima")}
   if(mn!=null)x(Math.round(mn).toLocaleString("es-ES")+" m","Altura mínima");
   const m=t.tm;
   if(m&&m.b>m.a){const tot=(m.b-m.a)/1000;

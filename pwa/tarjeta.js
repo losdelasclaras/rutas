@@ -93,7 +93,7 @@ async function hazSalida(t,cs){const c=document.createElement("canvas");c.width=
     dot(P[P.length-1],"#c3262e");dot(P[0],"#2e9e44")}
   // datos
   const tm=t.tm&&t.tm.b>t.tm.a?t.tm.b-t.tm.a:null,hm=tm?`${Math.floor(tm/36e5)} h ${String(Math.round(tm%36e5/6e4)).padStart(2,"0")}`:null;
-  const mx=t.mx!=null?Math.round(t.mx):(cs&&cs.length?Math.max(...cs.map(s=>s.a||0)):null);
+  const mx=t.mx!=null?(window.ALTMAX?ALTMAX(t,t.mx):Math.round(t.mx)):(cs&&cs.length?Math.max(...cs.map(s=>s.a||0)):null);
   const D=[[String(t.km!=null?String(Math.round(t.km*10)/10).replace(".",","):"—"),"km"],[t.up!=null?nf(t.up):"—","m de desnivel +"]];
   if(t.dn!=null)D.push([nf(t.dn),"m de desnivel −"]);   // 15 dic 2026: también la bajada
   if(hm)D.push([hm,"de ruta"]);else if(mx)D.push([nf(mx),"m de altura máx."]);

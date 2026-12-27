@@ -142,7 +142,7 @@ async function crea(t){
   const FOTO={};await Promise.all(PAR.filter(m=>m.w&&m.w.fo).map(async m=>{try{const j=await MPI.fotoGet(m.w.id);if(!j)return;const im=new Image();if(/^https?:/i.test(j))im.crossOrigin="anonymous";im.src=j;await im.decode();FOTO[m.w.id]=im}catch(e){}}));
   const bb=S.reduce((b,q)=>[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])],[180,90,-180,-90]);
   const nombre=t.n||"Mi ruta",fecha=(()=>{const d=new Date(t.fh||t.f||Date.now());return isNaN(d)?"":d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})})();
-  const mx=conAlt?Math.max(...S.map(q=>q[2])):null;
+  const mx=conAlt?(window.ALTMAX?ALTMAX(t,Math.max(...S.map(q=>q[2]))):Math.max(...S.map(q=>q[2]))):null;
   // escenario: el mapa se dibuja a 720×1280 y se ve encogido en la pantalla
   const esc=Math.min((innerWidth-24)/WR,(innerHeight-170)/HR);
   ov.innerHTML=`<div class="v3wrap" style="width:${WR*esc}px;height:${HR*esc}px"><div class="v3st" style="width:${WR}px;height:${HR}px;transform:scale(${esc})"><div id="v3m" style="position:absolute;inset:0"></div><canvas id="v3c" width="${WR}" height="${HR}" style="position:absolute;inset:0"></canvas></div></div>
