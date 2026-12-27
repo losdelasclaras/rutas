@@ -44,7 +44,9 @@ window.CIMAS={pts:t=>ptsDe(t),de:t=>pisa(t,PEAKS,RC),pregunta:t=>pregunta(t,true
 /* 27 dic 2026 (BertoXuan: el Fuentes, 2021 m, salía con 1970 m de máxima): el relieve redondea las cimas afiladas hacia abajo.
    Altura máxima = la del barómetro calibrado si la hay (t.bmx), si no la del relieve; y si la cumbre más alta que has pisado
    llega a menos de 40 m de eso (o lo pasa), la de la cumbre, que es la buena. El desnivel no se toca. */
-window.ALTMAX=(t,base)=>{let a=t&&t.bmx!=null?+t.bmx:(base!=null&&isFinite(base)?+base:null);
+window.ALTMAX=(t,base)=>{   // 27 dic: + altura del IGN (t.igm), que se pide sola la primera vez que se mira (MISPUNTOS.ign)
+  if(t&&t.igv==null&&window.MISPUNTOS&&MISPUNTOS.ign)setTimeout(()=>{try{MISPUNTOS.ign(t)}catch(e){}},300);
+  let a=t&&t.igm!=null?+t.igm:t&&t.bmx!=null?+t.bmx:(base!=null&&isFinite(base)?+base:null);
   try{let top=null;for(const c of(window.CIMAS.de(t)||[]))if(c&&c.a!=null&&(top==null||c.a>top))top=+c.a;if(top!=null&&(a==null||top>=a-40))a=top}catch(e){}
   return a==null?null:Math.round(a)};   // para la imagen de la salida (tarjeta.js)
 let LASTA=null;
