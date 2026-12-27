@@ -1861,7 +1861,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-ea05584b.json", "ln": "colab-ln-1ba672e2.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-630c5157.json", "ln": "colab-ln-1ba672e2.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(async CO=>{let __listo=false;const __pausa=()=>new Promise(r=>setTimeout(r,0));   /* 19 dic 2026: se trocea en partes para que el móvil no se quede congelado al arrancar; los puntos salen en el mapa al final (sync) */if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -4032,8 +4032,32 @@ function dist(a,b){const k=Math.cos(a[1]*Math.PI/180)*111320,dx=(b[0]-a[0])*k,dy
 function rumbo(a,b){const r=Math.PI/180,y=Math.sin((b[0]-a[0])*r)*Math.cos(b[1]*r),x=Math.cos(a[1]*r)*Math.sin(b[1]*r)-Math.sin(a[1]*r)*Math.cos(b[1]*r)*Math.cos((b[0]-a[0])*r);return Math.atan2(y,x)/r}
 const ang=a=>((a%360)+540)%360-180;
 function caja(c,x,y,w,h,r,fill){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();c.fillStyle=fill;c.fill()}
+/* 26 dic 2026 (decidido el 23 dic con Jonathan): NOMBRES DE ALREDEDOR en el vuelo, solo con lo que ya está en la app:
+   cumbres (de todos los blogs) y lugares marcados a menos de 700 m del recorrido, y pueblos de la lista del buscador a menos
+   de 1,5 km (aldeas, 700 m). Sin parar el vuelo, más pequeños que las cumbres que pisas, y como mucho 3 a la vez.
+   S = recorrido [lon,lat,alt,d]; YA = lo que ya sale (cumbres pisadas, tus puntos): no se repite. */
+const nkA=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9ñ]+/g," ").trim();
+function alrededor(S,L,YA){const out=[];try{
+  let a=90,b=-90,c=180,d=-180;for(const q of S){if(q[1]<a)a=q[1];if(q[1]>b)b=q[1];if(q[0]<c)c=q[0];if(q[0]>d)d=q[0]}a-=.02;b+=.02;c-=.025;d+=.025;
+  const cand=[],en=(la,lo)=>isFinite(la)&&isFinite(lo)&&la>a&&la<b&&lo>c&&lo<d;
+  try{if(typeof P!=="undefined")for(const p of P){if(p.x||p.t==="inicio"||!en(p.lat,p.lon))continue;cand.push({n:p.c||p.n,lat:p.lat,lon:p.lon,a:p.a,k:p.t==="cumbre"?"c":"l"})}}catch(e){}
+  try{if(window.COLX&&COLX.todo)for(const x of COLX.todo()){if(x.rr!=null||(COLX.oculto&&COLX.oculto(x))||!en(x.lat,x.lon))continue;cand.push({n:x.c,lat:x.lat,lon:x.lon,a:x.a,k:x.k==="cumbre"?"c":"l"})}}catch(e){}
+  try{if(typeof TOWNS!=="undefined")for(const p of TOWNS){if(!en(p[2],p[3]))continue;cand.push({n:p[4]?String(p[4]).split(";")[0]:p[0],lat:p[2],lon:p[3],k:"p",al:p[1]==="h"})}}catch(e){}
+  const ya=YA.map(m=>({n:nkA(String(m.t).replace(/^\S+\s/,"").split(" · ")[0]),lat:m.lat,lon:m.lon}));
+  for(const x of cand){if(!x.n)continue;const lim=x.k==="p"?(x.al?700:1500):700;
+    let bm=1e18,bd=0;for(const q of S){const k=dist(q,[x.lon,x.lat]);if(k<bm){bm=k;bd=q[3]}}
+    if(bm>lim||bd<120||bd>L-120)continue;
+    const nn=nkA(x.n);if(ya.some(y=>y.n===nn||dist([y.lon,y.lat],[x.lon,x.lat])<150))continue;
+    if(out.some(y=>nkA(y.n)===nn&&dist([y.lon,y.lat],[x.lon,x.lat])<1500))continue;
+    out.push({...x,m:bm,d:bd,
+      t:x.k==="c"?"▲ "+x.n+(x.a?" · "+nf(x.a)+" m":""):x.k==="p"?"🏘 "+x.n:"◆ "+x.n,
+      bg:x.k==="c"?"rgba(122,59,16,.78)":x.k==="p"?"rgba(55,58,56,.78)":"rgba(23,96,92,.8)"})}
+  out.sort((x,y)=>x.d-y.d)}catch(e){}return out}
+function etiqueta2(c,txt,x,y,bg,R,borde){c.font="700 22px system-ui";const w=Math.min(W-24,c.measureText(txt).width+22);let bx=Math.max(12,Math.min(W-w-12,x-w/2)),by=y-62;
+  for(const r of R)if(bx<r[0]+r[2]+6&&bx+w+6>r[0]&&by<r[1]+r[3]+6&&by+38+6>r[1])return false;   // no tapa otro letrero
+  if(!borde){c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=2;c.beginPath();c.moveTo(x,y-6);c.lineTo(x,by+38);c.stroke()}caja(c,bx,by,w,38,10,bg);c.fillStyle="#fff";c.textBaseline="middle";c.fillText(txt,bx+11,by+20,w-22);R.push([bx,by,w,38]);return true}
 function etiqueta(c,txt,x,y,bg){c.font="800 26px system-ui";const w=c.measureText(txt).width+28;let bx=Math.max(12,Math.min(W-w-12,x-w/2)),by=y-78;
-  c.strokeStyle="#fff";c.lineWidth=3;c.beginPath();c.moveTo(x,y-8);c.lineTo(x,by+44);c.stroke();caja(c,bx,by,w,44,12,bg);c.fillStyle="#fff";c.textBaseline="middle";c.fillText(txt,bx+14,by+23)}
+  c.strokeStyle="#fff";c.lineWidth=3;c.beginPath();c.moveTo(x,y-8);c.lineTo(x,by+44);c.stroke();caja(c,bx,by,w,44,12,bg);c.fillStyle="#fff";c.textBaseline="middle";c.fillText(txt,bx+14,by+23);return[bx,by,w,44]}
 function cerrar(){PARA=true;try{CUR&&CUR.enc&&CUR.enc.state!=="closed"&&CUR.enc.close()}catch(e){}try{CUR&&CUR.rec&&CUR.rec.state!=="inactive"&&CUR.rec.stop()}catch(e){}try{CUR&&CUR.map&&CUR.map.remove()}catch(e){}if(CUR&&CUR.u)URL.revokeObjectURL(CUR.u);CUR=null;ov.hidden=true;ov.innerHTML=""}
 ov.addEventListener("click",async e=>{
   if(e.target.closest("[data-v3x]")){cerrar();return}
@@ -4091,6 +4115,12 @@ async function crea(t){
   const MARC=[];
   try{for(const c of(window.CIMAS?CIMAS.de(t):[])){const r=dDe(c.lat,c.lon);MARC.push({t:"▲ "+(c.c||c.n||"Cumbre")+(c.a?" · "+nf(c.a)+" m":""),lon:c.lon,lat:c.lat,d:r.d,bg:"#7a3b10",cu:1})}}catch(e){}
   for(const w of t.w||[])if(isFinite(w.lat)&&isFinite(w.lon)){const r=dDe(w.lat,w.lon);if(r.m<400)MARC.push({t:(w.fo?"📷 ":"📍 ")+(w.n||"Punto").slice(0,28),lon:w.lon,lat:w.lat,d:r.d,bg:"#1a4bb0",w})}
+  const ALR=alrededor(S,L,MARC);   // 26 dic 2026: nombres de alrededor
+  /* 26 dic 2026 (Jonathan: «no salen poblaciones»): el pueblo de donde sales o al que llegas (a menos de 1,5 km) va en el letrero
+     de Salida / Llegada, que es cuando se ve; y los pueblos que quedan a un lado, fuera de la imagen, salen pegados al borde con ‹ ›. */
+  const puebloCerca=(lo,la)=>{let b=null,bm=1500;try{if(typeof TOWNS!=="undefined")for(const p of TOWNS){if(Math.abs(p[2]-la)>.02||Math.abs(p[3]-lo)>.03)continue;const m=dist([lo,la],[p[3],p[2]]);if(m<bm){bm=m;b=p}}}catch(e){}return b?(b[4]?String(b[4]).split(";")[0]:b[0]):""};
+  const PSAL=puebloCerca(S[0][0],S[0][1]),PLLE=puebloCerca(S[S.length-1][0],S[S.length-1][1]);
+  for(let i=ALR.length-1;i>=0;i--)if(ALR[i].k==="p"&&(ALR[i].n===PSAL||ALR[i].n===PLLE))ALR.splice(i,1);
   /* 7 dic 2026 (15:05): PARADAS. El vuelo se para ~2 s en cada foto (la foto sale en grande) y 1,5 s en cada cumbre o punto 📍.
      Como mucho 4 fotos y 6 paradas en total; dos paradas a menos de 500 m cuentan como una (gana la foto). */
   const PAR=[];{const cand=MARC.map(m=>({...m,dur:m.w&&m.w.fo?2.2:1.5,pr:m.w&&m.w.fo?0:m.cu?1:2})).sort((a,b)=>a.pr-b.pr);let nf2=0;
@@ -4201,8 +4231,16 @@ async function crea(t){
       const pal=nombre.split(/\s+/);let ln="";const lns=[];for(const w of pal){const p2=ln?ln+" "+w:w;if(cx.measureText(p2).width>TW&&ln){lns.push(ln);ln=w}else ln=p2}lns.push(ln);
       lns.slice(-2).forEach((l,i,ar)=>cx.fillText(l,40,H-190-(ar.length-1-i)*58));cx.font="600 30px system-ui";cx.fillText(fecha,40,H-140);if(AUTOR){cx.font="600 28px system-ui";cx.fillText("👤 "+AUTOR,40,H-96,W-80)}cx.shadowBlur=0;cx.globalAlpha=1}
     else if(c){// salida, llegada, cumbres y puntos cerca de donde vas
-      const mk=[{t:"Salida",lon:S[0][0],lat:S[0][1],d:0,bg:"#2a7a3b"},...MARC,{t:"Llegada",lon:S[S.length-1][0],lat:S[S.length-1][1],d:L,bg:"#111"}];
-      for(const m of mk){if(m.d<c.d-250||m.d>c.d+1200)continue;try{const p0=map.project([m.lon,m.lat]),pt={x:p0.x/SC,y:p0.y/SC};if(pt.x>-50&&pt.x<W+50&&pt.y>120&&pt.y<H-(PF?330:190)&&!(AP&&pt.x<PW+60&&pt.y>H-(PF?330:190)))etiqueta(cx,m.t,pt.x,pt.y,m.bg)}catch(e){}}
+      const mk=[{t:"Salida"+(PSAL?" · "+PSAL:""),lon:S[0][0],lat:S[0][1],d:0,bg:"#2a7a3b"},...MARC,{t:"Llegada"+(PLLE&&PLLE!==PSAL?" · "+PLLE:""),lon:S[S.length-1][0],lat:S[S.length-1][1],d:L,bg:"#111"}];
+      const RC=[],fuera=pt=>!(pt.x>-50&&pt.x<W+50&&pt.y>120&&pt.y<H-(PF?330:190)&&!(AP&&pt.x<PW+60&&pt.y>H-(PF?330:190)));
+      for(const m of mk){if(m.d<c.d-250||m.d>c.d+1200)continue;try{const p0=map.project([m.lon,m.lat]),pt={x:p0.x/SC,y:p0.y/SC};if(!fuera(pt)){const r=etiqueta(cx,m.t,pt.x,pt.y,m.bg);if(r)RC.push(r)}}catch(e){}}
+      /* 27 dic (Jonathan: si alguien pone muchos puntos, que no se llene de nombres): los de alrededor solo si en pantalla hay menos de 4 letreros
+         en total; los tuyos (puntos, cumbres pisadas, salida, llegada) van siempre primero */
+      {let nA=0;for(const m of ALR){if(nA>=3||RC.length>=4)break;if(m.d<c.d-200||m.d>c.d+1500)continue;try{const p0=map.project([m.lon,m.lat]),pt={x:p0.x/SC,y:p0.y/SC};
+        if(!fuera(pt)){if(etiqueta2(cx,m.t,pt.x,pt.y,m.bg,RC))nA++;continue}
+        // a un lado y fuera de la imagen (pasa sobre todo con los pueblos): pegado al borde, con flecha hacia donde está
+        if(m.k==="p"&&pt.y>140&&pt.y<H-(PF?340:200)&&(pt.x<0&&pt.x>-900||pt.x>W&&pt.x<W+900)){const iz=pt.x<0;
+          if(etiqueta2(cx,(iz?"‹ ":"")+m.t+(iz?"":" ›"),iz?90:W-90,pt.y,m.bg,RC,1))nA++}}catch(e){}}}
       try{const p0=map.project([c.q.x,c.q.y]),x=p0.x/SC,y=p0.y/SC,ph=(s*1.6)%1;   // punto con pulso
         cx.beginPath();cx.arc(x,y,(15+22*ph)/SC,0,7);cx.strokeStyle=`rgba(255,79,192,${(1-ph)*.85})`;cx.lineWidth=5;cx.stroke();
         cx.beginPath();cx.arc(x,y,15/SC,0,7);cx.fillStyle="#fff";cx.fill();cx.beginPath();cx.arc(x,y,11/SC,0,7);cx.fillStyle="#ff1aa8";cx.fill()}catch(e){}
@@ -4272,7 +4310,7 @@ for(const codec of(FFX?["avc1.42001f","avc1.42e01f"]:["avc1.640028","avc1.4d0028
   if(window.DIAG)DIAG.apunta("vídeo 3D",`${nombre} · ${Math.round(blob.size/1e5)/10} MB · ${blob.type}`)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mtvid]");if(!b)return;const t=MPI.tracks().find(x=>String(x.id)===b.dataset.mtvid);if(t)hacer(t)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&CUR&&CUR.map&&!ov.hidden&&!(CUR&&CUR.blob)){cerrar();setTimeout(()=>toast("Se ha cancelado el vídeo porque saliste de la app. Prueba otra vez sin salir.",6000),300)}});
-window.VIDEO3D={ok,hacer};
+window.VIDEO3D={ok,hacer,alrededor};
 })();
 
 }catch(e){console.error("módulo video3d",e);(window.__ERRS=window.__ERRS||[]).push("video3d: "+(e&&e.message))}
@@ -9735,5 +9773,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="27/12 13:41 · 66d3f7";window.LDC_BUILD="66d3f725c5";window.LDC_FUNC="7f6ca9343c";(function(){const B="66d3f725c5";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="27/12 15:01 · 2b13e8";window.LDC_BUILD="2b13e842f8";window.LDC_FUNC="28fcb66071";(function(){const B="2b13e842f8";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 </body></html>
