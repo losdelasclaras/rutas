@@ -9,9 +9,7 @@ Para pasarla a todos: copiar estos archivos a `pwa/` (¡ojo si `pwa/` ha cambiad
 este LEEME y lanzar el robot (mejor de noche).
 
 En prueba ahora (26 dic 2026):
-- `video3d.js`: **nombres de alrededor en el vídeo 3D** (decidido el 23 dic): cumbres de todos los blogs y lugares a menos de
-  700 m del recorrido, pueblos del buscador a menos de 1,5 km (aldeas 700 m); sin parar el vuelo, más pequeños, como mucho 3 a
-  la vez y sin taparse. Lo que se pisa sigue como antes.
+- (27 dic) Los nombres de alrededor del vídeo 3D ya se pasaron a todos (pwa/video3d.js).
 - (27 dic) La prueba de la altura del IGN ya se pasó a todos (pwa/mispuntos.js, ignAlt).
 - Quitados de aquí `resumen.js` y `mistracks.js` (cumbres subidas automáticas, 12 dic): ya estaban pasados a todos y las copias
   de aquí se habían quedado viejas.
