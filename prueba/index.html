@@ -1836,7 +1836,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-8e081411.json", "ln": "colab-ln-1ba672e2.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-14bc71e3.json", "ln": "colab-ln-1ba672e2.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(async CO=>{let __listo=false;const __pausa=()=>new Promise(r=>setTimeout(r,0));   /* 19 dic 2026: se trocea en partes para que el móvil no se quede congelado al arrancar; los puntos salen en el mapa al final (sync) */if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -4487,7 +4487,36 @@ window.CIMAS={pts:t=>ptsDe(t),de:t=>pisa(t,PEAKS,RC),pregunta:t=>pregunta(t,true
 /* 27 dic 2026 (BertoXuan: el Fuentes, 2021 m, salía con 1970 m de máxima): el relieve redondea las cimas afiladas hacia abajo.
    Altura máxima = la del barómetro calibrado si la hay (t.bmx), si no la del relieve; y si la cumbre más alta que has pisado
    llega a menos de 40 m de eso (o lo pasa), la de la cumbre, que es la buena. El desnivel no se toca. */
-window.ALTMAX=(t,base)=>{let a=t&&t.bmx!=null?+t.bmx:(base!=null&&isFinite(base)?+base:null);
+/* 27 dic 2026 · PRUEBA (solo en rutas/prueba/): altura del IGN (MDT05, LiDAR, un punto cada 5 m) en los puntos más altos del track.
+   Se piden cuadraditos de ~250 m alrededor de las 3 cimas del recorrido; se prueban dos servicios del IGN y se apunta en el informe
+   de fallos cuál contesta (o por qué no), cuánto tarda y qué altura da. Si da algo, «Altura máxima» usa esa (t.igm), salvo cumbre pisada. */
+const IGNP={};
+function cimas3(P){const D=[0];for(let i=1;i<P.length;i++)D.push(D[i-1]+dd(P[i-1],P[i]));const id=P.map((_,i)=>i).filter(i=>P[i][2]!=null).sort((a,b)=>P[b][2]-P[a][2]),out=[];
+  for(const i of id){if(out.every(j=>Math.abs(D[j]-D[i])>400))out.push(i);if(out.length>=3)break}return out.map(i=>P[i])}
+function dd(a,b){const k=Math.cos(a[0]*Math.PI/180)*111320,x=(b[1]-a[1])*k,y=(b[0]-a[0])*110540;return Math.sqrt(x*x+y*y)}
+function asc(txt){const L=txt.trim().split(/\r?\n/),H={};let i=0;for(;i<L.length;i++){const m=L[i].trim().match(/^([a-zA-Z_]+)\s+(-?[\d.eE+-]+)$/);if(!m)break;H[m[1].toLowerCase()]=+m[2]}
+  const nc=H.ncols,nr=H.nrows,cs=H.cellsize||H.dx,x0=H.xllcorner??H.xllcenter,y0=H.yllcorner??H.yllcenter,nd=H.nodata_value;if(!nc||!nr||!cs)throw new Error("asc sin cabecera: "+txt.slice(0,80));
+  const v=L.slice(i).join(" ").trim().split(/\s+/).map(Number);return{nc,nr,at:(r,c)=>{const x=v[r*nc+c];return x===nd?null:x},lon:c=>x0+(c+.5)*cs,lat:r=>y0+(nr-r-.5)*(H.dy||cs)}}
+function cjson(j){const ax=j.domain.axes,X=ax.x||ax.Long||ax.lon,Y=ax.y||ax.Lat||ax.lat,k=Object.keys(j.ranges)[0],R=j.ranges[k],v=R.values,an=R.axisNames||["y","x"];
+  const nx=X.num,ny=Y.num,xs=c=>X.start+(X.stop-X.start)*(nx>1?c/(nx-1):0),ys=r=>Y.start+(Y.stop-Y.start)*(ny>1?r/(ny-1):0);
+  return{nc:nx,nr:ny,at:(r,c)=>{const x=an[0]==="y"||an[0]==="Lat"?v[r*nx+c]:v[c*ny+r];return x==null?null:x},lon:xs,lat:ys}}
+async function pideIGN(la,lo){const dla=.0011,dlo=.0015,b=[lo-dlo,la-dla,lo+dlo,la+dla];
+  const U=[["wcs1",`https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=1.0.0&request=GetCoverage&coverage=Elevacion4258_5&crs=EPSG:4258&bbox=${b.join(",")}&resx=0.00005&resy=0.00005&format=application/asc`,"asc"],
+           ["wcs1b",`https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=1.0.0&request=GetCoverage&coverage=Elevacion4258_5&crs=EPSG:4326&bbox=${b.join(",")}&width=60&height=50&format=application/asc`,"asc"],
+           ["api",`https://api-coverages.idee.es/collections/EL.ElevationGridCoverage_4258_5_PB/coverage?f=json&bbox=${b.join(",")}`,"json"]];
+  const err=[];for(const[k,u,f]of U){if(IGNP.mal&&IGNP.mal[k])continue;const t0=performance.now();
+    try{const r=await fetch(u,{mode:"cors"});if(!r.ok)throw new Error("HTTP "+r.status);const g=f==="asc"?asc(await r.text()):cjson(await r.json());
+      let mx=null;for(let r2=0;r2<g.nr;r2++)for(let c=0;c<g.nc;c++){const z=g.at(r2,c);if(z==null||!isFinite(z))continue;if(dd([la,lo],[g.lat(r2),g.lon(c)])>45)continue;if(mx==null||z>mx)mx=z}
+      if(mx==null)throw new Error("sin datos cerca");return{k,mx,ms:Math.round(performance.now()-t0)}}
+    catch(e){err.push(k+": "+((e&&e.message)||e).slice(0,90));(IGNP.mal=IGNP.mal||{})[k]=1}}
+  throw new Error(err.join(" | "))}
+async function ign(t){if(!t||IGNP[t.id])return;IGNP[t.id]=1;try{const P=(window.CIMAS.pts(t)||[]).filter(p=>p&&p[2]!=null);if(P.length<5)return;
+    const C=cimas3(P),res=[];for(const p of C){try{res.push([p,await pideIGN(p[0],p[1])])}catch(e){window.DIAG&&DIAG.apunta("IGN","no contesta · "+e.message);return}}
+    const top=res.reduce((a,b)=>b[1].mx>a[1].mx?b:a,res[0]);if(!top)return;
+    t.igm=Math.round(top[1].mx);window.DIAG&&DIAG.apunta("IGN",`${t.n||""} · ${res.map(([p,r])=>`relieve ${Math.round(p[2])} → IGN ${Math.round(r.mx)} (${r.k}, ${r.ms} ms)`).join(" · ")}`);
+    try{window.MISTRACKS&&MISTRACKS.refresh(t.id)}catch(e){}}catch(e){window.DIAG&&DIAG.apunta("IGN","falla · "+(e&&e.message))}}
+window.ALTMAX=(t,base)=>{if(t&&t.id&&t.igm==null&&!IGNP[t.id]&&navigator.onLine)setTimeout(()=>ign(t),50);
+  let a=t&&t.igm!=null?+t.igm:t&&t.bmx!=null?+t.bmx:(base!=null&&isFinite(base)?+base:null);
   try{let top=null;for(const c of(window.CIMAS.de(t)||[]))if(c&&c.a!=null&&(top==null||c.a>top))top=+c.a;if(top!=null&&(a==null||top>=a-40))a=top}catch(e){}
   return a==null?null:Math.round(a)};   // para la imagen de la salida (tarjeta.js)
 let LASTA=null;
@@ -9744,6 +9773,6 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="27/12 10:57 · 4f9a5d";window.LDC_BUILD="4f9a5d0934";window.LDC_FUNC="8f4c7ac94a";(function(){const B="4f9a5d0934";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("prueba/build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="27/12 11:13 · e1a45e";window.LDC_BUILD="e1a45e5d0e";window.LDC_FUNC="764ced7c12";(function(){const B="e1a45e5d0e";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("prueba/build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 <div style="position:fixed;left:8px;top:112px;z-index:99999;background:#7a3cc8;color:#fff;font:700 11px system-ui,sans-serif;padding:3px 8px;border-radius:9px;pointer-events:none;opacity:.9">🧪 PRUEBA</div>
 </body></html>
