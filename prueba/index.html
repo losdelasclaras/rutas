@@ -1639,7 +1639,7 @@ async function demAlt(id,lote){const o=MT.find(x=>x.id===id);if(!o)return;
   if(!navigator.onLine){addEventListener("online",()=>demAlt(id),{once:true});return}
   let h;try{h=await alturasTes(o.pts)}catch(e){if(window.DIAG)DIAG.apunta("alturas","falla · "+(o.n||"")+" · "+(e&&e.message));otra();return}
   const q=MT.find(x=>x.id===id);if(!q||h.length!==q.pts.length||h.some(v=>!isFinite(v))){otra();return}
-  const antes=q.up;q.pts=q.pts.map((x,i)=>[x[0],x[1],Math.round(h[i])]);q.ac=2;desn(q);fixAlts(q);if(!lote)saveMT();
+  const antes=q.up;q.pts=q.pts.map((x,i)=>[x[0],x[1],Math.round(h[i])]);q.ac=2;desn(q);fixAlts(q);setTimeout(()=>ignAlt(q),3000);if(!lote)saveMT();
   if(window.DIAG)DIAG.apunta("alturas","ok · "+(q.n||"")+" · desnivel "+(antes!=null?Math.round(antes)+" → ":"")+q.up+" m");if(!lote&&window.MISTRACKS)MISTRACKS.refresh(id);return true}
 /* 27 dic 2026 (BertoXuan, Pico Fuentes 2021 m: el track decía 1970 m de máxima y su punto «Fuentes», 2076 m).
    El DESNIVEL NO SE TOCA (cuadra). Solo:
@@ -1668,12 +1668,38 @@ function fixAlts(q){try{const p=q.pts;if(!p||p.length<2||p.some(x=>x[2]==null))r
     const b=bal&&w.t?bal(w.t):null;if(b!=null){w.a=Math.round(b);w.ac="b";continue}
     let bi=-1,bd=150;for(let i=0;i<p.length;i++){const d=dist([w.lat,w.lon],p[i]);if(d<bd){bd=d;bi=i}}if(bi>=0){w.a=Math.round(p[bi][2]);w.ac="r"}}
   q.fa=1;return true}catch(e){return false}}
+/* 27 dic 2026: ALTURA DEL IGN (MDT05: LiDAR, un punto cada 5 m) en España. Probado en rutas/prueba/ con el Cerro Alto (Tarna):
+   el relieve de siempre daba 1575/1551/1541 en las 3 cimas del track y el IGN 1595/1593/1547 (0,1-0,5 s y ~20 KB cada una).
+   · Solo la ALTURA MÁXIMA (q.igm) y la de los PUNTOS que no están junto a una cumbre (w.ac="i"). EL DESNIVEL NO SE TOCA.
+   · Una vez por track (q.igv=1), con conexión; si el IGN no contesta, se queda como estaba y se reintenta otro día.
+   · Se mira la altura en un radio de 20 m del track (no 45: en ladera cogería lo de al lado). */
+const IGNV={};
+function ignAsc(txt){const L=txt.trim().split(/\r?\n/),H={};let i=0;for(;i<L.length;i++){const m=L[i].trim().match(/^([a-zA-Z_]+)\s+(-?[\d.eE+-]+)$/);if(!m)break;H[m[1].toLowerCase()]=+m[2]}
+  const nc=H.ncols,nr=H.nrows,cs=H.cellsize||H.dx,x0=H.xllcorner??H.xllcenter,y0=H.yllcorner??H.yllcenter,nd=H.nodata_value;if(!nc||!nr||!cs)throw new Error("sin datos");
+  const v=L.slice(i).join(" ").trim().split(/\s+/).map(Number);return{nc,nr,at:(r,c)=>{const x=v[r*nc+c];return x===nd||!isFinite(x)?null:x},lon:c=>x0+(c+.5)*cs,lat:r=>y0+(nr-r-.5)*(H.dy||cs)}}
+async function ignMax(la,lo,rad,dla){const dlo=dla*1.37,b=[lo-dlo,la-dla,lo+dlo,la+dla];
+  const r=await fetch(`https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=1.0.0&request=GetCoverage&coverage=Elevacion4258_5&crs=EPSG:4258&bbox=${b.join(",")}&resx=0.00005&resy=0.00005&format=application/asc`,{mode:"cors"});
+  if(!r.ok)throw new Error("HTTP "+r.status);const g=ignAsc(await r.text());let mx=null;
+  for(let i=0;i<g.nr;i++)for(let c=0;c<g.nc;c++){const z=g.at(i,c);if(z==null)continue;if(dist([la,lo],[g.lat(i),g.lon(c)])>rad)continue;if(mx==null||z>mx)mx=z}return mx}
+const enEsp=(la,lo)=>la>35.9&&la<43.9&&lo>-9.4&&lo<4.4;
+async function ignAlt(q){if(!q||q.igv||IGNV[q.id]||!navigator.onLine)return;const p=q.pts;if(!p||p.length<5||p.some(x=>x[2]==null))return;
+  if(!enEsp(p[0][0],p[0][1]))return;IGNV[q.id]=1;
+  try{const D=[0];for(let i=1;i<p.length;i++)D.push(D[i-1]+dist(p[i-1],p[i]));
+    const id=p.map((_,i)=>i).sort((a,b)=>p[b][2]-p[a][2]),C=[];for(const i of id){if(C.every(j=>Math.abs(D[j]-D[i])>400))C.push(i);if(C.length>=3)break}
+    let mx=null;const log=[];for(const i of C){const v=await ignMax(p[i][0],p[i][1],20,.0011);if(v!=null){log.push(Math.round(p[i][2])+"→"+Math.round(v));if(mx==null||v>mx)mx=v}}
+    if(mx==null)return;q.igm=Math.round(mx);
+    let nw=0;for(const w of(q.w||[])){if(w.ac==="c"||nw>=8)continue;try{const v=await ignMax(w.lat,w.lon,12,.0004);if(v!=null){if(w.ag==null&&w.a!=null)w.ag=w.a;w.a=Math.round(v);w.ac="i";nw++}}catch(e){}}
+    q.igv=1;saveMT();if(window.DIAG)DIAG.apunta("alturas","IGN · "+(q.n||"")+" · máx "+q.igm+" m ("+log.join(", ")+")"+(nw?" · "+nw+" puntos":""));
+    if(window.MISTRACKS)try{MISTRACKS.refresh(q.id)}catch(e){}}
+  catch(e){if(window.DIAG)DIAG.apunta("alturas","IGN no contesta · "+(q.n||"")+" · "+(e&&e.message))}}
 /* al abrir la app: lo GRABADO sin alturas de las teselas (sin alturas, o con las de Open-Meteo) se rehace solo, de uno en uno */
 setTimeout(async()=>{const L=MT.filter(o=>o&&esGrab(o)&&o.pts&&o.pts.length>1&&o.ac!==2).slice(0,5);let k=0;
   for(const o of L){if(!navigator.onLine)break;await new Promise(z=>setTimeout(z,1500));try{if(await demAlt(o.id,true))k++}catch(e){}}
   // 27 dic 2026: lo grabado que ya tenía las alturas del relieve, con los puntos todavía a la altura del GPS
   for(const o of MT)if(o&&esGrab(o)&&o.ac===2&&!o.fa&&fixAlts(o))k++;
-  if(k){saveMT();if(window.MISTRACKS)try{MISTRACKS.render()}catch(e){}}},8000);
+  if(k){saveMT();if(window.MISTRACKS)try{MISTRACKS.render()}catch(e){}}
+  // 27 dic 2026: altura del IGN de lo grabado que aún no la tiene (como mucho 5 por vez, de uno en uno)
+  for(const o of MT.filter(o=>o&&esGrab(o)&&o.ac===2&&!o.igv).slice(0,5)){if(!navigator.onLine)break;await ignAlt(o)}},8000);
 // alturas del terreno para unos puntos sueltos (vista previa de un archivo o enlace); null si falla
 async function demPts(p){if(!navigator.onLine||!p||p.length<2)return null;try{const h=await alturasTes(p);if(h.some(v=>!isFinite(v)))return null;
   return p.map((x,i)=>[x[0],x[1],Math.round(h[i])])}catch(e){return null}}
@@ -1818,7 +1844,7 @@ function nombreGrab(o,t0){const d=new Date(t0||(o.tm&&o.tm.a)||o.fh||o.f||Date.n
   const f=isNaN(d)?"":d.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"}).replace(/\./g,""),h=isNaN(d)?"":String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
   let c=null;try{const cs=window.CIMAS?CIMAS.de(o):[];c=cs.slice().sort((a,b)=>(b.a||0)-(a.a||0))[0]||null}catch(e){}
   const cn=c&&(c.c||c.n);return(cn?cn+" · ":"Recorrido del ")+f+(h?" · "+h:"")}
-window.MISPUNTOS={get:()=>MP,accion:carpetaAccion,nueva:nuevaCarpeta,cruz:()=>cross(),
+window.MISPUNTOS={ign:t=>ignAlt(MT.find(x=>x&&t&&String(x.id)===String(t.id))),get:()=>MP,accion:carpetaAccion,nueva:nuevaCarpeta,cruz:()=>cross(),
   ver:id=>{const p=MP.find(x=>x.id===id);if(!p)return;showView("mapa");if(!LAY.mp){LAY.mp=true;saveLay();syncMP()}map.flyTo([p.lat,p.lon],Math.max(map.getZoom(),15));openMP(id)},
   exportar:k=>k==="kml"?dl("mis-puntos.kml",toKML(),"application/vnd.google-earth.kml+xml"):dl("mis-puntos.gpx",toGPX(),"application/gpx+xml"),
   guarda:()=>{saveMP();drawMP();renderBox()},verCompartidos,carpetaTrack,guardarCarpeta,fotoGet,fotoPut,fotoDel,reduce,nid,tracks:()=>MT,show,gps:()=>gps(),emo:EMO,ico:ICO,
@@ -1836,7 +1862,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-14bc71e3.json", "ln": "colab-ln-1ba672e2.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-c09076a9.json", "ln": "colab-ln-1ba672e2.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(async CO=>{let __listo=false;const __pausa=()=>new Promise(r=>setTimeout(r,0));   /* 19 dic 2026: se trocea en partes para que el móvil no se quede congelado al arrancar; los puntos salen en el mapa al final (sync) */if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -4487,35 +4513,8 @@ window.CIMAS={pts:t=>ptsDe(t),de:t=>pisa(t,PEAKS,RC),pregunta:t=>pregunta(t,true
 /* 27 dic 2026 (BertoXuan: el Fuentes, 2021 m, salía con 1970 m de máxima): el relieve redondea las cimas afiladas hacia abajo.
    Altura máxima = la del barómetro calibrado si la hay (t.bmx), si no la del relieve; y si la cumbre más alta que has pisado
    llega a menos de 40 m de eso (o lo pasa), la de la cumbre, que es la buena. El desnivel no se toca. */
-/* 27 dic 2026 · PRUEBA (solo en rutas/prueba/): altura del IGN (MDT05, LiDAR, un punto cada 5 m) en los puntos más altos del track.
-   Se piden cuadraditos de ~250 m alrededor de las 3 cimas del recorrido; se prueban dos servicios del IGN y se apunta en el informe
-   de fallos cuál contesta (o por qué no), cuánto tarda y qué altura da. Si da algo, «Altura máxima» usa esa (t.igm), salvo cumbre pisada. */
-const IGNP={};
-function cimas3(P){const D=[0];for(let i=1;i<P.length;i++)D.push(D[i-1]+dd(P[i-1],P[i]));const id=P.map((_,i)=>i).filter(i=>P[i][2]!=null).sort((a,b)=>P[b][2]-P[a][2]),out=[];
-  for(const i of id){if(out.every(j=>Math.abs(D[j]-D[i])>400))out.push(i);if(out.length>=3)break}return out.map(i=>P[i])}
-function dd(a,b){const k=Math.cos(a[0]*Math.PI/180)*111320,x=(b[1]-a[1])*k,y=(b[0]-a[0])*110540;return Math.sqrt(x*x+y*y)}
-function asc(txt){const L=txt.trim().split(/\r?\n/),H={};let i=0;for(;i<L.length;i++){const m=L[i].trim().match(/^([a-zA-Z_]+)\s+(-?[\d.eE+-]+)$/);if(!m)break;H[m[1].toLowerCase()]=+m[2]}
-  const nc=H.ncols,nr=H.nrows,cs=H.cellsize||H.dx,x0=H.xllcorner??H.xllcenter,y0=H.yllcorner??H.yllcenter,nd=H.nodata_value;if(!nc||!nr||!cs)throw new Error("asc sin cabecera: "+txt.slice(0,80));
-  const v=L.slice(i).join(" ").trim().split(/\s+/).map(Number);return{nc,nr,at:(r,c)=>{const x=v[r*nc+c];return x===nd?null:x},lon:c=>x0+(c+.5)*cs,lat:r=>y0+(nr-r-.5)*(H.dy||cs)}}
-function cjson(j){const ax=j.domain.axes,X=ax.x||ax.Long||ax.lon,Y=ax.y||ax.Lat||ax.lat,k=Object.keys(j.ranges)[0],R=j.ranges[k],v=R.values,an=R.axisNames||["y","x"];
-  const nx=X.num,ny=Y.num,xs=c=>X.start+(X.stop-X.start)*(nx>1?c/(nx-1):0),ys=r=>Y.start+(Y.stop-Y.start)*(ny>1?r/(ny-1):0);
-  return{nc:nx,nr:ny,at:(r,c)=>{const x=an[0]==="y"||an[0]==="Lat"?v[r*nx+c]:v[c*ny+r];return x==null?null:x},lon:xs,lat:ys}}
-async function pideIGN(la,lo){const dla=.0011,dlo=.0015,b=[lo-dlo,la-dla,lo+dlo,la+dla];
-  const U=[["wcs1",`https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=1.0.0&request=GetCoverage&coverage=Elevacion4258_5&crs=EPSG:4258&bbox=${b.join(",")}&resx=0.00005&resy=0.00005&format=application/asc`,"asc"],
-           ["wcs1b",`https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=1.0.0&request=GetCoverage&coverage=Elevacion4258_5&crs=EPSG:4326&bbox=${b.join(",")}&width=60&height=50&format=application/asc`,"asc"],
-           ["api",`https://api-coverages.idee.es/collections/EL.ElevationGridCoverage_4258_5_PB/coverage?f=json&bbox=${b.join(",")}`,"json"]];
-  const err=[];for(const[k,u,f]of U){if(IGNP.mal&&IGNP.mal[k])continue;const t0=performance.now();
-    try{const r=await fetch(u,{mode:"cors"});if(!r.ok)throw new Error("HTTP "+r.status);const g=f==="asc"?asc(await r.text()):cjson(await r.json());
-      let mx=null;for(let r2=0;r2<g.nr;r2++)for(let c=0;c<g.nc;c++){const z=g.at(r2,c);if(z==null||!isFinite(z))continue;if(dd([la,lo],[g.lat(r2),g.lon(c)])>45)continue;if(mx==null||z>mx)mx=z}
-      if(mx==null)throw new Error("sin datos cerca");return{k,mx,ms:Math.round(performance.now()-t0)}}
-    catch(e){err.push(k+": "+((e&&e.message)||e).slice(0,90));(IGNP.mal=IGNP.mal||{})[k]=1}}
-  throw new Error(err.join(" | "))}
-async function ign(t){if(!t||IGNP[t.id])return;IGNP[t.id]=1;try{const P=(window.CIMAS.pts(t)||[]).filter(p=>p&&p[2]!=null);if(P.length<5)return;
-    const C=cimas3(P),res=[];for(const p of C){try{res.push([p,await pideIGN(p[0],p[1])])}catch(e){window.DIAG&&DIAG.apunta("IGN","no contesta · "+e.message);return}}
-    const top=res.reduce((a,b)=>b[1].mx>a[1].mx?b:a,res[0]);if(!top)return;
-    t.igm=Math.round(top[1].mx);window.DIAG&&DIAG.apunta("IGN",`${t.n||""} · ${res.map(([p,r])=>`relieve ${Math.round(p[2])} → IGN ${Math.round(r.mx)} (${r.k}, ${r.ms} ms)`).join(" · ")}`);
-    try{window.MISTRACKS&&MISTRACKS.refresh(t.id)}catch(e){}}catch(e){window.DIAG&&DIAG.apunta("IGN","falla · "+(e&&e.message))}}
-window.ALTMAX=(t,base)=>{if(t&&t.id&&t.igm==null&&!IGNP[t.id]&&navigator.onLine)setTimeout(()=>ign(t),50);
+window.ALTMAX=(t,base)=>{   // 27 dic: + altura del IGN (t.igm), que se pide sola la primera vez que se mira (MISPUNTOS.ign)
+  if(t&&t.igv==null&&window.MISPUNTOS&&MISPUNTOS.ign)setTimeout(()=>{try{MISPUNTOS.ign(t)}catch(e){}},300);
   let a=t&&t.igm!=null?+t.igm:t&&t.bmx!=null?+t.bmx:(base!=null&&isFinite(base)?+base:null);
   try{let top=null;for(const c of(window.CIMAS.de(t)||[]))if(c&&c.a!=null&&(top==null||c.a>top))top=+c.a;if(top!=null&&(a==null||top>=a-40))a=top}catch(e){}
   return a==null?null:Math.round(a)};   // para la imagen de la salida (tarjeta.js)
@@ -9773,6 +9772,6 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="27/12 11:13 · e1a45e";window.LDC_BUILD="e1a45e5d0e";window.LDC_FUNC="764ced7c12";(function(){const B="e1a45e5d0e";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("prueba/build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="27/12 12:34 · e26291";window.LDC_BUILD="e26291099a";window.LDC_FUNC="85b5afb507";(function(){const B="e26291099a";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("prueba/build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 <div style="position:fixed;left:8px;top:112px;z-index:99999;background:#7a3cc8;color:#fff;font:700 11px system-ui,sans-serif;padding:3px 8px;border-radius:9px;pointer-events:none;opacity:.9">🧪 PRUEBA</div>
 </body></html>
