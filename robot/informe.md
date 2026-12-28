@@ -1,6 +1,6 @@
-# Informe del robot · 28/12/2026 12:55
+# Informe del robot · 28/12/2026 13:04
 
-**Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
+**Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos; regeneración forzada
 
 - 🔎 «LA FORCADA Y CUETO MAR POR LA SENDA LA CRUZ»: sin dificultad. Texto del cuadro: «r las canales de la cara oeste. Ya cuando la hicimos era muy complicada por lo cerrado de la vegetación, y hoy creemos que no se puede recomendar: la dejamos como recuerdo de unas sendas que se están perdiendo. 📏 11 km Distancia aproximada 📈 1.200 m Desnivel acumulado 🏔️ 1.193 m Cueto Mar · La Forcada 1.111 m ⚡ Muy difícil Sendas perdidas y bajada muy vertical 🔄 Circular Desde Peñas Juntas (Proaza) 📅 2012 y 2015 Dos salidas ⚠️ Antes de ir: hoy no la recomendamos Ya cuando la hicimos, la Senda la Cruz y la bajada directa a Caranga iban por zonas muy abandonadas, con sendas perdidas y tomadas po»
 - 🔎 «Peña Gradura y La Sala por Senda L' Gabitu y Cuafurada»: sin dificultad. Texto del cuadro: «la sierra de Gradura (Teverga): subida por el aéreo sedo de la Senda L'Gabitu y su arco de roca, cumbres de Peña Gradura (1.159 m) y Peña La Sala (1.228 m), y bajada atravesando la cueva Cuafurada . Solo con terreno seco. 📏 8,5 km Distancia 📈 +700 m Desnivel 🏔️ 1.228 m Peña La Sala ⚠️ Alta Pasos aéreos y destrepe 🔄 Circular Desde Gradura 🚫 Niños: no Sin agua en la ruta 🏔️ Los tres hitos del día Senda L'Gabitu Sedo y arco de roca Una repisa aérea con armaduras y L'Arcu. Peña La Sala 1.228 m La más alta del día, tras Peña Gradura (1.159 m). Cuafurada Cueva · 985 m Bajamos atravesándola, con un d»
