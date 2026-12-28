@@ -454,6 +454,29 @@ function fixAlts(q){try{const p=q.pts;if(!p||p.length<2||p.some(x=>x[2]==null))r
     const b=bal&&w.t?bal(w.t):null;if(b!=null){w.a=Math.round(b);w.ac="b";continue}
     let bi=-1,bd=150;for(let i=0;i<p.length;i++){const d=dist([w.lat,w.lon],p[i]);if(d<bd){bd=d;bi=i}}if(bi>=0){w.a=Math.round(p[bi][2]);w.ac="r"}}
   q.fa=1;return true}catch(e){return false}}
+/* 28 dic 2026 (Dani, «Pajariel desde Otero»: el GPS dio una posición falsa unos cientos de metros más allá y volvió; en el perfil, un pico
+   estrecho al final de la primera bajada y metros de más en el desnivel; «esto Wikiloc lo corrige automáticamente»).
+   SALTOS DEL GPS: uno o varios puntos que se van lejos y vuelven enseguida al sitio (a menos de un tercio de lo que se alejaron),
+   o que exigirían ir a más de 30 km/h. Se quitan esos puntos (y su hora); el resto del track no se toca. Devuelve cuántos quitó. */
+function quitaSaltos(q){const p=q.pts;if(!p||p.length<4)return 0;
+  const T=(q.ti0!=null&&Array.isArray(q.ti)&&q.ti.length===p.length)?q.ti:null,fuera=new Set();
+  for(let i=1;i<p.length-1;i++){if(fuera.has(i))continue;const a=dist(p[i-1],p[i]);if(a<60)continue;
+    const v=T?a/Math.max(1,T[i]-T[i-1]):0;
+    for(let j=i+1;j<Math.min(p.length,i+12);j++){const vuelta=dist(p[i-1],p[j]);
+      if(vuelta<Math.max(35,a/3)&&(a>=120||v>8.3)){for(let k=i;k<j;k++)fuera.add(k);i=j-1;break}}
+    if(!fuera.has(i)&&T&&v>8.3&&a>=150&&i+1<p.length){const b=dist(p[i],p[i+1]),vb=b/Math.max(1,T[i+1]-T[i]);if(vb>8.3&&dist(p[i-1],p[i+1])<Math.max(60,a/2))fuera.add(i)}}
+  if(!fuera.size)return 0;
+  q.pts=p.filter((_,i)=>!fuera.has(i));if(T)q.ti=T.filter((_,i)=>!fuera.has(i));
+  let km=0;for(let i=1;i<q.pts.length;i++)km+=dist(q.pts[i-1],q.pts[i]);q.km=Math.round(km/100)/10;
+  if(q.pts.every(x=>x[2]!=null))desn(q);return fuera.size}
+/* 28 dic 2026: TIEMPO EN MOVIMIENTO igual en la ficha y en el informe (antes, 5 min parado en uno y 22 en el otro).
+   Parado = un rato de más de 1 minuto avanzando a menos de 0,9 km/h (o un hueco de más de 10 min sin puntos, la pausa). */
+function movDe(t){const p=t&&t.pts;if(!p||p.length<2||t.ti0==null||!Array.isArray(t.ti)||t.ti.length!==p.length)return null;
+  let mov=0,blk=0;const T=t.ti;
+  for(let i=1;i<p.length;i++){const dt=T[i]-T[i-1];if(!(dt>0))continue;const d=dist(p[i-1],p[i]);
+    if(dt>600){if(blk<60)mov+=blk;blk=0;continue}
+    if(d/dt<.25)blk+=dt;else{if(blk<60)mov+=blk;blk=0;mov+=dt}}
+  if(blk<60)mov+=blk;return Math.round(mov)}
 /* 27 dic 2026: ALTURA DEL IGN (MDT05: LiDAR, un punto cada 5 m) en España. Probado en rutas/prueba/ con el Cerro Alto (Tarna):
    el relieve de siempre daba 1575/1551/1541 en las 3 cimas del track y el IGN 1595/1593/1547 (0,1-0,5 s y ~20 KB cada una).
    · Solo la ALTURA MÁXIMA (q.igm) y la de los PUNTOS que no están junto a una cumbre (w.ac="i"). EL DESNIVEL NO SE TOCA.
@@ -481,6 +504,8 @@ async function ignAlt(q){if(!q||q.igv||IGNV[q.id]||!navigator.onLine)return;cons
 /* al abrir la app: lo GRABADO sin alturas de las teselas (sin alturas, o con las de Open-Meteo) se rehace solo, de uno en uno */
 setTimeout(async()=>{const L=MT.filter(o=>o&&esGrab(o)&&o.pts&&o.pts.length>1&&o.ac!==2).slice(0,5);let k=0;
   for(const o of L){if(!navigator.onLine)break;await new Promise(z=>setTimeout(z,1500));try{if(await demAlt(o.id,true))k++}catch(e){}}
+  // 28 dic 2026: saltos del GPS en lo ya grabado (una vez por track: o.sj=1)
+  for(const o of MT)if(o&&esGrab(o)&&!o.sj){o.sj=1;k++;try{const n=quitaSaltos(o);if(n&&window.DIAG)DIAG.apunta("saltos",`«${o.n||""}»: ${n} punto(s) del GPS fuera de sitio, quitados`)}catch(e){}}
   // 27 dic 2026: lo grabado que ya tenía las alturas del relieve, con los puntos todavía a la altura del GPS
   for(const o of MT)if(o&&esGrab(o)&&o.ac===2&&!o.fa&&fixAlts(o))k++;
   if(k){saveMT();if(window.MISTRACKS)try{MISTRACKS.render()}catch(e){}}
@@ -630,7 +655,7 @@ function nombreGrab(o,t0){const d=new Date(t0||(o.tm&&o.tm.a)||o.fh||o.f||Date.n
   const f=isNaN(d)?"":d.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"}).replace(/\./g,""),h=isNaN(d)?"":String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
   let c=null;try{const cs=window.CIMAS?CIMAS.de(o):[];c=cs.slice().sort((a,b)=>(b.a||0)-(a.a||0))[0]||null}catch(e){}
   const cn=c&&(c.c||c.n);return(cn?cn+" · ":"Recorrido del ")+f+(h?" · "+h:"")}
-window.MISPUNTOS={ign:t=>ignAlt(MT.find(x=>x&&t&&String(x.id)===String(t.id))),get:()=>MP,accion:carpetaAccion,nueva:nuevaCarpeta,cruz:()=>cross(),
+window.MISPUNTOS={quitaSaltos,movDe,ign:t=>ignAlt(MT.find(x=>x&&t&&String(x.id)===String(t.id))),get:()=>MP,accion:carpetaAccion,nueva:nuevaCarpeta,cruz:()=>cross(),
   ver:id=>{const p=MP.find(x=>x.id===id);if(!p)return;showView("mapa");if(!LAY.mp){LAY.mp=true;saveLay();syncMP()}map.flyTo([p.lat,p.lon],Math.max(map.getZoom(),15));openMP(id)},
   exportar:k=>k==="kml"?dl("mis-puntos.kml",toKML(),"application/vnd.google-earth.kml+xml"):dl("mis-puntos.gpx",toGPX(),"application/gpx+xml"),
   guarda:()=>{saveMP();drawMP();renderBox()},verCompartidos,carpetaTrack,guardarCarpeta,fotoGet,fotoPut,fotoDel,reduce,nid,tracks:()=>MT,show,gps:()=>gps(),emo:EMO,ico:ICO,

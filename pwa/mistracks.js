@@ -127,7 +127,7 @@ function soloVer(t){if(window.SOLOVER)SOLOVER.on({n:t.n,pts:MPI.ptsOf(t)||[],w:t
    «Más opciones»: compartir (GPX o enlace), cómo llegar al inicio y el resto (ruta del blog, carpeta, nombre, quitar). */
 const H3=t=>`<h3 style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px">${t}</h3>`;
 const trs=`<svg class="trs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>`;
-function grande(t,d){const m=t.tm,tie=m&&m.b>m.a?hm(m.m||(m.b-m.a)/1000):d.km?"≈ "+hm((Math.max(d.km/4,(d.up||0)/400)+Math.min(d.km/4,(d.up||0)/400)/2)*3600):"—";
+function grande(t,d){const m=t.tm,mv=m&&window.MISPUNTOS&&MISPUNTOS.movDe?MISPUNTOS.movDe(t):null,tie=m&&m.b>m.a?hm(mv!=null?mv:(m.m||(m.b-m.a)/1000)):d.km?"≈ "+hm((Math.max(d.km/4,(d.up||0)/400)+Math.min(d.km/4,(d.up||0)/400)/2)*3600):"—";
   return`<div class="tgr"><span><b>${tie}</b><small>${m&&m.b>m.a?"en movimiento":"tiempo estimado"}</small></span><span><b>${d.km?d.km.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2}):"—"}</b><small>km</small></span><span><b>${d.up!=null?"+"+d.up.toLocaleString("es-ES"):"—"}</b><small>m de subida</small></span>${d.dn!=null?`<span><b>−${d.dn.toLocaleString("es-ES")}</b><small>m de bajada</small></span>`:""}</div>`}
 function open(id,fit,vista){const t=T().find(x=>String(x.id)===String(id));if(!t)return;quitaPill();
   // 9 nov 2026: una ruta de colaborador guardada abre su ficha de ruta (si no se encuentra, se ve como track)
@@ -181,6 +181,7 @@ function datosHTML(t,d){const c=[],x=(v,l,w)=>c.push(`<div${w?' class="w"':""}><
   const m=t.tm;
   if(m&&m.b>m.a){const tot=(m.b-m.a)/1000;
     x(new Date(m.a).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+` · de ${hora(m.a)} a ${hora(m.b)}`,"Cuándo",1);
+    {const mv=window.MISPUNTOS&&MISPUNTOS.movDe?MISPUNTOS.movDe(t):null;if(mv!=null)m.m=mv}   // 28 dic: el mismo cálculo que el informe
     x(hm(tot),"Tiempo total");x(hm(m.m),"En movimiento");x(hm(Math.max(0,tot-m.m)),"Parado");
     if(d.km&&m.m>60){const v=d.km/(m.m/3600);x(v.toLocaleString("es-ES",{maximumFractionDigits:1})+" km/h","Velocidad en movimiento");
       if(d.up&&m.m>600)x(Math.round(d.up/(m.m/3600)).toLocaleString("es-ES")+" m/h","Subida por hora en movimiento")}}

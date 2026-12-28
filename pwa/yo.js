@@ -169,6 +169,7 @@ async function recoger(){engancha();let b=null;try{b=localStorage.getItem("ldc-b
         let km=0;for(let i=1;i<pts.length;i++)km+=map.distance(pts[i-1],pts[i]);
         const o={id:nid(),n:it.n||"Recorrido grabado",km:Math.round(km/100)/10,pts,src:"grab",f:new Date(it.t0).toISOString(),est:"hecho",fh:new Date(it.t0).toISOString()};
         try{if(MPI.ponHoras)MPI.ponHoras(o,(it.p||[]).map(q=>+q[2]))}catch(e){}   // 8 dic 2026: la hora de cada punto (para el GPX)
+        try{if(MPI.quitaSaltos){const n=MPI.quitaSaltos(o);o.sj=1;if(n)dg(`«${o.n}»: ${n} punto(s) del GPS fuera de sitio, quitados`)}}catch(e){}   // 28 dic 2026
         {const g=(it.p||[]).map(q=>q[3]);if(g.length>1&&g.every(v=>v!=null&&isFinite(v))&&MPI.suben)o.ug=(MPI.sube||MPI.suben)((it.p||[]).map(q=>[q[0],q[1],+q[3]]))}
         // tiempos: la grabadora apunta un punto cada pocos metros; si entre dos pasa más de 1 min es que estabas parado (o en pausa)
         {const tt=(it.p||[]).map(q=>+q[2]).filter(v=>v>1e12);if(tt.length>1){let mov=0;for(let i=1;i<tt.length;i++){const d=tt[i]-tt[i-1];if(d>0&&d<=60000)mov+=d}o.tm={a:tt[0],b:tt[tt.length-1],m:Math.round(mov/1000)}}}

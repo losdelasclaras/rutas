@@ -33,6 +33,7 @@ function datos(t){
   const r={P,D,E,T,KM,conE,up:Math.round(up/10)*10,dn:Math.round(dn/10)*10,mx:conE?Math.max(...E):null,mn:conE?Math.min(...E):null};
   let a=T?T[0]:t.tm&&t.tm.a,b=T?T[T.length-1]:t.tm&&t.tm.b;if(a&&b&&b>a){r.a=new Date(a);r.b=new Date(b);r.tot=(b-a)/1000}
   if(T){let mov=0;for(let i=1;i<P.length;i++){const dt=(T[i]-T[i-1])/1000,dd=D[i]-D[i-1];if(dt>0&&dt<120&&dd/dt>.3)mov+=dt}r.mov=mov;
+    {const mv=window.MISPUNTOS&&MISPUNTOS.movDe?MISPUNTOS.movDe(t):null;if(mv!=null)r.mov=mv}   // 28 dic: el mismo cálculo que la ficha
     // velocidad máxima: tramos de 2 min, sin los saltos raros del GPS (más de 15 km/h entre dos puntos)
     const C=[0];for(let i=1;i<P.length;i++){const dt=Math.max((T[i]-T[i-1])/1000,1),dd=D[i]-D[i-1];C.push(C[i-1]+(dd/dt*3.6<=15?dd:0))}
     let vmax=0,j=0;for(let i=0;i<P.length;i++){while((T[i]-T[j])/1000>120)j++;const dt=(T[i]-T[j])/1000;if(dt>=90)vmax=Math.max(vmax,(C[i]-C[j])/dt*3.6)}r.vmax=vmax;
