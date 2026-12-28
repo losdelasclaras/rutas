@@ -57,8 +57,9 @@ addEventListener("pageshow",e=>{if(e.persisted)apunta("restaurada","desde la mem
 addEventListener("pagehide",e=>apunta("pagehide",e.persisted?"se queda en memoria":"se descarta"));
 // errores y tareas largas (más de medio segundo sin responder)
 /* 12 dic 2026: errores que no son nuestros y no se mandan: «_AutofillCallbackHandler» lo mete el navegador interno de
-   Instagram/Facebook en iPhone (salía decenas de veces el día de la presentación) */
-const AJENO=/_AutofillCallbackHandler/;
+   Instagram/Facebook en iPhone (salía decenas de veces el día de la presentación).
+   29 dic 2026: «__firefox__» lo meten Brave y Firefox en iPhone (modo lectura, vídeos de YouTube…) */
+const AJENO=/_AutofillCallbackHandler|__firefox__/;
 addEventListener("error",e=>{if(!e.message||AJENO.test(e.message))return;apunta("ERROR",`${e.message} · ${(e.filename||"").split("/").pop()}:${e.lineno||""}`);envia("error",e.message,`${(e.filename||"").split("/").pop()}:${e.lineno||""}:${e.colno||""}`,e.error&&e.error.stack)});   // solo errores de código (no imágenes o mapas que no cargan)
 addEventListener("unhandledrejection",e=>{const r=e.reason,m=String((r&&(r.message||r))||"?");apunta("ERROR",`promesa: ${m}`);envia("promesa",m,"",r&&r.stack)});
 /* 25 dic 2026: si en ese rato había un cuadro para escribir abierto (cambiar el nombre de un punto…), no es un atasco: la app
@@ -82,10 +83,10 @@ function culpable(t0,du){try{const f=LOAF.filter(f=>f.startTime<=t0+100&&f.start
 let ULT=null;addEventListener("pointerdown",e=>{try{const el=e.target.closest("button,a,[data-lay],label,summary,.leaflet-marker-icon")||e.target;ULT={t:((el.getAttribute&&(el.getAttribute("aria-label")||el.getAttribute("title")))||el.textContent||el.className||el.tagName||"").toString().trim().replace(/\s+/g," ").slice(0,40),p:performance.now()}}catch(_){}},{capture:true,passive:true});
 setTimeout(()=>{for(const x of window.__ERRS||[]){if(AJENO.test(String(x)))continue;apunta("MÓDULO",x);envia("módulo",String(x),"","")}},5000);   // módulos que fallaron al cargar
 /* 24 nov 2026: 🐞 aviso de fallos. Los errores de código (y los atascos de más de 4 s y los módulos que no cargan) se mandan, sin datos personales,
-   a Firestore › fallos: qué pasó, en qué parte del código, versión de la app, tipo de móvil/navegador y la pantalla abierta. Como mucho 5 por sesión,
+   a Firestore › fallos: qué pasó, en qué parte del código, versión de la app, tipo de móvil/navegador y la pantalla abierta. Como mucho 20 por sesión (29 dic; antes 5),
    sin repetir el mismo. Sin conexión no se manda (queda en el informe local de siempre). Los lee solo el administrador, en «Tu cuenta».
    Reglas de Firestore: match /fallos/{id} (ver claude/cambios-24-nov.md del proyecto). */
-function envia(tipo,m,f,st){try{m=String(m||"").slice(0,380);if(!m||RUIDO.test(m)||RUIDO.test(f||""))return;const k=tipo+"|"+m+"|"+f;if(YA.has(k)||NENV>=5||!navigator.onLine)return;YA.add(k);NENV++;
+function envia(tipo,m,f,st){try{m=String(m||"").slice(0,380);if(!m||AJENO.test(m)||RUIDO.test(m)||RUIDO.test(f||""))return;const k=tipo+"|"+m+"|"+f;if(YA.has(k)||NENV>=20||!navigator.onLine)return;YA.add(k);NENV++;
   if(/^(localhost|127\.)/.test(location.hostname)&&!window.__FALLOS_PRUEBA)return;   // pruebas en el ordenador
   const S=v=>({stringValue:String(v||"")});
   const body={fields:{m:S(tipo+": "+m),f:S(String(f||"").slice(0,180)),s:S(String(st||"").replace(/https?:\/\/[^\s)]+\//g,"").slice(0,1400)),v:S(String(window.LDC_VER||"?").slice(0,60)),d:S(disp().slice(0,80)),a:S(estado().slice(0,180)),t:{integerValue:String(Date.now())}}};
