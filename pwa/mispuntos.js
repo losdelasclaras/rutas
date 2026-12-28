@@ -425,7 +425,7 @@ async function demAlt(id,lote){const o=MT.find(x=>x.id===id);if(!o)return;
   if(!navigator.onLine){addEventListener("online",()=>demAlt(id),{once:true});return}
   let h;try{h=await alturasTes(o.pts)}catch(e){if(window.DIAG)DIAG.apunta("alturas","falla · "+(o.n||"")+" · "+(e&&e.message));otra();return}
   const q=MT.find(x=>x.id===id);if(!q||h.length!==q.pts.length||h.some(v=>!isFinite(v))){otra();return}
-  const antes=q.up;q.pts=q.pts.map((x,i)=>[x[0],x[1],Math.round(h[i])]);q.ac=2;desn(q);fixAlts(q);setTimeout(()=>ignAlt(q),3000);if(!lote)saveMT();
+  const antes=q.up;q.pts=q.pts.map((x,i)=>[x[0],x[1],Math.round(h[i])]);q.ac=2;if(esGrab(q)){quitaPicosAlt(q);q.ds=1}desn(q);fixAlts(q);setTimeout(()=>ignAlt(q),3000);if(!lote)saveMT();
   if(window.DIAG)DIAG.apunta("alturas","ok · "+(q.n||"")+" · desnivel "+(antes!=null?Math.round(antes)+" → ":"")+q.up+" m");if(!lote&&window.MISTRACKS)MISTRACKS.refresh(id);return true}
 /* 27 dic 2026 (BertoXuan, Pico Fuentes 2021 m: el track decía 1970 m de máxima y su punto «Fuentes», 2076 m).
    El DESNIVEL NO SE TOCA (cuadra). Solo:
@@ -469,6 +469,20 @@ function quitaSaltos(q){const p=q.pts;if(!p||p.length<4)return 0;
   q.pts=p.filter((_,i)=>!fuera.has(i));if(T)q.ti=T.filter((_,i)=>!fuera.has(i));
   let km=0;for(let i=1;i<q.pts.length;i++)km+=dist(q.pts[i-1],q.pts[i]);q.km=Math.round(km/100)/10;
   if(q.pts.every(x=>x[2]!=null))desn(q);return fuera.size}
+/* 28 dic 2026 (Dani, Pajariel: con el enlace se vio que no era un salto del GPS: en el km 2,9 un punto del track tiene 662 m y los de al lado
+   585 y 573, a 50 y 110 m; subir 77 m en 50 m no se puede andar: el track pasa por un sitio estrecho y hundido —un canal, una trinchera,
+   un túnel— y el relieve, con un punto cada 15-30 m, da la ladera de al lado). Lo contrario pasa en un puente sobre un valle.
+   PICOS DEL RELIEVE: un punto (o varios seguidos) más de 25 m por encima (o por debajo) de la línea entre lo de antes y lo de después,
+   con más de un 75 % de pendiente hacia los dos lados (mirando a 30, 60 y 100 m). Su altura se pone en línea recta entre esos dos lados.
+   Lo demás no se toca; el desnivel se recalcula. Devuelve cuántos puntos corrigió. */
+function quitaPicosAlt(q){const p=q.pts;if(!p||p.length<5||p.some(x=>x[2]==null))return 0;
+  const D=[0];for(let i=1;i<p.length;i++)D.push(D[i-1]+dist(p[i-1],p[i]));const mal=new Uint8Array(p.length);
+  for(let i=1;i<p.length-1;i++)for(const L of[30,60,100]){let a=i,b=i;while(a>0&&D[i]-D[a]<L)a--;while(b<p.length-1&&D[b]-D[i]<L)b++;
+    if(a===i||b===i)continue;const da=D[i]-D[a],db=D[b]-D[i],ea=p[i][2]-p[a][2],eb=p[i][2]-p[b][2],lin=p[a][2]+(p[b][2]-p[a][2])*da/(da+db);
+    if(Math.abs(p[i][2]-lin)>25&&Math.sign(ea)===Math.sign(eb)&&Math.abs(ea)/da>.75&&Math.abs(eb)/db>.75){mal[i]=1;break}}
+  let n=0;for(let i=1;i<p.length-1;i++){if(!mal[i])continue;let a=i-1,b=i;while(b<p.length-1&&mal[b])b++;
+    for(let k=a+1;k<b;k++){p[k]=[p[k][0],p[k][1],Math.round(p[a][2]+(p[b][2]-p[a][2])*(D[k]-D[a])/Math.max(1,D[b]-D[a]))];n++}i=b}
+  if(n)desn(q);return n}
 /* 28 dic 2026: TIEMPO EN MOVIMIENTO igual en la ficha y en el informe (antes, 5 min parado en uno y 22 en el otro).
    Parado = un rato de más de 1 minuto avanzando a menos de 0,9 km/h (o un hueco de más de 10 min sin puntos, la pausa). */
 function movDe(t){const p=t&&t.pts;if(!p||p.length<2||t.ti0==null||!Array.isArray(t.ti)||t.ti.length!==p.length)return null;
@@ -504,6 +518,8 @@ async function ignAlt(q){if(!q||q.igv||IGNV[q.id]||!navigator.onLine)return;cons
 /* al abrir la app: lo GRABADO sin alturas de las teselas (sin alturas, o con las de Open-Meteo) se rehace solo, de uno en uno */
 setTimeout(async()=>{const L=MT.filter(o=>o&&esGrab(o)&&o.pts&&o.pts.length>1&&o.ac!==2).slice(0,5);let k=0;
   for(const o of L){if(!navigator.onLine)break;await new Promise(z=>setTimeout(z,1500));try{if(await demAlt(o.id,true))k++}catch(e){}}
+  // 28 dic 2026: picos del relieve en lo grabado (canales, túneles, puentes): una vez por track (o.ds=1)
+  for(const o of MT)if(o&&esGrab(o)&&o.ac===2&&!o.ds){o.ds=1;k++;try{const n=quitaPicosAlt(o);if(n&&window.DIAG)DIAG.apunta("alturas",`«${o.n||""}»: ${n} punto(s) con la altura del relieve imposible, corregidos`)}catch(e){}}
   // 28 dic 2026: saltos del GPS en lo ya grabado (una vez por track: o.sj=1)
   for(const o of MT)if(o&&esGrab(o)&&!o.sj){o.sj=1;k++;try{const n=quitaSaltos(o);if(n&&window.DIAG)DIAG.apunta("saltos",`«${o.n||""}»: ${n} punto(s) del GPS fuera de sitio, quitados`)}catch(e){}}
   // 27 dic 2026: lo grabado que ya tenía las alturas del relieve, con los puntos todavía a la altura del GPS
@@ -655,7 +671,7 @@ function nombreGrab(o,t0){const d=new Date(t0||(o.tm&&o.tm.a)||o.fh||o.f||Date.n
   const f=isNaN(d)?"":d.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"}).replace(/\./g,""),h=isNaN(d)?"":String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
   let c=null;try{const cs=window.CIMAS?CIMAS.de(o):[];c=cs.slice().sort((a,b)=>(b.a||0)-(a.a||0))[0]||null}catch(e){}
   const cn=c&&(c.c||c.n);return(cn?cn+" · ":"Recorrido del ")+f+(h?" · "+h:"")}
-window.MISPUNTOS={quitaSaltos,movDe,ign:t=>ignAlt(MT.find(x=>x&&t&&String(x.id)===String(t.id))),get:()=>MP,accion:carpetaAccion,nueva:nuevaCarpeta,cruz:()=>cross(),
+window.MISPUNTOS={quitaSaltos,quitaPicosAlt,movDe,ign:t=>ignAlt(MT.find(x=>x&&t&&String(x.id)===String(t.id))),get:()=>MP,accion:carpetaAccion,nueva:nuevaCarpeta,cruz:()=>cross(),
   ver:id=>{const p=MP.find(x=>x.id===id);if(!p)return;showView("mapa");if(!LAY.mp){LAY.mp=true;saveLay();syncMP()}map.flyTo([p.lat,p.lon],Math.max(map.getZoom(),15));openMP(id)},
   exportar:k=>k==="kml"?dl("mis-puntos.kml",toKML(),"application/vnd.google-earth.kml+xml"):dl("mis-puntos.gpx",toGPX(),"application/gpx+xml"),
   guarda:()=>{saveMP();drawMP();renderBox()},verCompartidos,carpetaTrack,guardarCarpeta,fotoGet,fotoPut,fotoDel,reduce,nid,tracks:()=>MT,show,gps:()=>gps(),emo:EMO,ico:ICO,
