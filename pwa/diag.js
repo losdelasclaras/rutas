@@ -132,7 +132,8 @@ async function verFallos(box){const L=box.querySelector("[data-flista]");L.inner
      <small>Dónde: ${es(o.f)}<br>Móviles: ${es([...o.d].join(" | "))}<br>Versiones: ${es([...o.v].join(" | "))}<br>Pantalla: ${es(o.a)}</small><pre style="white-space:pre-wrap;font-size:10px;max-height:160px;overflow:auto">${es(o.s)}</pre></details>`).join("")}
 function textoFallos(G){return["Fallos de la app (Andariega) · últimos 14 días",...G.map(o=>`\n${o.n}× ${o.m}\n  dónde: ${o.f}\n  móviles: ${[...o.d].join(" | ")}\n  versiones: ${[...o.v].join(" | ")}\n  última: ${fh(o.t)} · pantalla: ${o.a}\n  ${String(o.s||"").slice(0,700).replace(/\n/g,"\n  ")}`)].join("\n")}
 // al abrir la app con la cuenta de administrador: si hay fallos nuevos desde la última vez que se miraron, un aviso
-async function avisoFallos(){try{   // Firestore solo deja leer a los administradores: a los demás les falla la lectura y no pasa nadaconst v=await leeFallos(),vis=+(localStorage.getItem(FV)||0),n=v.filter(x=>x.t>vis).length;
+async function avisoFallos(){try{   // Firestore solo deja leer a los administradores: a los demás les falla la lectura y no pasa nada
+  const v=await leeFallos(),vis=+(localStorage.getItem(FV)||0),n=v.filter(x=>x.t>vis).length;
     if(n&&typeof toast==="function")toast(`🐞 ${n} fallo${n>1?"s":""} nuevo${n>1?"s":""} en otros móviles · míralos en «Tu cuenta»`);
     const s=document.querySelector("[data-fnum]");if(s)s.textContent=n?`(${n} nuevos)`:""}catch(e){}}
 setTimeout(function mira(){if(window.LDCFB&&LDCFB.user&&LDCFB.user())avisoFallos();else if(performance.now()<120000)setTimeout(mira,5000)},8000);
