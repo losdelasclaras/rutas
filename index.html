@@ -1667,6 +1667,29 @@ function fixAlts(q){try{const p=q.pts;if(!p||p.length<2||p.some(x=>x[2]==null))r
     const b=bal&&w.t?bal(w.t):null;if(b!=null){w.a=Math.round(b);w.ac="b";continue}
     let bi=-1,bd=150;for(let i=0;i<p.length;i++){const d=dist([w.lat,w.lon],p[i]);if(d<bd){bd=d;bi=i}}if(bi>=0){w.a=Math.round(p[bi][2]);w.ac="r"}}
   q.fa=1;return true}catch(e){return false}}
+/* 28 dic 2026 (Dani, «Pajariel desde Otero»: el GPS dio una posición falsa unos cientos de metros más allá y volvió; en el perfil, un pico
+   estrecho al final de la primera bajada y metros de más en el desnivel; «esto Wikiloc lo corrige automáticamente»).
+   SALTOS DEL GPS: uno o varios puntos que se van lejos y vuelven enseguida al sitio (a menos de un tercio de lo que se alejaron),
+   o que exigirían ir a más de 30 km/h. Se quitan esos puntos (y su hora); el resto del track no se toca. Devuelve cuántos quitó. */
+function quitaSaltos(q){const p=q.pts;if(!p||p.length<4)return 0;
+  const T=(q.ti0!=null&&Array.isArray(q.ti)&&q.ti.length===p.length)?q.ti:null,fuera=new Set();
+  for(let i=1;i<p.length-1;i++){if(fuera.has(i))continue;const a=dist(p[i-1],p[i]);if(a<60)continue;
+    const v=T?a/Math.max(1,T[i]-T[i-1]):0;
+    for(let j=i+1;j<Math.min(p.length,i+12);j++){const vuelta=dist(p[i-1],p[j]);
+      if(vuelta<Math.max(35,a/3)&&(a>=120||v>8.3)){for(let k=i;k<j;k++)fuera.add(k);i=j-1;break}}
+    if(!fuera.has(i)&&T&&v>8.3&&a>=150&&i+1<p.length){const b=dist(p[i],p[i+1]),vb=b/Math.max(1,T[i+1]-T[i]);if(vb>8.3&&dist(p[i-1],p[i+1])<Math.max(60,a/2))fuera.add(i)}}
+  if(!fuera.size)return 0;
+  q.pts=p.filter((_,i)=>!fuera.has(i));if(T)q.ti=T.filter((_,i)=>!fuera.has(i));
+  let km=0;for(let i=1;i<q.pts.length;i++)km+=dist(q.pts[i-1],q.pts[i]);q.km=Math.round(km/100)/10;
+  if(q.pts.every(x=>x[2]!=null))desn(q);return fuera.size}
+/* 28 dic 2026: TIEMPO EN MOVIMIENTO igual en la ficha y en el informe (antes, 5 min parado en uno y 22 en el otro).
+   Parado = un rato de más de 1 minuto avanzando a menos de 0,9 km/h (o un hueco de más de 10 min sin puntos, la pausa). */
+function movDe(t){const p=t&&t.pts;if(!p||p.length<2||t.ti0==null||!Array.isArray(t.ti)||t.ti.length!==p.length)return null;
+  let mov=0,blk=0;const T=t.ti;
+  for(let i=1;i<p.length;i++){const dt=T[i]-T[i-1];if(!(dt>0))continue;const d=dist(p[i-1],p[i]);
+    if(dt>600){if(blk<60)mov+=blk;blk=0;continue}
+    if(d/dt<.25)blk+=dt;else{if(blk<60)mov+=blk;blk=0;mov+=dt}}
+  if(blk<60)mov+=blk;return Math.round(mov)}
 /* 27 dic 2026: ALTURA DEL IGN (MDT05: LiDAR, un punto cada 5 m) en España. Probado en rutas/prueba/ con el Cerro Alto (Tarna):
    el relieve de siempre daba 1575/1551/1541 en las 3 cimas del track y el IGN 1595/1593/1547 (0,1-0,5 s y ~20 KB cada una).
    · Solo la ALTURA MÁXIMA (q.igm) y la de los PUNTOS que no están junto a una cumbre (w.ac="i"). EL DESNIVEL NO SE TOCA.
@@ -1694,6 +1717,8 @@ async function ignAlt(q){if(!q||q.igv||IGNV[q.id]||!navigator.onLine)return;cons
 /* al abrir la app: lo GRABADO sin alturas de las teselas (sin alturas, o con las de Open-Meteo) se rehace solo, de uno en uno */
 setTimeout(async()=>{const L=MT.filter(o=>o&&esGrab(o)&&o.pts&&o.pts.length>1&&o.ac!==2).slice(0,5);let k=0;
   for(const o of L){if(!navigator.onLine)break;await new Promise(z=>setTimeout(z,1500));try{if(await demAlt(o.id,true))k++}catch(e){}}
+  // 28 dic 2026: saltos del GPS en lo ya grabado (una vez por track: o.sj=1)
+  for(const o of MT)if(o&&esGrab(o)&&!o.sj){o.sj=1;k++;try{const n=quitaSaltos(o);if(n&&window.DIAG)DIAG.apunta("saltos",`«${o.n||""}»: ${n} punto(s) del GPS fuera de sitio, quitados`)}catch(e){}}
   // 27 dic 2026: lo grabado que ya tenía las alturas del relieve, con los puntos todavía a la altura del GPS
   for(const o of MT)if(o&&esGrab(o)&&o.ac===2&&!o.fa&&fixAlts(o))k++;
   if(k){saveMT();if(window.MISTRACKS)try{MISTRACKS.render()}catch(e){}}
@@ -1843,7 +1868,7 @@ function nombreGrab(o,t0){const d=new Date(t0||(o.tm&&o.tm.a)||o.fh||o.f||Date.n
   const f=isNaN(d)?"":d.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"}).replace(/\./g,""),h=isNaN(d)?"":String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
   let c=null;try{const cs=window.CIMAS?CIMAS.de(o):[];c=cs.slice().sort((a,b)=>(b.a||0)-(a.a||0))[0]||null}catch(e){}
   const cn=c&&(c.c||c.n);return(cn?cn+" · ":"Recorrido del ")+f+(h?" · "+h:"")}
-window.MISPUNTOS={ign:t=>ignAlt(MT.find(x=>x&&t&&String(x.id)===String(t.id))),get:()=>MP,accion:carpetaAccion,nueva:nuevaCarpeta,cruz:()=>cross(),
+window.MISPUNTOS={quitaSaltos,movDe,ign:t=>ignAlt(MT.find(x=>x&&t&&String(x.id)===String(t.id))),get:()=>MP,accion:carpetaAccion,nueva:nuevaCarpeta,cruz:()=>cross(),
   ver:id=>{const p=MP.find(x=>x.id===id);if(!p)return;showView("mapa");if(!LAY.mp){LAY.mp=true;saveLay();syncMP()}map.flyTo([p.lat,p.lon],Math.max(map.getZoom(),15));openMP(id)},
   exportar:k=>k==="kml"?dl("mis-puntos.kml",toKML(),"application/vnd.google-earth.kml+xml"):dl("mis-puntos.gpx",toGPX(),"application/gpx+xml"),
   guarda:()=>{saveMP();drawMP();renderBox()},verCompartidos,carpetaTrack,guardarCarpeta,fotoGet,fotoPut,fotoDel,reduce,nid,tracks:()=>MT,show,gps:()=>gps(),emo:EMO,ico:ICO,
@@ -1861,7 +1886,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-4d2b1133.json", "ln": "colab-ln-1ba672e2.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-ea717032.json", "ln": "colab-ln-1ba672e2.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(async CO=>{let __listo=false;const __pausa=()=>new Promise(r=>setTimeout(r,0));   /* 19 dic 2026: se trocea en partes para que el móvil no se quede congelado al arrancar; los puntos salen en el mapa al final (sync) */if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -3144,7 +3169,7 @@ function soloVer(t){if(window.SOLOVER)SOLOVER.on({n:t.n,pts:MPI.ptsOf(t)||[],w:t
    «Más opciones»: compartir (GPX o enlace), cómo llegar al inicio y el resto (ruta del blog, carpeta, nombre, quitar). */
 const H3=t=>`<h3 style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px">${t}</h3>`;
 const trs=`<svg class="trs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>`;
-function grande(t,d){const m=t.tm,tie=m&&m.b>m.a?hm(m.m||(m.b-m.a)/1000):d.km?"≈ "+hm((Math.max(d.km/4,(d.up||0)/400)+Math.min(d.km/4,(d.up||0)/400)/2)*3600):"—";
+function grande(t,d){const m=t.tm,mv=m&&window.MISPUNTOS&&MISPUNTOS.movDe?MISPUNTOS.movDe(t):null,tie=m&&m.b>m.a?hm(mv!=null?mv:(m.m||(m.b-m.a)/1000)):d.km?"≈ "+hm((Math.max(d.km/4,(d.up||0)/400)+Math.min(d.km/4,(d.up||0)/400)/2)*3600):"—";
   return`<div class="tgr"><span><b>${tie}</b><small>${m&&m.b>m.a?"en movimiento":"tiempo estimado"}</small></span><span><b>${d.km?d.km.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2}):"—"}</b><small>km</small></span><span><b>${d.up!=null?"+"+d.up.toLocaleString("es-ES"):"—"}</b><small>m de subida</small></span>${d.dn!=null?`<span><b>−${d.dn.toLocaleString("es-ES")}</b><small>m de bajada</small></span>`:""}</div>`}
 function open(id,fit,vista){const t=T().find(x=>String(x.id)===String(id));if(!t)return;quitaPill();
   // 9 nov 2026: una ruta de colaborador guardada abre su ficha de ruta (si no se encuentra, se ve como track)
@@ -3198,6 +3223,7 @@ function datosHTML(t,d){const c=[],x=(v,l,w)=>c.push(`<div${w?' class="w"':""}><
   const m=t.tm;
   if(m&&m.b>m.a){const tot=(m.b-m.a)/1000;
     x(new Date(m.a).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+` · de ${hora(m.a)} a ${hora(m.b)}`,"Cuándo",1);
+    {const mv=window.MISPUNTOS&&MISPUNTOS.movDe?MISPUNTOS.movDe(t):null;if(mv!=null)m.m=mv}   // 28 dic: el mismo cálculo que el informe
     x(hm(tot),"Tiempo total");x(hm(m.m),"En movimiento");x(hm(Math.max(0,tot-m.m)),"Parado");
     if(d.km&&m.m>60){const v=d.km/(m.m/3600);x(v.toLocaleString("es-ES",{maximumFractionDigits:1})+" km/h","Velocidad en movimiento");
       if(d.up&&m.m>600)x(Math.round(d.up/(m.m/3600)).toLocaleString("es-ES")+" m/h","Subida por hora en movimiento")}}
@@ -3733,6 +3759,7 @@ async function recoger(){engancha();let b=null;try{b=localStorage.getItem("ldc-b
         let km=0;for(let i=1;i<pts.length;i++)km+=map.distance(pts[i-1],pts[i]);
         const o={id:nid(),n:it.n||"Recorrido grabado",km:Math.round(km/100)/10,pts,src:"grab",f:new Date(it.t0).toISOString(),est:"hecho",fh:new Date(it.t0).toISOString()};
         try{if(MPI.ponHoras)MPI.ponHoras(o,(it.p||[]).map(q=>+q[2]))}catch(e){}   // 8 dic 2026: la hora de cada punto (para el GPX)
+        try{if(MPI.quitaSaltos){const n=MPI.quitaSaltos(o);o.sj=1;if(n)dg(`«${o.n}»: ${n} punto(s) del GPS fuera de sitio, quitados`)}}catch(e){}   // 28 dic 2026
         {const g=(it.p||[]).map(q=>q[3]);if(g.length>1&&g.every(v=>v!=null&&isFinite(v))&&MPI.suben)o.ug=(MPI.sube||MPI.suben)((it.p||[]).map(q=>[q[0],q[1],+q[3]]))}
         // tiempos: la grabadora apunta un punto cada pocos metros; si entre dos pasa más de 1 min es que estabas parado (o en pausa)
         {const tt=(it.p||[]).map(q=>+q[2]).filter(v=>v>1e12);if(tt.length>1){let mov=0;for(let i=1;i<tt.length;i++){const d=tt[i]-tt[i-1];if(d>0&&d<=60000)mov+=d}o.tm={a:tt[0],b:tt[tt.length-1],m:Math.round(mov/1000)}}}
@@ -4350,6 +4377,7 @@ function datos(t){
   const r={P,D,E,T,KM,conE,up:Math.round(up/10)*10,dn:Math.round(dn/10)*10,mx:conE?Math.max(...E):null,mn:conE?Math.min(...E):null};
   let a=T?T[0]:t.tm&&t.tm.a,b=T?T[T.length-1]:t.tm&&t.tm.b;if(a&&b&&b>a){r.a=new Date(a);r.b=new Date(b);r.tot=(b-a)/1000}
   if(T){let mov=0;for(let i=1;i<P.length;i++){const dt=(T[i]-T[i-1])/1000,dd=D[i]-D[i-1];if(dt>0&&dt<120&&dd/dt>.3)mov+=dt}r.mov=mov;
+    {const mv=window.MISPUNTOS&&MISPUNTOS.movDe?MISPUNTOS.movDe(t):null;if(mv!=null)r.mov=mv}   // 28 dic: el mismo cálculo que la ficha
     // velocidad máxima: tramos de 2 min, sin los saltos raros del GPS (más de 15 km/h entre dos puntos)
     const C=[0];for(let i=1;i<P.length;i++){const dt=Math.max((T[i]-T[i-1])/1000,1),dd=D[i]-D[i-1];C.push(C[i-1]+(dd/dt*3.6<=15?dd:0))}
     let vmax=0,j=0;for(let i=0;i<P.length;i++){while((T[i]-T[j])/1000>120)j++;const dt=(T[i]-T[j])/1000;if(dt>=90)vmax=Math.max(vmax,(C[i]-C[j])/dt*3.6)}r.vmax=vmax;
@@ -9790,5 +9818,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="27/12 22:37 · dbd547";window.LDC_BUILD="dbd547ed68";window.LDC_FUNC="0a2b48b5b0";(function(){const B="dbd547ed68";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="28/12 12:12 · e0dcc6";window.LDC_BUILD="e0dcc63066";window.LDC_FUNC="5eaf6b6405";(function(){const B="e0dcc63066";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 </body></html>
