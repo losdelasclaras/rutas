@@ -527,7 +527,21 @@ function sigueA(la,lo){if(!TR[0])return;const p=[la,lo];
   // aviso antes de que los dos tracks se separen (unos 150 m antes, una vez por sitio)
   const r=TR[on];if(TR[1]&&bd<=60&&r.sep)for(const k of r.sep){const falta=r.tc[k]-r.tc[r.idx],key=on+":"+k;if(falta>0&&falta<=150&&!SEPAV.has(key)){SEPAV.add(key);try{Nativo.vibrar()}catch(e){}
       toast(`⚠️ En ${Math.round(falta/10)*10} m se separan los dos tracks: «${TR[0].n}» (${colTr(0).replace("en ","")}) y «${TR[1].n}» (${colTr(1).replace("en ","")})`,8000)}}
+  sentido(TR[on],bd,imp);
   pintaSeg(bd)}
+/* 29 dic 2026 (Jonathan y Cienfuegos): si vas recorriendo el track hacia su principio (unos 200 m seguidos encima de él),
+   pregunta «¿lo sigues al revés?». Sí → le da la vuelta (colores, km y desnivel en tu sentido). No → no vuelve a preguntar por ese track. */
+function sentido(r,bd,imp){if(!r||!r.emp||imp||bd>40||!r.tc||r.idx<0)return;const pos=r.tc[r.idx];if(pos==null)return;
+  const k="nosent:"+r.n+(r.rev?":r":"");if(Date.now()-(+(lsG(k)||0))<16*3600e3)return;
+  if(r.sLast==null||Math.abs(pos-r.sLast)>300){r.sLast=pos;r.sBack=0;return}
+  const d=pos-r.sLast;if(d<-1)r.sBack=(r.sBack||0)-d;else if(d>15)r.sBack=0;r.sLast=pos;
+  if(r.sBack>=200&&!$("fsent")){r.sBack=0;try{Nativo.vibrar()}catch(e){}franjaSent(r)}}
+function franjaSent(r){const e=document.createElement("div");e.id="fsent";document.body.appendChild(e);e._r=r;
+  e.style.cssText="position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 118px);z-index:950;background:#fff8e1;border:2px solid #b26a00;border-radius:16px;padding:12px;box-shadow:0 4px 14px rgba(0,0,0,.25);font:700 17px/1.3 system-ui,sans-serif;color:#4a2c00";
+  e.innerHTML=`<div>↩️ Estás siguiendo «${esc(r.n)}» en sentido contrario. ¿Quieres seguirlo así?</div><div style="display:flex;gap:8px;margin-top:10px"><button onclick="sentOk(1)" style="flex:1;border:0;border-radius:12px;background:#b26a00;color:#fff;font:800 16px system-ui;padding:12px 8px">Sí, darle la vuelta</button><button onclick="sentOk(0)" style="flex:1;border:2px solid #b26a00;border-radius:12px;background:#fff;color:#4a2c00;font:800 16px system-ui;padding:12px 8px">No, dejarlo así</button></div>`}
+function sentOk(si){const e=$("fsent");if(!e)return;const r=e._r;e.remove();if(!r)return;
+  if(si){const i=TR.indexOf(r);if(i<0)return;if(ACT!==i)act(i);r.sLast=null;r.sBack=0;alReves()}
+  else{lsS("nosent:"+r.n+(r.rev?":r":""),String(Date.now()));toast("Vale, se queda como está. No te lo vuelvo a preguntar con este track",4500)}}
 /* 18 nov 2026 (idea de Dani, Rutinas Varias): al cargar el primer track, un aviso pequeño que ofrece añadir un segundo,
    con «No volver a mostrar». No tapa nada: si hay una pregunta abierta (¿guardar el mapa?…) espera a que se cierre. */
 function ofrece2(n){if(TR[1]||!TR[0]||lsG("no-ofrece2")==="1"||window.__NU)return;
