@@ -149,6 +149,10 @@ function open(id,fit,vista){const t=T().find(x=>String(x.id)===String(id));if(!t
       ${off?`<button class="mpb" data-offt="${ie}">✓ Mapa sin cobertura</button>`:""}
       ${p||r?`<button class="mpb" data-mtemb="${ie}">🧩 Incrustar en un blog o web</button>`:""}
       ${p&&!r?`<button class="mpb" data-mtaddw="${ie}">📍 Añadir un punto al track</button>`:""}
+      ${t.pts&&t.pts.length>10?`<button class="mpb" data-mtcut="${ie}">✂️ Recortar o quitar un trozo</button>`:""}
+      ${t.pts&&t.pts.length>1&&T().filter(x=>x.pts&&x.pts.length>1).length>1?`<button class="mpb" data-mtjoin="${ie}">🔗 Unir con otro track</button>`:""}
+      ${t.pts&&t.pts.length>3?`<button class="mpb dibonly" data-mtedl="${ie}">✏️ Editar la línea (se guarda como copia)</button>`:""}
+      ${t.orig?`<button class="mpb" data-mtorig="${ie}">↶ Volver al track original (antes de recortar o quitar)</button>`:""}
       <button class="mpb" data-mtren="${ie}">✏️ Cambiar nombre</button>
       ${(t.w||[]).some(w=>w.fo)?`<button class="mpb" data-mtfdel="${ie}">📷 Quitar las fotos de este track</button>`:""}
       <button class="mpb dan" data-mtdel="${ie}">${trs} Quitar de mis tracks</button></div>`}
@@ -194,6 +198,87 @@ function gpxDe(t){const x=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&
     (t.w||[]).map(w=>`<wpt lat="${w.lat}" lon="${w.lon}">${w.a!=null?`<ele>${Math.round(w.a)}</ele>`:""}${w.t?`<time>${new Date(w.t).toISOString()}</time>`:""}<name>${x(w.n)}</name>${w.nota?`<desc>${x(w.nota)}</desc>`:""}<type>${x(MPI.ico(w.ic)[2])}</type></wpt>\n`).join("")+
     `<trk><name>${x(t.n)}</name><trkseg>\n`+
     t.pts.map((p,i)=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[2]!=null?`<ele>${p[2]}</ele>`:""}${MPI.hora?MPI.hora(t,i):""}</trkpt>`).join("\n")+`\n</trkseg></trk>\n</gpx>\n`}
+/* 29 dic 2026 (Jonathan: «más herramientas de track: modificar, borrar, mover puntos…»).
+   ✂️ RECORTAR el principio o el final (se te olvidó parar la grabación y salió el coche, o empezaste antes de tiempo): dos deslizadores
+   «Empieza en» / «Acaba en»; en el mapa, lo que se queda en rojo y lo que se quita en gris. Se guarda una copia del original (t.orig)
+   y sale «↶ Volver al track original». Se recalculan km, desnivel, horas y alturas máximas; los puntos 📍 se quedan. */
+let CUTL=null;
+const dCut=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
+function quitaCut(){if(CUTL){try{map.removeLayer(CUTL)}catch(e){}CUTL=null}}
+function recortar(k){const t=T().find(x=>String(x.id)===String(k));if(!t||!t.pts||t.pts.length<10)return;if(typeof showView==="function")showView("mapa");
+  const p=t.pts,n=p.length,D=[0];for(let i=1;i<n;i++)D.push(D[i-1]+dCut(p[i-1],p[i]));
+  const T0=t.ti0!=null&&Array.isArray(t.ti)&&t.ti.length===n?t.ti:null;
+  const et=i=>(D[i]/1000).toLocaleString("es-ES",{maximumFractionDigits:1})+" km"+(p[i][2]!=null?" · "+Math.round(p[i][2])+" m":"")+(T0?" · "+new Date((t.ti0+T0[i])*1000).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}):"");
+  MPI.show(`<div class="sheet-head"><h2>✂️ Recortar «${esc(t.n)}»</h2><button class="x" aria-label="Cerrar" data-close>×</button></div>
+  <div class="mpform"><div style="display:flex;gap:8px;margin:0 0 10px"><button class="mpb pri" data-cutmd="d" style="flex:1">✂️ Quitar el principio o el final</button><button class="mpb" data-cutmd="f" style="flex:1">🗑 Quitar un trozo del medio</button></div>
+  <p class="note" style="font-size:16px;margin:0 0 10px">Mueve los deslizadores. En el mapa, <b style="color:#c3262e">en rojo lo que se queda</b> y en gris lo que se quita.</p>
+  <label for="cuta" style="font-size:17px">Empieza en: <b id="cutat"></b></label><input type="range" id="cuta" min="0" max="${n-1}" value="0" style="width:100%;height:40px">
+  <label for="cutb" style="font-size:17px">Acaba en: <b id="cutbt"></b></label><input type="range" id="cutb" min="0" max="${n-1}" value="${n-1}" style="width:100%;height:40px">
+  <p class="note" id="cutr" style="font-size:16px"></p>
+  <div class="mpacts"><button class="mpb pri" data-mtcutok="${esc(t.id)}">✓ Guardar el recorte</button><button class="mpb" data-mtcutno="${esc(t.id)}">Cancelar</button></div>
+  <p class="note">Se guarda una copia del original: si no te gusta, en «··· Más opciones» tienes «↶ Volver al track original».</p></div>`);
+  sheet._mt=t.id;quitaCut();CUTL=L.layerGroup().addTo(map);
+  const ll=a=>a.map(x=>[x[0],x[1]]),A=document.getElementById("cuta"),B=document.getElementById("cutb");
+  /* 29 dic (Jonathan: «borrar puntos»): modo «🗑 Quitar un trozo del medio»: se quita lo que hay entre los dos deslizadores y se une
+     lo de antes con lo de después (por ejemplo, un tramo mal grabado o una vuelta que sobra) */
+  sheet._cutmd="d";
+  const dib=()=>{let a=+A.value,b=+B.value;if(b-a<2){if(document.activeElement===A)a=+(A.value=Math.max(0,b-2));else b=+(B.value=Math.min(n-1,a+2))}
+    const md=sheet._cutmd,gris={color:"#888",weight:5,dashArray:"6 8",interactive:false},rojo={color:"#c3262e",weight:6,interactive:false};
+    CUTL.clearLayers();
+    if(md==="d"){if(a>0)L.polyline(ll(p.slice(0,a+1)),gris).addTo(CUTL);if(b<n-1)L.polyline(ll(p.slice(b)),gris).addTo(CUTL);L.polyline(ll(p.slice(a,b+1)),rojo).addTo(CUTL)}
+    else{L.polyline(ll(p.slice(a,b+1)),gris).addTo(CUTL);if(a>0)L.polyline(ll(p.slice(0,a+1)),rojo).addTo(CUTL);if(b<n-1)L.polyline(ll(p.slice(b)),rojo).addTo(CUTL);
+      L.polyline([ll([p[a]])[0],ll([p[b]])[0]],{color:"#c3262e",weight:4,dashArray:"2 8",interactive:false}).addTo(CUTL)}
+    L.circleMarker([p[a][0],p[a][1]],{radius:9,color:"#fff",weight:3,fillColor:"#2a7a3b",fillOpacity:1,interactive:false}).addTo(CUTL);
+    L.circleMarker([p[b][0],p[b][1]],{radius:9,color:"#fff",weight:3,fillColor:"#111",fillOpacity:1,interactive:false}).addTo(CUTL);
+    document.getElementById("cutat").textContent=et(a);document.getElementById("cutbt").textContent=et(b);
+    const queda=md==="d"?D[b]-D[a]:D[n-1]-(D[b]-D[a])+dCut(p[a],p[b]);
+    document.getElementById("cutat").parentNode.firstChild.textContent=md==="d"?"Empieza en: ":"Quitar desde: ";document.getElementById("cutbt").parentNode.firstChild.textContent=md==="d"?"Acaba en: ":"Hasta: ";
+    document.getElementById("cutr").innerHTML=`Se queda: <b>${(queda/1000).toLocaleString("es-ES",{maximumFractionDigits:1})} km</b> de ${(D[n-1]/1000).toLocaleString("es-ES",{maximumFractionDigits:1})}`+(md==="f"?" · lo de antes y lo de después se unen":"")};
+  A.addEventListener("input",dib);B.addEventListener("input",dib);
+  sheet.querySelectorAll("[data-cutmd]").forEach(x=>x.addEventListener("click",()=>{sheet._cutmd=x.dataset.cutmd;sheet.querySelectorAll("[data-cutmd]").forEach(y=>y.classList.toggle("pri",y===x));
+    if(x.dataset.cutmd==="f"&&+A.value===0&&+B.value===n-1){A.value=Math.round(n*.4);B.value=Math.round(n*.6)}dib()}));dib();
+  try{map.fitBounds(L.latLngBounds(ll(p)),{paddingTopLeft:[20,20],paddingBottomRight:[20,Math.round(innerHeight*.5)]})}catch(e){}}
+document.addEventListener("click",e=>{if(CUTL&&e.target.closest("[data-close]"))quitaCut()});
+function guardaCut(k){const t=T().find(x=>String(x.id)===String(k));const A=document.getElementById("cuta"),B=document.getElementById("cutb");if(!t||!A||!B)return;
+  const a=+A.value,b=+B.value,n=t.pts.length;if(sheet._cutmd!=="f"&&a===0&&b===n-1){toast("No has quitado nada");return}
+  const q=JSON.parse(JSON.stringify(t));
+  if(!q.orig)q.orig={pts:t.pts,ti:t.ti,ti0:t.ti0,km:t.km,up:t.up,dn:t.dn,mx:t.mx,mn:t.mn,tm:t.tm,igm:t.igm,igv:t.igv,bmx:t.bmx};
+  const T0=q.ti0!=null&&Array.isArray(q.ti)&&q.ti.length===n?q.ti:null;
+  if(sheet._cutmd==="f"){q.pts=[...q.pts.slice(0,a+1),...q.pts.slice(b)];
+    if(T0){q.ti=[...T0.slice(0,a+1),...T0.slice(b)];if(q.tm)delete q.tm.m}else{delete q.ti;delete q.ti0}}
+  else{q.pts=q.pts.slice(a,b+1);
+    if(T0){const s=T0[a];q.ti=T0.slice(a,b+1).map(x=>x-s);q.ti0=q.ti0+s;if(q.tm){q.tm={...q.tm,a:q.ti0*1000,b:(q.ti0+q.ti[q.ti.length-1])*1000};delete q.tm.m}}
+    else{delete q.ti;delete q.ti0}}
+  let m=0;for(let i=1;i<q.pts.length;i++)m+=dCut(q.pts[i-1],q.pts[i]);q.km=Math.round(m/100)/10;
+  delete q.igm;delete q.igv;delete q.bmx;if(MPI.desn&&q.pts.every(x=>x[2]!=null))MPI.desn(q);
+  MPI.saveTracks(T().map(x=>String(x.id)===String(k)?q:x));quitaCut();toast(sheet._cutmd==="f"?"🗑 Trozo quitado":"✂️ Track recortado");open(k,true,"datos")}
+function volverOrig(k){const t=T().find(x=>String(x.id)===String(k));if(!t||!t.orig)return;const q={...t,...t.orig};delete q.orig;
+  for(const f of["ti","ti0","igm","igv","bmx","tm"])if(t.orig[f]===undefined)delete q[f];
+  MPI.saveTracks(T().map(x=>String(x.id)===String(k)?q:x));toast("↶ Vuelve a estar como antes");open(k,true,"datos")}
+/* 29 dic 2026 (Jonathan: «unir track»): 🔗 UNIR CON OTRO TRACK. Se elige otro track de Mis cosas y sale uno NUEVO «A + B» (los dos
+   originales no se tocan). El segundo se pone en el sentido que queda más cerca del final del primero (si hace falta, al revés).
+   Si los dos tienen la hora de cada punto, se conservan; si no, el nuevo va sin horas. Los puntos 📍 de los dos pasan al nuevo. */
+function unir(k){const t=T().find(x=>String(x.id)===String(k));if(!t)return;
+  const fin=t.pts[t.pts.length-1],otros=T().filter(x=>String(x.id)!==String(k)&&x.pts&&x.pts.length>1)
+    .map(x=>({x,d:Math.min(dCut(fin,x.pts[0]),dCut(fin,x.pts[x.pts.length-1]))})).sort((a,b)=>a.d-b.d);
+  const km=d=>d<1000?Math.round(d)+" m":(d/1000).toLocaleString("es-ES",{maximumFractionDigits:1})+" km";
+  MPI.show(`<div class="sheet-head"><h2>🔗 Unir «${esc(t.n)}» con…</h2><button class="x" aria-label="Cerrar" data-close>×</button></div>
+  <p class="note" style="font-size:16px">Elige el otro track. Se crea uno <b>nuevo</b> con los dos seguidos; los originales no se tocan. Los más cercanos, primero.</p>
+  <div style="display:flex;flex-direction:column;gap:8px">${otros.slice(0,30).map(o=>`<button class="mpb" style="text-align:left;font-size:16px" data-mtjoinok="${esc(t.id)}" data-con="${esc(o.x.id)}">${esc(o.x.n||"Track")}<br><small>${o.x.km?kmTxt(o.x.km)+" · ":""}a ${km(o.d)} del final</small></button>`).join("")}</div>
+  <div class="mpacts"><button class="mpb" data-mtback="${esc(t.id)}">Cancelar</button></div>`);sheet._mt=t.id}
+function unirOk(k,c){const a=T().find(x=>String(x.id)===String(k)),b0=T().find(x=>String(x.id)===String(c));if(!a||!b0)return;
+  const fa=a.pts[a.pts.length-1],rev=dCut(fa,b0.pts[b0.pts.length-1])<dCut(fa,b0.pts[0]);
+  const bp=rev?b0.pts.slice().reverse():b0.pts,alt=a.pts.every(x=>x[2]!=null)&&bp.every(x=>x[2]!=null);
+  const pts=[...a.pts,...bp].map(x=>alt?[x[0],x[1],x[2]]:[x[0],x[1]]);
+  const o={id:MPI.nid(),n:((a.n||"Track")+" + "+(b0.n||"Track")).slice(0,100),pts,src:a.src==="grab"&&b0.src==="grab"?"grab":(a.src||"dib"),f:a.f||new Date().toISOString(),
+    w:[...(a.w||[]),...(b0.w||[])].map(w=>({...w,id:MPI.nid()}))};
+  const ha=a.ti0!=null&&Array.isArray(a.ti)&&a.ti.length===a.pts.length,hb=b0.ti0!=null&&Array.isArray(b0.ti)&&b0.ti.length===b0.pts.length;
+  if(ha&&hb&&!rev&&b0.ti0+b0.ti[0]>=a.ti0+a.ti[a.ti.length-1]){o.ti0=a.ti0;o.ti=[...a.ti,...b0.ti.map(s=>s+b0.ti0-a.ti0)];
+    o.tm={a:o.ti0*1000,b:(o.ti0+o.ti[o.ti.length-1])*1000}}
+  if(a.gr||b0.gr)o.gr=1;
+  let m=0;for(let i=1;i<pts.length;i++)m+=dCut(pts[i-1],pts[i]);o.km=Math.round(m/100)/10;if(alt&&MPI.desn)MPI.desn(o);if(alt)o.ac=2;
+  const ok=MPI.saveTracks([...T(),o]);if(ok===false){toast("No cabe en el móvil. Borra algún track antiguo");return}
+  if(!alt&&MPI.demAlt)MPI.demAlt(o.id);toast("🔗 Unidos en un track nuevo"+(rev?" (el segundo, al revés)":""));open(o.id,true,"datos")}
 function renombrar(k){const t=T().find(x=>String(x.id)===String(k));if(!t)return;if(typeof showView==="function")showView("mapa");
   MPI.show(`<div class="sheet-head"><h2>Cambiar nombre</h2><button class="x" aria-label="Cerrar" data-close>×</button></div><div class="mpform"><label for="mtn">Nombre del track</label><input type="text" id="mtn" maxlength="100" value="${esc(t.n)}">
   <div class="mpacts"><button class="mpb pri" data-mtrensave="${esc(t.id)}">💾 Guardar</button><button class="mpb" data-mtback="${esc(t.id)}">Cancelar</button></div></div>`);
@@ -212,7 +297,7 @@ sheet.addEventListener("click",e=>{
   // 21 nov: abre la pantalla de grabar con este track y la pregunta de guardar su mapa
   if((k=id("[data-mtmapa]"))!=null){const t=T().find(x=>String(x.id)===k);if(!t)return;window.__mapaOff=true;const r=routeOf(t);SEGUIR.start(r||comoRuta(t),false);return}
   if((k=id("[data-mtfol]"))!=null){const t=T().find(x=>String(x.id)===k);if(!t)return;const r=routeOf(t);if(r)SEGUIR.start(r,false);else SEGUIR.start(comoRuta(t),false);return}
-  if((k=id("[data-mtgpx]"))!=null){const t=T().find(x=>String(x.id)===k);if(!t)return;const r=routeOf(t);if(r)dlGPX(r);else MPI.dl(t.n.replace(/[\\/:*?"<>|]+/g," ").trim()+".gpx",gpxDe(t),"application/gpx+xml");return}
+  if((k=id("[data-mtgpx]"))!=null){const t=T().find(x=>String(x.id)===k);if(!t)return;const r=routeOf(t);if(r)dlGPX(r);else dCut(t.n.replace(/[\\/:*?"<>|]+/g," ").trim()+".gpx",gpxDe(t),"application/gpx+xml");return}
   const es=e.target.closest("[data-mtest]");if(es){const k2=es.dataset.id,v=es.dataset.mtest;
     MPI.saveTracks(T().map(x=>{if(String(x.id)!==k2)return x;const y={...x};if(y.est===v){delete y.est;delete y.fh}else{y.est=v;if(v==="hecho")y.fh=new Date().toISOString().slice(0,10);else delete y.fh}return y}));
     toast(v==="hecho"?"Marcado como hecho":"Apuntado como pendiente");open(k2,false);return}
@@ -229,6 +314,13 @@ sheet.addEventListener("click",e=>{
     const v=sheet.querySelector("[data-embver]");if(v)v.href=s2;sheet.querySelectorAll("[data-embf]").forEach(b=>{b.classList.toggle("primary",b.dataset.embf===k);b.classList.toggle("ghost",b.dataset.embf!==k)});return}
   if(e.target.closest("[data-embcp]")){const ta=document.getElementById("embc");if(!ta)return;
     (navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(()=>toast("Código copiado. Pégalo en la Vista HTML de tu entrada"),()=>{ta.focus();ta.select();toast("Mantén pulsado el código y elige Copiar")});return}
+  if((k=id("[data-mtjoin]"))!=null){unir(k);return}
+  {const jb=e.target.closest("[data-mtjoinok]");if(jb){unirOk(jb.dataset.mtjoinok,jb.dataset.con);return}}
+  if((k=id("[data-mtcut]"))!=null){recortar(k);return}
+  if((k=id("[data-mtcutok]"))!=null){guardaCut(k);return}
+  if((k=id("[data-mtcutno]"))!=null){quitaCut();open(k,false,"mas");return}
+  if((k=id("[data-mtorig]"))!=null){const b=e.target.closest("[data-mtorig]");if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="¿Seguro? Se pierde el recorte · toca otra vez";return}volverOrig(k);return}
+  if((k=id("[data-mtedl]"))!=null){const t=T().find(x=>String(x.id)===String(k));if(t&&window.DIBUJAR&&DIBUJAR.edita)DIBUJAR.edita(t);return}
   if((k=id("[data-mtren]"))!=null){renombrar(k);return}
   if((k=id("[data-mtrensave]"))!=null){const v=(document.getElementById("mtn").value||"").trim();if(!v)return;
     const ts=T().map(x=>String(x.id)===k?{...x,n:v}:x);MPI.saveTracks(ts);toast("Nombre cambiado");open(k,false);return}

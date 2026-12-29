@@ -71,7 +71,7 @@ async function calcula(i){const s=S[i];if(!s)return;const v=++s.v;s.pend=true;pi
 // ---- puntos ----
 function icono(i){return L.divIcon({className:"dibpt"+(i===0?" ini":i===W.length-1&&W.length>1?" fin":""),iconSize:null})}
 function marcador(ll){const m=L.marker(ll,{icon:L.divIcon({className:"dibpt",iconSize:null}),draggable:true,keyboard:false,zIndexOffset:2000,title:"Arrastra para moverlo · clic derecho para quitarlo"}).addTo(map);
-  m.on("dragend",()=>{const i=W.findIndex(w=>w.m===m);if(i<0)return;W[i].ll=m.getLatLng();if(i>0)calcula(i-1);if(i<S.length)calcula(i)});
+  m.on("dragend",()=>{const i=W.findIndex(w=>w.m===m);if(i<0)return;W[i].ll=m.getLatLng();if(i>0){if(S[i-1].m==="o")S[i-1].m=MODO;calcula(i-1)}if(i<S.length){if(S[i].m==="o")S[i].m=MODO;calcula(i)}});
   m.on("contextmenu",e=>{if(e.originalEvent)e.originalEvent.preventDefault();quita(W.findIndex(w=>w.m===m))});
   m.on("click",e=>{L.DomEvent.stopPropagation(e);const i=W.findIndex(w=>w.m===m);if(i===0&&W.length>2)add(m.getLatLng())});   // clic en el inicio: cerrar la vuelta
   return m}
@@ -80,7 +80,7 @@ function quita(i){if(i<0||i>=W.length)return;map.removeLayer(W[i].m);W.splice(i,
   if(!W.length){S.length=0}
   else if(i===0)S.splice(0,1);
   else if(i>=W.length)S.splice(i-1,1);
-  else{const m=S[i-1].m;S.splice(i-1,2,{m,p:null,v:0,pend:true});calcula(i-1)}
+  else{const m=S[i-1].m==='o'?MODO:S[i-1].m;S.splice(i-1,2,{m,p:null,v:0,pend:true});calcula(i-1)}
   iconos();pinta()}
 function iconos(){W.forEach((w,i)=>w.m.setIcon(icono(i)))}
 function limpia(){for(const w of W)map.removeLayer(w.m);W.length=0;S.length=0;pinta()}
@@ -108,7 +108,7 @@ function pinta(){
     sv.innerHTML=`<path d="${d}" fill="#7b1fa2" fill-opacity=".25" stroke="#7b1fa2" stroke-width="1.5"/><text x="4" y="12" font-size="11" fill="currentColor">${Math.round(mx).toLocaleString("es-ES")} m</text><text x="4" y="66" font-size="11" fill="currentColor">${Math.round(mn).toLocaleString("es-ES")} m</text>`;sv.style.display="block"}
   else sv.style.display="none";
   panel.querySelector("[data-dib=undo]").disabled=!W.length;panel.querySelector("[data-dib=vuelta]").disabled=W.length<2;panel.querySelector("[data-dib=borra]").disabled=!W.length;
-  const g=panel.querySelector("[data-dib=guarda]");g.disabled=W.length<2;g.textContent=pend&&W.length>1?"⏳ Calculando el tramo…":"💾 Guardar en Mis cosas";
+  const g=panel.querySelector("[data-dib=guarda]");g.disabled=W.length<2;g.textContent=pend&&W.length>1?"⏳ Calculando el tramo…":ED?"💾 Guardar la copia en Mis cosas":"💾 Guardar en Mis cosas";
   panel.querySelector(".dibw").hidden=!S.some(s=>s.rf);
   {const b=typeof BASE!=="undefined"?BASE:"topo";panel.querySelector(".dibi").hidden=!(MODO==="c"&&b&&b!=="topo")}
   panel.querySelector(".dibmini").textContent=panel.classList.contains("plegado")&&W.length>1?"· "+fmtKm(m):""}
@@ -117,8 +117,8 @@ function pinta(){
 function abre(){if(ON)return;ON=true;if(typeof showView==="function")showView("mapa");
   const sh=document.getElementById("sheet");if(sh){sh.hidden=true;sh.classList.remove("full")}
   H.classList.add("dibon");map.getContainer().classList.add("dibujando");dcz=map.doubleClickZoom.enabled();map.doubleClickZoom.disable();
-  panel=document.createElement("div");panel.className="dibp";panel.innerHTML=`<h3 title="Arrastra para mover el panel"><span class="dibgr">⠿</span><span class="t">✏️ Dibujar un track <span class="dibmini"></span></span><button data-dib="plega" title="Plegar o desplegar el panel" aria-label="Plegar">▁</button><button data-dib="x" title="Salir" aria-label="Salir">✕</button></h3>
-  <p class="dibh">Haz <b>clic en el mapa</b> para ir poniendo puntos. <b>Arrastra</b> un punto para moverlo y <b>clic derecho</b> para quitarlo.</p>
+  panel=document.createElement("div");panel.className="dibp";panel.innerHTML=`<h3 title="Arrastra para mover el panel"><span class="dibgr">⠿</span><span class="t">${ED?"✏️ Editar «"+esc(ED.n).slice(0,40)+"»":"✏️ Dibujar un track"} <span class="dibmini"></span></span><button data-dib="plega" title="Plegar o desplegar el panel" aria-label="Plegar">▁</button><button data-dib="x" title="Salir" aria-label="Salir">✕</button></h3>
+  <p class="dibh">${ED?"<b>Arrastra</b> un punto para mover la línea por ahí y <b>clic derecho</b> para quitarlo. Solo cambian los tramos de al lado. Se guarda como copia: el original no se toca.":"Haz <b>clic en el mapa</b> para ir poniendo puntos. <b>Arrastra</b> un punto para moverlo y <b>clic derecho</b> para quitarlo."}</p>
   <div class="dibm"><button data-dibm="c" aria-pressed="${MODO==="c"}" title="La línea sigue los caminos y sendas del mapa (OpenStreetMap)">🥾 Por caminos</button><button data-dibm="r" aria-pressed="${MODO==="r"}" title="Línea recta: para tramos campo a través">📏 Línea recta</button></div>
   <p class="dibi" hidden>ℹ️ <b>Por caminos</b> sigue los caminos de OpenStreetMap, que son los que se ven en el mapa <b>Topográfico</b>. En este mapa puede haber caminos que la línea no siga: en esos tramos usa <b>📏 Línea recta</b>.<br><button data-dib="topo">Poner el mapa Topográfico</button></p><div class="dibs"></div><svg class="dibpf" viewBox="0 0 300 70" preserveAspectRatio="none"></svg>
   <div class="dibr"><button data-dib="undo" title="Quitar el último punto (Ctrl+Z)">↶ Deshacer</button><button data-dib="vuelta" title="Unir con el punto de salida">🔁 Volver al inicio</button><button data-dib="borra">🗑 Empezar de nuevo</button></div>
@@ -142,8 +142,8 @@ function arrastre(hd){let sx,sy,ox,oy,mv=false;
 function plega(si){const on=si===undefined?!panel.classList.contains("plegado"):si;panel.classList.toggle("plegado",on);
   const b=panel.querySelector("[data-dib=plega]");b.textContent=on?"▢":"▁";b.title=on?"Desplegar el panel":"Plegar el panel";
   try{localStorage.setItem("ldc-dibpleg",on?"1":"0")}catch(x){}coloca(panel.offsetLeft,panel.offsetTop);pinta()}
-function cierra(forz){if(!ON)return;if(!forz&&W.length>1&&!confirm("¿Salir sin guardar el track que estás dibujando?"))return;
-  ON=false;limpia();if(LN){map.removeLayer(LN);LN=null}map.off("click",clicMapa);document.removeEventListener("keydown",tecla);
+function cierra(forz){if(!ON)return;if(!forz&&W.length>1&&!confirm(ED?"¿Salir sin guardar los cambios? El track original no se toca.":"¿Salir sin guardar el track que estás dibujando?"))return;
+  ON=false;ED=null;limpia();if(LN){map.removeLayer(LN);LN=null}map.off("click",clicMapa);document.removeEventListener("keydown",tecla);
   if(dcz)map.doubleClickZoom.enable();map.getContainer().classList.remove("dibujando");H.classList.remove("dibon");if(panel){panel.remove();panel=null}}
 function clicMapa(e){if(!ON)return;add(e.latlng)}
 function tecla(e){if(!ON)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();quita(W.length-1)}else if(e.key==="Escape"&&!document.querySelector(".cdq"))cierra()}
@@ -160,7 +160,7 @@ function guarda(){if(W.length<2)return;if(S.some(s=>s.pend)){tst("Espera un mome
   const hoy=new Date().toLocaleDateString("es-ES",{day:"numeric",month:"short"});
   const d=document.createElement("div");d.className="cdq";
   d.innerHTML=`<div role="dialog" aria-label="Guardar el track"><h3>💾 Guardar el track</h3><p class="gdcq">Ponle un nombre:</p>
-  <div class="gdcnew"><input maxlength="80" value="Track dibujado ${esc(hoy)}"><button data-ok>Guardar</button></div><button class="x" data-no>Cancelar</button></div>`;
+  <div class="gdcnew"><input maxlength="80" value="${ED?esc((ED.n+" (editado)").slice(0,80)):"Track dibujado "+esc(hoy)}"><button data-ok>Guardar</button></div><button class="x" data-no>Cancelar</button></div>`;
   document.body.appendChild(d);const inp=d.querySelector("input");setTimeout(()=>{inp.focus();inp.select()},30);
   const ok=()=>{const n=(inp.value||"").trim().slice(0,80)||"Track dibujado";d.remove();fin(n)};
   inp.addEventListener("keydown",e=>{if(e.key==="Enter")ok();if(e.key==="Escape")d.remove()});
@@ -187,5 +187,18 @@ if(gd){new MutationObserver(()=>enGuardado()).observe(gd,{childList:true,attribu
 document.addEventListener("click",e=>{if(e.target.closest("[data-dibuja]"))abre()});
 // aviso del mapa de fondo (16 nov): al cambiarlo en Capas, se pone al día
 if(typeof window.setBase==="function"){const SB=window.setBase;window.setBase=setBase=function(){const r=SB.apply(this,arguments);if(ON)pinta();return r}}
-window.DIBUJAR={abre,cierra,on:()=>ON};
+/* 29 dic 2026 (Jonathan: herramientas para modificar un track): ✏️ EDITAR LA LÍNEA de un track que ya tienes (en el ordenador).
+   Se abre en este mismo editor con puntos cada ~250 m (como mucho 80) y los tramos de entre medias tal como eran (m:"o"). Arrastrar un
+   punto o quitarlo (clic derecho) rehace solo los tramos de al lado (por caminos o recto, según el interruptor); clic en el mapa añade al final.
+   Se guarda como COPIA («… (editado)»): el original no se toca. */
+let ED=null;
+function edita(t){const p=(t&&t.pts||[]).filter(x=>x&&isFinite(x[0])&&isFinite(x[1]));if(p.length<4)return;if(ON)cierra(true);
+  ED={id:t.id,n:t.n||"Track"};abre();
+  const D=[0];for(let i=1;i<p.length;i++)D.push(D[i-1]+dist(p[i-1],p[i]));const paso=Math.max(250,D[D.length-1]/80),idx=[0];
+  for(let i=1;i<p.length-1;i++)if(D[i]-D[idx[idx.length-1]]>=paso)idx.push(i);idx.push(p.length-1);
+  for(let k=0;k<idx.length;k++){const ll=L.latLng(p[idx[k]][0],p[idx[k]][1]);W.push({ll,m:marcador(ll)});
+    if(k>0)S.push({m:"o",p:p.slice(idx[k-1],idx[k]+1).map(x=>x[2]!=null?[x[0],x[1],x[2]]:[x[0],x[1]]),v:0,pend:false})}
+  iconos();pinta();try{map.fitBounds(L.latLngBounds(p.map(x=>[x[0],x[1]])),{padding:[40,40]})}catch(e){}
+  tst("Arrastra un punto para mover la línea · clic derecho para quitarlo")}
+window.DIBUJAR={abre,cierra,edita,on:()=>ON};
 })();
