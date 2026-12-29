@@ -1,27 +1,18 @@
-# Informe del robot · 29/12/2026 02:04
+# Informe del robot · 29/12/2026 09:14
 
-**Cambios:** mapa: 3 puntos nuevos o cambiados; correcciones a mano; colaborador Caleyando con Cienfuegos
+**Cambios:** foto recuperada; mapa: 0 puntos nuevos o cambiados; correcciones a mano; colaborador Caleyando con Cienfuegos; regeneración forzada
 
-- ✏️ «Cascadas de Oneta y subida fallida al Pico Panondres»: completado dif = Baja
-- ✏️ «FOCES DEL ESVA»: completado dif = Media
-- ✏️ «Peña Blanca desde el rio las Cabras»: completado dif = Media
-- ✏️ «Cabezo de Llerosos desde Inguanzo por la Foz del Burdio»: completado dif = Alta
-- ✏️ «Buey Muerto y La Loral»: completado dif = Media
-- ✏️ «Pico Rubio y brañas de Ortigueiru y Orticeda desde Pineda»: completado dif = Media
-- ✏️ «Ruta de Los Molinos de Illas y Cascada de Friera»: completado dif = Baja
+- 📷 «FOCES DEL ESVA»: foto recuperada
 - 🔎 «LA FORCADA Y CUETO MAR POR LA SENDA LA CRUZ»: sin dificultad. Texto del cuadro: «r las canales de la cara oeste. Ya cuando la hicimos era muy complicada por lo cerrado de la vegetación, y hoy creemos que no se puede recomendar: la dejamos como recuerdo de unas sendas que se están perdiendo. 📏 11 km Distancia aproximada 📈 1.200 m Desnivel acumulado 🏔️ 1.193 m Cueto Mar · La Forcada 1.111 m ⚡ Muy difícil Sendas perdidas y bajada muy vertical 🔄 Circular Desde Peñas Juntas (Proaza) 📅 2012 y 2015 Dos salidas ⚠️ Antes de ir: hoy no la recomendamos Ya cuando la hicimos, la Senda la Cruz y la bajada directa a Caranga iban por zonas muy abandonadas, con sendas perdidas y tomadas po»
 - 🔎 «Peña Gradura y La Sala por Senda L' Gabitu y Cuafurada»: sin dificultad. Texto del cuadro: «la sierra de Gradura (Teverga): subida por el aéreo sedo de la Senda L'Gabitu y su arco de roca, cumbres de Peña Gradura (1.159 m) y Peña La Sala (1.228 m), y bajada atravesando la cueva Cuafurada . Solo con terreno seco. 📏 8,5 km Distancia 📈 +700 m Desnivel 🏔️ 1.228 m Peña La Sala ⚠️ Alta Pasos aéreos y destrepe 🔄 Circular Desde Gradura 🚫 Niños: no Sin agua en la ruta 🏔️ Los tres hitos del día Senda L'Gabitu Sedo y arco de roca Una repisa aérea con armaduras y L'Arcu. Peña La Sala 1.228 m La más alta del día, tras Peña Gradura (1.159 m). Cuafurada Cueva · 985 m Bajamos atravesándola, con un d»
 - 🔎 «LA LLAMBRIA  - FOCES DE LA SAOLLA Y LES CUERRIES»: sin dificultad. Texto del cuadro: «os metimos en el bosque de Agüera , uno de los sitios más salvajes y bonitos que hemos pisado, y terminamos por las foces de Les Cuerries , vadeando el río una y otra vez. Una ruta larga y dura, para hacer con dos coches. 📏 19 km Distancia 📈 1.550 m Desnivel de subida (1.800 m de bajada) 🏔️ 1.749 m La Llambria o Alto los Foyos ⚡ Muy difícil Foces sin sendero, vadeos y orientación ↔️ Travesía De Taranes al puente de Les Cuerries (Ponga) 📅 Otoño 2010 Fecha ⚠️ Antes de ir Hacen falta dos coches: uno en Taranes y otro en el puente de Les Cuerries, a 7 km por carretera. Con un solo coche la ruta se»
 - 🔎 «Costa Quebrada: del Pinar de Liencres a la playa de Portío»: sin dificultad. Texto del cuadro: «adenando calas, plataformas de abrasión y acantilados de la Costa Quebrada , Geoparque Mundial de la UNESCO. Un paseo fácil por uno de los litorales más espectaculares del Cantábrico, pero siempre al filo del acantilado. 📏 10,5 km Distancia 📈 +150 m Desnivel ⏱️ 3 h Duración 🥾 Fácil Ojo a los acantilados 🔁 Circular Tipo 🌊 Geoparque UNESCO · Costa Quebrada 📍 Liencres (Piélagos) 🗺️ Costa central de Cantabria 📅 Diciembre de 2025 👨‍👩‍👧 Apta para niños, con vigilancia 🌊 Los tres hitos del día Pinar de Liencres Dunas fósiles Pino marítimo sobre un antiguo sistema dunar: la puerta de entrada entre el »
 - 🔎 «Pico Cellón desde Puerto Pajares»: sin dificultad. Texto del cuadro: «ón (2.029 m) desde el Puerto de Pajares, por la Sierra de la Candanosa y la divisoria entre Asturias y León. Una montaña modesta que con nieve se transforma: perfecta para iniciarse en el monte invernal, incluso con niños. 📏 10 km Distancia 📈 +650 m Desnivel ⏱️ 4 h 30 min Duración 🏔️ 2.029 m Cota máxima ❄️ Fácil Con nieve estable ↩️ Ida y vuelta Tipo 📍 Puerto de Pajares 🗺️ Lena (Asturias) · límite con León 📅 Febrero de 2026 👨‍👩‍👧 Apta para niños ❄️ Mejor en invierno 🏔️ Los tres hitos del día Alto La Gobia Aerogenerador Final de la pista de subida desde Pajares. El aerogenerador es una referenc»
 - Blog: sin entradas nuevas.
-- 🗺️ Mapa: 723 puntos (3 nuevos o movidos, 2 quitados).
--    + Pico Turbina (1.316 m.)
--    + Buey Muertu (1.022 m.)
--    + Pico Espina o Pena (792 m.) Sierra de Adrado
+- 🗺️ Mapa: 723 puntos (0 nuevos o movidos, 0 quitados).
 - Fotos de tu mapa: 429, sin cambios.
 - Drive: sin tracks nuevos.
-- ✏️ Correcciones a mano: 359 en total · 4 nuevas o cambiadas
+- ✏️ Correcciones a mano: 360 en total · 1 nuevas o cambiadas
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -36,7 +27,7 @@
 - 📝 Blog de Camudando'l camín: 6 rutas emparejadas con su entrada (247 de 247 con enlace al blog; índice con 813 entradas).
 - Colaborador «Camudando'l camín»: sin cambios.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.0 min)
+-    (72 peticiones a su web en 2.2 min)
 - 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
@@ -55,10 +46,6 @@
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
 -    FEMPA: 0 entradas en su canal; agenda sin enlaces (se usan las fechas del texto)
 - 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores)
-- 🧵 Track añadido a «Pico Turbina desde Arangas» (10.0 km, +910 m)
-- 🧵 Track añadido a «Ruta de Los Molinos de Illas y Cascada de Friera» (12.0 km, +710 m)
-- 🧵 Track añadido a «Buey Muerto y la Loral (pueblos abandonados de Grado) desde Linares» (22.8 km, +1050 m)
-- ✅ Ruta nueva en la app: «FOCES DEL ESVA» · sin track todavía · sin foto
 - ⚠ Track de Drive sin ruta: drive__bigaros_y_muñon_dede_la_focella.gpx · mejor opción: Bígaros y Muñón desde La Focella (ya tenía track o poco segura)
 - ⚠ Track de Drive sin ruta: drive__travesia-de-ventaniella-a-sobrefoz-por-los-cordales-de-la-bo.gpx · mejor opción: Travesía de Ventaniella a Sobrefoz por los cordales de La Bolera y Valloseru (ya tenía track o poco segura)
 - App regenerada: 402 rutas, 232 con track.
