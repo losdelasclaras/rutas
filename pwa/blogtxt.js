@@ -78,7 +78,7 @@ function pinta(o,u,fr){const c=V.querySelector(".btc");
   if(!o){c.innerHTML=`<div class="btmsg">${navigator.onLine===false?"📵 Sin cobertura y la entrada no estaba guardada en el móvil.<br><br>La próxima vez ábrela antes de salir, con datos o wifi: se queda guardada.":"No he podido traer el texto de la entrada."}<br><br><a href="${esc(u)}" target="_blank" rel="noopener">🔗 Abrir la entrada en el blog</a></div>`;return}
   const ti=V.querySelector(".bth b");if(o.ti)ti.textContent=o.ti;
   let tot=0;for(const b of o.b)tot+=b[0]==="i"?120:b[1].length;
-  const f=Math.max(0,Math.min(1,fr||0)),meta=tot*f;let acc=0,iq=-1;
+  const f=0/* 29 dic 2026 (Jonathan): sin la franja «Vas más o menos por aquí»; se abre por el principio */,meta=tot*f;let acc=0,iq=-1;
   if(f>0.02)for(let i=0;i<o.b.length;i++){if(acc>=meta){iq=i;break}acc+=o.b[i][0]==="i"?120:o.b[i][1].length}
   if(f>0.02&&iq<0)iq=o.b.length;
   const pct=Math.round(f*100),aq=`<div class="btaqui" id="bt-aqui">📍 Vas más o menos por aquí (${pct} % de la ruta)<small>Aproximado: según lo que llevas recorrido</small></div>`;
@@ -92,7 +92,7 @@ function pinta(o,u,fr){const c=V.querySelector(".btc");
 function abre(u,fr,ti){if(!u)return;css();cierra();
   V=document.createElement("div");V.id="bt";V.setAttribute("role","dialog");
   V.innerHTML=`<div class="bth"><b>${esc(ti||"La entrada del blog")}</b><button class="btx" aria-label="Cerrar" data-btx>✕</button></div>
-  <div class="btb"><button data-btaqui>📍 Donde voy</button><button data-btini>⬆ Al principio</button><a href="${esc(u)}" target="_blank" rel="noopener">🔗 Abrir en el blog</a></div>
+  <div class="btb"><button data-btini>⬆ Al principio</button><a href="${esc(u)}" target="_blank" rel="noopener">🔗 Abrir en el blog</a></div>
   <div class="btc"><div class="btmsg">Cargando la entrada…</div></div>`;
   document.body.appendChild(V);
   V.addEventListener("click",e=>{if(e.target.closest("[data-btx]")){cierra();return}
