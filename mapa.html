@@ -50,6 +50,8 @@ footer{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--edge);al
 #fo b{margin-top:8px;font-size:14px;text-align:center}
 #fo small{position:absolute;top:8px;right:12px;font-size:20px;opacity:.85}
 .leaflet-tooltip.wpl{padding:1px 6px;font-size:11.5px;font-weight:700;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+/* 29 dic 2026 (Jonathan): el bocadillo de los puntos, transparente para que no tape el trazo; el texto con un halo blanco para leerse sobre el mapa */
+.leaflet-tooltip.wpl{background:transparent;border:0;box-shadow:none;color:#1a1a1a;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
 .leaflet-tooltip.wpl:before{display:none}
 .wp3{display:flex;flex-direction:column;align-items:center;cursor:pointer}
 .wp3 i{font-style:normal;font-size:20px;line-height:20px;text-shadow:0 0 3px #fff,0 0 3px #fff}
