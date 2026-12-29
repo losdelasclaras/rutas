@@ -149,9 +149,7 @@ function open(id,fit,vista){const t=T().find(x=>String(x.id)===String(id));if(!t
       ${off?`<button class="mpb" data-offt="${ie}">✓ Mapa sin cobertura</button>`:""}
       ${p||r?`<button class="mpb" data-mtemb="${ie}">🧩 Incrustar en un blog o web</button>`:""}
       ${p&&!r?`<button class="mpb" data-mtaddw="${ie}">📍 Añadir un punto al track</button>`:""}
-      ${t.pts&&t.pts.length>10?`<button class="mpb" data-mtcut="${ie}">✂️ Recortar o quitar un trozo</button>`:""}
-      ${t.pts&&t.pts.length>1&&T().filter(x=>x.pts&&x.pts.length>1).length>1?`<button class="mpb" data-mtjoin="${ie}">🔗 Unir con otro track</button>`:""}
-      ${t.pts&&t.pts.length>3?`<button class="mpb dibonly" data-mtedl="${ie}">✏️ Editar la línea (se guarda como copia)</button>`:""}
+      ${t.pts&&t.pts.length>3?`<button class="mpb dibonly" data-mtedl="${ie}">✏️ Modificar track (quitar tramo, dividir, unir)</button>`:""}
       ${t.orig?`<button class="mpb" data-mtorig="${ie}">↶ Volver al track original (antes de recortar o quitar)</button>`:""}
       <button class="mpb" data-mtren="${ie}">✏️ Cambiar nombre</button>
       ${(t.w||[]).some(w=>w.fo)?`<button class="mpb" data-mtfdel="${ie}">📷 Quitar las fotos de este track</button>`:""}
@@ -320,7 +318,7 @@ sheet.addEventListener("click",e=>{
   if((k=id("[data-mtcutok]"))!=null){guardaCut(k);return}
   if((k=id("[data-mtcutno]"))!=null){quitaCut();open(k,false,"mas");return}
   if((k=id("[data-mtorig]"))!=null){const b=e.target.closest("[data-mtorig]");if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="¿Seguro? Se pierde el recorte · toca otra vez";return}volverOrig(k);return}
-  if((k=id("[data-mtedl]"))!=null){const t=T().find(x=>String(x.id)===String(k));if(t&&window.DIBUJAR&&DIBUJAR.edita)DIBUJAR.edita(t);return}
+  if((k=id("[data-mtedl]"))!=null){const t=T().find(x=>String(x.id)===String(k));if(t&&window.EDITAR)EDITAR.abre(t);return}
   if((k=id("[data-mtren]"))!=null){renombrar(k);return}
   if((k=id("[data-mtrensave]"))!=null){const v=(document.getElementById("mtn").value||"").trim();if(!v)return;
     const ts=T().map(x=>String(x.id)===k?{...x,n:v}:x);MPI.saveTracks(ts);toast("Nombre cambiado");open(k,false);return}

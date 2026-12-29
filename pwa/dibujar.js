@@ -21,7 +21,7 @@ html:not(.pc) .dibonly{display:none!important}
 .dibp .dibm button[aria-pressed=true]{background:var(--ink,#222);color:var(--card,#fff);border-color:var(--ink,#222)}
 .dibp .dibs{font-size:20px;font-weight:800;margin:4px 0 2px}.dibp .dibs small{font-size:14px;font-weight:600;color:var(--muted,#666)}
 .dibp .dibpf{display:block;width:100%;height:70px;margin:4px 0 8px;background:var(--land-dim,#eef0ea);border-radius:8px}
-.dibp .dibr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 8px}.dibp .dibr button:disabled{opacity:.4;cursor:default}
+.dibp .dibmod[hidden]{display:none!important}.dibp .dibr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 8px}.dibp .dibr button:disabled{opacity:.4;cursor:default}
 .dibp .dibg{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--mark,#c3262e);color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
 .dibp .dibg:disabled{opacity:.45;cursor:default}
 .dibp .dibw{color:#8a4b00;font-size:13px;margin:6px 0 0}
@@ -123,6 +123,7 @@ function abre(){if(ON)return;ON=true;if(typeof showView==="function")showView("m
   <p class="dibi" hidden>ℹ️ <b>Por caminos</b> sigue los caminos de OpenStreetMap, que son los que se ven en el mapa <b>Topográfico</b>. En este mapa puede haber caminos que la línea no siga: en esos tramos usa <b>📏 Línea recta</b>.<br><button data-dib="topo">Poner el mapa Topográfico</button></p><div class="dibs"></div><svg class="dibpf" viewBox="0 0 300 70" preserveAspectRatio="none"></svg>
   <div class="dibr"><button data-dib="undo" title="Quitar el último punto (Ctrl+Z)">↶ Deshacer</button><button data-dib="vuelta" title="Unir con el punto de salida">🔁 Volver al inicio</button><button data-dib="borra">🗑 Empezar de nuevo</button></div>
   <button class="dibg" data-dib="guarda">💾 Guardar en Mis cosas</button>
+  ${ED?"":`<button data-dib="mod" style="width:100%;min-height:40px;margin-top:8px;border:1px solid var(--edge,#ccc);border-radius:10px;background:var(--card,#fff);font:inherit;font-weight:700;cursor:pointer">✏️ Modificar un track de Mis cosas</button><div class="dibmod" hidden style="display:flex;flex-direction:column;gap:6px;max-height:230px;overflow:auto;margin-top:6px"></div>`}
   <p class="dibw" hidden>⚠️ Algún tramo va en línea recta porque no encontré camino. Revísalo o pon más puntos.</p>`;
   map.getContainer().parentNode.appendChild(panel);
   try{const q=JSON.parse(localStorage.getItem("ldc-dibpos")||"null");if(q)coloca(q.x,q.y)}catch(x){}
@@ -152,7 +153,12 @@ function clicPanel(e){const m=e.target.closest("[data-dibm]");if(m){MODO=m.datas
   const b=e.target.closest("[data-dib]");if(!b)return;const k=b.dataset.dib;
   if(k==="x")cierra();else if(k==="topo"){if(typeof setBase==="function")setBase("topo")}else if(k==="plega")plega();else if(k==="undo")quita(W.length-1);else if(k==="vuelta"){if(W.length>1)add(W[0].ll)}
   else if(k==="borra"){if(W.length<3||confirm("¿Borrar todo lo dibujado y empezar de nuevo?"))limpia()}
-  else if(k==="guarda")guarda()}
+  else if(k==="guarda")guarda()
+  /* 29 dic 2026: «✏️ Modificar un track de Mis cosas» → elegir uno → pantalla de modificar (quitar tramo, dividir, unir; editar.js) */
+  else if(k==="mod"){const l=panel.querySelector(".dibmod");if(!l)return;if(!l.hidden){l.hidden=true;return}
+    const ts=MPI.tracks().filter(t=>t.pts&&t.pts.length>1).slice().reverse().slice(0,40);
+    l.innerHTML=ts.length?ts.map(t=>`<button data-dib="modt" data-id="${esc(t.id)}" style="text-align:left;min-height:40px;border:1px solid var(--edge,#ccc);border-radius:10px;background:var(--card,#fff);font:inherit;cursor:pointer;padding:6px 10px">${esc(t.n||"Track")}</button>`).join(""):"<small>No tienes tracks en Mis cosas.</small>";l.hidden=false}
+  else if(k==="modt"){const t=MPI.tracks().find(x=>String(x.id)===String(b.dataset.id));if(t&&window.EDITAR){if(W.length>1&&!confirm("¿Dejar lo que estás dibujando y modificar ese track?"))return;cierra(true);EDITAR.abre(t)}}}
 
 // ---- guardar ----
 function adelgaza(p){if(p.length<3)return p;const out=[p[0]];let acc=0;for(let i=1;i<p.length;i++){acc+=dist(p[i-1],p[i]);if(acc>=15||i===p.length-1){out.push(p[i]);acc=0}}return out}
