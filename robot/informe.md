@@ -1,36 +1,44 @@
-# Informe del robot · 30/12/2026 23:46
+# Informe del robot · 31/12/2026 12:18
 
-**Cambios:** mapa: 0 puntos nuevos o cambiados; correcciones a mano; colaborador Rutinas Varias; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos
+**Cambios:** blog: 0 nuevas, 4 actualizadas; mapa: 0 puntos nuevos o cambiados; correcciones a mano; colaborador Rutinas Varias; colaborador Camudando'l camín; colaborador Caleyando con Cienfuegos
 
-- ✏️ «Cabeza la Jaya y Pico Hibeo desde Ardisana»: completado dif = Alta
-- ✏️ «EL TABAYÓN Y CUETU NEGRO, MAJADAS DE CERREU Y BUSUMERÓN»: completado dif = Alta
+- ✏️ «BELERDA - XABUGO - FOZ DEL RIO LAS MESTAS - BRAÑAPIÑUELI  »: completado dif = Alta
+- ✏️ «Panticosa a Respomuso por el Collado de Tebarray»: completado dif = Media-alta
+- ♻️ Entrada actualizada: «Panticosa a Respomuso por el Collado de Tebarray»
+- 🔎 «Cabo Vidio y puerto de La Portiella desde Oviñana»: sin dificultad. Texto del cuadro: «ular desde Oviñana (Cudillero) por el castro de La Garita, el escondido puerto de La Portiella con su túnel, el faro del Cabo Vidio y, con marea baja, la larga playa de La Vallina y sus viejos molinos restaurados. Ficha técnica 13 km distancia 200 m desnivel Bajamar para recorrer La Vallina Inicio Iglesia de San Roque (Oviñana) Zona Cudillero · Costa occidental Tipo de ruta Circular Fecha Publicada en octubre de 2012 Un paseo costero alrededor de Oviñana, la parroquia de los farriegos , que reúne un poco de todo: el solar de un castro, un pequeño puerto escondido al que se entra por un túnel, »
+- ♻️ Entrada actualizada: «Cabo Vidio y puerto de La Portiella desde Oviñana»
+- ♻️ Entrada actualizada: «Pico Cotalba desde Pandecarmen»
+- 🔎 «Pico Faceo desde Tozu»: sin dificultad. Texto del cuadro: «Ruta corta y fácil al Pico Facéu (1.228 m) desde Tozu, en Caso. Lo mejor es el tramo por el Camín Real del Sellón , que aún conserva la caja original e incluso trozos del empedrado antiguo. 📏 9 km Distancia 📈 +800 m Desnivel 🏔️ 1.228 m Pico Facéu 🟢 Baja Apta para niños 🔄 Circular Desde Tozu 📍 Tozu (Caso) 🌳 Parque Natural de Redes 📅 Marzo de 2025 🛤️ GR-109 y GR-102 🏔️ Los tres hitos del día Camín Real del Sellón Caja y empedrado antiguos Un camino histórico que unía la Meseta con la costa. Pico Facéu 1.228 m Vistas amplias y despejadas, de Picos de Europa al va»
+- 🔎 «Pico Toneo y Sierra de Sentiles desde San Isidro»: sin dificultad. Texto del cuadro: «Ruta corta desde la estación de San Isidro : subida al Pico Toneo (2.091 m), cresteo por la Sierra de Sentiles —Peña Requejines y Peña Ausente— y bajada al Lago Ausente , un lago glaciar escondido en su circo. 📏 13 km Distancia 📈 +950 m Desnivel ⏱️ 6 h Con paradas 🏔️ 2.091 m Pico Toneo ✅ Baja+ Con algo de experiencia 🔄 Circular Desde San Isidro 📍 Puerto de San Isidro · Puebla de Lillo (León) 🗺️ Montaña de Riaño y Mampodre 📅 Julio de 2024 🏔️ Los tres hitos del día Pico Toneo 2.091 m Vistas al Pico Torres, Picos de Europa y Espigüete. Sierra de Sentiles Requejines y Ausente Donde ya»
+- ♻️ Entrada actualizada: «Tiatordos (Circuito desde Pendones por Piedrafita y Palombar)»
+- ✏️ «CAMIN DE LA REINA»: completado dif = Baja
 - 🔎 «LA FORCADA Y CUETO MAR POR LA SENDA LA CRUZ»: sin dificultad. Texto del cuadro: «r las canales de la cara oeste. Ya cuando la hicimos era muy complicada por lo cerrado de la vegetación, y hoy creemos que no se puede recomendar: la dejamos como recuerdo de unas sendas que se están perdiendo. 📏 11 km Distancia aproximada 📈 1.200 m Desnivel acumulado 🏔️ 1.193 m Cueto Mar · La Forcada 1.111 m ⚡ Muy difícil Sendas perdidas y bajada muy vertical 🔄 Circular Desde Peñas Juntas (Proaza) 📅 2012 y 2015 Dos salidas ⚠️ Antes de ir: hoy no la recomendamos Ya cuando la hicimos, la Senda la Cruz y la bajada directa a Caranga iban por zonas muy abandonadas, con sendas perdidas y tomadas po»
 - 🔎 «Peña Gradura y La Sala por Senda L' Gabitu y Cuafurada»: sin dificultad. Texto del cuadro: «la sierra de Gradura (Teverga): subida por el aéreo sedo de la Senda L'Gabitu y su arco de roca, cumbres de Peña Gradura (1.159 m) y Peña La Sala (1.228 m), y bajada atravesando la cueva Cuafurada . Solo con terreno seco. 📏 8,5 km Distancia 📈 +700 m Desnivel 🏔️ 1.228 m Peña La Sala ⚠️ Alta Pasos aéreos y destrepe 🔄 Circular Desde Gradura 🚫 Niños: no Sin agua en la ruta 🏔️ Los tres hitos del día Senda L'Gabitu Sedo y arco de roca Una repisa aérea con armaduras y L'Arcu. Peña La Sala 1.228 m La más alta del día, tras Peña Gradura (1.159 m). Cuafurada Cueva · 985 m Bajamos atravesándola, con un d»
-- 🔎 «LA LLAMBRIA  - FOCES DE LA SAOLLA Y LES CUERRIES»: sin dificultad. Texto del cuadro: «os metimos en el bosque de Agüera , uno de los sitios más salvajes y bonitos que hemos pisado, y terminamos por las foces de Les Cuerries , vadeando el río una y otra vez. Una ruta larga y dura, para hacer con dos coches. 📏 19 km Distancia 📈 1.550 m Desnivel de subida (1.800 m de bajada) 🏔️ 1.749 m La Llambria o Alto los Foyos ⚡ Muy difícil Foces sin sendero, vadeos y orientación ↔️ Travesía De Taranes al puente de Les Cuerries (Ponga) 📅 Otoño 2010 Fecha ⚠️ Antes de ir Hacen falta dos coches: uno en Taranes y otro en el puente de Les Cuerries, a 7 km por carretera. Con un solo coche la ruta se»
-- 🔎 «Costa Quebrada: del Pinar de Liencres a la playa de Portío»: sin dificultad. Texto del cuadro: «adenando calas, plataformas de abrasión y acantilados de la Costa Quebrada , Geoparque Mundial de la UNESCO. Un paseo fácil por uno de los litorales más espectaculares del Cantábrico, pero siempre al filo del acantilado. 📏 10,5 km Distancia 📈 +150 m Desnivel ⏱️ 3 h Duración 🥾 Fácil Ojo a los acantilados 🔁 Circular Tipo 🌊 Geoparque UNESCO · Costa Quebrada 📍 Liencres (Piélagos) 🗺️ Costa central de Cantabria 📅 Diciembre de 2025 👨‍👩‍👧 Apta para niños, con vigilancia 🌊 Los tres hitos del día Pinar de Liencres Dunas fósiles Pino marítimo sobre un antiguo sistema dunar: la puerta de entrada entre el »
-- 🔎 «Pico Cellón desde Puerto Pajares»: sin dificultad. Texto del cuadro: «ón (2.029 m) desde el Puerto de Pajares, por la Sierra de la Candanosa y la divisoria entre Asturias y León. Una montaña modesta que con nieve se transforma: perfecta para iniciarse en el monte invernal, incluso con niños. 📏 10 km Distancia 📈 +650 m Desnivel ⏱️ 4 h 30 min Duración 🏔️ 2.029 m Cota máxima ❄️ Fácil Con nieve estable ↩️ Ida y vuelta Tipo 📍 Puerto de Pajares 🗺️ Lena (Asturias) · límite con León 📅 Febrero de 2026 👨‍👩‍👧 Apta para niños ❄️ Mejor en invierno 🏔️ Los tres hitos del día Alto La Gobia Aerogenerador Final de la pista de subida desde Pajares. El aerogenerador es una referenc»
-- Blog: sin entradas nuevas.
 - 🗺️ Mapa: 723 puntos (0 nuevos o movidos, 0 quitados).
 - Fotos de tu mapa: 429, sin cambios.
 - Drive: sin tracks nuevos.
-- ✏️ Correcciones a mano: 362 en total · 2 nuevas o cambiadas
+- ✏️ Correcciones a mano: 366 en total · 4 nuevas o cambiadas
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
-- ⚠ No he podido leer el índice del blog de Rutinas Varias (https://www.rutinasvarias.com).
-- 📷 Fotos de rutas de Rutinas Varias (de su blog): 0 nuevas, 130 en total, 5 sin foto
-- 📅 Fechas de rutas de Rutinas Varias: 0 nuevas (135 de 406 con fecha); Wikiloc no responde (8 fallos).
+- 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
+- 📷 Fotos de rutas de Rutinas Varias (de su blog): 0 nuevas, 139 en total, 7 sin foto
+- 📅 Fechas de rutas de Rutinas Varias: 0 nuevas (146 de 406 con fecha); Wikiloc no responde (8 fallos).
 - 🧭 c2: quitados 2 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Rutinas Varias»: 282 puntos, 0 tracks.
 -    (quitados 78 puntos de publicidad: capas o nombres que no queremos)
 - 🔗 Tracks de Drive de Camudando'l camín sin entrada de blog (41): altul-fitu-colunga-picu-pienzu · Arenas (Cabrales) - La Trenosa (Cabrales) · aviles-aviles-salinas-arnau-bayas-castrillon-altul-pravianu- · bueida-quiros-puertu-gueria-cigal-la-puertu-ventana-torbanie · cresteria-pena-manteca · Desafío Somiedo 2022 (MDS) · El Restañu (Amieva) - Vega dEnol (Cangues dOnís) · ermita-santana-marabiu-cordal-de-gradura · Fayacaba (Bimenes) - Orosu - Peñamayor · H.ou de los Cabrones (Cabrales) - Poncebos (Cabrales) · La Trenosa (Cabrales) - Colláu H.ermosu · la-ercina-cangues-donis-verdilluenga-trea-cain-valdion-culie · laltu-la-farrapona-somiedu-picos-albos · pandecarme-cangues-donis-cain · pico-prieto-desde-corros · pola-gordon-fontanan-la-miezca-barrios · Poncebos (Cabrales) - Sollambriu - Vega dAriu · Puirtu Braña - Picu Torres - Picu Valverde - Puirtu Braña · puirtu-brana-ayer-torres-cabal-luna-cuevas-ayer · quebrapates-pena-mea · ruta-remelendi-moneo-mongayu-la-bardera · sot-sobrescobio-original-trail · Sotres (Cabrales) - Picu Boru - Valdemingueru · sotres-cabrales-picu-boru-valdemingueru · sotres-pene-main · Suarías (Valle Baju de Peñamellera) - Cantu Gamonal · TRACK-VILLA-DE-LA-SIDRA-LES-PRAERES · trail-afuegal-pitu-2023 · trail-diantre-2022 · trail-pica-torbina
-- ⛰ Camudando'l camín: 502 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
-- ✏️ Camudando'l camín: 253 rutas con corrección a mano (6 ocultas)
-- 📝 Blog de Camudando'l camín: 6 rutas emparejadas con su entrada (249 de 249 con enlace al blog; índice con 813 entradas).
-- 📷 Fotos de rutas de Camudando'l camín (de su blog): 2 nuevas, 249 en total
-- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (243 de 249 con fecha).
-- 🤝 Colaborador «Camudando'l camín»: 328 puntos, 255 tracks.
-- ⚠ Gata con botas: no he podido leer la lista de todas sus rutas; sigo solo con sus zonas.
-- ⚠ No he podido leer la web de Gata con botas (https://gataconbotas.com): se queda como estaba.
+- ⛰ Camudando'l camín: 503 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
+- ✏️ Camudando'l camín: 255 rutas con corrección a mano (6 ocultas)
+- 📝 Blog de Camudando'l camín: 6 rutas emparejadas con su entrada (250 de 250 con enlace al blog; índice con 813 entradas).
+- 📷 Fotos de rutas de Camudando'l camín (de su blog): 0 nuevas, 249 en total, 1 sin foto
+- 📷 Fotos de Camudando'l camín (de su blog): 1 nuevas
+- 📅 Fechas de rutas de Camudando'l camín: 0 nuevas (244 de 250 con fecha).
+- 🤝 Colaborador «Camudando'l camín»: 329 puntos, 256 tracks.
+- 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
+-    (72 peticiones a su web en 2.4 min)
+- 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
+- ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
+- ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 235 en total, 4 sin foto
 - Colaborador «Gata con botas»: sin cambios.
 - 🧵 Tracks de Al filo de lo improbable: 369 puestos en su ruta
@@ -47,7 +55,8 @@
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
 -    FEMPA: 1 entradas en su canal; agenda con enlaces
 - 📅 Salidas de la web de FEMPA: 1 próximas (de prueba: solo las ven los administradores)
-- 🧵 Track añadido a «Cabeza la Jaya y Pico Hibeo desde Ardisana» (12.9 km, +960 m)
+- 🧵 Track añadido a «Panticosa a Respomuso por el Collado de Tebarray» (12.9 km, +1220 m)
+- 🧵 Track añadido a «Tiatordos (Circuito desde Pendones por Piedrafita y Palombar)» (14.1 km, +1200 m)
 - ⚠ Track de Drive sin ruta: drive__bigaros_y_muñon_dede_la_focella.gpx · mejor opción: Bígaros y Muñón desde La Focella (ya tenía track o poco segura)
 - ⚠ Track de Drive sin ruta: drive__travesia-de-ventaniella-a-sobrefoz-por-los-cordales-de-la-bo.gpx · mejor opción: Travesía de Ventaniella a Sobrefoz por los cordales de La Bolera y Valloseru (ya tenía track o poco segura)
-- App regenerada: 402 rutas, 235 con track.
+- App regenerada: 402 rutas, 237 con track.
