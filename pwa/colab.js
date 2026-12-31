@@ -97,7 +97,7 @@ function abrir(c,p,k){const[n,la,lo,d,u,f]=p,[F,resto]=ficha(d);const deR=k==="c
   sheet.hidden=false;sheet.scrollTop=0;
   // como en las cumbres del grupo: al tocarla se dibuja el track de su ruta (o rutas) y se queda al cerrar la ficha
   if(TRCO){TRCO.remove();TRCO=null}
-  if(p[9]&&p[9].length)lineas().then(J=>{const ls=p[9].map(i=>(J[c.id]||[])[i]).filter(ll=>ll&&ll.length>1);if(!ls.length){flyTo(la,lo,64);return}   // 25 nov 2026: más cerca (zoom 14; antes 11)
+  if(p[9]&&p[9].length)Promise.all(p[9].map(i=>lin1(c,i))).then(A=>{const ls=A.filter(ll=>ll&&ll.length>1);if(!ls.length){flyTo(la,lo,64);return}   // 25 nov 2026: más cerca (zoom 14; antes 11)
     if(sheet.hidden||!sheet.querySelector("h2")||sheet.querySelector("h2").textContent!==p[0])return;
     pintaCo(c,ls,p[9].filter(i=>((J[c.id]||[])[i]||[]).length>1).map(i=>c.r[i][0]),[la,lo])});
   else flyTo(la,lo,64)}
@@ -181,6 +181,11 @@ function tambien(m){if(sheet.hidden||!sheet.querySelector("h2"))return;
   for(const[n,hs]of Object.entries(by))sheet.insertAdjacentHTML("beforeend",`<div class="sec"><h3>También en ${esc(n)}</h3><div class="rows">${hs.join("")}</div></div>`)}
 /* ---------- rutas de colaboradores que solo traen el track (p. ej. Rutinas Varias, de Wikiloc) ---------- */
 let LNP=null;const lineas=()=>LNP||(LNP=CO0.ln?fetch(CO0.ln).then(r=>r.json()).catch(()=>{LNP=null;return{}}):Promise.resolve({}));
+/* 31 dic 2026 (Jonathan): el archivo con TODOS los tracks de colaboradores pesa ~16 MB y en su PC no llegaba (la ficha se abría sin track).
+   Para UNA ruta se baja solo su archivo pequeño (mapa/co-….json, el del mapa para incrustar, ~20 KB); si falla, el grande como antes. */
+const L1={};const lin1=(c,i)=>{const k=c.id+":"+i;if(L1[k])return L1[k];
+  const big=()=>lineas().then(J=>(J[c.id]||[])[i]);
+  return L1[k]=fetch("mapa/"+slugCo(c,i)+".json").then(r=>r.ok?r.json():null).then(d=>d&&d.trk&&d.trk.length>1?d.trk:big()).catch(big).then(ll=>{if(!ll)delete L1[k];return ll})};
 function pintaTracks(c){const g=G[c.id+"_t"];if(!g||g.__ok)return;g.__ok=1;lineas().then(J=>{const ls=J[c.id]||[];
   ls.forEach((ll,i)=>{if(!ll||ll.length<2)return;g.addLayer(L.polyline(ll,{color:"#fff",weight:5.5,opacity:.8,interactive:false,renderer:TRC}));
     g.addLayer(L.polyline(ll,{color:c.c,weight:3,opacity:.9,renderer:TRC}).bindTooltip(esc(c.r[i][0]),{sticky:true}).on("click",e=>{L.DomEvent.stopPropagation(e);abrirR(c,i)}))})})}
@@ -219,7 +224,7 @@ function abrirR(c,i,nofit){coPill(null);const keep=!!(nofit&&TRCO&&TRCO.__i===c.
   <div class="actions">${blog?`<a class="btn primary" href="${esc(blog)}" target="_blank" rel="noopener">Leer en ${c.id==="c2"?"el blog":esc(c.n)}</a>`:""}${wl?`<a class="btn ${blog?"ghost":"primary"}" href="${esc(wl)}" target="_blank" rel="noopener">Ver en Wikiloc</a>`:""}<a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=${ini[0]},${ini[1]}" target="_blank" rel="noopener">Cómo llegar a la salida</a></div>`;
   sheet._cor={c,i};if(window.showTrack)showTrack(null);nodes.classed("sel",false);sheet.hidden=false;sheet.scrollTop=0;
   if(TRCO){TRCO.remove();TRCO=null}
-  lineas().then(J=>{const ll=(J[c.id]||[])[i];if(!ll||ll.length<2){flyTo(ini[0],ini[1]);return}
+  lin1(c,i).then(ll=>{if(!ll||ll.length<2){flyTo(ini[0],ini[1]);return}
     pintaCo(c,[ll],[n],null,keep);if(TRCO)TRCO.__i=c.id+":"+i;
     if(sheet._cor&&sheet._cor.c===c&&sheet._cor.i===i)extraR(c,i,ll)})}
 /* desde las listas: al mapa con el track entero a la vista y una pastilla abajo para abrir la ficha (como «Ver en el mapa» de las del grupo) */
@@ -230,7 +235,7 @@ function coPill(c,i){let el=document.getElementById("copill");if(!c){if(el)el.hi
   el.innerHTML=`<button class="pn"><b>${esc(r[0])}</b><span style="color:${c.c}">${[r[3],deN?"+"+deN+" m":""].filter(Boolean).map(esc).join(" · ")}${r[3]||deN?" · ":""}ver la ficha</span></button><button class="x" data-px aria-label="Quitar el recorrido">×</button>`;el.hidden=false}
 function verR(c,i){const r=c.r[i];sheet.hidden=true;sheet.classList.remove("full");sheet._cor=null;if(window.showTrack)showTrack(null);{const tp=document.getElementById("trkpill");if(tp)tp.hidden=true}
   if(TRCO){TRCO.remove();TRCO=null}coPill(c,i);map.invalidateSize();
-  lineas().then(J=>{const ll=(J[c.id]||[])[i];if(!ll||ll.length<2){flyTo(r[8][0],r[8][1]);return}
+  lin1(c,i).then(ll=>{if(!ll||ll.length<2){flyTo(r[8][0],r[8][1]);return}
     pintaCo(c,[ll],[r[0]],null,true);TRCO.__i=c.id+":"+i;
     map.fitBounds(L.latLngBounds(ll.map(q=>[q[0],q[1]])),{paddingTopLeft:[24,110],paddingBottomRight:[24,90],maxZoom:15,animate:false})})}
 /* lo mismo que la ficha de una ruta del grupo: tiempo, perfil y GPX, sus cumbres y otras rutas por la zona */
@@ -272,7 +277,7 @@ sheet.addEventListener("click",e=>{if(e.target.closest("[data-trcox]"))sheet._co
 sheet.addEventListener("click",e=>{const k=sheet._cor;if(!k)return;
   const fol=e.target.closest("[data-cofol]"),sav=e.target.closest("[data-cosave]");if(!fol&&!sav)return;
   const r=k.c.r[k.i],kmN=parseFloat(String(r[3]).replace(",","."))||null;
-  lineas().then(J=>{const ll=(J[k.c.id]||[])[k.i];if(!ll||ll.length<2){toast("No tengo el track de esta ruta");return}
+  lin1(k.c,k.i).then(ll=>{if(!ll||ll.length<2){toast("No tengo el track de esta ruta");return}
     if(fol){if(TRCO){TRCO.remove();TRCO=null}if(window.SEGUIR)SEGUIR.start({u:"tmp",ti:r[0],bu:r[7]||"",gx:{ln:ll,km:kmN}},false);return}
     const go=()=>{const M=window.MISPUNTOS;if(!M||!M.saveTracks){toast("No se ha podido guardar");return}
       if(M.tracks().some(t=>t.n===r[0]&&t.src!=="co")){toast("Ese track ya lo tenías en Mis cosas");return}
@@ -508,7 +513,7 @@ COLX.todo=()=>ALL;
 // 18 nov 2026: nombres de todos los blogs que tienen esa cumbre o lugar (para el buscador del mapa); deG = punto del grupo por su índice en P
 COLX.de=p=>duenos(p).map(c=>c.n);COLX.deG=i=>duenos({i}).map(c=>c.n);
 COLX.pasan=k=>{const v=[];for(const c of CO)for(const i of ((c.pz||{})[k]||[]))v.push({c,i});return v};   // 10 nov 2026: rutas que pasan por una cumbre (las calcula build_pwa.py)
-COLX.ln=(c,i)=>lineas().then(J=>(J[c.id]||[])[i]);
+COLX.ln=(c,i)=>lin1(c,i);
 COLX.findPt=(n,lat,lon)=>{const k=norm(n);let b=-1,bd=.4;for(const x of ALL){if(!x.pp||norm(x.c)!==k)continue;const d=km({lat,lon},x);if(d<bd){bd=d;b=x.ci}}return b};
 COLX.trkOf=k=>GXR&&GXR.c===k.c&&GXR.i===k.i?{ln:GXR.g.ln,km:GXR.g.km}:null;
 // en la ficha de una ruta del grupo: «También en <colaborador>» con su tarjeta
