@@ -1,6 +1,6 @@
-# Informe del robot · 31/12/2026 23:39
+# Informe del robot · 01/01/2027 12:28
 
-**Cambios:** mapa: 0 puntos nuevos o cambiados; correcciones a mano; colaborador Caleyando con Cienfuegos
+**Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
 
 - 🔎 «Cabo Vidio y puerto de La Portiella desde Oviñana»: sin dificultad. Texto del cuadro: «ular desde Oviñana (Cudillero) por el castro de La Garita, el escondido puerto de La Portiella con su túnel, el faro del Cabo Vidio y, con marea baja, la larga playa de La Vallina y sus viejos molinos restaurados. Ficha técnica 13 km distancia 200 m desnivel Bajamar para recorrer La Vallina Inicio Iglesia de San Roque (Oviñana) Zona Cudillero · Costa occidental Tipo de ruta Circular Fecha Publicada en octubre de 2012 Un paseo costero alrededor de Oviñana, la parroquia de los farriegos , que reúne un poco de todo: el solar de un castro, un pequeño puerto escondido al que se entra por un túnel, »
 - 🔎 «Pico Faceo desde Tozu»: sin dificultad. Texto del cuadro: «Ruta corta y fácil al Pico Facéu (1.228 m) desde Tozu, en Caso. Lo mejor es el tramo por el Camín Real del Sellón , que aún conserva la caja original e incluso trozos del empedrado antiguo. 📏 9 km Distancia 📈 +800 m Desnivel 🏔️ 1.228 m Pico Facéu 🟢 Baja Apta para niños 🔄 Circular Desde Tozu 📍 Tozu (Caso) 🌳 Parque Natural de Redes 📅 Marzo de 2025 🛤️ GR-109 y GR-102 🏔️ Los tres hitos del día Camín Real del Sellón Caja y empedrado antiguos Un camino histórico que unía la Meseta con la costa. Pico Facéu 1.228 m Vistas amplias y despejadas, de Picos de Europa al va»
@@ -11,7 +11,7 @@
 - 🗺️ Mapa: 723 puntos (0 nuevos o movidos, 0 quitados).
 - Fotos de tu mapa: 429, sin cambios.
 - Drive: sin tracks nuevos.
-- ✏️ Correcciones a mano: 368 en total · 1 nuevas o cambiadas
+- Correcciones a mano: 368 (sin cambios).
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -26,7 +26,7 @@
 - 📝 Blog de Camudando'l camín: 6 rutas emparejadas con su entrada (250 de 250 con enlace al blog; índice con 813 entradas).
 - Colaborador «Camudando'l camín»: sin cambios.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.2 min)
+-    (72 peticiones a su web en 2.1 min)
 - 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
@@ -46,7 +46,6 @@
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
 -    FEMPA: 1 entradas en su canal; agenda con enlaces
 - 📅 Salidas de la web de FEMPA: 1 próximas (de prueba: solo las ven los administradores)
-- 🧵 Track añadido a «Cañon de Añisclo» (17.8 km, +760 m)
 - ⚠ Track de Drive sin ruta: drive__bigaros_y_muñon_dede_la_focella.gpx · mejor opción: Bígaros y Muñón desde La Focella (ya tenía track o poco segura)
 - ⚠ Track de Drive sin ruta: drive__travesia-de-ventaniella-a-sobrefoz-por-los-cordales-de-la-bo.gpx · mejor opción: Travesía de Ventaniella a Sobrefoz por los cordales de La Bolera y Valloseru (ya tenía track o poco segura)
 - App regenerada: 402 rutas, 239 con track.
