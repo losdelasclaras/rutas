@@ -327,13 +327,13 @@ async function parteDocx(v){const Z=await zipLib();const r=await fetch("parte-fe
     if(l){const rp=l.getElementsByTagNameNS(W,"rPr")[0];if(rp){const c=rp.cloneNode(true);if(!neg)for(const b of [...c.getElementsByTagNameNS(W,"b"),...c.getElementsByTagNameNS(W,"bCs")])b.remove();r.appendChild(c)}}
     const t=doc.createElementNS(W,"w:t");t.setAttributeNS("http://www.w3.org/XML/1998/namespace","xml:space","preserve");t.textContent=txt;r.appendChild(t);return r};
   const en=(lab,val,neg)=>{const p=ps.find(p=>tx(p).startsWith(lab));if(p&&val)p.appendChild(mkRun(p," "+val,neg))};
-  const chico=r=>{const rp=r.getElementsByTagNameNS(W,"rPr")[0];if(!rp)return r;for(const k of ["sz","szCs"]){for(const e of [...rp.getElementsByTagNameNS(W,k)])e.remove();const e=doc.createElementNS(W,"w:"+k);e.setAttributeNS(W,"w:val","22");rp.appendChild(e)}return r};
-  const lineas=(lab,arr,peq)=>{let p=ps.find(p=>tx(p).startsWith(lab));if(!p)return;const base=p;
-    let q=base.nextSibling;while(q&&q.localName==="p"&&!tx(q)&&!q.getElementsByTagNameNS(W,"r").length&&!q.getElementsByTagNameNS(W,"sectPr").length){const z2=q.nextSibling;q.remove();q=z2}
-    for(const x of arr.filter(Boolean)){const n=doc.createElementNS(W,"w:p"),pp=base.getElementsByTagNameNS(W,"pPr")[0];if(pp){const c=pp.cloneNode(true);for(const sp of [...c.getElementsByTagNameNS(W,"spacing")])sp.remove();const sp=doc.createElementNS(W,"w:spacing");sp.setAttributeNS(W,"w:before","0");sp.setAttributeNS(W,"w:after","60");c.insertBefore(sp,c.firstChild);n.appendChild(c)}n.appendChild(peq?chico(mkRun(base,x,false)):mkRun(base,x,false));p.parentNode.insertBefore(n,p.nextSibling);p=n}
-    if(p!==base&&p.nextSibling&&p.nextSibling.localName==="p"&&tx(p.nextSibling)){const n=doc.createElementNS(W,"w:p");p.parentNode.insertBefore(n,p.nextSibling)}};
+  /* como el oficial: el texto va en los huecos en blanco que hay debajo de cada apartado (mismo tamaño y espaciado); solo si no caben se añaden líneas iguales */
+  const lineas=(lab,arr,fu)=>{arr=(arr||[]).filter(Boolean);let p=ps.find(p=>tx(p).startsWith(lab));if(!p||!arr.length)return;const base=p,vac=[];
+    let q=base.nextSibling;while(q&&q.localName==="p"&&!tx(q)&&!q.getElementsByTagNameNS(W,"r").length){vac.push(q);q=q.nextSibling}
+    for(const x of arr){let n=vac.shift();if(!n){n=doc.createElementNS(W,"w:p");const pp=base.getElementsByTagNameNS(W,"pPr")[0];if(pp)n.appendChild(pp.cloneNode(true));p.parentNode.insertBefore(n,p.nextSibling)}
+      n.appendChild(mkRun(fu?ps.find(q=>tx(q).startsWith(fu))||base:base,x,false));p=n}};
   en("Nº DE PARTE:",String(v.n),true);en("DNI:",v.dni);en("NOMBRE y APELLIDOS:",v.nom);en("Domicilio:",v.dom);en("CP y Población:",v.cp);en("Teléfono Móvil:",v.tel);en("Club:",v.club);
-  lineas("Nº y nombre de cada una",v.cumbres);lineas("Observaciones:",String(v.obs||"").split(/\n/));lineas("(Fotografías",v.docs,true);
+  lineas("Nº y nombre de cada una",v.cumbres);lineas("Observaciones:",String(v.obs||"").split(/\n/));lineas("(Fotografías",v.docs,"Club:");
   z.file("word/document.xml",new XMLSerializer().serializeToString(doc));
   return z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})}
 const NOMF=s=>String(s||"").trim().toUpperCase().replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ");
@@ -353,14 +353,14 @@ function parteFempa(R,f){const S=salidasFempa(R),s=S.find(x=>x.f===f);if(!s)retu
   document.body.appendChild(v);
   const val=()=>{const o={};v.querySelectorAll("[data-k]").forEach(i=>o[i.dataset.k]=i.value.trim());const Y2=yoLee();Y2.d={nom:o.nom,dni:o.dni,dom:o.dom,cp:o.cp,tel:o.tel,club:o.club};Y2.pn=Object.assign(Y2.pn||{},{[f]:+o.n||n0});yoGu(Y2);o.n=+o.n||n0;
     const N=NOMF(o.nom)||"NOMBRE APELLIDOS";o.N=N;o.cumbres=s.its.map(i=>`Nº ${i.num} · ${String(i.xls||i.n).trim().replace(/\s+/g," ")} · ${esF(f)}`);
-    o.docs=[`Parte: ${N} PARTE ${o.n}`,`Track o croquis y foto en la cumbre de ${s.its.length>1?"las rutas nº "+s.its.map(i=>i.num).join(", ").replace(/, (\d+)$/," y $1"):"la ruta nº "+s.its[0].num} (${N} RUTA Nº)`,"Excel oficial con las fechas"];return o};
+    o.docs=[`Parte nº ${o.n}; track o croquis y foto en la cumbre de ${s.its.length>1?"las rutas nº "+s.its.map(i=>i.num).join(", ").replace(/, (\d+)$/," y $1"):"la ruta nº "+s.its[0].num}.`,"Excel oficial con las fechas."];return o};
   v.addEventListener("click",async e=>{if(e.target===v||e.target.closest("[data-no]")){val();v.remove();return}
     if(e.target.closest("[data-pdoc]")){const o=val();if(!o.nom){toast("Pon tu nombre y apellidos");return}
       try{toast("Preparando el parte…");const b=await parteDocx(o),nm=`${o.N} PARTE ${o.n}.docx`,a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();
         setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},8000);toast("📝 Parte descargado: "+nm+". Revísalo antes de mandarlo.",7000)}
       catch(er){toast("No se ha podido hacer el parte: "+((er&&er.message)||"error"),6000)}return}
     if(e.target.closest("[data-pmail]")){const o=val();if(!o.nom){toast("Pon tu nombre y apellidos");return}
-      const asu=`${o.N} - PARTE Nº ${o.n}`,cue=`Hola:\n\nEnvío el parte nº ${o.n} del Trofeo de Cumbres 2027-2028 (salida del ${esF(f)}).\n\nAdjunto:\n${o.docs.map(x=>"- "+x).join("\n")}\n\nUn saludo,\n${o.nom}`;
+      const asu=`${o.N} - PARTE Nº ${o.n}`,cue=`Hola:\n\nEnvío el parte nº ${o.n} del Trofeo de Cumbres 2027-2028 (salida del ${esF(f)}).\n\nAdjunto:\n- ${o.N} PARTE ${o.n}\n${s.its.map(i=>`- ${o.N} RUTA ${i.num} (track o croquis y foto en la cumbre)`).join("\n")}\n- Excel oficial con las fechas\n\nUn saludo,\n${o.nom}`;
       location.href="mailto:trofeo@fempa.net?subject="+encodeURIComponent(asu)+"&body="+encodeURIComponent(cue);toast("Adjunta el parte, la foto, el track y el Excel antes de enviar",7000)}})}
 function comoFempa(R){return `<details class="rtcomo"><summary>📋 Cómo participar en el trofeo de verdad (FEMPA)</summary>
   <p>Este reto es solo para llevar la cuenta en Andariega. El trofeo es de la FEMPA:</p>
