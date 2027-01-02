@@ -1,6 +1,6 @@
-# Informe del robot · 02/01/2027 13:17
+# Informe del robot · 02/01/2027 13:38
 
-**Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos; regeneración forzada
+**Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
 
 - 🔎 «Cabeza Pandescura desde Canales»: sin distancia. Texto del cuadro: «04 m) desde Canales: una cumbre modesta con vistas enormes sobre el Cornión y el valle del Casaño. Por el camino, majadas, un arco natural de roca, la cueva donde madura el Gamonéu y el castillete de una vieja mina de cobre. ⏱️ 7 h Duración 📈 +600 m Desnivel 🏔️ 1.004 m Cabeza Pandescura 🏡 440 m Salida en Canales 🥾 Moderada Dificultad 🔄 Circular Tipo 📍 Canales 🗺️ Entre Onís y Cabrales · Picos de Europa 📅 Diciembre de 2025 🌞 Ideal para días cortos de invierno 🏔️ Los tres hitos del día Collado Jorcadellín 873 m Precioso collado entre la Pandescura y el Porru Salón, con los restos de una vieja cab»
 - 🔎 «Cabo Vidio y puerto de La Portiella desde Oviñana»: sin dificultad. Texto del cuadro: «ular desde Oviñana (Cudillero) por el castro de La Garita, el escondido puerto de La Portiella con su túnel, el faro del Cabo Vidio y, con marea baja, la larga playa de La Vallina y sus viejos molinos restaurados. Ficha técnica 13 km distancia 200 m desnivel Bajamar para recorrer La Vallina Inicio Iglesia de San Roque (Oviñana) Zona Cudillero · Costa occidental Tipo de ruta Circular Fecha Publicada en octubre de 2012 Un paseo costero alrededor de Oviñana, la parroquia de los farriegos , que reúne un poco de todo: el solar de un castro, un pequeño puerto escondido al que se entra por un túnel, »
@@ -26,7 +26,7 @@
 - 📝 Blog de Camudando'l camín: 6 rutas emparejadas con su entrada (250 de 250 con enlace al blog; índice con 813 entradas).
 - Colaborador «Camudando'l camín»: sin cambios.
 - 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 2.6 min)
+-    (72 peticiones a su web en 2.5 min)
 - 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
 - ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
 - ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
