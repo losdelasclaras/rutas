@@ -66,6 +66,8 @@ footer{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--edge);al
 #vmap[hidden],#v3d[hidden]{display:none}
 #v3d{position:relative;background:#cfd9de}
 #m3{flex:1;min-height:180px}
+/* 2 ene 2027: botón de pantalla completa (mapa y vuelo 3D) */
+.fsb{position:absolute;top:10px;right:10px;z-index:1000;width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.95);color:#1f2a24;box-shadow:0 1px 5px rgba(0,0,0,.35);display:grid;place-items:center;cursor:pointer;padding:0}.fsb3{right:auto;left:10px}.fsb .fsz{display:none}:fullscreen .fsb .fsa{display:none}:fullscreen .fsb .fsz{display:block}
 #c3{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.92);border-radius:12px;padding:6px 8px;box-shadow:0 1px 6px rgba(0,0,0,.2);z-index:2}
 #c3 button{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--mark);color:#fff;font-size:16px;cursor:pointer}
 #c3 input{flex:1;min-width:0;accent-color:var(--mark)}
@@ -78,10 +80,10 @@ footer{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--edge);al
     <div class="tt"><b id="t">Cargando…</b><span id="s"></span></div></header>
   <nav id="tabs" hidden><button id="tb1" class="on">🗺️ Mapa y perfil</button><button id="tb2">🏔️ Vuelo 3D</button></nav>
   <div id="vmap">
-  <div id="map"><div class="cap"><span id="cap">Usa dos dedos o Ctrl + rueda para mover el mapa</span></div></div>
+  <div id="map"><button class="fsb" type="button" title="Pantalla completa" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="fsa" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsz" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><div class="cap"><span id="cap">Usa dos dedos o Ctrl + rueda para mover el mapa</span></div></div>
   <div id="pf" hidden><div id="pi"></div><svg id="sv" preserveAspectRatio="none"></svg></div>
   </div>
-  <div id="v3d" hidden><div id="m3"></div><div id="l3">Cargando el relieve…</div>
+  <div id="v3d" hidden><div id="m3"></div><button class="fsb fsb3" type="button" title="Pantalla completa" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="fsa" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsz" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><div id="l3">Cargando el relieve…</div>
     <div id="c3"><button id="p3" title="Recorrer la ruta">▶</button><input id="r3" type="range" min="0" max="1000" value="0"><span id="i3"></span></div></div>
   <footer>
     <a class="b b1" id="app" target="_blank" rel="noopener">⛰️ Seguir en la app</a>
@@ -100,6 +102,12 @@ const WPG={"otro": "<path d=\"M-9.5-11 H9.5 Q11.5-11 11.5-9 V7.5 Q11.5 9.5 9.5 9
 const WPN={otro:'Punto',fuente:'Fuente',parking:'Aparcamiento',refugio:'Refugio',cabana:'Cabaña o braña',cumbre:'Cumbre',collado:'Collado o paso',vista:'Mirador',foto:'Foto',peligro:'Peligro',agua:'Baño o poza',cascada:'Cascada',cueva:'Cueva',puente:'Puente',cruce:'Cruce o desvío',portilla:'Portilla o cierre',ganado:'Ganado o mastines',trepada:'Trepada',nieve:'Nieve o hielo',iglesia:'Iglesia o ermita',patrimonio:'Patrimonio',arbol:'Árbol singular',bar:'Bar o comida',acampada:'Zona de acampada'};
 const wsv=k=>'<svg class="wpi" viewBox="-13.5 -13 27 28"><use href="#wp-'+k+'" x="-13.5" y="-13" width="27" height="28"/></svg>';
 const conF=q=>!!(q[5]||q[6]);
+/* pantalla completa: dentro del blog si el marco lo deja (allowfullscreen); si no (marcos antiguos, iPhone), el mapa en una pestaña nueva, a toda la pantalla */
+document.addEventListener("click",e=>{const b=e.target.closest(".fsb");if(!b)return;e.preventDefault();
+  if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}
+  const el=document.documentElement;if(document.fullscreenEnabled&&el.requestFullscreen){el.requestFullscreen().catch(()=>window.open(location.href,"_blank","noopener"))}
+  else if(window.top!==window.self)window.open(location.href,"_blank","noopener");else if(el.webkitRequestFullscreen)try{el.webkitRequestFullscreen()}catch(x){}});
+document.addEventListener("fullscreenchange",()=>{document.querySelectorAll(".fsb").forEach(b=>b.title=document.fullscreenElement?"Salir de pantalla completa":"Pantalla completa");setTimeout(()=>window.dispatchEvent(new Event("resize")),120)});
 const xe=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function dec(s,dim){const out=[];let i=0;const v=new Array(dim).fill(0);const d=()=>{let r=0,sh=0,b;do{b=s.charCodeAt(i++)-63;r|=(b&0x1f)<<sh;sh+=5}while(b>=0x20&&i<=s.length);return r&1?~(r>>1):r>>1};
   while(i<s.length){for(let k=0;k<dim;k++)v[k]+=d();out.push(dim===3?[v[0]/1e5,v[1]/1e5,v[2]]:[v[0]/1e5,v[1]/1e5])}return out}
