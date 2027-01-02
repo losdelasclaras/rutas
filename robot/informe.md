@@ -1,15 +1,21 @@
-# Informe del robot · 01/01/2027 23:43
+# Informe del robot · 02/01/2027 06:58
 
-**Cambios:** mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos
+**Cambios:** mapa: 2 puntos nuevos o cambiados; fotos del mapa: 2 nuevas, 0 cambiadas, 1 quitadas; colaborador Caleyando con Cienfuegos; salidas de webs de clubes; regeneración forzada
 
+- 🔎 «Cabeza Pandescura desde Canales»: sin distancia. Texto del cuadro: «04 m) desde Canales: una cumbre modesta con vistas enormes sobre el Cornión y el valle del Casaño. Por el camino, majadas, un arco natural de roca, la cueva donde madura el Gamonéu y el castillete de una vieja mina de cobre. ⏱️ 7 h Duración 📈 +600 m Desnivel 🏔️ 1.004 m Cabeza Pandescura 🏡 440 m Salida en Canales 🥾 Moderada Dificultad 🔄 Circular Tipo 📍 Canales 🗺️ Entre Onís y Cabrales · Picos de Europa 📅 Diciembre de 2025 🌞 Ideal para días cortos de invierno 🏔️ Los tres hitos del día Collado Jorcadellín 873 m Precioso collado entre la Pandescura y el Porru Salón, con los restos de una vieja cab»
+- ✏️ «Cabeza Pandescura desde Canales»: completado dif = Moderada
 - 🔎 «Cabo Vidio y puerto de La Portiella desde Oviñana»: sin dificultad. Texto del cuadro: «ular desde Oviñana (Cudillero) por el castro de La Garita, el escondido puerto de La Portiella con su túnel, el faro del Cabo Vidio y, con marea baja, la larga playa de La Vallina y sus viejos molinos restaurados. Ficha técnica 13 km distancia 200 m desnivel Bajamar para recorrer La Vallina Inicio Iglesia de San Roque (Oviñana) Zona Cudillero · Costa occidental Tipo de ruta Circular Fecha Publicada en octubre de 2012 Un paseo costero alrededor de Oviñana, la parroquia de los farriegos , que reúne un poco de todo: el solar de un castro, un pequeño puerto escondido al que se entra por un túnel, »
 - 🔎 «Pico Faceo desde Tozu»: sin dificultad. Texto del cuadro: «Ruta corta y fácil al Pico Facéu (1.228 m) desde Tozu, en Caso. Lo mejor es el tramo por el Camín Real del Sellón , que aún conserva la caja original e incluso trozos del empedrado antiguo. 📏 9 km Distancia 📈 +800 m Desnivel 🏔️ 1.228 m Pico Facéu 🟢 Baja Apta para niños 🔄 Circular Desde Tozu 📍 Tozu (Caso) 🌳 Parque Natural de Redes 📅 Marzo de 2025 🛤️ GR-109 y GR-102 🏔️ Los tres hitos del día Camín Real del Sellón Caja y empedrado antiguos Un camino histórico que unía la Meseta con la costa. Pico Facéu 1.228 m Vistas amplias y despejadas, de Picos de Europa al va»
 - 🔎 «Pico Toneo y Sierra de Sentiles desde San Isidro»: sin dificultad. Texto del cuadro: «Ruta corta desde la estación de San Isidro : subida al Pico Toneo (2.091 m), cresteo por la Sierra de Sentiles —Peña Requejines y Peña Ausente— y bajada al Lago Ausente , un lago glaciar escondido en su circo. 📏 13 km Distancia 📈 +950 m Desnivel ⏱️ 6 h Con paradas 🏔️ 2.091 m Pico Toneo ✅ Baja+ Con algo de experiencia 🔄 Circular Desde San Isidro 📍 Puerto de San Isidro · Puebla de Lillo (León) 🗺️ Montaña de Riaño y Mampodre 📅 Julio de 2024 🏔️ Los tres hitos del día Pico Toneo 2.091 m Vistas al Pico Torres, Picos de Europa y Espigüete. Sierra de Sentiles Requejines y Ausente Donde ya»
 - 🔎 «LA FORCADA Y CUETO MAR POR LA SENDA LA CRUZ»: sin dificultad. Texto del cuadro: «r las canales de la cara oeste. Ya cuando la hicimos era muy complicada por lo cerrado de la vegetación, y hoy creemos que no se puede recomendar: la dejamos como recuerdo de unas sendas que se están perdiendo. 📏 11 km Distancia aproximada 📈 1.200 m Desnivel acumulado 🏔️ 1.193 m Cueto Mar · La Forcada 1.111 m ⚡ Muy difícil Sendas perdidas y bajada muy vertical 🔄 Circular Desde Peñas Juntas (Proaza) 📅 2012 y 2015 Dos salidas ⚠️ Antes de ir: hoy no la recomendamos Ya cuando la hicimos, la Senda la Cruz y la bajada directa a Caranga iban por zonas muy abandonadas, con sendas perdidas y tomadas po»
 - 🔎 «Peña Gradura y La Sala por Senda L' Gabitu y Cuafurada»: sin dificultad. Texto del cuadro: «la sierra de Gradura (Teverga): subida por el aéreo sedo de la Senda L'Gabitu y su arco de roca, cumbres de Peña Gradura (1.159 m) y Peña La Sala (1.228 m), y bajada atravesando la cueva Cuafurada . Solo con terreno seco. 📏 8,5 km Distancia 📈 +700 m Desnivel 🏔️ 1.228 m Peña La Sala ⚠️ Alta Pasos aéreos y destrepe 🔄 Circular Desde Gradura 🚫 Niños: no Sin agua en la ruta 🏔️ Los tres hitos del día Senda L'Gabitu Sedo y arco de roca Una repisa aérea con armaduras y L'Arcu. Peña La Sala 1.228 m La más alta del día, tras Peña Gradura (1.159 m). Cuafurada Cueva · 985 m Bajamos atravesándola, con un d»
 - Blog: sin entradas nuevas.
-- 🗺️ Mapa: 723 puntos (0 nuevos o movidos, 0 quitados).
-- Fotos de tu mapa: 429, sin cambios.
+- 🗺️ Mapa: 723 puntos (2 nuevos o movidos, 2 quitados).
+-    + Cabeza Brañueta (689 m.)
+-    + Colláu Beranzanas
+- 📷 Foto nueva en tu mapa: «Cabeza Brañueta (689 m.)»
+- 📷 Foto nueva en tu mapa: «Colláu Beranzanas»
+- 🗑 Foto quitada de tu mapa: «Colláu los Buitres» (vuelve la de la entrada del blog)
 - Drive: sin tracks nuevos.
 - Correcciones a mano: 368 (sin cambios).
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
@@ -25,11 +31,8 @@
 - ✏️ Camudando'l camín: 255 rutas con corrección a mano (6 ocultas)
 - 📝 Blog de Camudando'l camín: 6 rutas emparejadas con su entrada (250 de 250 con enlace al blog; índice con 813 entradas).
 - Colaborador «Camudando'l camín»: sin cambios.
-- 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
--    (72 peticiones a su web en 3.3 min)
-- 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
-- ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
-- ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
+- ⚠ Gata con botas: no he podido leer la lista de todas sus rutas; sigo solo con sus zonas.
+- ⚠ No he podido leer la web de Gata con botas (https://gataconbotas.com): se queda como estaba.
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 235 en total, 4 sin foto
 - Colaborador «Gata con botas»: sin cambios.
 - 🧵 Tracks de Al filo de lo improbable: 369 puestos en su ruta
@@ -44,8 +47,8 @@
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 820 puntos, 423 tracks.
 - 📅 Salidas de la web de Civilu: 0 próximas · sin fecha clara (no se ponen): Foces del Pendón · ya pasadas: 4
--    FEMPA: 1 entradas en su canal; agenda con enlaces
-- 📅 Salidas de la web de FEMPA: 1 próximas (de prueba: solo las ven los administradores)
+-    FEMPA: 0 entradas en su canal; agenda sin enlaces (se usan las fechas del texto)
+- 📅 Salidas de la web de FEMPA: 0 próximas (de prueba: solo las ven los administradores)
 - ⚠ Track de Drive sin ruta: drive__bigaros_y_muñon_dede_la_focella.gpx · mejor opción: Bígaros y Muñón desde La Focella (ya tenía track o poco segura)
 - ⚠ Track de Drive sin ruta: drive__travesia-de-ventaniella-a-sobrefoz-por-los-cordales-de-la-bo.gpx · mejor opción: Travesía de Ventaniella a Sobrefoz por los cordales de La Bolera y Valloseru (ya tenía track o poco segura)
 - App regenerada: 402 rutas, 239 con track.
