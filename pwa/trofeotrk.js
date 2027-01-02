@@ -89,7 +89,7 @@ function abre(num){const R0=window.RETOS&&RETOS.item?RETOS.item("fempa27","f"+nu
   LAY=L.layerGroup([L.polyline(ll,{color:"#fff",weight:8,opacity:.85,interactive:false}),L.polyline(ll,{color:"#d9480f",weight:4.5,dashArray:"10 9",lineCap:"butt",interactive:false}),
     L.circleMarker(ll[0],{radius:7,color:"#fff",weight:3,fillColor:"#1e8e3e",fillOpacity:1,interactive:false})]).addTo(map);
   setTimeout(()=>{try{map.invalidateSize();const c=cum(num),an=map.getSize().x>=860;
-    map.fitBounds(L.latLngBounds(ll.concat([[c[4],c[5]]])),{paddingTopLeft:[40,80],paddingBottomRight:an?[520,50]:[40,Math.min((sh.offsetHeight||0)+35,map.getSize().y*.75)],maxZoom:15})}catch(e){}},350);
+    map.fitBounds(L.latLngBounds(ll.concat([[c[4],c[5]]])),{paddingTopLeft:[40,80],paddingBottomRight:an?[520,50]:[40,Math.round(map.getSize().y*.72)],maxZoom:15})}catch(e){}},350);
   return true}
 // aviso antes de seguirlo o bajarlo (una vez por cumbre y sesión)
 const VISTO=new Set();
