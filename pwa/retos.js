@@ -153,6 +153,22 @@ function deCimeros(){if(!window.COLX||!COLX.todo)return null;const L=COLX.todo()
   const c=L[0].co;
   return{id:"cimeros",n:"Montes Cimeros de Asturias",e:"⛰",tipo:"perm",fijo:true,u:"cumbres",tot:items.length,items,
     d:`Los ${items.length} montes cimeros de Asturias, según la lista de ${c.n}.`,org:c.n,orgu:c.bw||"https://camudandolcamin.blogspot.com"}}
+/* 2 ene 2027 (Jonathan): reto fijo «Trofeo FEMPA 2027-2028» (no oficial), de la lista de pwa/trofeo.js (window.FEMPA27).
+   Cada cumbre situada cuenta igual si la marcaste en la app (grupo o colaborador) o la pisas con un track; las que aún no tienen sitio se marcan a mano. */
+let FEMC=null;
+function deFempa(){const L=window.FEMPA27;if(!L||!L.length)return null;if(FEMC&&FEMC.co===!!(window.COLX&&COLX.todo&&COLX.todo().length))return FEMC.R;
+  const T=window.COLX&&COLX.todo?COLX.todo():[];
+  const items=L.map(x=>{const[num,n,a,z,lat,lon,app,src]=x;const it={id:"f"+num,n,sub:"Nº "+num+(z?" · "+z:""),peso:1,lat:lat!=null?lat:null,lon:lon!=null?lon:null,a:a||null,keys:["c:"+norm(n)+"@fempa"],pi:-1,ci:-1};
+    if(lat==null){it.sinsitio=1;it.sub+=" · aún sin situar en el mapa";return it}
+    if(src==="g"){const i=P.findIndex(p=>p.t==="cumbre"&&norm(p.c)===norm(app)&&Math.abs(p.lat-lat)<.01&&Math.abs(p.lon-lon)<.01);
+      if(i>=0){it.pi=i;it.keys.push("c:"+norm(P[i].c));if(window.COLX&&COLX.cumDe)try{for(const m of COLX.cumDe(i))it.keys.push(COLX.coKey(m.c,m.p[0]))}catch(e){}}}
+    else if(src&&T.length){const y=T.find(q=>q.co&&q.co.id===src&&q.k==="cumbre"&&norm(q.c)===norm(app)&&Math.abs(q.lat-lat)<.01&&Math.abs(q.lon-lon)<.01);
+      if(y){it.ci=y.ci;try{it.keys.push(COLX.coKeyK?COLX.coKeyK(y.co,y.c,y.k):COLX.coKey(y.co,y.c))}catch(e){}
+        if(COLX.cumCo&&y.pp)try{const q=COLX.cumCo(y.pp);for(const m of q.ms)it.keys.push(COLX.coKey(m.c,m.p[0]));if(q.gi!=null&&P[q.gi])it.keys.push("c:"+norm(P[q.gi].c))}catch(e){}}}
+    it.keys=[...new Set(it.keys)];return it});
+  const R={id:"fempa27",n:"Trofeo FEMPA 2027-2028",e:"🏅",tipo:"perm",fijo:true,u:"cumbres",tot:items.length,items,
+    d:`XXVI Trofeo Federación «A las cumbres por las letras» (Memorial Ramón Llamas Lérida): ${items.length} cumbres, una o más por cada letra. Reto NO oficial, para llevar tu cuenta en la app; el trofeo de verdad es de la FEMPA y hay que apuntarse allí.`,org:"FEMPA (lista oficial)",orgu:"https://fempa.net",activo:window.FEMPA27_BORRADOR?false:true};
+  FEMC={co:T.length>0,R};return R}
 function resolver(x){const it={id:x.id,n:x.n,sub:x.sub||"",peso:1,lat:x.lat,lon:x.lon,a:x.a||null,keys:[x.k],pi:-1,ci:-1,nv:!!x.nv};
   if(x.nv)return it;
   if(!x.co){it.pi=P.findIndex(p=>norm(p.c)===norm(x.n)&&Math.abs(p.lat-x.lat)<.02&&Math.abs(p.lon-x.lon)<.02);
@@ -165,7 +181,7 @@ function resolver(x){const it={id:x.id,n:x.n,sub:x.sub||"",peso:1,lat:x.lat,lon:
 function deFire(r){const items=(r.it||[]).map(resolver);
   return{id:r.id,n:r.n||"Reto",e:r.e||"🏆",d:r.d||"",org:r.org||"",tipo:r.ini||r.fin?"fechas":"perm",ini:r.ini||"",fin:r.fin||"",prem:r.prem||"",activo:r.activo!==false,
     u:(r.it||[]).some(x=>x.t==="l")?"sitios":"cumbres",tot:items.length,items,raw:r}}
-function todos(){const v=[];const t=deTecho();if(t)v.push(t);const mc=deCimeros();if(mc)v.push(mc);for(const r of RETOS){if(r.activo===false&&!esMio(r))continue;v.push(deFire(r))}return v}
+function todos(){const v=[];const t=deTecho();if(t)v.push(t);const mc=deCimeros();if(mc)v.push(mc);const fe=deFempa();if(fe&&(fe.activo!==false||esAdm()))v.push(fe);/* 2 ene 2027: borrador = solo administradores */for(const r of RETOS){if(r.activo===false&&!esMio(r))continue;v.push(deFire(r))}return v}
 const reto=id=>todos().find(r=>r.id===id);
 function estado(R){if(R.tipo!=="fechas")return{k:"pe",t:"Permanente",on:true};const h=new Date().toISOString().slice(0,10);
   if(R.ini&&h<R.ini)return{k:"pr",t:"Empieza el "+fecha(R.ini),on:false};
@@ -203,7 +219,7 @@ async function cargaPart(id,forzar){const c=PART[id];if(c&&!forzar&&Date.now()-c
     PART[id]={t:Date.now(),l};if(CUR===id)pinta();return l}catch(e){console.warn("retosu",e);if(!c)PART[id]={t:Date.now()-90000,l:[],err:1};return(c||PART[id]).l}}
 
 /* ✔ = tiene un track guardado que pasa a menos de 150 m */
-function conTrack(it){const ts=window.MISPUNTOS&&MISPUNTOS.tracks?MISPUNTOS.tracks():[];
+function conTrack(it){if(it.lat==null)return false;const ts=window.MISPUNTOS&&MISPUNTOS.tracks?MISPUNTOS.tracks():[];
   for(const t of ts){const ps=t.pts||[];for(const q of ps){const la=Array.isArray(q)?q[0]:q&&q.lat,lo=Array.isArray(q)?q[1]:q&&q.lon;
     if(la==null||Math.abs(la-it.lat)>.0016||Math.abs(lo-it.lon)>.0022)continue;if(dkm(la,lo,it.lat,it.lon)<.15)return true}}return false}
 const PUBT={},PUBJ={};
@@ -310,7 +326,7 @@ function pintaReto(R){const n=prog(R),st=estado(R),H=hitos(R.tot),L=lo(R.id),u=u
   const its=R.items.filter(it=>FIL==="todas"||(FIL==="hechas")===hecho(R,it));
   const fechas=R.tipo==="fechas";
   box.innerHTML=`<button class="rtback" data-rtback>‹ Retos</button>
-  ${R.activo===false?`<div class="rtjoin" style="border:2px dashed #e8a317"><p>📝 <b>Borrador:</b> ${esAdm()?"solo lo veis los administradores":"solo lo ves tú (y los administradores)"}. Cuando esté listo, publícalo.</p><div class="rw"><button class="rtb pri sm" data-rtpub>✅ Publicar el reto</button><button class="rtb sm" data-rtedit>✏️ Seguir editando</button></div></div>`:""}
+  ${R.activo===false?`<div class="rtjoin" style="border:2px dashed #e8a317"><p>📝 <b>Borrador:</b> ${esAdm()?"solo lo veis los administradores":"solo lo ves tú (y los administradores)"}. ${R.fijo?"Se publica desde el código de la app, cuando esté completo.</p></div>":`Cuando esté listo, publícalo.</p><div class="rw"><button class="rtb pri sm" data-rtpub>✅ Publicar el reto</button><button class="rtb sm" data-rtedit>✏️ Seguir editando</button></div></div>`}`:""}
   <div class="rtcab"><div class="rte">${esc(R.e)}</div><h2>${esc(R.n)}</h2><p><span class="rtst ${st.k}">${esc(st.t)}</span>${fechas&&R.ini?` ${esc(fecha(R.ini))} – ${esc(fecha(R.fin))}`:""}</p>
     ${R.d?`<p>${esc(R.d)}</p>`:""}${R.org?`<p>Reto de ${R.orgu?`<a href="${esc(R.orgu)}" target="_blank" rel="noopener">${esc(R.org)}</a>`:esc(R.org)}</p>`:""}
     ${fechas?`<p style="font-size:14px">Cuenta lo que marques ✓ mientras el reto está en marcha, y las cumbres de tus tracks hechos dentro de las fechas.</p>`:""}</div>
@@ -375,7 +391,7 @@ function marca(R,it){const st=estado(R);if(R.tipo==="fechas"&&!st.on){toast(st.t
   saveLoc();saveMarks();if(typeof renderCols==="function")try{renderCols()}catch(e){}if(window.refreshMarks)refreshMarks();toast(v?"Marcado ✓":"Quitada la marca")}
 let RTMK=null;
 function marcaNueva(it){try{if(RTMK)map.removeLayer(RTMK);RTMK=L.marker([it.lat,it.lon],{zIndexOffset:2000,icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,17],html:`<div style="width:34px;height:34px;border-radius:50%;background:#d4a017;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:17px">🏆</div>`})}).addTo(map).bindPopup(`<b>${esc(it.n)}</b>${it.a?"<br>"+esc(it.a)+" m":""}<br><a href="https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lon}" target="_blank" rel="noopener">🚗 Cómo llegar</a>`).openPopup()}catch(e){}}
-function verMapa(it){cierraDlg();if(typeof showView==="function")showView("mapa");
+function verMapa(it){if(it.lat==null){toast("Esta cumbre aún no está situada en el mapa: márcala a mano cuando la subas");return}cierraDlg();if(typeof showView==="function")showView("mapa");
   // 17 nov 2026: siempre se acerca a la cumbre (zoom 13) y la deja parpadeando (RESALTA), con la ficha abierta
   const zoom=()=>{setTimeout(()=>{try{flyTo(it.lat,it.lon,32);if(window.RESALTA)RESALTA.pon(it.lat,it.lon,it.n,true)}catch(e){}},450)};
   setTimeout(()=>{try{if(it.nv){flyTo(it.lat,it.lon,32);setTimeout(()=>marcaNueva(it),700);return}if(it.pi>=0){pickRoute(it.pi);zoom();return}
@@ -552,7 +568,7 @@ function mapaReto(id){const R=reto(id);if(!R||typeof map==="undefined")return;
   dibujaMapa(true)}
 function dibujaMapa(encuadra){const R=reto(RMAP);if(!R){mapaOff();return}
   if(RMLAY)RMLAY.remove();const ok=R.items.filter(it=>hecho(R,it)),pe=R.items.filter(it=>!hecho(R,it));
-  const vis=RMFIL==="hechas"?ok:RMFIL==="pend"?pe:R.items;
+  const vis=(RMFIL==="hechas"?ok:RMFIL==="pend"?pe:R.items).filter(it=>it.lat!=null);
   RMLAY=L.layerGroup(vis.map(it=>{const h=hecho(R,it);
     return L.marker([it.lat,it.lon],{zIndexOffset:h?1100:1000,icon:L.divIcon({className:"",iconSize:[0,0],html:`<div class="rtmk ${h?"ok":"pe"}">${h?"✓":"▲"}</div>`})})
       .bindTooltip(esc(it.n),{permanent:true,direction:"bottom",offset:[0,14],className:"rtlbl"+(h?" ok":"")})
