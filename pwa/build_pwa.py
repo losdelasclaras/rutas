@@ -172,6 +172,10 @@ def _pasan(lim=0.25,lim_n=0.5):
     for _c in _CO:
         for i,q in enumerate(_c['p']):
             if _es_cumbre(_c,q):cums.append(('%s:%d'%(_c['id'],i),q[1],q[2],q[0]))
+    # 2 ene 2027 (Jonathan): las cumbres del Trofeo FEMPA que no tienen ficha en la app recogen las rutas cuyo track pasa claramente
+    # por la cima (a menos de 100 m). Claves «fempa:<nº>».
+    _tf=open('/home/claude/pwa/trofeo.js').read();_i=_tf.index('window.FEMPA27=[')+len('window.FEMPA27=')
+    cums+=[('fempa:%d'%q[0],q[4],q[5],q[1]) for q in json.JSONDecoder().raw_decode(_tf[_i:])[0] if len(q)==6]
     nk=lambda x:re.sub(r'[^a-z0-9 ]',' ',_ud.normalize('NFD',x or '').encode('ascii','ignore').decode().lower())
     GEN=set('pico pena picu cueto torre alto sierra de del la el los las monte cima techo collado mayor pequena grande'.split())
     cl={k:[w for w in nk(n).split() if len(w)>3 and w not in GEN] for k,_,_,n in cums}
@@ -187,7 +191,7 @@ def _pasan(lim=0.25,lim_n=0.5):
         for k,la,lo,_ in cums:
             if not(la0<=la<=la1 and lo0<=lo<=lo1):continue
             d=min(dseg(la,lo,t[j],t[j+1]) for j in range(len(t)-1))
-            if d<=lim or (d<=lim_n and nombra(rn,k)):out.append(k)
+            if d<=.1 if k.startswith('fempa:') else d<=lim or (d<=lim_n and nombra(rn,k)):out.append(k)
         return out
     tot=0
     for _c in _CO:

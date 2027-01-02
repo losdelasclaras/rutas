@@ -107,7 +107,7 @@ function pinta(o){
   if(window.showTrack)showTrack(o.solo||null);{const tp=document.getElementById("trkpill");if(tp)tp.hidden=true}
   if(typeof ensureZone==="function")ensureZone(zoneAt(o.lat,o.lon));
   sheet.hidden=false;sheet.scrollTop=0;
-  if(o.cum&&window.EDITOR)EDITOR.destBtn(o,sheet)}
+  if(o.cum&&!o.fk&&window.EDITOR)EDITOR.destBtn(o,sheet)}
 // 24 nov 2026: 🏆 retos en los que está (tocar = abrir el reto) y botón para apuntarse si aún no
 function retosF(o){try{if(!window.RETOSDE2)return"";const v=new Map();
   for(const x of o.own||[])for(const r of RETOSDE2({c:x.n,co:x.co==="g"?null:{id:x.co},lat:o.lat,lon:o.lon},o.cum?"cumbres":"lugares"))v.set(r.id,r);
@@ -132,15 +132,15 @@ function junta(o,ms){const by={},alias=new Set(),keys=[];let foto=o.rs&&o.rs.fin
       if(!foto&&c.r&&c.r[i]&&c.r[i][9])foto=c.r[i][9]}}
   // 10 nov 2026: y las rutas de cualquier colaborador cuyo track pasa por la cumbre, aunque no tenga el punto en su mapa
   if(o.cum&&window.COLX&&COLX.pasan){   // 29 nov: window.COLX (si se toca una ruta antes de que carguen los colaboradores, fallaba)
-const ks=[];if(o.gi!=null)ks.push("g"+o.gi);for(const{c,p}of ms){const j=c.p.indexOf(p);if(j>=0)ks.push(c.id+":"+j)}
+const ks=o.fk?[o.fk]:[];if(o.gi!=null)ks.push("g"+o.gi);for(const{c,p}of ms){const j=c.p.indexOf(p);if(j>=0)ks.push(c.id+":"+j)}
     for(const k of ks)for(const{c,i}of COLX.pasan(k)){const b=by[c.id]||(by[c.id]={n:c.n,c:c.c,cnt:0,y:0,rows:[],its:[],vis:new Set()});if(b.vis.has(i))continue;b.vis.add(i);
       const it=COLX.rutaItem(c,i);if(!it)continue;b.rows.push(COLX.rrow(it));b.its.push({c,i});b.cnt++;b.y=Math.max(b.y,it.y||0);if(!foto&&c.r&&c.r[i]&&c.r[i][9])foto=c.r[i][9]}}
   // y las rutas del grupo (con track) que pasan por ella, aunque la cumbre no esté en su punto de My Maps
-  if(o.cum&&typeof DATA!=="undefined"&&DATA.pz){const ks=[];if(o.gi!=null)ks.push("g"+o.gi);for(const{c,p}of ms){const j=c.p.indexOf(p);if(j>=0)ks.push(c.id+":"+j)}
+  if(o.cum&&typeof DATA!=="undefined"&&DATA.pz){const ks=o.fk?[o.fk]:[];if(o.gi!=null)ks.push("g"+o.gi);for(const{c,p}of ms){const j=c.p.indexOf(p);if(j>=0)ks.push(c.id+":"+j)}
     for(const k of ks)for(const ri of (DATA.pz[k]||[])){const r=R[ri];if(!r||!r.u)continue;
       let g=o.src.find(x=>x.grp);if(!g){g={n:GRP.n,c:GRP.c,grp:true,cnt:0,y:0,rows:[],its:[]};o.src.unshift(g)}
       if(g.its.some(x=>x.g===r))continue;g.rows.push(rowHTML(r));g.its.push({g:r});g.cnt++;g.y=Math.max(g.y||0,r.y||0);if(!foto&&r.f!=null)foto=`fotos/${r.f}.jpg`}}
-  o.own=(o.gi!=null?[{co:"g",n:P[o.gi].c}]:[]).concat(ms.map(({c,p})=>({co:c.id,n:p[0]})));   // 24 nov 2026: de qué blogs es (⭐ destacar)
+  o.own=(o.gi!=null?[{co:"g",n:P[o.gi].c}]:[]).concat(o.fk?[{co:"fempa",n:o.n}]:[],ms.map(({c,p})=>({co:c.id,n:p[0]})));   // 24 nov 2026: de qué blogs es (⭐ destacar)
   o.src=o.src.concat(Object.values(by));o.alias=[...alias];o.keys=keys.filter(k=>k!==o.main);o.foto=foto;
   const g=o.rs||[];o.solo=g.length===1&&o.src.every(x=>x.grp||!x.cnt)?g[0]:null;
   return o}
@@ -149,6 +149,8 @@ window.pickRoute=pickRoute=function(pi){pinta(deGrupo(pi))};
 // las rutas de los colaboradores de la ficha se abren al tocarlas (como las del grupo)
 sheet.addEventListener("click",e=>{const cr=e.target.closest(".fpt-rutas [data-cor]");if(cr&&window.COLX){e.stopPropagation();if(!(COLX.abrirRuta&&COLX.abrirRuta(+cr.dataset.cor)))COLX.open(+cr.dataset.cor)}});
 window.FICHAPT={
+  // 2 ene 2027 (Jonathan): cumbre del Trofeo FEMPA sin punto en la app, pero con rutas cuyo track pasa por la cima (las calcula build_pwa.py)
+  fempa(it){pinta(junta({n:it.n,a:it.a||null,lat:it.lat,lon:it.lon,cum:true,gi:null,fk:it.fk,mk:mkCo(it.keys[0],true),main:it.keys[0],src:[],rs:[]},[]));return true},
   co(c,p,kd){const cum=!kd||kd==="cumbre";   // 9 nov 2026: también los lugares de los colaboradores
     const x=cum&&COLX.cumCo?COLX.cumCo(p):{gi:null,ms:[{c,p}]};
     if(x.gi!=null){pinta(deGrupo(x.gi));return true}
