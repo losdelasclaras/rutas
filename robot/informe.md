@@ -1,14 +1,8 @@
-# Informe del robot · 02/01/2027 10:40
+# Informe del robot · 02/01/2027 11:31
 
-**Cambios:** blog: 0 nuevas, 6 actualizadas; mapa: 0 puntos nuevos o cambiados; correcciones a mano; colaborador Caleyando con Cienfuegos; regeneración forzada
+**Cambios:** blog: 0 nuevas, 1 actualizadas; mapa: 0 puntos nuevos o cambiados; colaborador Caleyando con Cienfuegos; regeneración forzada
 
-- ♻️ Entrada actualizada: «De  Playa de Torbas a Playa de Porcía (travesía).»
-- ♻️ Entrada actualizada: «Ruta costera por Coaña: de Foxos al faro de San Agustín, Ortiguera y Torbás»
-- ✏️ «Cuerno Llamas desde Vigidel»: completado dif = Baja
-- ♻️ Entrada actualizada: «Circular al Aguión (Techo de Salas)»
-- ♻️ Entrada actualizada: «Pico Niañu - Les Cuerries - Foz de Foceyo»
-- ♻️ Entrada actualizada: «TOLIVIA Y LLUE (TRAVESÍA ALREDEDOR DEL NIAJO)»
-- ♻️ Entrada actualizada: «Pico  Castiecho desde Ruayer»
+- ♻️ Entrada actualizada: «Peña Melera y Los Pandos desde Felechosa, con bajada por las Foces del Pino»
 - 🔎 «Cabeza Pandescura desde Canales»: sin distancia. Texto del cuadro: «04 m) desde Canales: una cumbre modesta con vistas enormes sobre el Cornión y el valle del Casaño. Por el camino, majadas, un arco natural de roca, la cueva donde madura el Gamonéu y el castillete de una vieja mina de cobre. ⏱️ 7 h Duración 📈 +600 m Desnivel 🏔️ 1.004 m Cabeza Pandescura 🏡 440 m Salida en Canales 🥾 Moderada Dificultad 🔄 Circular Tipo 📍 Canales 🗺️ Entre Onís y Cabrales · Picos de Europa 📅 Diciembre de 2025 🌞 Ideal para días cortos de invierno 🏔️ Los tres hitos del día Collado Jorcadellín 873 m Precioso collado entre la Pandescura y el Porru Salón, con los restos de una vieja cab»
 - 🔎 «Cabo Vidio y puerto de La Portiella desde Oviñana»: sin dificultad. Texto del cuadro: «ular desde Oviñana (Cudillero) por el castro de La Garita, el escondido puerto de La Portiella con su túnel, el faro del Cabo Vidio y, con marea baja, la larga playa de La Vallina y sus viejos molinos restaurados. Ficha técnica 13 km distancia 200 m desnivel Bajamar para recorrer La Vallina Inicio Iglesia de San Roque (Oviñana) Zona Cudillero · Costa occidental Tipo de ruta Circular Fecha Publicada en octubre de 2012 Un paseo costero alrededor de Oviñana, la parroquia de los farriegos , que reúne un poco de todo: el solar de un castro, un pequeño puerto escondido al que se entra por un túnel, »
 - 🔎 «Pico Faceo desde Tozu»: sin dificultad. Texto del cuadro: «Ruta corta y fácil al Pico Facéu (1.228 m) desde Tozu, en Caso. Lo mejor es el tramo por el Camín Real del Sellón , que aún conserva la caja original e incluso trozos del empedrado antiguo. 📏 9 km Distancia 📈 +800 m Desnivel 🏔️ 1.228 m Pico Facéu 🟢 Baja Apta para niños 🔄 Circular Desde Tozu 📍 Tozu (Caso) 🌳 Parque Natural de Redes 📅 Marzo de 2025 🛤️ GR-109 y GR-102 🏔️ Los tres hitos del día Camín Real del Sellón Caja y empedrado antiguos Un camino histórico que unía la Meseta con la costa. Pico Facéu 1.228 m Vistas amplias y despejadas, de Picos de Europa al va»
@@ -17,7 +11,7 @@
 - 🗺️ Mapa: 723 puntos (0 nuevos o movidos, 0 quitados).
 - Fotos de tu mapa: 430, sin cambios.
 - Drive: sin tracks nuevos.
-- ✏️ Correcciones a mano: 368 en total · 1 nuevas o cambiadas
+- Correcciones a mano: 368 (sin cambios).
 - ⛰ Rutinas Varias: 284 cumbres de su mapa de cumbres (281 con altitud).
 - ⛰ Rutinas Varias: 433 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - 📝 Blog de Rutinas Varias: 11 rutas emparejadas con su entrada (146 de 406 con enlace al blog; índice con 315 entradas).
@@ -31,8 +25,11 @@
 - ✏️ Camudando'l camín: 255 rutas con corrección a mano (6 ocultas)
 - 📝 Blog de Camudando'l camín: 6 rutas emparejadas con su entrada (250 de 250 con enlace al blog; índice con 813 entradas).
 - Colaborador «Camudando'l camín»: sin cambios.
-- ⚠ Gata con botas: no he podido leer la lista de todas sus rutas; sigo solo con sus zonas.
-- ⚠ No he podido leer la web de Gata con botas (https://gataconbotas.com): se queda como estaba.
+- 🐾 Gata con botas: listas leídas: rutas/resto-de-espana (139), rutas/galicia (107), rutas/portugal (27), portugal (0).
+-    (72 peticiones a su web en 2.2 min)
+- 🐾 Gata con botas: 271 entradas en sus zonas, 239 rutas en la app (0 nuevas).
+- ⛰ Gata con botas: 2 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 250 m).
+- ⛰ Cumbres de Gata con botas: 18 de 20 colocadas en el pico de OpenStreetMap; 2 siguen en el punto más alto de su track (lista en robot/cumbres_c4.txt).
 - 📷 Fotos de rutas de Gata con botas (de su blog): 0 nuevas, 235 en total, 4 sin foto
 - Colaborador «Gata con botas»: sin cambios.
 - 🧵 Tracks de Al filo de lo improbable: 369 puestos en su ruta
@@ -42,6 +39,7 @@
 - ⛰ Caleyando con Cienfuegos: 628 enlaces nuevos entre cumbres y rutas que pasan por ellas (a menos de 300 m).
 - ✏️ Caleyando con Cienfuegos: 22 rutas con corrección a mano
 - 📊 Datos de las rutas de Caleyando con Cienfuegos: 674 de 721 puntos con datos de su entrada, 1 no han respondido
+- 📅 Fechas de rutas de Caleyando con Cienfuegos: 0 nuevas (422 de 423 con fecha); su blog no responde (1 fallos).
 - ✏️ Caleyando con Cienfuegos: 1 entradas sin track con corrección a mano
 - 🧭 c6: quitados 6 puntos/rutas al sur del Sistema Central.
 - 🤝 Colaborador «Caleyando con Cienfuegos»: 820 puntos, 423 tracks.
