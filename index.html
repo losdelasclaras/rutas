@@ -1955,7 +1955,7 @@ try{
 /* ---------- capas de colaboradores: sus puntos (My Maps) y sus tracks (My Maps o Drive), cada uno con su color ---------- */
 (function(){
 // los datos van en un archivo aparte que se carga después de abrir la app (no alargan el arranque)
-const CO0={"f": "colab-8f3f405c.json", "ln": "colab-ln-58d3fd29.json"};if(!CO0.f||typeof map==="undefined")return;
+const CO0={"f": "colab-5effe2b3.json", "ln": "colab-ln-58d3fd29.json"};if(!CO0.f||typeof map==="undefined")return;
 fetch(CO0.f).then(r=>r.json()).then(async CO=>{let __listo=false;const __pausa=()=>new Promise(r=>setTimeout(r,0));   /* 19 dic 2026: se trocea en partes para que el móvil no se quede congelado al arrancar; los puntos salen en el mapa al final (sync) */if(!CO.length)return;
 document.head.insertAdjacentHTML("beforeend",`<style>
 #map .cpt svg{position:absolute;width:calc(var(--ms,24px)*.92);height:calc(var(--ms,24px)*.92);transform:translate(-50%,-50%);cursor:pointer;border-radius:50%;box-shadow:0 0 0 2.5px var(--cc),0 1px 4px rgba(0,0,0,.45)}
@@ -8398,7 +8398,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .rtcab p{margin:6px 0;color:var(--muted);font-size:15px;line-height:1.4}
 .rtpr{padding:14px;border-radius:16px;background:color-mix(in srgb,#d4a017 10%,var(--card));border:1px solid color-mix(in srgb,#d4a017 40%,transparent);margin:0 0 12px}
 .rtpr .tt{font-size:18px;font-weight:800;margin-bottom:6px}
-.rtfe{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:#1e5aa8;border-radius:6px;padding:1px 6px;vertical-align:2px}.rtdia{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}.rtdia .b{background:var(--card,#fff);color:var(--ink,#222);border-radius:18px;padding:16px;width:min(420px,100%)}.rtdia h3{margin:0 0 6px;font-size:19px}.rtdia p{margin:0 0 10px;font-size:14.5px;color:var(--muted)}.rtdia input{width:100%;box-sizing:border-box;font:inherit;font-size:19px;padding:12px;border:1px solid var(--edge,#ccc);border-radius:12px;margin-bottom:12px}.rtdia .rw{display:flex;gap:8px}.rtdia .rw button{flex:1}
+.rtfe{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:#1e5aa8;border-radius:6px;padding:1px 6px;vertical-align:2px}.rtdia{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}.rtdia .b{background:var(--card,#fff);color:var(--ink,#222);border-radius:18px;padding:16px;width:min(420px,100%)}.rtdia h3{margin:0 0 6px;font-size:19px}.rtdia p{margin:0 0 10px;font-size:14.5px;color:var(--muted)}.rtdia input{width:100%;box-sizing:border-box;font:inherit;font-size:19px;padding:12px;border:1px solid var(--edge,#ccc);border-radius:12px;margin-bottom:12px}.rtdia .rw{display:flex;gap:8px}.rtparte .b{max-height:92vh;overflow:auto}.rtparte label{display:block;font-size:14px;font-weight:700;color:var(--muted)}.rtparte input,.rtparte textarea{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px;border:1px solid var(--edge,#ccc);border-radius:12px;margin:2px 0 10px;font-weight:400;color:var(--ink,#222);background:var(--card,#fff)}.rtparte input{margin-bottom:10px}.rtdia .rw button{flex:1}
 .rtabc{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px;margin:8px 0 4px}.rtabc span{display:flex;flex-direction:column;align-items:center;padding:5px 0 4px;border-radius:10px;background:var(--card,#fff);border:1px solid var(--edge,#ddd);line-height:1.1}.rtabc b{font-size:17px}.rtabc small{font-size:11.5px;color:var(--muted)}.rtabc span.mas{background:#e8f5e9;border-color:#7cb88a}.rtabc span.fa{border:2px solid #c3262e}
 .rtcomo{margin:0 0 10px;padding:10px 14px;border-radius:14px;border:1px solid var(--edge,#ddd);background:var(--card,#fff)}.rtcomo summary{font-weight:800;cursor:pointer;font-size:15.5px}.rtcomo li{margin:4px 0}.rtcomo p,.rtcomo li{font-size:14.5px}.rtpr .tt b{font-size:26px}.rtpr .prog{height:14px;border-radius:7px}.rtpr .prog i{background:#d4a017}.rtpr .tt b{font-size:26px}.rtpr .prog{height:14px;border-radius:7px}.rtpr .prog i{background:#d4a017}
 .rtmeds{display:flex;gap:6px;justify-content:space-around;flex-wrap:wrap;margin:10px 0 2px}
@@ -8633,10 +8633,10 @@ function abcPanel(R,sig){const a=abcN(R,it=>hecho(R,it)),obj=a.n+1,faltan=a.ls.f
 /* 2 ene 2027: «📄 Rellenar mi Excel del trofeo»: la lista oficial con la fecha de cada cumbre: la del track más antiguo (dentro de las fechas)
    que pasa a menos de 150 m, o si no, el día que la marcaste en el reto. Se descarga como .xlsx (librería SheetJS, solo al pulsar). */
 const fechaT=t=>{try{if(t.tm&&t.tm.a)return new Date(t.tm.a).toISOString().slice(0,10);if(t.fh)return String(t.fh).slice(0,10);if(t.src==="grab"&&t.f)return new Date(t.f).toISOString().slice(0,10)}catch(e){}return""};
-function fechasFempa(R){const ts=(window.MISPUNTOS&&MISPUNTOS.tracks?MISPUNTOS.tracks():[]).map(t=>({t,f:fechaT(t)})).filter(x=>x.f&&x.f>=R.ini&&x.f<=R.fin).sort((a,b)=>a.f<b.f?-1:1);
+function fechasFempa(R,TR){const ts=(window.MISPUNTOS&&MISPUNTOS.tracks?MISPUNTOS.tracks():[]).map(t=>({t,f:fechaT(t)})).filter(x=>x.f&&x.f>=R.ini&&x.f<=R.fin).sort((a,b)=>a.f<b.f?-1:1);
   const L=LOC[R.id]||{},out={};
   for(const it of R.items){let f="";
-    if(it.lat!=null)for(const{t,f:ft}of ts){const ps=t.pts||[];let ok=false;for(const q of ps){const la=q[0],lo2=q[1];if(Math.abs(la-it.lat)>.0016||Math.abs(lo2-it.lon)>.0022)continue;if(dkm(la,lo2,it.lat,it.lon)<.15){ok=true;break}}if(ok){f=ft;break}}
+    if(it.lat!=null)for(const{t,f:ft}of ts){const ps=t.pts||[];let ok=false;for(const q of ps){const la=q[0],lo2=q[1];if(Math.abs(la-it.lat)>.0016||Math.abs(lo2-it.lon)>.0022)continue;if(dkm(la,lo2,it.lat,it.lon)<.15){ok=true;break}}if(ok){f=ft;if(TR)TR[it.id]=t;break}}
     if(!f&&L.h&&L.h[it.id]){const d=new Date(+L.h[it.id]);if(!isNaN(d)){const y=d.toISOString().slice(0,10);if(y>=R.ini&&y<=R.fin)f=y}}
     if(f)out[it.id]=f}return out}
 let XLSP=null;const xlsLib=()=>XLSP||(XLSP=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const sc=document.createElement("script");sc.src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js";sc.onload=()=>ok(window.XLSX);sc.onerror=()=>{XLSP=null;no(new Error("sin conexión"))};document.head.appendChild(sc)}));
@@ -8649,6 +8649,58 @@ async function excelFempa(R){const F=fechasFempa(R),n=Object.keys(F).length;
     X.writeFile(wb,"Trofeo FEMPA 2027-2028 - mis cumbres.xlsx");
     toast(n?`📄 Excel descargado: ${n} cumbre${n>1?"s":""} con fecha. Revísalo antes de mandarlo.`:"📄 Excel descargado (sin fechas)",7000)}
   catch(e){toast("No se ha podido hacer el Excel: "+((e&&e.message)||"error"),6000)}}
+/* 2 ene 2027 (Jonathan): «📝 Hacer el parte»: el Word oficial de la FEMPA (parte-fempa.docx) relleno para cada salida (un día con una o varias cumbres).
+   Los datos personales (DNI, domicilio, móvil…) se guardan SOLO en este aparato (localStorage «ldc-fempa-yo»): nunca van a Firebase ni a la lista. */
+const YO_K="ldc-fempa-yo",yoLee=()=>{try{return JSON.parse(localStorage.getItem(YO_K)||"{}")||{}}catch(e){return{}}},yoGu=o=>{try{localStorage.setItem(YO_K,JSON.stringify(o))}catch(e){}};
+const esF=f=>f?f.slice(8,10)+"/"+f.slice(5,7)+"/"+f.slice(0,4):"";
+function salidasFempa(R){const TR={},F=fechasFempa(R,TR),D={};for(const it of R.items)if(F[it.id])(D[F[it.id]]||(D[F[it.id]]=[])).push(it);
+  return Object.keys(D).sort().map(f=>({f,its:D[f].sort((a,b)=>a.num-b.num),trs:[...new Set(D[f].map(it=>TR[it.id]).filter(Boolean))]}))}
+function partesFempa(R){const S=salidasFempa(R);
+  return `<details class="rtcomo"><summary>📝 Partes para la FEMPA (${S.length} salida${S.length===1?"":"s"})</summary>
+  ${S.length?`<p>Un parte por salida, ya relleno, en el Word oficial. Tus datos personales se guardan solo en este aparato.</p>`+S.map(s=>`<button class="rtb" data-rtparte="${s.f}" style="width:100%;margin:0 0 6px;text-align:left">📝 ${esF(s.f)} · ${esc(s.its.map(i=>i.n).join(", "))}</button>`).join(""):`<p>Cuando tengas cumbres del trofeo con fecha (un track de 2027-2028 que pase por la cima o una cumbre marcada aquí), saldrá aquí un parte por cada salida.</p>`}</details>`}
+let ZIPP=null;const zipLib=()=>ZIPP||(ZIPP=new Promise((ok,no)=>{if(window.JSZip)return ok(window.JSZip);const sc=document.createElement("script");sc.src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js";sc.onload=()=>ok(window.JSZip);sc.onerror=()=>{ZIPP=null;no(new Error("sin conexión"))};document.head.appendChild(sc)}));
+async function parteDocx(v){const Z=await zipLib();const r=await fetch("parte-fempa.docx");if(!r.ok)throw new Error("sin conexión");const z=await Z.loadAsync(await r.arrayBuffer());
+  const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main",doc=new DOMParser().parseFromString(await z.file("word/document.xml").async("string"),"application/xml");
+  const ps=[...doc.getElementsByTagNameNS(W,"p")],tx=p=>[...p.getElementsByTagNameNS(W,"t")].map(t=>t.textContent).join("").trim();
+  const mkRun=(p,txt,neg)=>{const r=doc.createElementNS(W,"w:r"),rs=p.getElementsByTagNameNS(W,"r"),l=rs[rs.length-1];
+    if(l){const rp=l.getElementsByTagNameNS(W,"rPr")[0];if(rp){const c=rp.cloneNode(true);if(!neg)for(const b of [...c.getElementsByTagNameNS(W,"b"),...c.getElementsByTagNameNS(W,"bCs")])b.remove();r.appendChild(c)}}
+    const t=doc.createElementNS(W,"w:t");t.setAttributeNS("http://www.w3.org/XML/1998/namespace","xml:space","preserve");t.textContent=txt;r.appendChild(t);return r};
+  const en=(lab,val,neg)=>{const p=ps.find(p=>tx(p).startsWith(lab));if(p&&val)p.appendChild(mkRun(p," "+val,neg))};
+  const chico=r=>{const rp=r.getElementsByTagNameNS(W,"rPr")[0];if(!rp)return r;for(const k of ["sz","szCs"]){for(const e of [...rp.getElementsByTagNameNS(W,k)])e.remove();const e=doc.createElementNS(W,"w:"+k);e.setAttributeNS(W,"w:val","22");rp.appendChild(e)}return r};
+  const lineas=(lab,arr,peq)=>{let p=ps.find(p=>tx(p).startsWith(lab));if(!p)return;const base=p;
+    let q=base.nextSibling;while(q&&q.localName==="p"&&!tx(q)&&!q.getElementsByTagNameNS(W,"r").length&&!q.getElementsByTagNameNS(W,"sectPr").length){const z2=q.nextSibling;q.remove();q=z2}
+    for(const x of arr.filter(Boolean)){const n=doc.createElementNS(W,"w:p"),pp=base.getElementsByTagNameNS(W,"pPr")[0];if(pp){const c=pp.cloneNode(true);for(const sp of [...c.getElementsByTagNameNS(W,"spacing")])sp.remove();const sp=doc.createElementNS(W,"w:spacing");sp.setAttributeNS(W,"w:before","0");sp.setAttributeNS(W,"w:after","60");c.insertBefore(sp,c.firstChild);n.appendChild(c)}n.appendChild(peq?chico(mkRun(base,x,false)):mkRun(base,x,false));p.parentNode.insertBefore(n,p.nextSibling);p=n}
+    if(p!==base&&p.nextSibling&&p.nextSibling.localName==="p"&&tx(p.nextSibling)){const n=doc.createElementNS(W,"w:p");p.parentNode.insertBefore(n,p.nextSibling)}};
+  en("Nº DE PARTE:",String(v.n),true);en("DNI:",v.dni);en("NOMBRE y APELLIDOS:",v.nom);en("Domicilio:",v.dom);en("CP y Población:",v.cp);en("Teléfono Móvil:",v.tel);en("Club:",v.club);
+  lineas("Nº y nombre de cada una",v.cumbres);lineas("Observaciones:",String(v.obs||"").split(/\n/));lineas("(Fotografías",v.docs,true);
+  z.file("word/document.xml",new XMLSerializer().serializeToString(doc));
+  return z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})}
+const NOMF=s=>String(s||"").trim().toUpperCase().replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ");
+function parteFempa(R,f){const S=salidasFempa(R),s=S.find(x=>x.f===f);if(!s)return;const Y=yoLee(),pn=Y.pn||{};
+  const n0=pn[f]||Math.max(S.findIndex(x=>x.f===f)+1,...Object.values(pn).map(x=>+x+1||0));
+  const kmT=t=>{const k=+t.km||0,u=t.up!=null?Math.round(+t.up):null;return[k?k.toLocaleString("es-ES",{maximumFractionDigits:1})+" km":"",u!=null?"+"+u.toLocaleString("es-ES")+" m de desnivel":""].filter(Boolean).join(", ")};
+  const obs0=s.trs.length?s.trs.map(t=>"Track: "+(t.n||"sin nombre")+(kmT(t)?" ("+kmT(t)+")":"")).join("\n"):"";
+  const d=Y.d||{},v=document.createElement("div");v.className="rtdia rtparte";
+  const cam=(k,lab,ph,ty)=>`<label>${lab}<input data-k="${k}" ${ty?`type="${ty}" inputmode="numeric"`:""} value="${esc(k==="n"?n0:(d[k]||""))}" placeholder="${ph||""}"></label>`;
+  v.innerHTML=`<div class="b"><h3>📝 Parte del ${esF(f)}</h3><p>${esc(s.its.map(i=>"Nº "+i.num+" · "+i.n).join(" · "))}</p>
+  ${cam("n","Nº de parte","","number")}${cam("nom","Nombre y apellidos")}${cam("dni","DNI")}${cam("dom","Domicilio")}${cam("cp","CP y población")}${cam("tel","Teléfono móvil","","tel")}${cam("club","Club")}
+  <label>Observaciones<textarea data-k="obs" rows="3">${esc(obs0)}</textarea></label>
+  <p style="font-size:13px">🔒 Tus datos se guardan solo en este aparato. No se suben a Andariega ni salen en ninguna lista.</p>
+  <button class="rtb pri" data-pdoc style="width:100%;margin-bottom:8px">⬇️ Descargar el parte (Word)</button>
+  <button class="rtb" data-pmail style="width:100%;margin-bottom:8px">✉️ Abrir el correo a trofeo@fempa.net</button>
+  <button class="rtb" data-no style="width:100%">Cerrar</button></div>`;
+  document.body.appendChild(v);
+  const val=()=>{const o={};v.querySelectorAll("[data-k]").forEach(i=>o[i.dataset.k]=i.value.trim());const Y2=yoLee();Y2.d={nom:o.nom,dni:o.dni,dom:o.dom,cp:o.cp,tel:o.tel,club:o.club};Y2.pn=Object.assign(Y2.pn||{},{[f]:+o.n||n0});yoGu(Y2);o.n=+o.n||n0;
+    const N=NOMF(o.nom)||"NOMBRE APELLIDOS";o.N=N;o.cumbres=s.its.map(i=>`Nº ${i.num} · ${String(i.xls||i.n).trim().replace(/\s+/g," ")} · ${esF(f)}`);
+    o.docs=[`Parte: ${N} PARTE ${o.n}`,`Track o croquis y foto en la cumbre de ${s.its.length>1?"las rutas nº "+s.its.map(i=>i.num).join(", ").replace(/, (\d+)$/," y $1"):"la ruta nº "+s.its[0].num} (${N} RUTA Nº)`,"Excel oficial con las fechas"];return o};
+  v.addEventListener("click",async e=>{if(e.target===v||e.target.closest("[data-no]")){val();v.remove();return}
+    if(e.target.closest("[data-pdoc]")){const o=val();if(!o.nom){toast("Pon tu nombre y apellidos");return}
+      try{toast("Preparando el parte…");const b=await parteDocx(o),nm=`${o.N} PARTE ${o.n}.docx`,a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();
+        setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},8000);toast("📝 Parte descargado: "+nm+". Revísalo antes de mandarlo.",7000)}
+      catch(er){toast("No se ha podido hacer el parte: "+((er&&er.message)||"error"),6000)}return}
+    if(e.target.closest("[data-pmail]")){const o=val();if(!o.nom){toast("Pon tu nombre y apellidos");return}
+      const asu=`${o.N} - PARTE Nº ${o.n}`,cue=`Hola:\n\nEnvío el parte nº ${o.n} del Trofeo de Cumbres 2027-2028 (salida del ${esF(f)}).\n\nAdjunto:\n${o.docs.map(x=>"- "+x).join("\n")}\n\nUn saludo,\n${o.nom}`;
+      location.href="mailto:trofeo@fempa.net?subject="+encodeURIComponent(asu)+"&body="+encodeURIComponent(cue);toast("Adjunta el parte, la foto, el track y el Excel antes de enviar",7000)}})}
 function comoFempa(R){return `<details class="rtcomo"><summary>📋 Cómo participar en el trofeo de verdad (FEMPA)</summary>
   <p>Este reto es solo para llevar la cuenta en Andariega. El trofeo es de la FEMPA:</p>
   <ul><li>Hace falta la <b>licencia federativa de la FEMPA</b> (o FEDME tramitada en la FEMPA) de 2027 y 2028.</li>
@@ -8656,7 +8708,7 @@ function comoFempa(R){return `<details class="rtcomo"><summary>📋 Cómo partic
   <li>Inscripción: formulario en <a href="https://fempa.net" target="_blank" rel="noopener">fempa.net</a>.</li>
   <li>Por cada cumbre se manda a <b>trofeo@fempa.net</b>: el parte, el track (o croquis), una foto en la cumbre y el Excel oficial con la fecha. Plazo: dos meses desde la salida (como mucho, 15 de noviembre de 2028).</li></ul>
   <p>En Andariega tienes los tracks en GPX (Mis cosas) y aquí abajo el Excel con tus fechas.</p></details>
-  <button class="rtb" data-rtxls style="width:100%;margin:0 0 12px">📄 Rellenar mi Excel del trofeo (con tus fechas)</button>`}
+  <button class="rtb" data-rtxls style="width:100%;margin:0 0 12px">📄 Rellenar mi Excel del trofeo (con tus fechas)</button>${partesFempa(R)}`}
 function tarjeta(R){const n=prog(R),st=estado(R);
   return `<button class="rtcard${st.k==="fi"?" fin":""}" data-rt="${esc(R.id)}"><span class="rte">${esc(R.e)}</span><span class="rtt"><b>${esc(R.n)}</b>
     <small><span class="rtst ${st.k}">${esc(st.t)}</span>${R.activo===false?`<span class="rtst pr">📝 Borrador</span>`:""} Llevas ${n} de ${R.tot}</small><span class="prog"><i style="width:${(R.tot?n/R.tot*100:0).toFixed(1)}%"></i></span></span><span class="rtm">${mejor(R,n)}</span></button>`}
@@ -8902,6 +8954,7 @@ box.addEventListener("click",e=>{const t=e.target;let b;
     const nm=R.items.filter(x=>p.h&&p.h[x.id]).map(x=>x.n+(p.v&&p.v[x.id]?" ✔":""));b.insertAdjacentHTML("beforeend",`<div class="ls">${nm.length?esc(nm.join(" · ")):"Todavía nada."}</div>`);b.style.flexWrap="wrap";return}
   if(t.closest("[data-rtmapa]")){mapaReto(R.id);return}
   if(t.closest("[data-rtxls]")){excelFempa(R);return}
+  {const b=t.closest("[data-rtparte]");if(b){parteFempa(R,b.dataset.rtparte);return}}
   if(t.closest("[data-rtjoin]")){apuntar(R.id);return}
   /* 2 ene 2027 (Jonathan): Trofeo FEMPA: inscripción oficial = ir a fempa.net + etiqueta «FEMPA» en la lista (la pone cada uno; la app no puede comprobarlo) */
   {const b=t.closest("[data-rtofi]");if(b){const L=lo(R.id);
@@ -10358,5 +10411,5 @@ addEventListener("load",()=>{__mk("todo cargado");requestAnimationFrame(()=>requ
   const slow=res.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(e=>e.name.split("?")[0].split("/").slice(-3).join("/").slice(-45)+" · "+Math.round(e.duration));
   d.innerHTML="<b>Tiempos de arranque (ms)</b><br>"+rows.map(r=>r[0]+": <b>"+r[1]+"</b>").join("<br>")+"<br><b>Por servidor</b><br>"+hs.join("<br>")+"<br><b>Lo más lento</b><br>"+slow.join("<br>")+"<br>Service worker: "+(navigator.serviceWorker&&navigator.serviceWorker.controller?"sí":"no")+__extra()+"<br><small>"+navigator.userAgent+"</small><br><button onclick='this.parentNode.remove()'>Cerrar</button>";d.style.maxHeight="88vh";d.style.overflow="auto";d.style.fontSize="13px";document.body.appendChild(d)},4000)});
 </script>
-<script>window.LDC_VER="02/01 13:03 · afc214";window.LDC_BUILD="afc2144cd0";window.LDC_FUNC="96ccc728ac";(function(){const B="afc2144cd0";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
+<script>window.LDC_VER="02/01 13:28 · e324a8";window.LDC_BUILD="e324a82fdf";window.LDC_FUNC="b7ee602236";(function(){const B="e324a82fdf";let oc=Date.now();const T0=Date.now();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="ldc-nueva"&&Date.now()-T0<20000&&!(window.GRABAR&&GRABAR.get())&&!(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){oc=Date.now();return}if(Date.now()-oc<18e5||!navigator.onLine)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||"")))return;if(window.YO&&YO.activo&&YO.activo())return;if(window.SEGUIR&&SEGUIR.get&&SEGUIR.get())return;if(window.GRABAR&&GRABAR.get())return;const sh=document.getElementById("sheet");if(sh&&!sh.hidden&&sh.querySelector("input,textarea"))return;fetch("build.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim().split(/\s+/)[0];if(v&&v!==B){let u=0;try{u=+localStorage.getItem("ldc-autorl")||0}catch(_){}if(Date.now()-u<300000)return;try{localStorage.setItem("ldc-autorl",Date.now())}catch(_){}location.reload()}}).catch(()=>{})})})()</script>
 </body></html>
