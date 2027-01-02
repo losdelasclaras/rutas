@@ -162,7 +162,7 @@ function deCimeros(){if(!window.COLX||!COLX.todo)return null;const L=COLX.todo()
 /* 2 ene 2027 (Jonathan): reto fijo «Trofeo FEMPA 2027-2028» (no oficial), de la lista de pwa/trofeo.js (window.FEMPA27).
    Cada cumbre situada cuenta igual si la marcaste en la app (grupo o colaborador) o la pisas con un track; las que aún no tienen sitio se marcan a mano. */
 let FEMC=null;
-function deFempa(){const L=window.FEMPA27;if(!L||!L.length)return null;if(FEMC&&FEMC.co===!!(window.COLX&&COLX.todo&&COLX.todo().length))return FEMC.R;
+function deFempa(){const L=window.FEMPA27;if(!L||!L.length)return null;const VT=window.FETRK?FETRK.v():0;if(FEMC&&FEMC.vt===VT&&FEMC.co===!!(window.COLX&&COLX.todo&&COLX.todo().length))return FEMC.R;
   const T=window.COLX&&COLX.todo?COLX.todo():[];
   const LET=window.FEMPA27_LET||[];const items=L.map((x,ix)=>{const[num,n,a,z,lat,lon,app,src]=x;const it={id:"f"+num,num,le:LET[ix]||"",xls:(window.FEMPA27_XLS||[])[ix]||n,n,sub:"Nº "+num+(LET[ix]?" · letra "+LET[ix]:"")+(z?" · "+z:""),peso:1,lat:lat!=null?lat:null,lon:lon!=null?lon:null,a:a||null,keys:["c:"+norm(n)+"@fempa"],pi:-1,ci:-1};
     if(lat==null){it.sinsitio=1;it.sub+=" · aún sin situar en el mapa";return it}
@@ -170,6 +170,7 @@ function deFempa(){const L=window.FEMPA27;if(!L||!L.length)return null;if(FEMC&&
     if(src==null){if(!T.length){it.nv=true;return it}
       const fk="fempa:"+num,c=COLX.pasan?COLX.pasan(fk).length:0,g=(typeof DATA!=="undefined"&&DATA.pz&&DATA.pz[fk]||[]).length;
       if(c+g){it.fk=fk;it.sub+=" · 👣 "+(c+g===1?"1 ruta pasa":c+g+" rutas pasan")+" por aquí";return it}
+      if(window.FETRK&&FETRK.de(num)){it.ft=num;it.fk=fk;it.sub+=" · ✏️ Track orientativo";return it}   // pwa/trofeotrk.js
       it.nv=true;it.av="⚠️ Sin track ni reportaje en la app";it.sub+=" · "+it.av;return it}
     if(src==="g"){const i=P.findIndex(p=>p.t==="cumbre"&&norm(p.c)===norm(app)&&Math.abs(p.lat-lat)<.01&&Math.abs(p.lon-lon)<.01);
       if(i>=0){it.pi=i;it.keys.push("c:"+norm(P[i].c));if(window.COLX&&COLX.cumDe)try{for(const m of COLX.cumDe(i))it.keys.push(COLX.coKey(m.c,m.p[0]))}catch(e){}}}
@@ -181,7 +182,7 @@ function deFempa(){const L=window.FEMPA27;if(!L||!L.length)return null;if(FEMC&&
     hit:[52,78,104,156,items.length],hnom:["Bronce","Plata","Oro","Cum laude","Completo"],
     d:`XXVI Trofeo Federación «A las cumbres por las letras» (Memorial Ramón Llamas Lérida): ${items.length} cumbres repartidas en 26 letras (CH y LL aparte). Un «abecedario» es una cumbre de cada letra. Bronce: 2 abecedarios · Plata: 3 · Oro: 4 · Cum laude: 6. Reto NO oficial, para llevar tu cuenta en la app.`,
     como:true,org:"FEMPA (lista oficial)",orgu:"https://fempa.net",activo:window.FEMPA27_BORRADOR?false:true};
-  FEMC={co:T.length>0,R};return R}
+  FEMC={co:T.length>0,vt:VT,R};return R}
 function resolver(x){const it={id:x.id,n:x.n,sub:x.sub||"",peso:1,lat:x.lat,lon:x.lon,a:x.a||null,keys:[x.k],pi:-1,ci:-1,nv:!!x.nv};
   if(x.nv)return it;
   if(!x.co){it.pi=P.findIndex(p=>norm(p.c)===norm(x.n)&&Math.abs(p.lat-x.lat)<.02&&Math.abs(p.lon-x.lon)<.02);
@@ -441,7 +442,7 @@ function marcaNueva(it){try{if(RTMK)map.removeLayer(RTMK);RTMK=L.marker([it.lat,
 function verMapa(it){if(it.lat==null){toast("Esta cumbre aún no está situada en el mapa: márcala a mano cuando la subas");return}cierraDlg();if(typeof showView==="function")showView("mapa");
   // 17 nov 2026: siempre se acerca a la cumbre (zoom 13) y la deja parpadeando (RESALTA), con la ficha abierta
   const zoom=()=>{setTimeout(()=>{try{flyTo(it.lat,it.lon,32);if(window.RESALTA)RESALTA.pon(it.lat,it.lon,it.n,true)}catch(e){}},450)};
-  setTimeout(()=>{try{if(it.nv){flyTo(it.lat,it.lon,32);setTimeout(()=>marcaNueva(it),700);return}if(it.fk&&window.FICHAPT&&FICHAPT.fempa){FICHAPT.fempa(it);zoom();return}if(it.pi>=0){pickRoute(it.pi);zoom();return}
+  setTimeout(()=>{try{if(it.nv){flyTo(it.lat,it.lon,32);setTimeout(()=>marcaNueva(it),700);return}if(it.ft&&window.FETRK&&FETRK.abre(it.ft))return;if(it.fk&&window.FICHAPT&&FICHAPT.fempa){FICHAPT.fempa(it);zoom();return}if(it.pi>=0){pickRoute(it.pi);zoom();return}
     let ci=it.ci;if((ci==null||ci<0)&&window.COLX&&COLX.findPt)ci=COLX.findPt(it.n,it.lat,it.lon);
     if(ci!=null&&ci>=0&&window.COLX){COLX.open(ci);zoom();return}zoom()}catch(e){zoom()}},200)}
 
@@ -654,7 +655,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-rtap]");if
 // 24 nov 2026: los nombres de los retos en los que está (para el buscador del mapa)
 window.RETOSDE=function(p,kind){try{return retosK(p,kind).map(R=>R.n)}catch(e){return[]}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-rtag]");if(!b)return;e.stopPropagation();e.preventDefault();abrir(b.dataset.rtag)},true);
-window.RETOS={abrir,pinta,deTrack};
+window.RETOS={abrir,pinta,deTrack,item:(r,i)=>{const R=reto(r);return R&&R.items.find(x=>x.id===i)||null}};
 // cada vez que se enseña la pestaña, se repinta y se miran retos nuevos
 new MutationObserver(()=>{if(!sec.hidden){miEditor();pinta();cargaRetos();if(CUR)cargaPart(CUR)}}).observe(sec,{attributes:true,attributeFilter:["hidden"]});
 function deEnlace(){const h=location.hash||"";if(h==="#retos"||h.startsWith("#reto=")){const id=h.startsWith("#reto=")?decodeURIComponent(h.slice(6)):null;
