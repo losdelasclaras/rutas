@@ -368,7 +368,7 @@ async function incrustar(t){const r=routeOf(t);let src=null,largo=false;
   hojaEmb(src,t.n,largo,t.id)}
 /* 22 dic 2026: mapa de fondo al abrirse (?f=ign / ?f=orto; topográfico sin nada). En el mapa también hay botón para cambiarlo. */
 const embSrc=(src,f)=>f&&f!=="topo"?src.replace("mapa.html","mapa.html?f="+f):src;
-const embCode=(src,n)=>`<iframe src="${src}" width="100%" height="460" style="border:0;max-width:100%;display:block;margin:0 auto 1em;" loading="lazy" title="Mapa de ${esc(n).replace(/"/g,"")}"></iframe>`;
+const embCode=(src,n)=>`<iframe src="${src}" width="100%" height="460" style="border:0;max-width:100%;display:block;margin:0 auto 1em;" loading="lazy" allowfullscreen title="Mapa de ${esc(n).replace(/"/g,"")}"></iframe>`;   // 2 ene 2027: allowfullscreen, para el botón de pantalla completa
 function hojaEmb(src,n,largo,back){
   const code=embCode(src,n);sheet._emb={src,n};
   if(typeof showView==="function")showView("mapa");
