@@ -457,7 +457,7 @@ open(O+'index.html','w').write(t)
 s=re.findall(r'<script>(.*?)</script>',t,re.S); open('/tmp/claude-0/app.js','w').write(s[0])
 # ficheros
 os.makedirs(O+'vendor',exist_ok=True); [shutil.copy('/home/claude/pwa/vendor/'+f,O+'vendor/') for f in ('leaflet.js','leaflet.css')]
-shutil.copy('/home/claude/pwa/vendor/parte-fempa.docx',O+'parte-fempa.docx')   # 2 ene 2027: parte oficial del Trofeo FEMPA (retos.js › Hacer el parte)
+shutil.copy('/home/claude/pwa/vendor/parte-fempa.pdf',O+'parte-fempa.pdf')   # 2 ene 2027: parte oficial del Trofeo FEMPA en PDF (retos.js › Hacer el parte)
 os.makedirs(O+'fotos',exist_ok=True)
 used={r['f'] for r in d['routes'] if r.get('f') is not None}
 for f in used: shutil.copy(A+f'fotos/{f}.jpg',O+f'fotos/{f}.jpg')

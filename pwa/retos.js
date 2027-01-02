@@ -310,7 +310,7 @@ async function excelFempa(R){const F=fechasFempa(R),n=Object.keys(F).length;
     X.writeFile(wb,"Trofeo FEMPA 2027-2028 - mis cumbres.xlsx");
     toast(n?`📄 Excel descargado: ${n} cumbre${n>1?"s":""} con fecha. Revísalo antes de mandarlo.`:"📄 Excel descargado (sin fechas)",7000)}
   catch(e){toast("No se ha podido hacer el Excel: "+((e&&e.message)||"error"),6000)}}
-/* 2 ene 2027 (Jonathan): «📝 Hacer el parte»: el Word oficial de la FEMPA (parte-fempa.docx) relleno para cada salida (un día con una o varias cumbres).
+/* 2 ene 2027 (Jonathan): «📝 Hacer el parte»: el parte oficial de la FEMPA (parte-fempa.pdf; al principio era el Word) relleno para cada salida (un día con una o varias cumbres).
    Los datos personales (DNI, domicilio, móvil…) se guardan SOLO en este aparato (localStorage «ldc-fempa-yo»): nunca van a Firebase ni a la lista. */
 const YO_K="ldc-fempa-yo",yoLee=()=>{try{return JSON.parse(localStorage.getItem(YO_K)||"{}")||{}}catch(e){return{}}},yoGu=o=>{try{localStorage.setItem(YO_K,JSON.stringify(o))}catch(e){}};
 const esF=f=>f?f.slice(8,10)+"/"+f.slice(5,7)+"/"+f.slice(0,4):"";
@@ -318,24 +318,21 @@ function salidasFempa(R){const TR={},F=fechasFempa(R,TR),D={};for(const it of R.
   return Object.keys(D).sort().map(f=>({f,its:D[f].sort((a,b)=>a.num-b.num),trs:[...new Set(D[f].map(it=>TR[it.id]).filter(Boolean))]}))}
 function partesFempa(R){const S=salidasFempa(R);
   return `<details class="rtcomo"><summary>📝 Partes para la FEMPA (${S.length} salida${S.length===1?"":"s"})</summary>
-  ${S.length?`<p>Un parte por salida, ya relleno, en el Word oficial. Tus datos personales se guardan solo en este aparato.</p>`+S.map(s=>`<button class="rtb" data-rtparte="${s.f}" style="width:100%;margin:0 0 6px;text-align:left">📝 ${esF(s.f)} · ${esc(s.its.map(i=>i.n).join(", "))}</button>`).join(""):`<p>Cuando tengas cumbres del trofeo con fecha (un track de 2027-2028 que pase por la cima o una cumbre marcada aquí), saldrá aquí un parte por cada salida.</p>`}</details>`}
-let ZIPP=null;const zipLib=()=>ZIPP||(ZIPP=new Promise((ok,no)=>{if(window.JSZip)return ok(window.JSZip);const sc=document.createElement("script");sc.src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js";sc.onload=()=>ok(window.JSZip);sc.onerror=()=>{ZIPP=null;no(new Error("sin conexión"))};document.head.appendChild(sc)}));
-async function parteDocx(v){const Z=await zipLib();const r=await fetch("parte-fempa.docx");if(!r.ok)throw new Error("sin conexión");const z=await Z.loadAsync(await r.arrayBuffer());
-  const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main",doc=new DOMParser().parseFromString(await z.file("word/document.xml").async("string"),"application/xml");
-  const ps=[...doc.getElementsByTagNameNS(W,"p")],tx=p=>[...p.getElementsByTagNameNS(W,"t")].map(t=>t.textContent).join("").trim();
-  const mkRun=(p,txt,neg)=>{const r=doc.createElementNS(W,"w:r"),rs=p.getElementsByTagNameNS(W,"r"),l=rs[rs.length-1];
-    if(l){const rp=l.getElementsByTagNameNS(W,"rPr")[0];if(rp){const c=rp.cloneNode(true);if(!neg)for(const b of [...c.getElementsByTagNameNS(W,"b"),...c.getElementsByTagNameNS(W,"bCs")])b.remove();r.appendChild(c)}}
-    const t=doc.createElementNS(W,"w:t");t.setAttributeNS("http://www.w3.org/XML/1998/namespace","xml:space","preserve");t.textContent=txt;r.appendChild(t);return r};
-  const en=(lab,val,neg)=>{const p=ps.find(p=>tx(p).startsWith(lab));if(p&&val)p.appendChild(mkRun(p," "+val,neg))};
-  /* como el oficial: el texto va en los huecos en blanco que hay debajo de cada apartado (mismo tamaño y espaciado); solo si no caben se añaden líneas iguales */
-  const lineas=(lab,arr,fu)=>{arr=(arr||[]).filter(Boolean);let p=ps.find(p=>tx(p).startsWith(lab));if(!p||!arr.length)return;const base=p,vac=[];
-    let q=base.nextSibling;while(q&&q.localName==="p"&&!tx(q)&&!q.getElementsByTagNameNS(W,"r").length){vac.push(q);q=q.nextSibling}
-    for(const x of arr){let n=vac.shift();if(!n){n=doc.createElementNS(W,"w:p");const pp=base.getElementsByTagNameNS(W,"pPr")[0];if(pp)n.appendChild(pp.cloneNode(true));p.parentNode.insertBefore(n,p.nextSibling)}
-      n.appendChild(mkRun(fu?ps.find(q=>tx(q).startsWith(fu))||base:base,x,false));p=n}};
-  en("Nº DE PARTE:",String(v.n),true);en("DNI:",v.dni);en("NOMBRE y APELLIDOS:",v.nom);en("Domicilio:",v.dom);en("CP y Población:",v.cp);en("Teléfono Móvil:",v.tel);en("Club:",v.club);
-  lineas("Nº y nombre de cada una",v.cumbres);lineas("Observaciones:",String(v.obs||"").split(/\n/));lineas("(Fotografías",v.docs,"Club:");
-  z.file("word/document.xml",new XMLSerializer().serializeToString(doc));
-  return z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})}
+  ${S.length?`<p>Un parte por salida, ya relleno, en el PDF oficial. Tus datos personales se guardan solo en este aparato.</p>`+S.map(s=>`<button class="rtb" data-rtparte="${s.f}" style="width:100%;margin:0 0 6px;text-align:left">📝 ${esF(s.f)} · ${esc(s.its.map(i=>i.n).join(", "))}</button>`).join(""):`<p>Cuando tengas cumbres del trofeo con fecha (un track de 2027-2028 que pase por la cima o una cumbre marcada aquí), saldrá aquí un parte por cada salida.</p>`}</details>`}
+/* 2 ene 2027: Jonathan prefiere el PDF oficial (parte-fempa.pdf) al Word: se escribe encima con pdf-lib (unpkg, solo al pulsar), en el sitio de cada etiqueta */
+let PDFP=null;const pdfLib=()=>PDFP||(PDFP=new Promise((ok,no)=>{if(window.PDFLib)return ok(window.PDFLib);const sc=document.createElement("script");sc.src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js";sc.onload=()=>ok(window.PDFLib);sc.onerror=()=>{PDFP=null;no(new Error("sin conexión"))};document.head.appendChild(sc)}));
+async function partePdf(v){const P=await pdfLib();const r=await fetch("parte-fempa.pdf");if(!r.ok)throw new Error("sin conexión");
+  const doc=await P.PDFDocument.load(await r.arrayBuffer()),pg=doc.getPages()[0],H=pg.getHeight(),F=await doc.embedFont(P.StandardFonts.TimesRoman),FB=await doc.embedFont(P.StandardFonts.TimesRomanBold);
+  const ok1=(f,c)=>{try{f.encodeText(c);return true}catch(e){return false}};
+  const limpia=(f,t)=>[...String(t||"")].map(c=>ok1(f,c)?c:(c.normalize("NFD").replace(/[\u0300-\u036f]/g,"")||"?")).map(c=>ok1(f,c)?c:"?").join("");
+  /* medidas sacadas del PDF oficial (puntos desde arriba): x de fin de etiqueta y línea base */
+  const en=(x,yb,t,tam,f)=>{f=f||F;t=limpia(f,t);if(!t)return;let z=tam||15.5;while(z>8&&x+f.widthOfTextAtSize(t,z)>530)z-=.5;pg.drawText(t,{x,y:H-yb,size:z,font:f})};
+  const parte=(txt,f,z,w)=>{const out=[];for(const l of txt){let cur="";for(const pal of limpia(f,l).split(" ")){const pr=cur?cur+" "+pal:pal;if(f.widthOfTextAtSize(pr,z)>w&&cur){out.push(cur);cur=pal}else cur=pr}out.push(cur)}return out};
+  const caja=(ls,y0,y1,z0)=>{ls=(ls||[]).filter(Boolean);if(!ls.length)return;let z=z0,L;for(;;){L=parte(ls,F,z,455);if(L.length*z*1.2<=y1-y0||z<=7)break;z-=.5}
+    L.forEach((t,k)=>{const yb=y0+z*(k+1)*1.2-z*.25;if(yb<=y1+2)pg.drawText(t,{x:71,y:H-yb,size:z,font:F})})};
+  en(196,219.5,String(v.n),17,FB);en(108,249.5,v.dni);en(251,279.9,v.nom);en(145,310.2,v.dom);en(180,340.7,v.cp);en(181,371.2,v.tel);en(112,401.4,v.club);
+  caja(v.cumbres,437,478,14);caja(String(v.obs||"").split(/\n/),497,538,14);caja(v.docs,576,725,13);
+  return new Blob([await doc.save()],{type:"application/pdf"})}
 const NOMF=s=>String(s||"").trim().toUpperCase().replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ");
 function parteFempa(R,f){const S=salidasFempa(R),s=S.find(x=>x.f===f);if(!s)return;const Y=yoLee(),pn=Y.pn||{};
   const n0=pn[f]||Math.max(S.findIndex(x=>x.f===f)+1,...Object.values(pn).map(x=>+x+1||0));
@@ -347,16 +344,16 @@ function parteFempa(R,f){const S=salidasFempa(R),s=S.find(x=>x.f===f);if(!s)retu
   ${cam("n","Nº de parte","","number")}${cam("nom","Nombre y apellidos")}${cam("dni","DNI")}${cam("dom","Domicilio")}${cam("cp","CP y población")}${cam("tel","Teléfono móvil","","tel")}${cam("club","Club")}
   <label>Observaciones<textarea data-k="obs" rows="3">${esc(obs0)}</textarea></label>
   <p style="font-size:13px">🔒 Tus datos se guardan solo en este aparato. No se suben a Andariega ni salen en ninguna lista.</p>
-  <button class="rtb pri" data-pdoc style="width:100%;margin-bottom:8px">⬇️ Descargar el parte (Word)</button>
+  <button class="rtb pri" data-pdoc style="width:100%;margin-bottom:8px">⬇️ Descargar el parte (PDF)</button>
   <button class="rtb" data-pmail style="width:100%;margin-bottom:8px">✉️ Abrir el correo a trofeo@fempa.net</button>
   <button class="rtb" data-no style="width:100%">Cerrar</button></div>`;
   document.body.appendChild(v);
   const val=()=>{const o={};v.querySelectorAll("[data-k]").forEach(i=>o[i.dataset.k]=i.value.trim());const Y2=yoLee();Y2.d={nom:o.nom,dni:o.dni,dom:o.dom,cp:o.cp,tel:o.tel,club:o.club};Y2.pn=Object.assign(Y2.pn||{},{[f]:+o.n||n0});yoGu(Y2);o.n=+o.n||n0;
     const N=NOMF(o.nom)||"NOMBRE APELLIDOS";o.N=N;o.cumbres=s.its.map(i=>`Nº ${i.num} · ${String(i.xls||i.n).trim().replace(/\s+/g," ")} · ${esF(f)}`);
-    o.docs=[`Parte nº ${o.n}; track o croquis y foto en la cumbre de ${s.its.length>1?"las rutas nº "+s.its.map(i=>i.num).join(", ").replace(/, (\d+)$/," y $1"):"la ruta nº "+s.its[0].num}.`,"Excel oficial con las fechas."];return o};
+    o.docs=[`Parte: ${o.N} PARTE ${o.n}`,`Track o croquis: `+s.its.map(i=>`${o.N} RUTA ${i.num}`).join(", "),`Foto en la cumbre: `+s.its.map(i=>`${o.N} RUTA ${i.num}`).join(", "),"Excel oficial con las fechas"];return o};
   v.addEventListener("click",async e=>{if(e.target===v||e.target.closest("[data-no]")){val();v.remove();return}
     if(e.target.closest("[data-pdoc]")){const o=val();if(!o.nom){toast("Pon tu nombre y apellidos");return}
-      try{toast("Preparando el parte…");const b=await parteDocx(o),nm=`${o.N} PARTE ${o.n}.docx`,a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();
+      try{toast("Preparando el parte…");const b=await partePdf(o),nm=`${o.N} PARTE ${o.n}.pdf`,a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();
         setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},8000);toast("📝 Parte descargado: "+nm+". Revísalo antes de mandarlo.",7000)}
       catch(er){toast("No se ha podido hacer el parte: "+((er&&er.message)||"error"),6000)}return}
     if(e.target.closest("[data-pmail]")){const o=val();if(!o.nom){toast("Pon tu nombre y apellidos");return}
