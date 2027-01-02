@@ -59,6 +59,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .rtcab p{margin:6px 0;color:var(--muted);font-size:15px;line-height:1.4}
 .rtpr{padding:14px;border-radius:16px;background:color-mix(in srgb,#d4a017 10%,var(--card));border:1px solid color-mix(in srgb,#d4a017 40%,transparent);margin:0 0 12px}
 .rtpr .tt{font-size:18px;font-weight:800;margin-bottom:6px}
+.rtfe{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:#1e5aa8;border-radius:6px;padding:1px 6px;vertical-align:2px}.rtdia{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}.rtdia .b{background:var(--card,#fff);color:var(--ink,#222);border-radius:18px;padding:16px;width:min(420px,100%)}.rtdia h3{margin:0 0 6px;font-size:19px}.rtdia p{margin:0 0 10px;font-size:14.5px;color:var(--muted)}.rtdia input{width:100%;box-sizing:border-box;font:inherit;font-size:19px;padding:12px;border:1px solid var(--edge,#ccc);border-radius:12px;margin-bottom:12px}.rtdia .rw{display:flex;gap:8px}.rtdia .rw button{flex:1}
 .rtabc{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px;margin:8px 0 4px}.rtabc span{display:flex;flex-direction:column;align-items:center;padding:5px 0 4px;border-radius:10px;background:var(--card,#fff);border:1px solid var(--edge,#ddd);line-height:1.1}.rtabc b{font-size:17px}.rtabc small{font-size:11.5px;color:var(--muted)}.rtabc span.mas{background:#e8f5e9;border-color:#7cb88a}.rtabc span.fa{border:2px solid #c3262e}
 .rtcomo{margin:0 0 10px;padding:10px 14px;border-radius:14px;border:1px solid var(--edge,#ddd);background:var(--card,#fff)}.rtcomo summary{font-weight:800;cursor:pointer;font-size:15.5px}.rtcomo li{margin:4px 0}.rtcomo p,.rtcomo li{font-size:14.5px}.rtpr .tt b{font-size:26px}.rtpr .prog{height:14px;border-radius:7px}.rtpr .prog i{background:#d4a017}.rtpr .tt b{font-size:26px}.rtpr .prog{height:14px;border-radius:7px}.rtpr .prog i{background:#d4a017}
 .rtmeds{display:flex;gap:6px;justify-content:space-around;flex-wrap:wrap;margin:10px 0 2px}
@@ -241,7 +242,7 @@ function payload(R){const u=usr(),L=lo(R.id),h={},v={};
   for(const it of R.items)if(hecho(R,it)){h[it.id]=(L.h&&L.h[it.id])||1;if(conTrack(it))v[it.id]=1}
   // 26 nov 2026: rn/re = nombre y emoji del reto (para «Mis retos» aunque el reto se borre); fo = miniatura de tu foto en cada cumbre
   const fo={};for(const k in (L.fo||{}))if(h[k])fo[k]=L.fo[k];
-  const n=prog(R);return{r:R.id,u:u.uid,nom:String(LOC._nom||"").slice(0,30),n,tot:R.tot,comp:n>=R.tot,h,v,fo,rn:String(R.n||"").slice(0,80),re:R.e||"🏆",ro:String(R.org||"").slice(0,80),ri:R.ini||"",rf:R.fin||"",rd:String(R.d||"").slice(0,300)}}
+  const n=prog(R);return{r:R.id,u:u.uid,nom:String(LOC._nom||"").slice(0,30),n,tot:R.tot,comp:n>=R.tot,h,v,fo,rn:String(R.n||"").slice(0,80),re:R.e||"🏆",ro:String(R.org||"").slice(0,80),ri:R.ini||"",rf:R.fin||"",rd:String(R.d||"").slice(0,300),of:R.abc&&L.of?1:0}}
 // 24 nov 2026: «apuntado» es de una cuenta, no del móvil (antes, al entrar con otra cuenta en el mismo móvil, se apuntaba también esa:
 // Jonathan salía 3 veces en Techos). L.pub guarda el uid de la cuenta apuntada; los antiguos (true) pasan a la cuenta que esté dentro.
 function publica(R,ya){const L=LOC[R.id],u=usr();if(!L||!L.pub||!u)return;if(L.pub===true){L.pub=u.uid;saveLoc()}if(L.pub!==u.uid)return;clearTimeout(PUBT[R.id]);
@@ -382,13 +383,14 @@ function pintaReto(R){const n=prog(R),st=estado(R),H=HR(R),L=lo(R.id),u=usr(),mv
     ${R.abc?abcPanel(R,sig):`<p class="nx">${sig==null?"🏆 ¡Reto completado!":sig===R.tot?`Te faltan <b>${R.tot-n}</b> para completarlo`:`Te faltan <b>${sig-n}</b> para la medalla de ${sig}`}</p>`}</div>
   ${R.como?comoFempa(R):""}
   <button class="rtb pri" data-rtmapa style="width:100%;margin:0 0 12px">🗺 Ver el reto en el mapa</button>`}
-  <div class="rtjoin">${L.pub&&u&&(L.pub===true||L.pub===u.uid)?`<p>✅ Estás apuntado como <b>${esc(LOC._nom||"")}</b>. Los demás ven tu progreso.</p><div class="rw"><button class="rtb sm" data-rtnom>✏️ Cambiar nombre</button><button class="rtb sm" data-rtsal>Dejar de salir en la lista</button></div>`
-    :`<p>Apúntate para salir en la lista de participantes y poder subir una foto de cada cumbre.${u?"":" Hace falta entrar con Google."}</p><div class="rw"><button class="rtb pri" data-rtjoin>🙋 Apuntarme al reto</button></div>`}</div>
+  <div class="rtjoin">${L.pub&&u&&(L.pub===true||L.pub===u.uid)?`<p>✅ Estás apuntado como <b>${esc(LOC._nom||"")}</b>${R.abc?(L.of?" · con la etiqueta <span class=\"rtfe\">FEMPA</span> (vas a por el trofeo oficial)":" (no oficial)"):""}. Los demás ven tu progreso.</p><div class="rw"><button class="rtb sm" data-rtnom>✏️ Cambiar nombre</button><button class="rtb sm" data-rtsal>Dejar de salir en la lista</button></div>`
+    :`<p>Apúntate para salir en la lista de participantes y poder subir una foto de cada cumbre.${u?"":" Hace falta entrar con Google."}</p><div class="rw"><button class="rtb pri" data-rtjoin>🙋 Apuntarme ${R.abc?"en Andariega (no oficial)":"al reto"}</button></div>`}
+    ${R.abc?`<div class="rw" style="margin-top:8px">${L.of?`<button class="rtb sm" data-rtofi="0">Quitar la etiqueta FEMPA</button>`:`<button class="rtb" data-rtofi="1">🏅 Inscribirme en el trofeo oficial de la FEMPA</button>`}</div>`:""}</div>
   <div class="subtabs" style="grid-template-columns:repeat(2,1fr)"><button role="tab" data-rtsub="cum" aria-selected="${SUB==="cum"}"><span class="i">⛰️</span><span>${R.u==="concejos"?"Cumbres":"Lista"}</span><small>${R.items.length}</small></button><button role="tab" data-rtsub="gente" aria-selected="${SUB==="gente"}"><span class="i">👥</span><span>Participantes</span><small>${PART[R.id]?part.length:"…"}</small></button></div>
   ${SUB==="cum"?`<div class="rtfil">${[["todas","Todas"],["hechas","✓ Hechas"],["pend","Me faltan"]].map(([k,t])=>`<button data-rtfil="${k}" aria-pressed="${FIL===k}">${t}</button>`).join("")}</div>
     ${its.map(it=>`<div class="rtit${hecho(R,it)?" ok":""}">${R.raw?`<span class="rtnum">${R.items.indexOf(it)+1}</span>`:""}<button class="rtck" data-rtck="${esc(it.id)}" aria-label="Hecha"${!st.on&&fechas?" disabled":""}>✓</button>
       <button class="rtinfo" data-rtit="${esc(it.id)}"><b>${esc(it.n)}</b><small>${[it.sub,it.a?it.a+" m":""].filter(Boolean).map(esc).join(" · ")}</small></button><span class="rtn">${cuenta[it.id]?"👥 "+cuenta[it.id]:""}</span>${fot[it.id]?`<button class="rtfo rtmini" data-rtfo="${esc(it.id)}" data-rtver1 aria-label="Ver fotos" title="Ver las fotos"><img src="${esc(fot[it.id].m)}" alt="">${fot[it.id].n>1?`<i>${fot[it.id].n}</i>`:""}</button>`:`<button class="rtfo" data-rtfo="${esc(it.id)}" aria-label="Foto" title="Subir o ver fotos" style="flex:none;border:0;background:none;font-size:20px;padding:4px 6px;cursor:pointer;${hecho(R,it)?"":"opacity:.45"}">📷</button>`}</div>`).join("")||`<p class="rtvacio">Nada por aquí.</p>`}`
-  :`${!PART[R.id]?`<p class="rtvacio">Cargando…</p>`:part.length?part.map((p,i)=>`<div class="rtpe" data-rtpe="${i}"><span class="pos">${i+1}</span>${mejor(R,p.n||0,it=>!!(p.h&&p.h[it.id]))||`<span style="width:30px"></span>`}<span class="nm"><b>${esc(p.nom||"Sin nombre")}${p.comp?" 🏆":""}</b><small>${p.n||0} de ${R.tot} ${esc(R.u)}${Object.keys(p.v||{}).length?` · ✔ ${Object.keys(p.v).length} con track`:""}</small></span>${esAdm()?`<button class="rtb sm" data-rtdel="${esc(p.u||"")}" title="Quitar de la lista (administrador)" style="margin-left:auto;flex:none">🗑</button>`:""}</div>`).join("")
+  :`${!PART[R.id]?`<p class="rtvacio">Cargando…</p>`:part.length?part.map((p,i)=>`<div class="rtpe" data-rtpe="${i}"><span class="pos">${i+1}</span>${mejor(R,p.n||0,it=>!!(p.h&&p.h[it.id]))||`<span style="width:30px"></span>`}<span class="nm"><b>${esc(p.nom||"Sin nombre")}${p.comp?" 🏆":""}${R.abc&&p.of?` <span class="rtfe">FEMPA</span>`:""}</b><small>${p.n||0} de ${R.tot} ${esc(R.u)}${Object.keys(p.v||{}).length?` · ✔ ${Object.keys(p.v).length} con track`:""}</small></span>${esAdm()?`<button class="rtb sm" data-rtdel="${esc(p.u||"")}" title="Quitar de la lista (administrador)" style="margin-left:auto;flex:none">🗑</button>`:""}</div>`).join("")
     :`<p class="rtvacio">${PART[R.id].err?"Sin conexión: no se puede ver quién participa.":"Todavía no se ha apuntado nadie. ¡Sé el primero!"}</p>`}`}
   <p style="margin:16px 0 8px;display:flex;gap:8px;flex-wrap:wrap"><button class="rtb" data-rtshare>📤 Compartir el reto</button>${!R.fijo&&esMio(R.raw)?`<button class="rtb" data-rtedit>✏️ Editar el reto</button>`:""}</p>`}
 
@@ -431,7 +433,14 @@ async function subeFoto(file){if(!ITEM||!file)return;const{R,it}=ITEM,u=usr();if
     toast("✅ Foto subida");ficha(R,it)}catch(e){console.warn("foto reto",e);toast(navigator.onLine?"No se ha podido subir la foto":"Sin conexión: prueba cuando tengas datos")}}
 
 /* ---------- marcar ---------- */
+/* 2 ene 2027: en el Trofeo FEMPA, al marcar a mano se pregunta el día (solo fechas del trofeo): así no cuentan subidas de antes y sale en el Excel */
+function diaSubida(R,it){return new Promise(ok=>{const hoy=new Date().toISOString().slice(0,10),mx=hoy<R.fin?hoy:R.fin;const v=document.createElement("div");v.className="rtdia";
+  v.innerHTML=`<div class="b"><h3>¿Qué día subiste ${esc(it.n)}?</h3><p>Solo cuentan las cumbres subidas entre el 1 de enero de 2027 y el 31 de octubre de 2028.</p><input type="date" min="${R.ini}" max="${mx}" value="${mx}"><div class="rw"><button class="rtb" data-no>Cancelar</button><button class="rtb pri" data-si>✓ Marcar</button></div></div>`;
+  document.body.appendChild(v);const inp=v.querySelector("input"),fin=x=>{v.remove();ok(x)};
+  v.addEventListener("click",e=>{if(e.target===v||e.target.closest("[data-no]"))fin(null);else if(e.target.closest("[data-si]")){const d=inp.value;if(!d||d<R.ini||d>mx){toast("Elige un día entre el 1/1/2027 y "+fecha(mx));return}fin(d)}})})}
 function marca(R,it){const st=estado(R);if(R.tipo==="fechas"&&!st.on){toast(st.t);return}
+  if(R.abc){const L0=lo(R.id);if(!(L0.h&&L0.h[it.id])){diaSubida(R,it).then(d=>{if(!d)return;const L=lo(R.id);L.sig=true;L.h=L.h||{};L.h[it.id]=Date.parse(d+"T12:00:00");saveLoc();
+    if(!hechoMk(it)){for(const k of it.keys)MARKS[k]="hecha";saveMarks()}else cambio();toast("Marcado ✓ ("+fecha(d)+")")});return}}
   const L=lo(R.id);L.sig=true;
   if(R.tipo==="fechas"){L.h=L.h||{};if(L.h[it.id]){delete L.h[it.id];saveLoc();cambio();return}
     L.h[it.id]=Date.now();saveLoc();if(!hechoMk(it)){for(const k of it.keys)MARKS[k]="hecha";saveMarks()}else cambio();toast("Marcado ✓");return}
@@ -555,6 +564,12 @@ box.addEventListener("click",e=>{const t=e.target;let b;
   if(t.closest("[data-rtmapa]")){mapaReto(R.id);return}
   if(t.closest("[data-rtxls]")){excelFempa(R);return}
   if(t.closest("[data-rtjoin]")){apuntar(R.id);return}
+  /* 2 ene 2027 (Jonathan): Trofeo FEMPA: inscripción oficial = ir a fempa.net + etiqueta «FEMPA» en la lista (la pone cada uno; la app no puede comprobarlo) */
+  {const b=t.closest("[data-rtofi]");if(b){const L=lo(R.id);
+    if(b.dataset.rtofi==="0"){L.of=false;saveLoc();cambio();toast("Quitada la etiqueta FEMPA");return}
+    if(!confirm("Para el trofeo OFICIAL hace falta la licencia federativa de la FEMPA (o FEDME tramitada en la FEMPA) de 2027 y 2028, y rellenar su formulario en fempa.net.\n\nAhora se abre fempa.net. En Andariega saldrás con la etiqueta «FEMPA» en la lista.\n\n¿Seguir?"))return;
+    L.of=true;L.sig=true;saveLoc();try{window.open("https://fempa.net/","_blank","noopener")}catch(e){}
+    if(!L.pub)setTimeout(()=>{if(confirm("¿Quieres salir también en la lista de participantes de Andariega?"))apuntar(R.id)},600);cambio();return}}
   if(t.closest("[data-rtsal]")){salir(R.id);return}
   if(t.closest("[data-rtnom]")){pideNombre(()=>{publicaTodos();pinta()});return}
   if(t.closest("[data-rtedit]")){editar(R.raw);return}
