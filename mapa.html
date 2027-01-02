@@ -56,7 +56,7 @@ footer{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--edge);al
 .leaflet-tooltip.wpl:before{display:none}
 .wp3{display:flex;flex-direction:column;align-items:center;cursor:pointer}
 .wp3 i{font-style:normal;font-size:20px;line-height:20px;text-shadow:0 0 3px #fff,0 0 3px #fff}
-.wp3 span{margin-top:2px;background:rgba(255,255,255,.9);color:#1f2a24;font-size:11px;font-weight:700;padding:1px 6px;border-radius:8px;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.wp3 span{margin-top:2px;background:transparent;color:#1a1a1a;font-size:11.5px;font-weight:800;padding:0 4px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}.wp3.tapa span{visibility:hidden}
 /* 9 dic 2026: pestañas «Mapa y perfil» y «Vuelo 3D» */
 #tabs{display:flex;border-bottom:1px solid var(--edge)}
 #tabs button{flex:1;border:0;background:none;padding:8px 6px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
@@ -277,6 +277,11 @@ async function abre3d(){if(M3){M3.resize();return}
   for(const q of R.w){const el=document.createElement("div");el.className="wp3";el.innerHTML="<i>"+emo(q)+"</i><span>"+xe(q[0])+"</span>";el.title=q[0];
     if(conF(q)&&(R.foto||q[6]))el.addEventListener("click",e=>{e.stopPropagation();para();verFoto(q)});
     new maplibregl.Marker({element:el,anchor:"top",offset:[0,-20]}).setLngLat([q[2],q[1]]).addTo(M3)}
+  /* 2 ene 2027 (Jonathan): en 3D los nombres se amontonaban; sin fondo y, si uno pisa a otro, se esconde el de detrás (el icono se queda) */
+  let tapT=0;const tapa=()=>{const L3=[...$("m3").querySelectorAll(".wp3")],R=[];L3.forEach(e=>e.classList.remove("tapa"));
+    for(const e of L3){const sp=e.querySelector("span");if(!sp)continue;const b=sp.getBoundingClientRect();if(!b.width)continue;
+      if(R.some(o=>b.left<o.right+4&&b.right+4>o.left&&b.top<o.bottom+2&&b.bottom+2>o.top))e.classList.add("tapa");else R.push(b)}};
+  M3.on("render",()=>{const n=Date.now();if(n-tapT>200){tapT=n;tapa()}});
   M3.on("dragstart",e=>{if(e.originalEvent)para()});
   if(window.ResizeObserver)new ResizeObserver(()=>M3.resize()).observe($("m3"))}
 
