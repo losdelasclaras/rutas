@@ -68,8 +68,9 @@ function alrededor(S,L,YA){const out=[];try{
 function etiqueta2(c,txt,x,y,bg,R,borde){c.font="700 22px system-ui";const w=Math.min(W-24,c.measureText(txt).width+22);let bx=Math.max(12,Math.min(W-w-12,x-w/2)),by=y-62;
   for(const r of R)if(bx<r[0]+r[2]+6&&bx+w+6>r[0]&&by<r[1]+r[3]+6&&by+38+6>r[1])return false;   // no tapa otro letrero
   if(!borde){c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=2;c.beginPath();c.moveTo(x,y-6);c.lineTo(x,by+38);c.stroke()}caja(c,bx,by,w,38,10,bg);c.fillStyle="#fff";c.textBaseline="middle";c.fillText(txt,bx+11,by+20,w-22);R.push([bx,by,w,38]);return true}
-function etiqueta(c,txt,x,y,bg){c.font="800 26px system-ui";const w=c.measureText(txt).width+28;let bx=Math.max(12,Math.min(W-w-12,x-w/2)),by=y-78;
-  c.strokeStyle="#fff";c.lineWidth=3;c.beginPath();c.moveTo(x,y-8);c.lineTo(x,by+44);c.stroke();caja(c,bx,by,w,44,12,bg);c.fillStyle="#fff";c.textBaseline="middle";c.fillText(txt,bx+14,by+23);return[bx,by,w,44]}
+function etiqueta(c,txt,x,y,bg,img){c.font="800 26px system-ui";const I=img?40:0,w=c.measureText(txt).width+28+I;let bx=Math.max(12,Math.min(W-w-12,x-w/2)),by=y-78;
+  c.strokeStyle="#fff";c.lineWidth=3;c.beginPath();c.moveTo(x,y-8);c.lineTo(x,by+44);c.stroke();caja(c,bx,by,w,44,12,bg);
+  if(img)try{c.drawImage(img,bx+6,by+3,36,37)}catch(e){}c.fillStyle="#fff";c.textBaseline="middle";c.fillText(txt,bx+14+I,by+23);return[bx,by,w,44]}
 function cerrar(){PARA=true;try{CUR&&CUR.enc&&CUR.enc.state!=="closed"&&CUR.enc.close()}catch(e){}try{CUR&&CUR.rec&&CUR.rec.state!=="inactive"&&CUR.rec.stop()}catch(e){}try{CUR&&CUR.map&&CUR.map.remove()}catch(e){}if(CUR&&CUR.u)URL.revokeObjectURL(CUR.u);CUR=null;ov.hidden=true;ov.innerHTML=""}
 ov.addEventListener("click",async e=>{
   if(e.target.closest("[data-v3x]")){cerrar();return}
@@ -126,7 +127,9 @@ async function crea(t){
   // cumbres por las que pasas y tus puntos 📍
   const MARC=[];
   try{for(const c of(window.CIMAS?CIMAS.de(t):[])){const r=dDe(c.lat,c.lon);MARC.push({t:"▲ "+(c.c||c.n||"Cumbre")+(c.a?" · "+nf(c.a)+" m":""),lon:c.lon,lat:c.lat,d:r.d,bg:"#7a3b10",cu:1})}}catch(e){}
-  for(const w of t.w||[])if(isFinite(w.lat)&&isFinite(w.lon)){const r=dDe(w.lat,w.lon);if(r.m<400)MARC.push({t:(w.fo?"📷 ":"📍 ")+(w.n||"Punto").slice(0,28),lon:w.lon,lat:w.lat,d:r.d,bg:"#1a4bb0",w})}
+  for(const w of t.w||[])if(isFinite(w.lat)&&isFinite(w.lon)){const r=dDe(w.lat,w.lon);if(r.m<400)MARC.push({t:(window.WPI?"":(w.fo?"📷 ":"📍 "))+(w.n||"Punto").slice(0,28),lon:w.lon,lat:w.lat,d:r.d,bg:"#1a4bb0",w,ic:window.WPI?((!w.ic||w.ic==="otro")&&w.fo?"foto":WPI.de(w.ic||"otro")):null})}
+  /* 2 ene 2027: el cartel del icono propio de cada punto (pwa/wpicos.js), como imagen para dibujarlo en el vídeo */
+  const ICI={};await Promise.all([...new Set(MARC.map(m=>m.ic).filter(Boolean))].map(k=>new Promise(ok=>{const im=new Image();im.onload=()=>{try{const cv=document.createElement("canvas");cv.width=108;cv.height=112;const g=cv.getContext("2d");g.drawImage(im,0,0,108,112);g.getImageData(0,0,1,1);ICI[k]=cv}catch(e){}ok()};im.onerror=()=>ok();im.src=WPI.url(k)})));
   const ALR=alrededor(S,L,MARC);   // 26 dic 2026: nombres de alrededor
   /* 26 dic 2026 (Jonathan: «no salen poblaciones»): el pueblo de donde sales o al que llegas (a menos de 1,5 km) va en el letrero
      de Salida / Llegada, que es cuando se ve; y los pueblos que quedan a un lado, fuera de la imagen, salen pegados al borde con ‹ ›. */
@@ -245,7 +248,7 @@ async function crea(t){
     else if(c){// salida, llegada, cumbres y puntos cerca de donde vas
       const mk=[{t:"Salida"+(PSAL?" · "+PSAL:""),lon:S[0][0],lat:S[0][1],d:0,bg:"#2a7a3b"},...MARC,{t:"Llegada"+(PLLE&&PLLE!==PSAL?" · "+PLLE:""),lon:S[S.length-1][0],lat:S[S.length-1][1],d:L,bg:"#111"}];
       const RC=[],fuera=pt=>!(pt.x>-50&&pt.x<W+50&&pt.y>120&&pt.y<H-(PF?330:190)&&!(AP&&pt.x<PW+60&&pt.y>H-(PF?330:190)));
-      for(const m of mk){if(m.d<c.d-250||m.d>c.d+1200)continue;try{const p0=map.project([m.lon,m.lat]),pt={x:p0.x/SC,y:p0.y/SC};if(!fuera(pt)){const r=etiqueta(cx,m.t,pt.x,pt.y,m.bg);if(r)RC.push(r)}}catch(e){}}
+      for(const m of mk){if(m.d<c.d-250||m.d>c.d+1200)continue;try{const p0=map.project([m.lon,m.lat]),pt={x:p0.x/SC,y:p0.y/SC};if(!fuera(pt)){const r=etiqueta(cx,m.t,pt.x,pt.y,m.bg,m.ic&&ICI[m.ic]);if(r)RC.push(r)}}catch(e){}}
       /* 27 dic (Jonathan: si alguien pone muchos puntos, que no se llene de nombres): los de alrededor solo si en pantalla hay menos de 4 letreros
          en total; los tuyos (puntos, cumbres pisadas, salida, llegada) van siempre primero */
       {let nA=0;for(const m of ALR){if(nA>=3||RC.length>=4)break;if(m.d<c.d-200||m.d>c.d+1500)continue;try{const p0=map.project([m.lon,m.lat]),pt={x:p0.x/SC,y:p0.y/SC};

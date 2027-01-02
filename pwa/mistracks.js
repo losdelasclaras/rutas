@@ -87,17 +87,19 @@ function addPuntoFin(volver){if(!ADDW)return false;const a=ADDW;ADDW=null;try{ma
 window.ADDWCANCEL=()=>addPuntoFin(true);
 function addPunto(t,p){addPuntoFin(false);
   sheet.hidden=true;if(typeof showView==="function")showView("mapa");
-  const bar=document.createElement("div");bar.className="addwbar";bar.innerHTML=`<span>📍 Toca en el recorrido donde quieres el punto</span><button type="button">✕ Cancelar</button>`;
+  const bar=document.createElement("div");bar.className="addwbar";bar.innerHTML=`<span>📍 Toca en el recorrido donde quieres el punto</span><button type="button">✓ Terminar</button>`;   // 2 ene 2027: se pueden añadir varios seguidos
   bar.querySelector("button").onclick=ev=>{ev.stopPropagation();addPuntoFin(true)};document.body.appendChild(bar);
   if(!document.getElementById("addwcss")){const st=document.createElement("style");st.id="addwcss";st.textContent=".addwbar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 120px);transform:translateX(-50%);z-index:1400;display:flex;align-items:center;gap:10px;background:#091e5c;color:#fff;padding:10px 10px 10px 16px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:16px;font-weight:600;max-width:calc(100vw - 24px)}.addwbar button{background:#fff;color:#091e5c;border:0;border-radius:12px;padding:9px 12px;font-weight:700;font-size:15px;white-space:nowrap}";document.head.appendChild(st)}
   // al cerrar la ficha se quitaba también la línea del track (y no había dónde tocar): se vuelve a pintar; el zoom se queda como estaba
   setTimeout(()=>{if(MPI.foco)MPI.foco(t);try{const bb=L.latLngBounds(p.map(q=>[q[0],q[1]]));if(!map.getBounds().intersects(bb))map.fitBounds(bb,{padding:[40,40]})}catch(er){}},60);
-  const h=ev=>{if(!ADDW)return;const la=ev.latlng.lat,lo=ev.latlng.lng;let b=1e18,bq=null;for(const q of p){const k=map.distance([q[0],q[1]],[la,lo]);if(k<b){b=k;bq=q}}
+  const h=async ev=>{if(!ADDW)return;const la=ev.latlng.lat,lo=ev.latlng.lng;let b=1e18,bq=null;for(const q of p){const k=map.distance([q[0],q[1]],[la,lo]);if(k<b){b=k;bq=q}}
     if(!bq||b>300){toast("Eso queda lejos del recorrido. Toca sobre la línea.",4000);return}
-    addPuntoFin(false);
-    const n=prompt("Nombre del punto (fuente, collado, mirador…)","");if(n==null||!n.trim()){open(t.id,false,"mas");return}
-    const id=MPI.nid();cambiaW(t.id,y=>{y.w=y.w||[];y.w.push({id,n:n.trim().slice(0,80),ic:"otro",nota:"",lat:Math.round(bq[0]*1e5)/1e5,lon:Math.round(bq[1]*1e5)/1e5})});
-    if(MPI.foco)MPI.foco(T().find(x=>String(x.id)===String(t.id)));toast("Punto añadido. Ahora le puedes poner una foto.",5000);punto(t.id,id)};
+    /* 2 ene 2027 (Jonathan): nombre + icono propio en una ventana; el mapa se queda donde está y se sigue en modo «añadir punto» hasta «✓ Terminar» */
+    if(ADDW.ocupado)return;ADDW.ocupado=1;
+    const rr=window.WPI&&WPI.pide?await WPI.pide({tit:"📍 Punto en «"+t.n+"»"}):(()=>{const n=prompt("Nombre del punto (fuente, collado, mirador…)","");return n&&n.trim()?{n:n.trim(),ic:"otro"}:null})();
+    if(ADDW)ADDW.ocupado=0;if(!rr)return;
+    const id=MPI.nid();cambiaW(t.id,y=>{y.w=y.w||[];y.w.push({id,n:rr.n.slice(0,80),ic:rr.ic||"otro",nota:"",lat:Math.round(bq[0]*1e5)/1e5,lon:Math.round(bq[1]*1e5)/1e5})});
+    if(MPI.foco)MPI.foco(T().find(x=>String(x.id)===String(t.id)));toast("📍 «"+rr.n+"» añadido. Toca otro sitio o «✓ Terminar». La foto se pone tocando el punto.",5000)};
   const nv=document.querySelector("nav.tabs");if(nv)nv.addEventListener("click",()=>addPuntoFin(false),{once:true});   // si te vas a otra pestaña, se cancela sin más
   ADDW={t,h,bar};setTimeout(()=>{if(ADDW&&ADDW.h===h)map.on("click",h)},300)}
 /* 17 dic 2026: al tocar justo encima de la línea del track, la línea se quedaba el toque (abría la ficha del track) y no se añadía el punto */
@@ -109,7 +111,7 @@ function punto(tid,pid){const t=T().find(x=>String(x.id)===String(tid)),w=t&&(t.
   ${w.fo?`<div data-wpbig="${esc(w.id)}" style="min-height:40px"></div>`:""}
   ${w.nota?`<p class="desc" style="white-space:pre-wrap">${esc(w.nota)}</p>`:""}
   <div class="topacts"><button class="btn primary" data-mtback="${esc(t.id)}">← Ver el recorrido</button><a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${w.lat},${w.lon}">🚗 Cómo llegar</a></div>
-  <div class="mpacts"><label class="mpb" style="cursor:pointer">📷 ${w.fo?"Cambiar la foto":"Poner una foto"}<input type="file" accept="image/*" data-wpfoto-sube="${esc(w.id)}" data-t="${esc(t.id)}" hidden></label><button class="mpb" data-wpfoto-url="${esc(w.id)}" data-t="${esc(t.id)}">🔗 Foto desde un enlace</button><button class="mpb" data-wpedit="${esc(w.id)}" data-t="${esc(t.id)}">✏️ Cambiar nombre o nota</button><button class="mpb dan" data-wpdel="${esc(w.id)}" data-t="${esc(t.id)}">Quitar este punto</button></div>
+  <div class="mpacts"><label class="mpb" style="cursor:pointer">📷 ${w.fo?"Cambiar la foto":"Poner una foto"}<input type="file" accept="image/*" data-wpfoto-sube="${esc(w.id)}" data-t="${esc(t.id)}" hidden></label><button class="mpb" data-wpfoto-url="${esc(w.id)}" data-t="${esc(t.id)}">🔗 Foto desde un enlace</button><button class="mpb" data-wpedit="${esc(w.id)}" data-t="${esc(t.id)}">✏️ Cambiar nombre, icono o nota</button><button class="mpb dan" data-wpdel="${esc(w.id)}" data-t="${esc(t.id)}">Quitar este punto</button></div>
   <p class="note">${w.lat.toFixed(5)}, ${w.lon.toFixed(5)}</p>`);
   sheet._mt=t.id;sheet._wp=w.id;
   const b=sheet.querySelector("[data-wpbig]");if(b)MPI.fotoGet(w.id).then(j=>{if(j&&b.isConnected)b.innerHTML=`<img src="${j}" alt="" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px;display:block;margin:4px 0 10px;cursor:zoom-in" data-fotobig>`;else b.remove()});
@@ -345,8 +347,9 @@ sheet.addEventListener("click",e=>{
     if(!ok){toast("Ese enlace no abre una imagen. Copia la dirección de la propia foto (que termine en .jpg, .png…) y vuelve a probar.",7000);return}
     await MPI.fotoPut(id,u.slice(0,1000));cambiaW(tid,y=>{const z=y.w.find(x=>x.id===id);if(z)z.fo=1});toast("Foto puesta ✓");punto(tid,id)})();return}
   const we=e.target.closest("[data-wpedit]");if(we){const t=T().find(x=>String(x.id)===we.dataset.t),w=t&&(t.w||[]).find(x=>x.id===we.dataset.wpedit);if(!w)return;
-    const n=prompt("Nombre del punto",w.n);if(n==null)return;const nt=prompt("Nota (puede quedar vacía)",w.nota||"");
-    cambiaW(t.id,y=>{const z=y.w.find(x=>x.id===w.id);z.n=(n.trim()||z.n).slice(0,80);if(nt!=null)z.nota=nt.trim().slice(0,1000)});punto(t.id,w.id);return}
+    (async()=>{const rr=window.WPI&&WPI.pide?await WPI.pide({n:w.n,ic:w.ic,tit:"✏️ Cambiar el punto"}):(()=>{const n=prompt("Nombre del punto",w.n);return n==null?null:{n:n.trim()||w.n,ic:w.ic}})();if(!rr)return;
+      const nt=prompt("Nota (puede quedar vacía)",w.nota||"");
+      cambiaW(t.id,y=>{const z=y.w.find(x=>x.id===w.id);z.n=(rr.n||z.n).slice(0,80);z.ic=rr.ic||z.ic||"otro";if(nt!=null)z.nota=nt.trim().slice(0,1000)});punto(t.id,w.id)})();return}
   const wd=e.target.closest("[data-wpdel]");if(wd){if(wd.dataset.sure!=="1"){wd.dataset.sure="1";wd.textContent="¿Seguro? Toca otra vez";return}
     const id=wd.dataset.wpdel,tid=wd.dataset.t;cambiaW(tid,y=>{const z=y.w.find(x=>x.id===id);if(z&&z.fo&&MPI.fotoDel)MPI.fotoDel(id);y.w=y.w.filter(x=>x.id!==id)});toast("Punto quitado");open(tid,false);return}});
 /* 16 nov 2026: «🧩 Incrustar en un blog o web»: da el código <iframe> del mapa (mapa.html) para pegarlo en Blogger, WordPress…

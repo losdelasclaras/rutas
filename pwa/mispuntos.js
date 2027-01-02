@@ -1,9 +1,10 @@
 /* ---------- mis puntos: guardar dónde estoy, marcar en el mapa, exportar e importar ---------- */
 (function(){
 const MPK="ldc-mispuntos", MTK="ldc-mistracks";
-const ICOS=[["otro","📍","Punto"],["fuente","💧","Fuente"],["parking","🅿️","Aparcamiento"],["refugio","🏠","Refugio"],["cabana","🛖","Cabaña"],["cumbre","⛰️","Cumbre"],["collado","🥾","Collado / paso"],["vista","👀","Mirador"],["foto","📷","Foto"],["peligro","⚠️","Peligro"],["agua","🏊","Baño / poza"]];
+/* 2 ene 2027: iconos propios (pwa/wpicos.js), 24 en forma de cartel; las claves de siempre valen igual */
+const ICOS=window.WPI?WPI.L.map(x=>[x[0],x[1],x[2]]):[["otro","📍","Punto"]];
 const ICO=k=>(ICOS.find(x=>x[0]===k)||ICOS[0]);
-const EMO=k=>k==="cumbre"?'<svg viewBox="-12 -12 24 24" style="width:1.15em;height:1.15em;vertical-align:-.2em"><use href="#ic-cumbre" x="-12" y="-12" width="24" height="24"/></svg>':ICO(k)[1];
+const EMO=k=>window.WPI?WPI.svg(k):ICO(k)[1];
 let MP=store.get(MPK,[]), MT=store.get(MTK,[]);
 if(LAY.mp===undefined)LAY.mp=true; if(LAY.mt===undefined)LAY.mt=true;
 const c5=x=>Math.round(x*1e5)/1e5;
@@ -36,6 +37,9 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 /* punto de un blog que también tienes en Mis cosas: marquita morada */
 .mpya::after{content:"";position:absolute;left:4px;top:-14px;width:11px;height:11px;border-radius:50%;background:#7b2cbf;border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.4);pointer-events:none}
 .mpk.sel span{outline:3px solid #222;outline-offset:1px}
+.wpi{width:1.3em;height:1.35em;vertical-align:-.3em;display:inline-block}
+.mpk span.wpc{transform:translate(-50%,-100%);width:32px;height:33px;min-width:0;min-height:0;border:0;border-radius:0;background:none;box-shadow:none;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}.mpk span.wpc .wpi{width:32px;height:33px;display:block}.mpk.sel span.wpc{outline:0;filter:drop-shadow(0 0 0 #222) drop-shadow(0 0 3px #000)}
+.mpicos button span .wpi{width:34px;height:35px}
 .wpk span{border-color:#e8711a!important;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.35)}
 .mpcross{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;z-index:650}
 .mpcross:before,.mpcross:after{content:"";position:absolute;background:#7b2cbf;box-shadow:0 0 0 1.5px #fff}
@@ -106,7 +110,7 @@ function enFicha(tw){const ids=tw.__mpt||[],sh=document.getElementById("sheet");
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mpabre]");if(b){e.preventDefault();openMP(b.dataset.mpabre)}});
 if(typeof map!=="undefined"){map.on("moveend zoomend overlayadd overlayremove",gemelos);map.on("layeradd layerremove",e=>{if(!GMB&&e.layer&&!e.layer.__mp&&(e.layer.__blog||e.layer instanceof L.LayerGroup))gemelos()})}
 function drawMP(){MPL.clearLayers();for(const k in MPM)delete MPM[k];
-  for(const p of MP){const m=L.marker([p.lat,p.lon],{icon:L.divIcon({className:"mpk",html:`<span><i>${EMO(p.ic)}</i></span>`,iconSize:[0,0]}),title:p.n,zIndexOffset:900,riseOnHover:true});m.__mp=p.id;MPM[p.id]=m;
+  for(const p of MP){const m=L.marker([p.lat,p.lon],{icon:L.divIcon({className:"mpk",html:`<span class="wpc">${EMO(p.ic)}</span>`,iconSize:[0,0]}),title:p.n,zIndexOffset:900,riseOnHover:true});m.__mp=p.id;MPM[p.id]=m;
     m.on("click",e=>{L.DomEvent.stopPropagation(e);openMP(p.id)});
     m.bindTooltip(esc(p.n)+(p.a?` <span class="la">${p.a.toLocaleString("es-ES")} m</span>`:""),{permanent:true,direction:"right",offset:[14,-20],className:"lbl mpl",interactive:false});
     m.on("add",()=>{const el=m.getElement();if(el)el.classList.toggle("sel",MPSEL===p.id)});
@@ -135,7 +139,7 @@ function foco(t){FOCO.clearLayers();FOCOID=null;if(!t){FOCO.remove();return}cons
   const ll=p.map(x=>[x[0],x[1]]);FOCOID=t.id;
   FOCO.addLayer(L.polyline(ll,{color:"#fff",weight:8,opacity:.9,interactive:false}));
   FOCO.addLayer(L.polyline(ll,{color:"#e8711a",weight:5,opacity:1}).bindTooltip(esc(t.n),{sticky:true}).on("click",e=>{L.DomEvent.stopPropagation(e);if(window.ADDWCLICK&&ADDWCLICK(e))return;if(window.MISTRACKS)MISTRACKS.open(t.id)}));
-  for(const w of t.w||[]){const m=L.marker([w.lat,w.lon],{icon:L.divIcon({className:"mpk wpk"+(w.fo?" wpfo":""),html:w.fo?`<span data-mfoto="${esc(String(w.id))}">📷</span>`:`<span>${EMO(w.ic)}</span>`,iconSize:[0,0]}),title:w.n,zIndexOffset:950,riseOnHover:true});
+  for(const w of t.w||[]){const m=L.marker([w.lat,w.lon],{icon:L.divIcon({className:"mpk wpk"+(w.fo?" wpfo":""),html:w.fo?`<span data-mfoto="${esc(String(w.id))}">📷</span>`:`<span class="wpc">${EMO(w.ic)}</span>`,iconSize:[0,0]}),title:w.n,zIndexOffset:950,riseOnHover:true});
     if(w.fo)m.on("add",()=>{const el=m.getElement&&m.getElement(),s=el&&el.querySelector("[data-mfoto]");if(s)fotoGet(w.id).then(j=>{if(j&&s.isConnected)s.innerHTML=`<img src="${j}" alt="">`})});   // 7 dic 2026: miniatura de la foto
     m.on("click",e=>{L.DomEvent.stopPropagation(e);if(window.MISTRACKS)MISTRACKS.punto(t.id,w.id)});
     m.bindTooltip(esc(w.n),{permanent:true,direction:"right",offset:[12,0],className:"lbl mpl",interactive:false});FOCO.addLayer(m)}

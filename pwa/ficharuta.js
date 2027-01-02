@@ -61,7 +61,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .frwp .frwr{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 8px;border:0;border-top:1px solid var(--edge,#e4e4e4);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .frwp .frwr:first-of-type{border-top:0}.frwp .frwr>b{flex:none;width:26px;height:26px;border-radius:999px;background:#e8711a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
 .frwp .frwr span{display:flex;flex-direction:column;font-weight:600}.frwp .frwr small{font-weight:400;color:var(--muted);font-size:13px}
-.frwk{background:#e8711a;color:#fff;border:2px solid #fff;border-radius:999px;width:22px;height:22px;margin:-11px 0 0 -11px;display:flex;align-items:center;justify-content:center;font:700 12px/1 system-ui;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.frwi{flex:none;display:flex;align-items:center;margin-right:2px}.frwc{width:30px;height:31px;margin:-31px 0 0 -15px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}.frwc .wpi{width:30px;height:31px;display:block}.frwk{background:#e8711a;color:#fff;border:2px solid #fff;border-radius:999px;width:22px;height:22px;margin:-11px 0 0 -11px;display:flex;align-items:center;justify-content:center;font:700 12px/1 system-ui;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 html.pc .fru .frseg{display:none!important}
 /* en el ordenador (sin Seguir): el segundo botón grande es «Guardar track», y sale de «Otras opciones» */
 .fracts .frgtpc{display:none!important}
@@ -107,7 +107,7 @@ function conPuntos(g){let sv=profSVG(g);const w=g.w||[];if(!w.length)return sv;
   const alt=k=>{let b=pf[0];for(const q of pf)if(Math.abs(q[0]-k)<Math.abs(b[0]-k))b=q;return b[1]};
   const c=w.map((q,i)=>{const cx=x(q[3]),cy=y(alt(q[3]));return`<g><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="9" fill="#e8711a" stroke="#fff" stroke-width="2"/><text x="${cx.toFixed(1)}" y="${(cy+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${i+1}</text></g>`}).join("");
   const k=sv.lastIndexOf("</svg>");return sv.slice(0,k)+c+sv.slice(k)}
-const puntosG=(g,id)=>g&&g.w&&g.w.length?`<div class="sec frwp" data-frw="${id}"><h3>Puntos del track (${g.w.length})</h3>${g.w.map((q,i)=>`<button class="frwr" data-frwi="${i}"><b>${i+1}</b><span>${esc(q[0])}<small>km ${String(q[3]).replace(".",",")}${q[4]!=null?" · "+Number(q[4]).toLocaleString("es-ES")+" m":""}</small></span></button>`).join("")}</div>`:"";
+const puntosG=(g,id)=>g&&g.w&&g.w.length?`<div class="sec frwp" data-frw="${id}"><h3>Puntos del track (${g.w.length})</h3>${g.w.map((q,i)=>`<button class="frwr" data-frwi="${i}"><b>${i+1}</b>${q[6]&&window.WPI?`<i class="frwi">${WPI.svg(q[6],28)}</i>`:""}<span>${esc(q[0])}<small>km ${String(q[3]).replace(".",",")}${q[4]!=null?" · "+Number(q[4]).toLocaleString("es-ES")+" m":""}</small></span></button>`).join("")}</div>`:"";
 const perfilHTML=(g,suyo)=>g&&g.pf&&g.pf.length?`<div class="sec"><h3>Perfil</h3>${conPuntos(g)}${window.PEND?PEND.leyenda():""}<p class="note" style="margin:4px 0 8px">${g.dib?`<span class="frdibn">✏️ Track dibujado, orientativo.</span> `:""}Según ${suyo?"su":"el"} track: ${fmtKm(g.km)} · +${Number(g.up).toLocaleString("es-ES")} m de subida${g.dn!=null?" · −"+Number(g.dn).toLocaleString("es-ES")+" m de bajada":""}${g.mx?" · punto más alto "+Number(g.mx).toLocaleString("es-ES")+" m":""}.</p></div>`:"";
 // otras rutas por la zona: del grupo y de los colaboradores, a menos de 25 km de la salida
 function otras(lat,lon,sinR,sinCo){const dk=(a,b,c,e)=>Math.hypot((a-c)*111.2,(b-e)*111.2*Math.cos(a*Math.PI/180));
@@ -151,10 +151,12 @@ function menu(f,abre){
     v.hidden=false;b.hidden=false;if(t)t.setAttribute("aria-expanded",true);MENU={f,b,v,t};return}
   if(!MENU)return;const{b,v,t}=MENU;MENU=null;b.hidden=true;v.hidden=true;if(t)t.setAttribute("aria-expanded",false)}
 const WPL=L.layerGroup();let WPID=null;
+/* 2 ene 2027: los puntos añadidos con icono (q[6]) salen con su cartel; los del GPX, con su número */
+const FRWMK=window.FRWMK=(q,i)=>q[6]&&window.WPI?`<div class="frwc">${WPI.svg(q[6])}</div>`:`<div class="frwk">${i+1}</div>`;
 function wpMapa(){const s=document.getElementById("sheet"),b=s&&!s.hidden&&s.querySelector(".fru [data-frw]"),id=b?b.dataset.frw:null;
   if(id===WPID)return;WPID=id;WPL.clearLayers();if(id==null){WPL.remove();return}
   const g=(R[+id]||{}).gx;if(!g||!g.w)return;
-  g.w.forEach((q,i)=>WPL.addLayer(L.marker([q[1],q[2]],{zIndexOffset:900,icon:L.divIcon({className:"",html:`<div class="frwk">${i+1}</div>`,iconSize:[0,0]})}).bindTooltip(esc(q[0]),{permanent:true,direction:"right",offset:[12,0],className:"lbl mpl",interactive:false})));
+  g.w.forEach((q,i)=>WPL.addLayer(L.marker([q[1],q[2]],{zIndexOffset:900,icon:L.divIcon({className:"",html:FRWMK(q,i),iconSize:[0,0]})}).bindTooltip(esc(q[0]),{permanent:true,direction:"right",offset:[12,0],className:"lbl mpl",interactive:false})));
   if(!map.hasLayer(WPL))WPL.addTo(map)}
 {const s=document.getElementById("sheet");if(s)new MutationObserver(wpMapa).observe(s,{attributes:true,attributeFilter:["hidden"],childList:true})}
 document.addEventListener("click",e=>{const b=e.target.closest(".frwp [data-frwi]");if(!b)return;const id=b.closest("[data-frw]").dataset.frw,q=((R[+id]||{}).gx||{}).w[+b.dataset.frwi];
@@ -206,7 +208,7 @@ document.addEventListener("click",e=>{
     const go=()=>(window.loadTracks?loadTracks():Promise.resolve(true)).then(()=>{const ln=r.gx&&r.gx.ln;if(!ln||ln.length<2){toast("No tengo el track de esta ruta");return}
       const n=routeTitle(r);if(MPI.tracks().some(t=>t.n===n&&t.src==="gpx")){toast("Ese track ya lo tenías en Mis cosas");return}
       const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,km:r.gx.km,up:r.gx.up,dn:r.gx.dn,pts:ln.map(q=>q.slice()),src:"gpx",f:new Date().toISOString()};
-      if(r.gx.w&&r.gx.w.length)o.w=r.gx.w.map((q,i)=>({id:"w"+i,n:q[0],lat:q[1],lon:q[2],a:q[4],ic:"📍"}));
+      if(r.gx.w&&r.gx.w.length)o.w=r.gx.w.map((q,i)=>({id:"w"+i,n:q[0],lat:q[1],lon:q[2],a:q[4],ic:q[6]||"otro"}));
       MPI.saveTracks([...MPI.tracks(),o]);toast("Track guardado en Mis cosas")});
     if(window.cuentaOk&&!cuentaOk(go,"tracks"))return;go();return}
   // ☆ Guardar ruta (colaborador): en Mis cosas como RUTA, con su recorrido dentro

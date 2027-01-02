@@ -21,7 +21,7 @@ html:not(.pc) .dibonly{display:none!important}
 .dibp .dibm button[aria-pressed=true]{background:var(--ink,#222);color:var(--card,#fff);border-color:var(--ink,#222)}
 .dibp .dibs{font-size:20px;font-weight:800;margin:4px 0 2px}.dibp .dibs small{font-size:14px;font-weight:600;color:var(--muted,#666)}
 .dibp .dibpf{display:block;width:100%;height:70px;margin:4px 0 8px;background:var(--land-dim,#eef0ea);border-radius:8px}
-.dibp .dibmod[hidden]{display:none!important}.dibp .dibr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 8px}.dibp .dibr button:disabled{opacity:.4;cursor:default}
+.dibp .dibmod[hidden]{display:none!important}.dibp .dibpto{width:100%;min-height:42px;margin:8px 0 0;border:2px dashed #2d6c44;border-radius:10px;background:#f3faf4;color:#1f4d30;font:inherit;font-weight:800;cursor:pointer}.dibp .dibpto[aria-pressed=true]{background:#2d6c44;color:#fff;border-style:solid}.dibwp{width:30px;height:31px;margin:-31px 0 0 -15px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}.dibwp .wpi{width:30px;height:31px;display:block}.dibp .dibr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 8px}.dibp .dibr button:disabled{opacity:.4;cursor:default}
 .dibp .dibg{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--mark,#c3262e);color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
 .dibp .dibg:disabled{opacity:.45;cursor:default}
 .dibp .dibw{color:#8a4b00;font-size:13px;margin:6px 0 0}
@@ -122,6 +122,7 @@ function abre(){if(ON)return;ON=true;if(typeof showView==="function")showView("m
   <div class="dibm"><button data-dibm="c" aria-pressed="${MODO==="c"}" title="La línea sigue los caminos y sendas del mapa (OpenStreetMap)">🥾 Por caminos</button><button data-dibm="r" aria-pressed="${MODO==="r"}" title="Línea recta: para tramos campo a través">📏 Línea recta</button></div>
   <p class="dibi" hidden>ℹ️ <b>Por caminos</b> sigue los caminos de OpenStreetMap, que son los que se ven en el mapa <b>Topográfico</b>. En este mapa puede haber caminos que la línea no siga: en esos tramos usa <b>📏 Línea recta</b>.<br><button data-dib="topo">Poner el mapa Topográfico</button></p><div class="dibs"></div><svg class="dibpf" viewBox="0 0 300 70" preserveAspectRatio="none"></svg>
   <div class="dibr"><button data-dib="undo" title="Quitar el último punto (Ctrl+Z)">↶ Deshacer</button><button data-dib="vuelta" title="Unir con el punto de salida">🔁 Volver al inicio</button><button data-dib="borra">🗑 Empezar de nuevo</button></div>
+  <button data-dib="pto" class="dibpto" title="El próximo clic en el mapa pone un punto con nombre e icono">📍 Poner un punto (fuente, refugio…)</button>
   <button class="dibg" data-dib="guarda">💾 Guardar en Mis cosas</button>
   ${ED?"":`<button data-dib="mod" style="width:100%;min-height:40px;margin-top:8px;border:1px solid var(--edge,#ccc);border-radius:10px;background:var(--card,#fff);font:inherit;font-weight:700;cursor:pointer">✏️ Modificar un track de Mis cosas</button><div class="dibmod" hidden style="display:flex;flex-direction:column;gap:6px;max-height:230px;overflow:auto;margin-top:6px"></div>`}
   <p class="dibw" hidden>⚠️ Algún tramo va en línea recta porque no encontré camino. Revísalo o pon más puntos.</p>`;
@@ -144,16 +145,24 @@ function plega(si){const on=si===undefined?!panel.classList.contains("plegado"):
   const b=panel.querySelector("[data-dib=plega]");b.textContent=on?"▢":"▁";b.title=on?"Desplegar el panel":"Plegar el panel";
   try{localStorage.setItem("ldc-dibpleg",on?"1":"0")}catch(x){}coloca(panel.offsetLeft,panel.offsetTop);pinta()}
 function cierra(forz){if(!ON)return;if(!forz&&W.length>1&&!confirm(ED?"¿Salir sin guardar los cambios? El track original no se toca.":"¿Salir sin guardar el track que estás dibujando?"))return;
-  ON=false;ED=null;limpia();if(LN){map.removeLayer(LN);LN=null}map.off("click",clicMapa);document.removeEventListener("keydown",tecla);
+  ON=false;ED=null;limpia();ptLimpia();if(LN){map.removeLayer(LN);LN=null}map.off("click",clicMapa);document.removeEventListener("keydown",tecla);
   if(dcz)map.doubleClickZoom.enable();map.getContainer().classList.remove("dibujando");H.classList.remove("dibon");if(panel){panel.remove();panel=null}}
-function clicMapa(e){if(!ON)return;add(e.latlng)}
-function tecla(e){if(!ON)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();quita(W.length-1)}else if(e.key==="Escape"&&!document.querySelector(".cdq"))cierra()}
+/* 2 ene 2027 (Jonathan): puntos con nombre e icono propio (pwa/wpicos.js) mientras se dibuja; van con el track a Mis cosas */
+const PT=[];let PMODO=false;
+function ptMk(o){return L.marker(o.ll,{icon:L.divIcon({className:"",html:`<div class="dibwp">${window.WPI?WPI.svg(o.ic):"📍"}</div>`,iconSize:[0,0]}),draggable:true,zIndexOffset:2500,title:o.n+" · arrastra para moverlo · clic derecho para quitarlo"})
+  .bindTooltip(esc(o.n),{permanent:true,direction:"right",offset:[14,-14],className:"lbl mpl"}).on("dragend",e=>{o.ll=e.target.getLatLng()}).on("contextmenu",()=>{if(confirm("¿Quitar el punto «"+o.n+"»?")){map.removeLayer(o.m);PT.splice(PT.indexOf(o),1)}}).addTo(map)}
+function ptModo(on){PMODO=on;const b=panel&&panel.querySelector("[data-dib=pto]");if(b){b.setAttribute("aria-pressed",on);b.textContent=on?"📍 Haz clic en el mapa donde va el punto… (Esc para no)":"📍 Poner un punto (fuente, refugio…)"}}
+async function ptPon(ll){ptModo(false);const rr=window.WPI&&WPI.pide?await WPI.pide({tit:"📍 Punto del track"}):null;if(!rr||!ON)return;const o={ll,n:rr.n,ic:rr.ic};o.m=ptMk(o);PT.push(o);tst("📍 «"+rr.n+"» puesto · arrástralo para moverlo")}
+function ptLimpia(){for(const o of PT)map.removeLayer(o.m);PT.length=0;ptModo(false)}
+function clicMapa(e){if(!ON)return;if(PMODO){ptPon(e.latlng);return}add(e.latlng)}
+function tecla(e){if(!ON)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();quita(W.length-1)}else if(e.key==="Escape"&&PMODO){ptModo(false)}else if(e.key==="Escape"&&!document.querySelector(".cdq")&&!document.querySelector(".wpidlg"))cierra()}
 function clicPanel(e){const m=e.target.closest("[data-dibm]");if(m){MODO=m.dataset.dibm;try{localStorage.setItem("ldc-dibmodo",MODO)}catch(x){}panel.querySelectorAll("[data-dibm]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dibm===MODO));
     tst(MODO==="c"?"Los próximos tramos irán por caminos":"Los próximos tramos irán en línea recta");pinta();return}
   const b=e.target.closest("[data-dib]");if(!b)return;const k=b.dataset.dib;
   if(k==="x")cierra();else if(k==="topo"){if(typeof setBase==="function")setBase("topo")}else if(k==="plega")plega();else if(k==="undo")quita(W.length-1);else if(k==="vuelta"){if(W.length>1)add(W[0].ll)}
   else if(k==="borra"){if(W.length<3||confirm("¿Borrar todo lo dibujado y empezar de nuevo?"))limpia()}
   else if(k==="guarda")guarda()
+  else if(k==="pto")ptModo(!PMODO)
   /* 29 dic 2026: «✏️ Modificar un track de Mis cosas» → elegir uno → pantalla de modificar (quitar tramo, dividir, unir; editar.js) */
   else if(k==="mod"){const l=panel.querySelector(".dibmod");if(!l)return;if(!l.hidden){l.hidden=true;return}
     const ts=MPI.tracks().filter(t=>t.pts&&t.pts.length>1).slice().reverse().slice(0,40);
@@ -175,6 +184,7 @@ function fin(n){const p=adelgaza(todo());if(p.length<2){tst("El track está vac�
   let m=0;for(let i=1;i<p.length;i++)m+=dist(p[i-1],p[i]);
   const conE=p.every(x=>x[2]!=null);
   const o={id:nid(),n,km:Math.round(m/100)/10,pts:p.map(x=>conE?[c5(x[0]),c5(x[1]),Math.round(x[2])]:[c5(x[0]),c5(x[1])]),src:"dib",f:new Date().toISOString()};
+  if(PT.length)o.w=PT.map(x=>({id:nid(),n:x.n,ic:x.ic,nota:"",lat:c5(x.ll.lat),lon:c5(x.ll.lng)}));
   if(MPI.desn)MPI.desn(o);
   const go=()=>{const ok=MPI.saveTracks([...MPI.tracks(),o]);
     if(ok===false){tst("No cabe en este navegador. Prueba a borrar algún track antiguo");return}

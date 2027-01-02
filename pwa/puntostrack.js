@@ -9,7 +9,7 @@ let EX=store.get(CK,[]);   // [{id,u,w:[n,lat,lon,km,alt]}]
 const em=()=>{const u=window.LDCFB&&LDCFB.user&&LDCFB.user();return u&&u.email?u.email.toLowerCase():""};
 const puedo=()=>window.SELECCIONES&&SELECCIONES.puedo?SELECCIONES.puedo():Promise.resolve(false);
 let ADM=false;
-function junta(){const por={};for(const x of EX)(por[x.u]||(por[x.u]=[])).push(x.w.slice(0,5).concat([x.id]));
+function junta(){const por={};for(const x of EX)(por[x.u]||(por[x.u]=[])).push(x.w.slice(0,5).concat([x.id,x.w[5]||""]));   // 2 ene 2027: [6] = icono propio (pwa/wpicos.js)
   for(const r of R){const g=r.gx;if(!g||!r.u)continue;if(!g._w0)g._w0=g.w||[];const ex=por[r.u]||[];
     if(!ex.length&&!g._wx){continue}
     g._wx=ex.length;const w=g._w0.concat(ex).sort((a,b)=>a[3]-b[3]);if(w.length)g.w=w;else delete g.w}}
@@ -54,16 +54,19 @@ const dm=(a,b,c,d)=>{const k=Math.cos(a*Math.PI/180);return Math.hypot((a-c)*111
 let MODO=null;
 // la ficha otra vez (cerrándola antes un momento, para que los puntos del mapa se repinten)
 function reabre(id){const sh=document.getElementById("sheet");if(sh)sh.hidden=true;setTimeout(()=>openRoute(id),30)}
-function fin(){if(!MODO)return;map.off("click",MODO.on);map.getContainer().classList.remove("wpleaflet");if(MODO.ban)MODO.ban.remove();if(MODO.mk)MODO.mk.remove();MODO=null}
+function fin(){if(!MODO)return;map.off("click",MODO.on);map.getContainer().classList.remove("wpleaflet");if(MODO.ban)MODO.ban.remove();if(MODO.mk)MODO.mk.remove();if(MODO.lay)MODO.lay.remove();MODO=null}
+/* 2 ene 2027: mientras se añaden, los puntos del track a la vista (los de antes y los nuevos) */
+function pintaPts(r){if(!MODO)return;if(!MODO.lay)MODO.lay=L.layerGroup().addTo(map);MODO.lay.clearLayers();(r.gx.w||[]).forEach((q,i)=>MODO.lay.addLayer(L.marker([q[1],q[2]],{zIndexOffset:900,interactive:false,icon:L.divIcon({className:"",html:window.FRWMK?FRWMK(q,i):`<div class="frwk">${i+1}</div>`,iconSize:[0,0]})}).bindTooltip(esc(q[0]),{permanent:true,direction:"right",offset:[12,0],className:"lbl mpl",interactive:false})))}
 async function empieza(id){const r=R[id];if(!r||!r.gx)return;fin();
   if(typeof ovCloseAll==="function")try{ovCloseAll()}catch(e){}
   if(typeof showView==="function")showView("mapa");openRoute(id);
   if(!r.gx.ln){toast("Preparando el track…");const ok=window.loadTracks?await loadTracks():false;if(!ok||!r.gx.ln){toast("Sin conexión: no puedo cargar el track");return}}
   const sh=document.getElementById("sheet");if(sh){sh.classList.remove("full");sh.hidden=true}
   if(window.showTrack)showTrack(r);
-  try{map.fitBounds(L.latLngBounds(r.gx.ln.map(q=>[q[0],q[1]])),{padding:[40,40]})}catch(e){}
-  const ban=document.createElement("div");ban.className="wpban";ban.innerHTML=`<span style="flex:1">📌 Toca en el track el sitio del punto</span><button type="button">Cancelar</button>`;document.body.appendChild(ban);
-  ban.querySelector("button").onclick=()=>{fin();openRoute(id)};
+  // 2 ene 2027 (Jonathan): el zoom se queda como estaba; solo se encuadra si el track no está a la vista
+  try{const bb=L.latLngBounds(r.gx.ln.map(q=>[q[0],q[1]]));if(!map.getBounds().intersects(bb))map.fitBounds(bb,{padding:[40,40]})}catch(e){}
+  const ban=document.createElement("div");ban.className="wpban";ban.innerHTML=`<span style="flex:1">📌 Toca en el track el sitio del punto</span><button type="button">✓ Terminar</button>`;document.body.appendChild(ban);
+  ban.querySelector("button").onclick=()=>{fin();reabre(id)};
   const on=e=>{const ln=r.gx.ln,la=e.latlng.lat,lo=e.latlng.lng;let bi=0,bd=1e12;for(let i=0;i<ln.length;i++){const d=dm(la,lo,ln[i][0],ln[i][1]);if(d<bd){bd=d;bi=i}}
     if(bd>150){toast("Toca más cerca de la línea del track");return}
     let cum=0,tot=0;for(let i=1;i<ln.length;i++){const d=dm(ln[i-1][0],ln[i-1][1],ln[i][0],ln[i][1]);tot+=d;if(i<=bi)cum+=d}
@@ -72,18 +75,17 @@ async function empieza(id){const r=R[id];if(!r||!r.gx)return;fin();
     const q=[ln[bi][0],ln[bi][1]];if(MODO.mk)MODO.mk.remove();
     MODO.mk=L.marker(q,{zIndexOffset:1000,icon:L.divIcon({className:"",html:`<div class="frwk">📌</div>`,iconSize:[0,0]})}).addTo(map);
     nombre(r,id,[q[0],q[1],km,alt!=null?Math.round(alt):null])};
-  map.getContainer().classList.add("wpleaflet");map.on("click",on);MODO={on,ban,id}}
-function nombre(r,id,d){const o=document.createElement("div");o.className="wpdlg";
-  o.innerHTML=`<div role="dialog" aria-modal="true"><h3>📌 Nombre del punto</h3><p>Km ${String(d[2]).replace(".",",")}${d[3]!=null?" · "+Number(d[3]).toLocaleString("es-ES")+" m":""}. Por ejemplo: «Fuente», «Cabaña de Cuadrazu», «Desvío a la izquierda».</p>
-    <input type="text" maxlength="60" placeholder="Nombre del punto" autocomplete="off"><div class="bt"><button class="no" type="button">Cancelar</button><button class="si" type="button">Guardar</button></div></div>`;
-  document.body.appendChild(o);const inp=o.querySelector("input");setTimeout(()=>inp.focus(),50);
-  o.querySelector(".no").onclick=()=>{o.remove();if(MODO&&MODO.mk){MODO.mk.remove();MODO.mk=null}};
-  const guarda=async()=>{const n=inp.value.trim().replace(/\s+/g," ");if(!n){inp.focus();return}const b=o.querySelector(".si");b.disabled=true;b.textContent="Guardando…";
-    const pid=Date.now().toString(36)+Math.random().toString(36).slice(2,6),w=[n,+d[0].toFixed(5),+d[1].toFixed(5),d[2],d[3]];
-    try{const co=SELECCIONES.coMio?SELECCIONES.coMio():"g",a=await LDCFB.load();await a.fs.setDoc(a.fs.doc(a.db,"correcciones","wp_"+pid),{k:co+"|wp:"+pid,co,typ:"wp",u:r.u,n:n,s:JSON.stringify(w),t:Date.now(),por:em()});
-      EX=EX.concat({id:pid,u:r.u,w});store.set(CK,EX);junta();o.remove();fin();reabre(id);toast("📌 Punto añadido: lo verá todo el mundo")}
-    catch(e){b.disabled=false;b.textContent="Guardar";toast("No se ha podido guardar: "+((e&&e.code)||"sin conexión"))}};
-  o.querySelector(".si").onclick=guarda;inp.addEventListener("keydown",e=>{if(e.key==="Enter")guarda()})}
+  map.getContainer().classList.add("wpleaflet");map.on("click",on);MODO={on,ban,id};pintaPts(r)}
+async function nombre(r,id,d){if(!MODO||MODO.ocupado)return;MODO.ocupado=1;
+  const sub="Km "+String(d[2]).replace(".",",")+(d[3]!=null?" · "+Number(d[3]).toLocaleString("es-ES")+" m":"");
+  const rr=window.WPI&&WPI.pide?await WPI.pide({tit:"📌 Punto del track · "+sub}):(()=>{const n=prompt("Nombre del punto ("+sub+")","");return n&&n.trim()?{n:n.trim(),ic:"otro"}:null})();
+  if(MODO){MODO.ocupado=0;if(MODO.mk){MODO.mk.remove();MODO.mk=null}}
+  if(!rr)return;const n=rr.n.replace(/\s+/g," ").slice(0,60);
+  const pid=Date.now().toString(36)+Math.random().toString(36).slice(2,6),w=[n,+d[0].toFixed(5),+d[1].toFixed(5),d[2],d[3],rr.ic||"otro"];
+  try{toast("Guardando…");const co=SELECCIONES.coMio?SELECCIONES.coMio():"g",a=await LDCFB.load();await a.fs.setDoc(a.fs.doc(a.db,"correcciones","wp_"+pid),{k:co+"|wp:"+pid,co,typ:"wp",u:r.u,n:n,s:JSON.stringify(w),t:Date.now(),por:em()});
+    EX=EX.concat({id:pid,u:r.u,w});store.set(CK,EX);junta();pintaPts(r);
+    toast("📌 «"+n+"» añadido (lo verá todo el mundo). Toca otro sitio o «✓ Terminar».",5000)}
+  catch(e){toast("No se ha podido guardar: "+((e&&e.code)||"sin conexión"),6000)}}
 async function borra(pid){const x=EX.find(y=>y.id===pid);if(!x)return;if(!confirm(`¿Quitar el punto «${x.w[0]}» del track? Se quita para todos.`))return;
   try{const a=await LDCFB.load();await a.fs.deleteDoc(a.fs.doc(a.db,"correcciones","wp_"+pid));EX=EX.filter(y=>y.id!==pid);store.set(CK,EX);junta();
     const r=R.find(r=>r.u===x.u);if(r){const ov=document.getElementById("ov");if(ov&&!ov.hidden&&typeof ovShow==="function")ovShow({t:"route",id:r.id});else reabre(r.id)}toast("Punto quitado")}

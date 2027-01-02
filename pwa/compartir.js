@@ -26,30 +26,40 @@ const r5=v=>Math.round(v*1e5)/1e5;
 function achica(j,max=1100,q=.72){return new Promise(ok=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");
   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);let r=c.toDataURL("image/jpeg",q);
   if(r.length>600000)r=c.toDataURL("image/jpeg",.55);ok(r)}catch(e){ok(null)}};im.onerror=()=>ok(null);im.src=j})}
-async function corto(t){const u=window.LDCFB&&LDCFB.user();if(!u||!navigator.onLine)return null;
+/* huella del track: si cambia, el enlace (y el mapa del blog) se pone al día. 2 ene 2027: también el nombre, el icono, el sitio y la foto de cada punto */
+const hsh=x=>{let h=0;for(let i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))|0;return(h>>>0).toString(36)};
+const HUE=t=>t.n+"|"+t.pts.length+"|"+t.pts[0][0]+"|"+t.pts[t.pts.length-1][1]+"|w"+(t.w||[]).length+"|u"+t.up+"|f"+(t.w||[]).filter(w=>w&&w.fo).length+"|"+hsh((t.w||[]).map(w=>w?[w.n,w.ic,w.lat,w.lon,w.a,w.fo?1:0].join(","):"").join(";"))+"|v4";
+let NOPERM=false;async function corto(t,calla,solo){const u=window.LDCFB&&LDCFB.user();if(!u||!navigator.onLine)return null;
   let mem={};try{mem=JSON.parse(localStorage.getItem(EK)||"{}")}catch(e){}
-  const huella=t.n+"|"+t.pts.length+"|"+t.pts[0][0]+"|"+t.pts[t.pts.length-1][1]+"|w"+(t.w||[]).length+"|u"+t.up+"|f"+(t.w||[]).filter(w=>w&&w.fo).length+"|v3";   // 9 dic: con las fotos   // 15 nov: si cambia el desnivel, enlace nuevo   // 10 nov: con los puntos
+  const huella=HUE(t);
   if(mem[t.id]&&mem[t.id].h===huella)return base()+"#c="+mem[t.id].c;
   try{const a=await LDCFB.load(),fs=a.fs;
     const st=Math.max(1,Math.ceil(t.pts.length/3000)),pts=t.pts.filter((_,i)=>i%st===0||i===t.pts.length-1).map(p=>p[2]!=null?[r5(p[0]),r5(p[1]),Math.round(p[2])]:[r5(p[0]),r5(p[1])]);
     const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";let c="";const rnd=crypto.getRandomValues(new Uint8Array(8));for(const b of rnd)c+=A[b%A.length];
+    /* 2 ene 2027: si el track ya tenía enlace, se intenta poner al día ESE (mismo código): así el mapa que ya está en el blog cambia solo.
+       Necesita la regla de Firebase que deja al dueño reescribir su enlace; si la nube no deja, se hace uno nuevo como antes. */
+    const viejo=mem[t.id]&&mem[t.id].c&&mem[t.id].u===u.uid?mem[t.id].c:(mem[t.id]&&mem[t.id].c&&!mem[t.id].u?mem[t.id].c:null);
     // (9 dic 2026: se probó reaprovechar el código viejo, pero la nube no deja reescribir un enlace: siempre uno nuevo)
     // 10 nov 2026: los puntos del track (nombre, sitio, altura, icono) van también en el enlace (w); si la nube no deja guardarlos, sin ellos
     const doc={uid:u.uid,n:String(t.n).slice(0,100),km:t.km||null,up:t.up!=null?t.up:null,t:Date.now(),d:JSON.stringify(pts)};
     // 9 dic 2026: sin puntos repetidos (mismo nombre en el mismo sitio)
     const vistos=new Set(),WS=(t.w||[]).filter(w=>{if(!w||!isFinite(w.lat)||!isFinite(w.lon))return false;const k=String(w.n||"")+"|"+r5(w.lat)+"|"+r5(w.lon);if(vistos.has(k))return false;vistos.add(k);return true}).slice(0,60);
     const W=WS.map(w=>[String(w.n||"").slice(0,60),r5(w.lat),r5(w.lon),w.a!=null?Math.round(w.a):null,w.ic||""]);
+    const conT0=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error("tarda")),ms))]);
+    if(viejo&&!NOPERM){try{await conT0(fs.setDoc(fs.doc(a.db,"enlaces",viejo),Object.assign({},doc,W.length?{w:JSON.stringify(W)}:{})),8000);c=viejo}catch(e){if(e&&/permission/i.test(e.code||e.message||""))NOPERM=true;console.warn("no se puede poner al día el enlace viejo",e&&e.code)}}
+    if(solo&&c!==viejo)return null;   // al ponerse al día solo: si no se puede reescribir el viejo, no se crea otro
     const conT=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error("tarda")),ms))]);
     // 9 dic 2026: las fotos de los puntos, cada una en su propio enlace público (enlaces/{código}f{n}), para que el mapa del blog las enseñe.
     // Las fotos de Mis cosas son privadas (usuarios/{uid}/fotos): solo se copian las de este track al compartirlo. Si la nube no deja, va sin fotos.
     let nf=0;const MPI=window.MISPUNTOS;
     if(MPI&&MPI.fotoGet)for(let k=0;k<WS.length&&nf<20;k++){const w=WS[k];if(!w.fo||!w.id)continue;
-      try{let j=await MPI.fotoGet(w.id);if(!j||!/^data:image\//.test(j))continue;if(j.length>350000)j=await achica(j);if(!j||j.length>900000)continue;const fid=c+"f"+k;
+      try{let j=await MPI.fotoGet(w.id);if(j&&/^https?:\/\//.test(j)){W[k][6]=j.slice(0,1000);continue}   // 2 ene 2027: foto por enlace: va la dirección tal cual
+        if(!j||!/^data:image\//.test(j))continue;if(j.length>350000)j=await achica(j);if(!j||j.length>900000)continue;const fid=c+"f"+k;
         await conT(fs.setDoc(fs.doc(a.db,"enlaces",fid),{uid:u.uid,tipo:"foto",n:String(w.n||"").slice(0,60),t:Date.now(),d:j}),30000);W[k][5]=fid;nf++}catch(e){console.warn("foto del enlace",e)}}
-    if(nf)toast("📷 "+nf+(nf>1?" fotos":" foto")+" en el enlace");
+    if(nf&&!calla)toast("📷 "+nf+(nf>1?" fotos":" foto")+" en el enlace");
     const pon=d=>conT(fs.setDoc(fs.doc(a.db,"enlaces",c),d),8000);
     if(W.length){try{await pon(Object.assign({w:JSON.stringify(W)},doc))}catch(e){await pon(doc)}}else await pon(doc);
-    mem[t.id]={c,h:huella};try{localStorage.setItem(EK,JSON.stringify(mem))}catch(e){}
+    mem[t.id]={c,h:huella,u:u.uid};try{localStorage.setItem(EK,JSON.stringify(mem))}catch(e){}
     return base()+"#c="+c}catch(e){console.warn("enlace corto",e);return null}}
 async function abrirCorto(c){if(typeof toast==="function")toast("Abriendo lo que te han compartido…");
   try{// 4 dic 2026: primero se lee directamente (es público y no hace falta cargar Firebase, que en algunos móviles fallaba al abrir el enlace);
@@ -239,5 +249,12 @@ if("launchQueue" in window)launchQueue.setConsumer(async p=>{
   // si la app aún está arrancando, se espera a que esté lista para enseñar el track
   if(MPI&&MPI.importText&&window.map)ir();else{let n=0;const t=setInterval(()=>{if((MPI&&MPI.importText&&window.map)||++n>40){clearInterval(t);ir()}},250)}});
 
-window.COMPARTIR={track:compartir,enc,dec,simple,corto,preview:t=>mostrar(t,"archivo")};
+/* 2 ene 2027: los tracks que ya tienen enlace (p. ej. puestos en un blog) se ponen al día solos al cambiarlos (puntos, iconos, fotos, tramos) */
+let SINC=false;async function sincroniza(){if(SINC||!navigator.onLine||!(window.LDCFB&&LDCFB.user&&LDCFB.user())||!window.MISPUNTOS)return;SINC=true;
+  try{let mem={};try{mem=JSON.parse(localStorage.getItem(EK)||"{}")}catch(e){}let n=0;
+    for(const t of MISPUNTOS.tracks()){const m=mem[t.id];if(!m||!m.c||!t.pts||t.pts.length<2)continue;if(m.h===HUE(t))continue;
+      if(NOPERM)break;const antes=m.c,url=await corto(t,true,true);if(url&&url.endsWith("#c="+antes))n++}
+    if(n)toast("🔄 "+(n>1?n+" mapas del blog puestos":"Mapa del blog puesto")+" al día")}catch(e){console.warn("sincroniza enlaces",e)}SINC=false}
+setTimeout(sincroniza,12000);setInterval(sincroniza,45000);
+window.COMPARTIR={track:compartir,sincroniza,enc,dec,simple,corto,preview:t=>mostrar(t,"archivo")};
 })();
