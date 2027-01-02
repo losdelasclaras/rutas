@@ -158,8 +158,10 @@ function deCimeros(){if(!window.COLX||!COLX.todo)return null;const L=COLX.todo()
 let FEMC=null;
 function deFempa(){const L=window.FEMPA27;if(!L||!L.length)return null;if(FEMC&&FEMC.co===!!(window.COLX&&COLX.todo&&COLX.todo().length))return FEMC.R;
   const T=window.COLX&&COLX.todo?COLX.todo():[];
-  const items=L.map(x=>{const[num,n,a,z,lat,lon,app,src]=x;const it={id:"f"+num,n,sub:"Nº "+num+(z?" · "+z:""),peso:1,lat:lat!=null?lat:null,lon:lon!=null?lon:null,a:a||null,keys:["c:"+norm(n)+"@fempa"],pi:-1,ci:-1};
+  const items=L.map(x=>{const[num,n,a,z,lat,lon,app,src,av]=x;const it={id:"f"+num,n,sub:"Nº "+num+(z?" · "+z:""),peso:1,lat:lat!=null?lat:null,lon:lon!=null?lon:null,a:a||null,keys:["c:"+norm(n)+"@fempa"],pi:-1,ci:-1};
     if(lat==null){it.sinsitio=1;it.sub+=" · aún sin situar en el mapa";return it}
+    /* 2 ene 2027 (Jonathan): situada pero sin ficha en la app → aviso y chincheta 🏆 con sus datos */
+    if(src==null||av){it.nv=true;it.av="⚠️ "+(av||"Sin track ni reportaje en la app");it.sub+=" · "+it.av;return it}
     if(src==="g"){const i=P.findIndex(p=>p.t==="cumbre"&&norm(p.c)===norm(app)&&Math.abs(p.lat-lat)<.01&&Math.abs(p.lon-lon)<.01);
       if(i>=0){it.pi=i;it.keys.push("c:"+norm(P[i].c));if(window.COLX&&COLX.cumDe)try{for(const m of COLX.cumDe(i))it.keys.push(COLX.coKey(m.c,m.p[0]))}catch(e){}}}
     else if(src&&T.length){const y=T.find(q=>q.co&&q.co.id===src&&q.k==="cumbre"&&norm(q.c)===norm(app)&&Math.abs(q.lat-lat)<.01&&Math.abs(q.lon-lon)<.01);
@@ -390,7 +392,7 @@ function marca(R,it){const st=estado(R);if(R.tipo==="fechas"&&!st.on){toast(st.t
   const v=hechoMk(it)?"":"hecha";for(const k of it.keys){if(v)MARKS[k]=v;else delete MARKS[k]}
   saveLoc();saveMarks();if(typeof renderCols==="function")try{renderCols()}catch(e){}if(window.refreshMarks)refreshMarks();toast(v?"Marcado ✓":"Quitada la marca")}
 let RTMK=null;
-function marcaNueva(it){try{if(RTMK)map.removeLayer(RTMK);RTMK=L.marker([it.lat,it.lon],{zIndexOffset:2000,icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,17],html:`<div style="width:34px;height:34px;border-radius:50%;background:#d4a017;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:17px">🏆</div>`})}).addTo(map).bindPopup(`<b>${esc(it.n)}</b>${it.a?"<br>"+esc(it.a)+" m":""}<br><a href="https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lon}" target="_blank" rel="noopener">🚗 Cómo llegar</a>`).openPopup()}catch(e){}}
+function marcaNueva(it){try{if(RTMK)map.removeLayer(RTMK);RTMK=L.marker([it.lat,it.lon],{zIndexOffset:2000,icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,17],html:`<div style="width:34px;height:34px;border-radius:50%;background:#d4a017;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:17px">🏆</div>`})}).addTo(map).bindPopup(`<b>${esc(it.n)}</b>${it.a?"<br>"+esc(it.a)+" m":""}${it.av?"<br>"+esc(it.av):""}<br><a href="https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lon}" target="_blank" rel="noopener">🚗 Cómo llegar</a>`).openPopup()}catch(e){}}
 function verMapa(it){if(it.lat==null){toast("Esta cumbre aún no está situada en el mapa: márcala a mano cuando la subas");return}cierraDlg();if(typeof showView==="function")showView("mapa");
   // 17 nov 2026: siempre se acerca a la cumbre (zoom 13) y la deja parpadeando (RESALTA), con la ficha abierta
   const zoom=()=>{setTimeout(()=>{try{flyTo(it.lat,it.lon,32);if(window.RESALTA)RESALTA.pon(it.lat,it.lon,it.n,true)}catch(e){}},450)};
